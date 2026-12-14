@@ -20,7 +20,12 @@ svg{width:100%;height:auto;display:block;border-radius:6px;background:#d8855a}
 .fish{animation:swim 9s ease-in-out infinite alternate}
 .fish2{animation:swim 12s ease-in-out infinite alternate-reverse}
 @keyframes swim{to{transform:translateX(150px)}}
-.fog{animation:fog 5s ease-in-out infinite}
+.fog{animation:fog 7s ease-in-out infinite alternate}
+.shim{animation:shim 2.4s ease-in-out infinite;opacity:0}
+@keyframes shim{0%{transform:translateY(8px);opacity:0}40%{opacity:.8}100%{transform:translateY(-14px);opacity:0}}
+.drop{animation:drop 3.2s ease-out infinite;opacity:0}
+@keyframes drop{0%{transform:translateY(10px);opacity:0}30%{opacity:.9}100%{transform:translateY(-34px);opacity:0}}
+#heatwave{transition:opacity .6s}
 @keyframes fog{0%,100%{transform:translateY(0);opacity:.55}50%{transform:translateY(-10px);opacity:.9}}
 .sway{transform-origin:bottom center;transform-box:fill-box;animation:sway 4s ease-in-out infinite alternate}
 @keyframes sway{to{transform:rotate(4deg)}}
@@ -28,7 +33,7 @@ svg{width:100%;height:auto;display:block;border-radius:6px;background:#d8855a}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style></head><body><div class="wrap">
 <h1>Aquaterra Pilot – Vorschau Paludarium</h1>
-<p>Entwurf 3 nach deinem Foto im warmen Anime-Stil (Gegenlicht, Bokeh). Schalter unten zeigen, wie sich das Bild mit dem Zustand ändert.</p>
+<p>Entwurf 4 nach deinem Foto im warmen Anime-Stil (Gegenlicht, Bokeh). Schalter unten zeigen, wie sich das Bild mit dem Zustand ändert.</p>
 <svg id="s" viewBox="0 0 960 600" role="img" aria-label="Paludarium mit Bogenlampe, Pumpe, Heizung und Nebler">
 <defs>
  <filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
@@ -123,8 +128,9 @@ svg{width:100%;height:auto;display:block;border-radius:6px;background:#d8855a}
   <ellipse cx="8" cy="-3.6" rx="5" ry="5.6" fill="#fff" stroke="#2a1620" stroke-width="2"/><ellipse cx="9" cy="-3" rx="3.4" ry="4.2" fill="#8a3a2a"/><ellipse cx="9.3" cy="-3" rx="1.8" ry="2.5" fill="#2a1620"/><circle cx="7.8" cy="-5" r="1.2" fill="#fff"/>
   <path d="M2 -9 q5 -3 11 0" stroke="#2a1620" stroke-width="2.1" fill="none" stroke-linecap="round"/></g></g>
  <g fill="none" stroke="#ffe9cf" stroke-width="2"><circle class="bub" cx="470" cy="420" r="4"/><circle class="bub" cx="480" cy="430" r="3" style="animation-delay:-1.5s"/><circle class="bub" cx="462" cy="426" r="2.5" style="animation-delay:-3s"/></g>
- <!-- Heizstab -->
- <g><rect x="822" y="330" width="15" height="104" rx="7" fill="#3a2530" stroke="#2a1620" stroke-width="3"/><rect id="heat" x="825" y="336" width="9" height="92" rx="4" fill="#ff7a4a"/><rect x="826" y="340" width="3" height="50" rx="1.5" fill="#ffe0c8" opacity=".8"/></g>
+ <!-- Heizer -->
+ <g><rect x="824" y="338" width="11" height="92" rx="5.5" fill="#3a3a44" stroke="#2a1620" stroke-width="3"/><rect x="827" y="344" width="2.6" height="70" rx="1.3" fill="#8a8a98" opacity=".7"/><rect x="820" y="330" width="19" height="12" rx="3" fill="#2a2a32" stroke="#2a1620" stroke-width="3"/><circle id="heat" cx="829.5" cy="336" r="2.6" fill="#ff5a3a"/></g>
+ <g id="heatwave" fill="none" stroke="#ffd9a0" stroke-width="2" stroke-linecap="round"><path class="shim" d="M842 420 q5 -10 0 -20 t0 -20"/><path class="shim" style="animation-delay:-1s" d="M850 424 q5 -10 0 -20 t0 -20"/><path class="shim" style="animation-delay:-2s" d="M818 420 q-5 -10 0 -20 t0 -20"/></g>
 </g>
 <!-- Glasrahmen + Glanz -->
 <rect x="100" y="228" width="760" height="212" rx="4" fill="none" stroke="#2a1620" stroke-width="7"/>
@@ -142,11 +148,15 @@ svg{width:100%;height:auto;display:block;border-radius:6px;background:#d8855a}
 <path id="lampy" d="M144 208 C146 98 244 88 440 80 C636 76 796 108 816 208" fill="none" stroke="#fff3d0" stroke-width="5" stroke-linecap="round"/>
 <g fill="#b8683a" stroke="#2a1620" stroke-width="3"><rect x="124" y="208" width="34" height="16" rx="3"/><rect x="804" y="208" width="34" height="16" rx="3"/></g>
 
-<!-- Nebler -->
-<g id="fogs"><g class="fog"><ellipse cx="300" cy="256" rx="34" ry="12" fill="#fff0e0" stroke="#2a1620" stroke-width="2.5" opacity=".95"/><ellipse cx="344" cy="240" rx="28" ry="10" fill="#fff0e0" stroke="#2a1620" stroke-width="2.5" opacity=".9"/><ellipse cx="280" cy="232" rx="22" ry="8" fill="#fff0e0" stroke="#2a1620" stroke-width="2.5" opacity=".85"/></g></g>
+<!-- Nebler: weicher Dunst über Land und Wasser, ohne Konturen -->
+<g id="fogs" clip-path="url(#tank)">
+ <g filter="url(#blur)"><g class="fog"><ellipse cx="260" cy="300" rx="130" ry="34" fill="#fff4e6" opacity=".85"/><ellipse cx="420" cy="318" rx="150" ry="30" fill="#fff4e6" opacity=".75"/></g>
+ <g class="fog" style="animation-delay:-3s"><ellipse cx="560" cy="312" rx="140" ry="28" fill="#fff4e6" opacity=".7"/><ellipse cx="330" cy="268" rx="110" ry="24" fill="#fff4e6" opacity=".6"/></g></g>
+ <g fill="#fff8ee"><circle class="drop" cx="230" cy="290" r="1.8"/><circle class="drop" style="animation-delay:-.8s" cx="300" cy="300" r="1.5"/><circle class="drop" style="animation-delay:-1.6s" cx="380" cy="286" r="1.8"/><circle class="drop" style="animation-delay:-2.2s" cx="450" cy="304" r="1.4"/><circle class="drop" style="animation-delay:-.4s" cx="540" cy="298" r="1.6"/><circle class="drop" style="animation-delay:-1.2s" cx="610" cy="306" r="1.5"/></g>
+</g>
 
 <!-- Beschriftung -->
-<g font-size="14" fill="#2a1620" font-weight="800"><text x="480" y="56" text-anchor="middle" fill="#fff3d0" stroke="#2a1620" stroke-width="4" paint-order="stroke">Licht</text><text x="20" y="262" stroke="#ffe9cf" stroke-width="4" paint-order="stroke">Wasser Zulauf</text><text x="876" y="262" stroke="#ffe9cf" stroke-width="4" paint-order="stroke" font-size="13">Ablauf</text></g>
+<g font-size="14" fill="#2a1620" font-weight="800"><text x="480" y="56" text-anchor="middle" fill="#fff3d0" stroke="#2a1620" stroke-width="4" paint-order="stroke">Licht</text></g>
 <g font-size="13" font-weight="700"><rect x="20" y="20" width="160" height="62" rx="8" fill="#2a1620" opacity=".9" stroke="#ffb061" stroke-width="2"/><text x="32" y="44" fill="#9fe0d0">Wasser 23,8 °C</text><text x="32" y="68" fill="#ffc890">Luft 83 % · 21,5 °C</text></g>
 </svg>
 <div class="ctl" id="ctl">
@@ -162,7 +172,7 @@ function render(){
  const g=id=>document.getElementById(id);
  g('lampglow').style.opacity=st.lamp?1:0;g('lampbeam').style.opacity=st.lamp?1:0;
  g('lampy').setAttribute('stroke',st.lamp?'#fff3d0':'#6b4a3a');
- g('heat').style.opacity=st.heat?1:.15;
+ g('heat').style.opacity=st.heat?1:.2;g('heatwave').style.opacity=st.heat?.7:0;
  g('fogs').style.opacity=st.fog?1:0;
  g('pipes').classList.toggle('off',!st.pump);
  document.querySelectorAll('.ctl button').forEach(b=>b.setAttribute('aria-pressed',st[b.dataset.k]));
