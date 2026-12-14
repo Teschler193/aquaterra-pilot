@@ -12,6 +12,7 @@ Summary of what this release brings compared with 0.1.6:
 - **Never offered to Alexa, Google or Assist** automatically (entity categories).
 - Cleaner scene: staircase shapes and dark rectangle removed. Editor note that empty fields fill automatically. Section asks for full width.
 - README restored (it had been emptied by mistake in 0.1.2) with scene pictures.
+- In test mode the card buttons (and tap-to-toggle) no longer switch real devices; only the control and test switches work.
 
 ## 0.2.1
 - **Test mode.** Every tank gets a switch **Test mode** (on by default, also after any failed start). While it is on, nothing is sent to real devices or to phones: the controller runs on the real sensor values but only *simulates* its switching (simulated states, a log of what it would do). The card shows a hint, a "Testmodus" button and, in the logbook dialog, the list of what would have been switched.

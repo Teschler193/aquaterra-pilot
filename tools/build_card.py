@@ -166,6 +166,21 @@ class AquaterraPilotCard extends HTMLElement {
     this._q("th").textContent = `Luft ${this._fmt(hu, 0)} % · ${this._fmt(ta)} °C`;
   }
 
+  // In test mode the buttons must not touch real devices (only the control and test switches themselves work).
+  _toggle(key, id) {
+    if (!this._hass) return;
+    const testOn = this._cfg().test && this._state("test") === "on";
+    if (testOn && key !== "control" && key !== "test") {
+      const hint = this._q("hint");
+      if (hint) {
+        const de = (this._hass.language || "en").startsWith("de");
+        hint.textContent = de ? "Testmodus: Das Ger\u00e4t wurde nicht geschaltet. Zum echten Schalten den Testmodus ausschalten." : "Test mode: the device was not switched. Turn test mode off to switch for real.";
+      }
+      return;
+    }
+    this._hass.callService("homeassistant", "toggle", { entity_id: id });
+  }
+
   _controls() {
     const box = this._q("ctl");
     if (!box) return;
@@ -187,7 +202,7 @@ class AquaterraPilotCard extends HTMLElement {
         if (k === "control" || k === "test") b.className = "ctrl";
         b.addEventListener("click", () => {
           const id = k === "light" ? c.light || c.light_socket : this._cfg()[k];
-          if (id && this._hass) this._hass.callService("homeassistant", "toggle", { entity_id: id });
+          if (id) this._toggle(k, id);
         });
         box.appendChild(b);
       }
@@ -341,7 +356,7 @@ class AquaterraPilotCard extends HTMLElement {
       el.addEventListener("click", () => {
         const id = this._cfg()[key];
         if (!this._config.tap_toggle || !id) return;
-        this._hass.callService("homeassistant", "toggle", { entity_id: id });
+        this._toggle(key, id);
       });
     }
   }
