@@ -125,16 +125,19 @@ Summary of what this release brings compared with 0.1.6:
 
 Nothing below is built yet unless it appears in a version above.
 
-**Next**
-- Strip test conversion for water values (colour levels to values).
-- Own dashboard page (sidebar panel) next to the card.
+**Release 0.3.0 - safe to run for real** (control, safety, setup)
 - Setup self-test before the first start (check all chosen entities exist and answer).
+- Options form prefilled with the saved values.
 - Compare all thresholds with the existing Paludarium automations before the control switch is meant to replace them.
+- Stale-sensor detection (sensor stopped reporting).
+- Fan power watchdog.
+- Time-based pump programs (interval pumps) and a manual "feeding mode" that pauses pumps.
+- Strip test conversion for water values (colour levels to values).
 
-**Then**
-- Scenes for aquarium and terrarium; paludarium scene exists.
-- Light stage 4 (segments, per-segment colours); fan power watchdog; stale-sensor detection.
-- Time-based pump programs (interval pumps), manual "feeding mode" that pauses pumps.
+**Release 0.4.0 - look and reach** (dashboard, scenes, light)
+- Own dashboard page (sidebar panel) next to the card.
+- Scenes for aquarium and terrarium; the paludarium scene exists.
+- Light stage 4 (segments, per-segment colours).
 
 **Later**
 - Release tags for HACS update notices, HACS default list, more languages.
