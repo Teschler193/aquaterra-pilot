@@ -2,7 +2,7 @@
 
 ![Aquaterra Pilot card, day](docs/img/scene-day.png)
 
-Home Assistant integration (HACS) that bundles the automations for a tank in one place:
+Home Assistant integration (Marketplace, formerly HACS) that bundles the automations for a tank in one place:
 light (day, sunrise, sunset), pumps/filter, fan, heater, mister and sensors,
 plus tracking of feeding, water changes, additives and water values.
 
@@ -70,8 +70,11 @@ Reminders go to the phones chosen in the setup, once per day until done: feeding
 ## Made with AI
 This project is vibe-coded: the author (Teschler193) describes what is wanted and tests it on a real tank; the code is written by the AI assistant Claude (Anthropic). Treat it as early software and use the test mode first.
 
-## Installation (HACS, custom repository)
-HACS -> three dots -> Custom repositories -> add this repo as type "Integration".
+## Installation (Marketplace, formerly HACS)
+Since Home Assistant 2026.11 HACS is built in and is called **Marketplace** (German: Marktplatz; Settings -> Marketplace).
+Open **Custom repositories**, choose **Add from link** and enter `https://github.com/Teschler193/aquaterra-pilot`.
+Then install **Aquaterra Pilot** from the Marketplace and restart Home Assistant.
+With older Home Assistant versions use HACS: three dots -> Custom repositories -> type "Integration".
 
 ## License
 MIT

@@ -144,4 +144,4 @@ Nothing below is built yet unless it appears in a version above.
 - Light stage 4 (segments, per-segment colours).
 
 **Later**
-- Release tags for HACS update notices, HACS default list, more languages.
+- Release tags for Marketplace update notices (formerly HACS), listing in the default Marketplace, more languages.
