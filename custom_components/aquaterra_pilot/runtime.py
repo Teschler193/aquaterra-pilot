@@ -11,12 +11,13 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import Context, Event, HomeAssistant, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.storage import Store
-from homeassistant.helpers.event import async_track_state_change_event, async_track_time_interval
+from homeassistant.helpers.event import async_call_later, async_track_state_change_event, async_track_time_interval
 from homeassistant.util import dt as dt_util
 
-from .const import DOMAIN
+from .const import DOMAIN, FEEDING_MODE_MIN
 from .controller import TankController
 from .light_control import Obs
+from . import selftest
 from .simulator import Simulator
 from .tracking import Tracker, add_entry
 
@@ -52,7 +53,9 @@ class HaIo:
         if self.dry_run and entity_id in self.virtual:
             return self.virtual[entity_id]
         st = self.hass.states.get(entity_id)
-        return None if st is None else Obs(st.state, dict(st.attributes))
+        if st is None:
+            return None
+        return Obs(st.state, dict(st.attributes), getattr(st, "last_reported", None) or getattr(st, "last_updated", None))
 
     def get_real(self, entity_id: str) -> Obs | None:
         st = self.hass.states.get(entity_id)
@@ -156,6 +159,15 @@ class TankRuntime:
         self.io._sim(f"virtual {entity_id} = {state}")
         await self.tick()
 
+    async def async_set_feeding(self, on: bool, minutes: float | None = None) -> None:
+        """Feeding mode: pumps marked for it pause for `minutes` (default 10), then continue by themselves."""
+        if on:
+            self.controller.start_feeding(self.sim_now(), minutes or FEEDING_MODE_MIN)
+            self.io._sim("feeding mode on")
+        else:
+            self.controller.stop_feeding()
+        await self.tick()
+
     async def async_clear_virtual(self) -> None:
         self.io.virtual.clear()
         self._seeded = False  # the simulation starts again from the real values
@@ -172,7 +184,26 @@ class TankRuntime:
         if watched:
             self._unsubs.append(async_track_state_change_event(self.hass, watched, self._state_changed))
         self._unsubs.append(async_track_time_interval(self.hass, self._interval, SIM_TICK))
+        # other integrations need a moment after a restart: look at the entities a little later
+        self._unsubs.append(async_call_later(self.hass, 120, self._self_test_later))
         await self.tick()
+
+    async def _self_test_later(self, _now) -> None:
+        await self.async_self_test()
+
+    async def async_self_test(self) -> dict[str, Any]:
+        """Check that every entity of the setup exists and answers; write the result to the logbook."""
+        ids = self.controller.watched_entities() + self.controller.controlled_entities()
+        res = selftest.check(ids, self.hass.states.get)
+        msg = selftest.text(res, self.hass.config.language)
+        await self.async_log("note", msg, None, {"selftest": res})
+        if not selftest.healthy(res):
+            await self.hass.services.async_call(
+                "persistent_notification", "create",
+                {"title": f"Aquaterra Pilot: {self.entry.title}", "message": msg,
+                 "notification_id": f"aquaterra_pilot_selftest_{self.entry.entry_id}"},
+            )
+        return {"ok": selftest.healthy(res), "message": msg, "found": res["ok"], "missing": res["missing"], "unavailable": res["unavailable"]}
 
     @callback
     def async_stop(self) -> None:

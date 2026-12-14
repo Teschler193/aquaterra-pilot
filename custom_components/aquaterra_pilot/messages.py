@@ -32,6 +32,14 @@ _ALARMS: dict[str, tuple[str, str]] = {
         "Sensor {entity} ist seit {minutes} Minuten nicht erreichbar.",
         "Sensor {entity} has been unavailable for {minutes} minutes.",
     ),
+    "sensor_stale": (
+        "Sensor {entity} meldet seit {minutes} Minuten keine Werte mehr (Batterie leer oder Verbindung weg?).",
+        "Sensor {entity} has not reported for {minutes} minutes (battery empty or connection lost?).",
+    ),
+    "fan_no_power": (
+        "L\u00fcfter »{name}« ist an, l\u00e4uft aber nicht (zu wenig Leistung: {power:.1f} W).",
+        "Fan \"{name}\" is on but not running (too little power: {power:.1f} W).",
+    ),
     "sensor_diff": (
         "Die Wassertemperatursensoren weichen um {diff:.1f} °C voneinander ab.",
         "The water temperature sensors differ by {diff:.1f} °C.",

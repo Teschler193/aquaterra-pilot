@@ -52,6 +52,7 @@ ha-card{overflow:hidden}
 .lb ul{list-style:none;margin:8px 0 0;padding:0}
 .lb li{padding:6px 0;border-top:1px solid var(--divider-color,#444);font-size:14px}
 .lb li small{opacity:.7;display:block}
+.lb select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--divider-color,#555);background:transparent;color:inherit;max-width:100%}
 `;
 const SVG = `<svg id="scene" viewBox="0 0 960 600" role="img" aria-label="Paludarium mit Bogenlampe, Pumpe, Heizung und Nebler">
 <defs>
@@ -496,20 +497,36 @@ class AquaterraPilotCard extends HTMLElement {
     if (mods.includes("water_values") && (info.values || []).length) {
       const vrow = el("div", { className: "row" });
       const inputs = {};
+      const scales = info.strip_scales || {};
+      const selects = {};
       for (const v of info.values) {
-        const inp = el("input", { type: "number", step: "any", placeholder: v.toUpperCase() + (T.unit[v] ? " " + T.unit[v] : "") });
-        inputs[v] = inp;
-        vrow.append(inp);
+        const sc = scales[v];
+        if (sc && info.test_method === "strips") {
+          // strip test: pick the colour field, the value is converted from the scale of a typical strip
+        } else {
+          const inp = el("input", { type: "number", step: "any", placeholder: v.toUpperCase() + (T.unit[v] ? " " + T.unit[v] : "") });
+          inputs[v] = inp;
+          vrow.append(inp);
+        }
+        if (sc) {
+          const sel = el("select", { className: "txt" });
+          sel.append(el("option", { value: "", textContent: (de ? "Streifen " : "Strip ") + v.toUpperCase() + " \u2026" }));
+          sc.forEach((val, i) => sel.append(el("option", { value: String(i), textContent: `${de ? "Feld" : "Field"} ${i + 1} \u2248 ${val}${T.unit[v] ? " " + T.unit[v] : ""}` })));
+          selects[v] = sel;
+          vrow.append(sel);
+        }
       }
       const sv = el("button", { textContent: T.wv + " " + T.save.toLowerCase() });
       sv.addEventListener("click", () => {
         const data = {};
+        for (const [k, sel] of Object.entries(selects)) if (sel.value !== "") data[k] = scales[k][parseInt(sel.value, 10)];
         for (const [k, i] of Object.entries(inputs)) if (i.value !== "") data[k] = parseFloat(i.value);
         if (Object.keys(data).length) add("water_values", { data });
       });
       vrow.append(sv);
       panel.append(vrow);
       if (info.test_method === "drops" || info.test_method === "both") panel.append(el("small", { textContent: T.drops }));
+      if (Object.keys(scales).length) panel.append(el("small", { textContent: de ? "Streifentest: Werte sind ungef\u00e4hr (typischer 6-in-1-Streifen), ma\u00dfgeblich ist die Farbtafel deiner Packung." : "Strip test: values are approximate (typical 6-in-1 strip); your pack's colour chart is what counts." }));
     }
     const note = el("input", { className: "txt", type: "text", placeholder: T.noteph });
     note.addEventListener("keydown", (e) => {

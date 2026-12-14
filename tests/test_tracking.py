@@ -65,3 +65,9 @@ def test_additive_and_water_values_reminders_and_log_helpers():
         tr.add_entry(entries, "note", now, text=str(i))
     assert len(entries) == tr.MAX_ENTRIES
     assert tr.drops_to_dh(7) == 7.0
+
+
+def test_strip_scales():
+    t = load("tracking")
+    assert t.strip_value("gh", 3) == 7 and t.strip_value("ph", 1) == 6.4
+    assert t.strip_value("gh", 9) is None and t.strip_value("po4", 1) is None

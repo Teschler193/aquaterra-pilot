@@ -11,14 +11,14 @@ from homeassistant.components.frontend import add_extra_js_url
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.core import HomeAssistant, SupportsResponse, callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.typing import ConfigType
 
 from .card_entities import card_entities
 from .const import DOMAIN
 from .runtime import TankRuntime
-from .tracking import KINDS
+from .tracking import KINDS, STRIP_SCALES
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
@@ -65,6 +65,9 @@ def ws_logbook(hass: HomeAssistant, connection: websocket_api.ActiveConnection, 
         "additives": [a.get("additive_name") for a in d.get("additives") or [] if a.get("additive_name")],
         "values": (d.get("water_values") or {}).get("values", []),
         "test_method": (d.get("water_values") or {}).get("test_method"),
+        "strip_scales": {
+            v: STRIP_SCALES[v] for v in (d.get("water_values") or {}).get("values", []) if v in STRIP_SCALES
+        } if (d.get("water_values") or {}).get("test_method") in ("strips", "both") else {},
         "volume_l": (d.get("water_changes") or {}).get("volume_l"),
         "percent": (d.get("water_changes") or {}).get("percent"),
         "has_plan": bool(today),
@@ -135,6 +138,25 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         for rt in _test_runtimes(hass, call.data.get("entry_id")):
             await rt.async_set_speed(call.data["speed"])
 
+    async def _self_test(call) -> dict:
+        out = {}
+        for entry in hass.config_entries.async_entries(DOMAIN):
+            rt = getattr(entry, "runtime_data", None)
+            if rt is not None and call.data.get("entry_id") in (None, entry.entry_id):
+                out[entry.title] = await rt.async_self_test()
+        return out
+
+    hass.services.async_register(
+        DOMAIN, "self_test", _self_test, schema=vol.Schema({vol.Optional("entry_id"): str}),
+        supports_response=SupportsResponse.OPTIONAL)
+    async def _feeding_mode(call) -> None:
+        for entry in hass.config_entries.async_entries(DOMAIN):
+            rt = getattr(entry, "runtime_data", None)
+            if rt is not None and call.data.get("entry_id") in (None, entry.entry_id):
+                await rt.async_set_feeding(call.data.get("enabled", True), call.data.get("minutes"))
+
+    hass.services.async_register(DOMAIN, "feeding_mode", _feeding_mode, schema=vol.Schema({
+        vol.Optional("enabled"): bool, vol.Optional("minutes"): vol.Coerce(float), vol.Optional("entry_id"): str}))
     hass.services.async_register(DOMAIN, "set_speed", _set_speed, schema=vol.Schema({
         vol.Required("speed"): vol.Coerce(float), vol.Optional("entry_id"): str}))
     hass.services.async_register(DOMAIN, "set_virtual", _set_virtual, schema=vol.Schema({

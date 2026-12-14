@@ -25,3 +25,20 @@ def sensor_alarms(unavailable_min: dict[str, float], delay_min: float) -> dict[s
         for eid, m in unavailable_min.items()
         if m >= delay_min
     }
+
+
+DEFAULT_STALE_MIN = 180
+FAN_MIN_POWER_W = 1.0
+
+
+def sensor_stale(age_min: float | None, limit_min: float) -> bool:
+    """A sensor that is still 'available' but has not reported anything for a long time (limit 0 = off)."""
+    return bool(limit_min) and age_min is not None and age_min >= limit_min
+
+
+def stale_alarms(age_min: dict[str, float | None], limit_min: float) -> dict[str, dict[str, Any]]:
+    return {
+        f"sensor_stale:{eid}": {"entity": eid, "minutes": int(m)}
+        for eid, m in age_min.items()
+        if sensor_stale(m, limit_min)
+    }

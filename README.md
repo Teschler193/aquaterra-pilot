@@ -9,7 +9,7 @@ plus tracking of feeding, water changes, additives and water values.
 You set up a **virtual tank** (aquarium, paludarium or terrarium), pick the modules you have,
 and assign your own entities. Works with any switchable or measuring sockets, no specific brands.
 
-**Status:** early development (v0.2.3). Setup dialog, options dialog, dashboard card with night mode and logbook, control (light, heater, pumps, mister, fan, watchdogs, warnings) and reminders exist. Control is **off by default**, see below.
+**Status:** early development (v0.3.0). Setup dialog, options dialog, dashboard card with night mode and logbook, control (light, heater, pumps, mister, fan, watchdogs, warnings) and reminders exist. Control is **off by default**, see below.
 See [CHANGELOG.md](CHANGELOG.md) for what each version added and what is planned.
 
 ## Setup and changing settings
@@ -75,3 +75,11 @@ HACS -> three dots -> Custom repositories -> add this repo as type "Integration"
 
 ## License
 MIT
+
+## More in 0.3.0
+
+- **Self-test** (`aquaterra_pilot.self_test`): checks that all entities of the setup exist and answer.
+- **Pump programs and feeding mode**: pumps run always or in an interval cycle; the "Feeding mode" switch pauses them for a few minutes.
+- **More watchdogs**: stale sensors and fan power.
+- **Strip tests** in the logbook (colour field to value, approximate).
+- Replacing existing automations: see [docs/MIGRATION.md](docs/MIGRATION.md).

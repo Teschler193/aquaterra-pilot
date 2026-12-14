@@ -37,6 +37,10 @@ def _install_fakes():
         def async_show_form(self, **kw):
             return {"type": "form", **kw}
 
+        def add_suggested_values_to_schema(self, schema, suggested):
+            self.suggested_seen = dict(suggested)
+            return schema
+
         def async_show_menu(self, **kw):
             return {"type": "menu", **kw}
 
@@ -164,6 +168,7 @@ def test_options_flow_keeps_settings_and_saves():
         assert r["type"] == "menu"
         r = await f.async_step_confirm_redo({"module": "fan"})  # change only the fan
         assert r["step_id"] == "fan"
+        assert f.suggested_seen == {"entity": "switch.f"}  # the old answers are the starting values
         r = await f.async_step_fan({"entity": "switch.f2"})
         assert r["type"] == "menu"
         return await f.async_step_confirm_create()

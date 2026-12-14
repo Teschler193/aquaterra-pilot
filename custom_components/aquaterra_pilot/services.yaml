@@ -53,3 +53,45 @@ set_speed:
       description: Only for this tank (optional).
       selector:
         text:
+
+self_test:
+  name: Self-test
+  description: >-
+    Check that every entity used by the tank exists and answers. The result is written to the logbook;
+    problems also show up as a notification in Home Assistant. Runs automatically 2 minutes after start.
+  fields:
+    entry_id:
+      name: Tank
+      description: Config entry id (empty = all tanks).
+      required: false
+      selector:
+        text:
+
+feeding_mode:
+  name: Feeding mode
+  description: >-
+    Pause the pumps that are marked for it (so the food is not swept away). They start again by themselves.
+  fields:
+    enabled:
+      name: On
+      description: true = start feeding mode (default), false = end it now.
+      required: false
+      default: true
+      selector:
+        boolean:
+    minutes:
+      name: Minutes
+      description: How long the pumps pause (default 10).
+      required: false
+      example: 10
+      selector:
+        number:
+          min: 1
+          max: 120
+          unit_of_measurement: min
+    entry_id:
+      name: Tank
+      description: Config entry id (empty = all tanks).
+      required: false
+      selector:
+        text:

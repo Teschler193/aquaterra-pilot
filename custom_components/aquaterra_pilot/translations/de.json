@@ -43,7 +43,11 @@
           "pump_type": "Was für eine Pumpe?",
           "pump_entity": "Schalter / Steckdose",
           "pump_power_sensor": "Stromsensor (optional, schaltet den Wächter frei)",
-          "add_another": "Weitere Pumpe hinzufügen"
+          "add_another": "Weitere Pumpe hinzufügen",
+          "pump_mode": "Laufart",
+          "on_min": "Intervall: Minuten an",
+          "off_min": "Intervall: Minuten aus",
+          "pause_when_feeding": "Im Futtermodus pausieren"
         }
       },
       "notifications": {
@@ -51,7 +55,8 @@
         "description": "Wähle die Benachrichtigungsdienste, die dein Handy erreichen sollen. Leer lassen = keine Handy-Meldungen. Alarme kommen erst nach der Verzögerung unten.",
         "data": {
           "notify_services": "Handys (notify-Dienste)",
-          "alarm_delay_min": "Alarm nach (Minuten)"
+          "alarm_delay_min": "Alarm nach (Minuten)",
+          "stale_min": "Warnung, wenn ein Sensor nichts sendet (Minuten, 0 = aus)"
         }
       },
       "fan": {
@@ -271,6 +276,12 @@
         "strips": "Teststreifen",
         "both": "Beides"
       }
+    },
+    "pump_mode": {
+      "options": {
+        "always": "Immer an",
+        "interval": "Intervall (an / aus im Wechsel)"
+      }
     }
   },
   "entity": {
@@ -280,6 +291,9 @@
       },
       "test": {
         "name": "Testmodus"
+      },
+      "feeding": {
+        "name": "Fütterungsmodus"
       }
     },
     "binary_sensor": {
@@ -356,7 +370,11 @@
           "pump_type": "Was für eine Pumpe?",
           "pump_entity": "Schalter / Steckdose",
           "pump_power_sensor": "Stromsensor (optional, schaltet den Wächter frei)",
-          "add_another": "Weitere Pumpe hinzufügen"
+          "add_another": "Weitere Pumpe hinzufügen",
+          "pump_mode": "Laufart",
+          "on_min": "Intervall: Minuten an",
+          "off_min": "Intervall: Minuten aus",
+          "pause_when_feeding": "Im Futtermodus pausieren"
         }
       },
       "notifications": {
@@ -364,7 +382,8 @@
         "description": "Wähle die Benachrichtigungsdienste, die dein Handy erreichen sollen. Leer lassen = keine Handy-Meldungen. Alarme kommen erst nach der Verzögerung unten.",
         "data": {
           "notify_services": "Handys (notify-Dienste)",
-          "alarm_delay_min": "Alarm nach (Minuten)"
+          "alarm_delay_min": "Alarm nach (Minuten)",
+          "stale_min": "Warnung, wenn ein Sensor nichts sendet (Minuten, 0 = aus)"
         }
       },
       "fan": {

@@ -21,7 +21,11 @@ from .light_control import Action, LightControl, Obs
 from .light_logic import evaluate
 from .messages import notification
 from .mister_logic import decide_mister
-from .watchdog_logic import SENSOR_DIFF_LIMIT, pump_no_power, sensor_alarms, sensor_difference
+from .pump_logic import pump_wanted
+from .watchdog_logic import (
+    DEFAULT_STALE_MIN, FAN_MIN_POWER_W, SENSOR_DIFF_LIMIT, pump_no_power, sensor_alarms, sensor_difference,
+    stale_alarms,
+)
 
 OVERRIDE_MIN = 30  # hand switching pauses the automatic control of that device
 RESTART_OFF_S = 5
@@ -60,6 +64,7 @@ class Snapshot:
     heater_state: str | None = None
     water_temp: float | None = None
     alarms: list[str] = field(default_factory=list)
+    feeding: bool = False
 
 
 class TankController:
@@ -74,6 +79,7 @@ class TankController:
         notify = data.get("notifications") or {}
         self.delay = float(notify.get("alarm_delay_min", 15))
         self.notify_services = _list(notify.get("notify_services"))
+        self.stale_min = float(notify.get("stale_min", DEFAULT_STALE_MIN))
 
         mods = set(data.get("modules") or [])
         self.mods = mods
@@ -85,6 +91,7 @@ class TankController:
         self._mister_off_since: datetime | None = None
         self._mister_runtime_alarm = False
         self._restarted: set[str] = set()
+        self.feeding_until: datetime | None = None
 
         self.light_ctl: LightControl | None = None
         light = data.get("light") or {}
@@ -99,6 +106,18 @@ class TankController:
     def set_enabled(self, value: bool) -> None:
         self.enabled = value
         self.snapshot.enabled = value
+
+    def feeding_active(self, now: datetime) -> bool:
+        if self.feeding_until and now >= self.feeding_until:
+            self.feeding_until = None
+        return self.feeding_until is not None
+
+    def start_feeding(self, now: datetime, minutes: float) -> None:
+        """Feeding mode: pumps marked for it pause for a while, then continue by themselves."""
+        self.feeding_until = now + timedelta(minutes=minutes)
+
+    def stop_feeding(self) -> None:
+        self.feeding_until = None
 
     def note_external(self, entity_id: str, now: datetime) -> None:
         """Somebody switched a controlled device by hand (or another automation did)."""
@@ -180,6 +199,12 @@ class TankController:
             gone = o is None or not o.available
             unavailable[sid] = self.timers.minutes(f"unavail:{sid}", gone, now)
         alarms.update(sensor_alarms(unavailable, self.delay))
+        ages: dict[str, float | None] = {}
+        for sid in sensor_ids:
+            o = get(sid)
+            seen = getattr(o, "last_seen", None) if o and o.available else None
+            ages[sid] = (now - seen).total_seconds() / 60.0 if seen else None
+        alarms.update(stale_alarms(ages, self.stale_min))
         diff = sensor_difference(water_vals)
         if diff is not None and diff >= SENSOR_DIFF_LIMIT:
             alarms["sensor_diff"] = {"diff": diff}
@@ -216,13 +241,22 @@ class TankController:
                 if forced or self._free(eid, now):
                     await self._switch(eid, dec.action == "on")
 
-        # ---- pumps (keep running, watchdog with power measurement)
+        # ---- pumps (run always or in a cycle, pause while feeding, watchdog with power measurement)
+        feeding = self.feeding_active(now)
+        snap.feeding = feeding
         for p in d.get("pumps") or []:
             eid = p.get("pump_entity")
             if not eid:
                 continue
             o = get(eid)
             is_on = o.is_on if o and o.available else None
+            want = pump_wanted(p, now, feeding)
+            if not want:
+                self.timers.minutes(f"pump:{eid}", False, now)
+                self._restarted.discard(eid)
+                if is_on and self._free(eid, now):
+                    await self._switch(eid, False)
+                continue
             power = _num(get(p["pump_power_sensor"])) if p.get("pump_power_sensor") else None
             weak = bool(is_on) and power is not None and power < 1.0
             low = self.timers.minutes(f"pump:{eid}", weak, now)
@@ -242,15 +276,22 @@ class TankController:
 
         # ---- fan
         f = d.get("fan") or {}
-        if "fan" in self.mods and f.get("entity") and f.get("trigger_sensor"):
+        if "fan" in self.mods and f.get("entity"):
             o = get(f["entity"])
             is_on = o.is_on if o and o.available else None
-            act = decide_fan(
-                is_on=is_on, value=_num(get(f["trigger_sensor"])),
-                on_above=float(f.get("on_above", 80)), off_below=float(f.get("off_below", 70)),
-            )
+            act = None
+            if f.get("trigger_sensor"):
+                act = decide_fan(
+                    is_on=is_on, value=_num(get(f["trigger_sensor"])),
+                    on_above=float(f.get("on_above", 80)), off_below=float(f.get("off_below", 70)),
+                )
             if act and self._free(f["entity"], now):
                 await self._switch(f["entity"], act == "on")
+            if f.get("power_sensor"):
+                fpower = _num(get(f["power_sensor"]))
+                fweak = bool(is_on) and fpower is not None and fpower < float(f.get("min_power_w", FAN_MIN_POWER_W))
+                if pump_no_power(is_on, fpower, self.timers.minutes("fan_power", fweak, now), self.delay):
+                    alarms["fan_no_power"] = {"name": f.get("name", f["entity"]), "power": fpower or 0.0}
 
         # ---- mister
         m = d.get("mister") or {}

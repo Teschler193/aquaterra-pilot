@@ -159,3 +159,22 @@ DROPS_TO_DH = 1.0
 
 def drops_to_dh(drops: float) -> float:
     return round(float(drops) * DROPS_TO_DH, 1)
+
+
+# Colour fields of a typical 6-in-1 test strip, lowest to highest field. Brands differ, so the card
+# says "about" and the pack's own colour chart is the final word.
+STRIP_SCALES: dict[str, list[float]] = {
+    "gh": [0, 3, 7, 14, 21],  # degrees dH
+    "kh": [0, 3, 6, 10, 15, 20],  # degrees dH
+    "ph": [6.4, 6.8, 7.2, 7.6, 8.4],
+    "no2": [0, 1, 5, 10, 20, 40],  # mg/l
+    "no3": [0, 10, 25, 50, 100, 250],  # mg/l
+}
+
+
+def strip_value(kind: str, field: int) -> float | None:
+    """Value for colour field number `field` (1 = lowest) of the strip scale of `kind`."""
+    scale = STRIP_SCALES.get(kind)
+    if not scale or not 1 <= int(field) <= len(scale):
+        return None
+    return scale[int(field) - 1]

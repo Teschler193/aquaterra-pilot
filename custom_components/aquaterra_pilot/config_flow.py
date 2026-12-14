@@ -1,6 +1,8 @@
 """Config flow for Aquaterra Pilot: virtual tank -> modules -> per-module setup."""
 from __future__ import annotations
 
+import copy
+
 from typing import Any
 
 import voluptuous as vol
@@ -10,7 +12,7 @@ from homeassistant.helpers import selector
 
 from .summary import build_summary
 from .const import (
-    CONF_ADD_ANOTHER, CONF_AIR_HUMIDITY, CONF_AIR_TEMP, CONF_ALARM_DELAY, CONF_ALARM_LOW,
+    CONF_ADD_ANOTHER, CONF_AIR_HUMIDITY, CONF_AIR_TEMP, CONF_ALARM_DELAY, CONF_STALE_MIN, CONF_ALARM_LOW,
     CONF_DAY_OFF_ABOVE, CONF_DAY_ON_BELOW, CONF_DAY_START, CONF_ENTITY, CONF_FAN,
     CONF_HARD_OFF, CONF_HEATER, CONF_HEATER_STAGE, CONF_HUMIDITY_SENSOR, CONF_LIGHT,
     CONF_LIGHT_ENTITY, CONF_LIGHT_OFF, CONF_LIGHT_ON, CONF_LIGHT_POWER, CONF_LIGHT_RAMP,
@@ -18,7 +20,7 @@ from .const import (
     CONF_MISTER, CONF_MODULES, CONF_NAME, CONF_NIGHT_OFF_ABOVE, CONF_NIGHT_ON_BELOW,
     CONF_NIGHT_START, CONF_NOTIFY, CONF_NOTIFY_SERVICES, CONF_OFF_ABOVE, CONF_OFF_BELOW,
     CONF_ON_ABOVE, CONF_ON_BELOW, CONF_POWER_SENSOR, CONF_PUMP_ENTITY, CONF_PUMP_NAME,
-    CONF_PUMP_POWER, CONF_PUMP_TYPE, CONF_PUMPS, CONF_SENSORS, CONF_TANK_TYPE,
+    CONF_PUMP_POWER, CONF_PUMP_TYPE, CONF_PUMP_MODE, CONF_PUMP_ON_MIN, CONF_PUMP_OFF_MIN, CONF_PUMP_PAUSE_FEEDING, PUMP_MODES, CONF_PUMPS, CONF_SENSORS, CONF_TANK_TYPE,
     CONF_TEMP_SENSORS, CONF_TRIGGER_SENSOR, CONF_WATER_TEMP, DOMAIN, HEATER_STAGES,
     LIGHT_STAGES, MODULE_ORDER, MODULES, PUMP_TYPES, TANK_TYPES,
     CONF_LIGHT_BRIGHTNESS, CONF_ADDITIVE_DOSE, CONF_ADDITIVE_INTERVAL, CONF_ADDITIVE_NAME, CONF_ADDITIVES,
@@ -57,6 +59,40 @@ class _SetupSteps:
 
     def __init__(self) -> None:
         self._data: dict[str, Any] = {}
+        self._saved: dict[str, Any] = {}  # earlier answers: shown as the starting values of the forms
+
+    _STEP_KEY = {
+        "light": CONF_LIGHT, "light_setup": CONF_LIGHT, "fan": CONF_FAN, "heater": CONF_HEATER,
+        "heater_setup": CONF_HEATER, "mister": CONF_MISTER, "sensors": CONF_SENSORS,
+        "notifications": CONF_NOTIFY, "feeding": CONF_FEEDING, "water_changes": CONF_WATER_CHANGES,
+        "water_values": CONF_WATER_VALUES, "modules": None, "user": None,
+    }
+
+    def _suggested(self, step_id: str | None) -> dict[str, Any]:
+        """Earlier answers for this form (empty for a brand new setup)."""
+        sv = self._saved
+        if not sv or not step_id:
+            return {}
+        if step_id in ("user", "modules"):
+            return {k: sv[k] for k in (CONF_NAME, CONF_TANK_TYPE, CONF_MODULES) if k in sv}
+        if step_id in ("pumps", "additives"):
+            key, done = (CONF_PUMPS, self._pumps) if step_id == "pumps" else (CONF_ADDITIVES, self._additives)
+            old = sv.get(key) or []
+            return dict(old[len(done)]) if len(done) < len(old) else {}
+        if step_id == "feeding_foods":
+            return {CONF_FEED_FOODS: (sv.get(CONF_FEEDING) or {}).get(CONF_FEED_FOODS, [])}
+        if step_id == "feeding_plan":
+            return dict((sv.get(CONF_FEEDING) or {}).get(CONF_FEED_PLAN) or {})
+        key = self._STEP_KEY.get(step_id)
+        val = sv.get(key) if key else None
+        return dict(val) if isinstance(val, dict) else {}
+
+    def async_show_form(self, *, step_id=None, data_schema=None, **kwargs):
+        """Show a form; when the module was set up before, its old answers are the starting values."""
+        sug = self._suggested(step_id)
+        if sug and data_schema is not None:
+            data_schema = self.add_suggested_values_to_schema(data_schema, sug)
+        return super().async_show_form(step_id=step_id, data_schema=data_schema, **kwargs)
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None):
         if user_input is not None:
@@ -193,6 +229,10 @@ class _SetupSteps:
                     vol.Optional(CONF_PUMP_POWER): selector.EntitySelector(
                         selector.EntitySelectorConfig(domain=["sensor"], device_class=["power"])
                     ),
+                    vol.Required(CONF_PUMP_MODE, default=PUMP_MODES[0]): _select(PUMP_MODES, "pump_mode"),
+                    vol.Optional(CONF_PUMP_ON_MIN, default=15): _num(1, 1440, 1, "min"),
+                    vol.Optional(CONF_PUMP_OFF_MIN, default=45): _num(1, 1440, 1, "min"),
+                    vol.Required(CONF_PUMP_PAUSE_FEEDING, default=True): bool,
                     vol.Required(CONF_ADD_ANOTHER, default=False): bool,
                 }
             ),
@@ -221,6 +261,12 @@ class _SetupSteps:
                     vol.Required(CONF_ALARM_DELAY, default=15): selector.NumberSelector(
                         selector.NumberSelectorConfig(
                             min=0, max=120, step=1, unit_of_measurement="min",
+                            mode=selector.NumberSelectorMode.BOX,
+                        )
+                    ),
+                    vol.Required(CONF_STALE_MIN, default=180): selector.NumberSelector(
+                        selector.NumberSelectorConfig(
+                            min=0, max=1440, step=10, unit_of_measurement="min",
                             mode=selector.NumberSelectorMode.BOX,
                         )
                     ),
@@ -291,8 +337,8 @@ class _SetupSteps:
                     domain=["sensor"], device_class=["temperature"], multiple=True
                 )
             )
-            schema[vol.Required(CONF_ON_BELOW, default=22.0)] = _num(5, 40, 0.1, "°C")
-            schema[vol.Required(CONF_OFF_ABOVE, default=23.0)] = _num(5, 40, 0.1, "°C")
+            schema[vol.Required(CONF_ON_BELOW, default=23.5)] = _num(5, 40, 0.1, "°C")
+            schema[vol.Required(CONF_OFF_ABOVE, default=24.0)] = _num(5, 40, 0.1, "°C")
             schema[vol.Required(CONF_HARD_OFF, default=26.0)] = _num(5, 45, 0.1, "°C")
             schema[vol.Optional(CONF_ALARM_LOW, default=19.0)] = _num(0, 40, 0.1, "°C")
         return self.async_show_form(
@@ -319,10 +365,10 @@ class _SetupSteps:
                     ),
                     vol.Required(CONF_DAY_START, default="07:00:00"): selector.TimeSelector(),
                     vol.Required(CONF_NIGHT_START, default="21:00:00"): selector.TimeSelector(),
-                    vol.Required(CONF_DAY_ON_BELOW, default=70): _num(0, 100, 1, "%"),
-                    vol.Required(CONF_DAY_OFF_ABOVE, default=85): _num(0, 100, 1, "%"),
-                    vol.Required(CONF_NIGHT_ON_BELOW, default=80): _num(0, 100, 1, "%"),
-                    vol.Required(CONF_NIGHT_OFF_ABOVE, default=95): _num(0, 100, 1, "%"),
+                    vol.Required(CONF_DAY_ON_BELOW, default=60): _num(0, 100, 1, "%"),
+                    vol.Required(CONF_DAY_OFF_ABOVE, default=75): _num(0, 100, 1, "%"),
+                    vol.Required(CONF_NIGHT_ON_BELOW, default=75): _num(0, 100, 1, "%"),
+                    vol.Required(CONF_NIGHT_OFF_ABOVE, default=85): _num(0, 100, 1, "%"),
                     vol.Required(CONF_MAX_RUNTIME, default=10): _num(1, 240, 1, "min"),
                     vol.Required(CONF_MIN_PAUSE, default=10): _num(0, 240, 1, "min"),
                 }
@@ -508,7 +554,9 @@ class _SetupSteps:
     async def async_step_confirm_redo(self, user_input: dict[str, Any] | None = None):
         """Pick one module (or the warnings) and answer its questions again."""
         if user_input is not None:
-            self._data.pop(user_input["module"], None)
+            old = self._data.pop(user_input["module"], None)
+            if old is not None:
+                self._saved[user_input["module"]] = old
             return await self._next_module_step()
         options = [m for m in MODULE_ORDER if m in self._data.get(CONF_MODULES, [])]
         options.append(CONF_NOTIFY)
@@ -543,6 +591,7 @@ class AquaterraPilotOptionsFlow(_SetupSteps, config_entries.OptionsFlow):
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None):
         self._data = dict(self.config_entry.data)
+        self._saved = copy.deepcopy(self._data)
         return await self.async_step_confirm()
 
     async def async_step_confirm_create(self, user_input: dict[str, Any] | None = None):

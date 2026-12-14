@@ -12,7 +12,11 @@ from .entity import AquaterraEntity
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback) -> None:
-    async_add_entities([ControlSwitch(entry.runtime_data, "control"), TestSwitch(entry.runtime_data, "test")])
+    rt = entry.runtime_data
+    entities = [ControlSwitch(rt, "control"), TestSwitch(rt, "test")]
+    if entry.data.get("pumps"):
+        entities.append(FeedingSwitch(rt, "feeding"))
+    async_add_entities(entities)
 
 
 class ControlSwitch(AquaterraEntity, SwitchEntity, RestoreEntity):
@@ -74,4 +78,29 @@ class TestSwitch(AquaterraEntity, SwitchEntity, RestoreEntity):
 
     async def async_turn_off(self, **kwargs) -> None:
         await self.runtime.async_set_test_mode(False)
+        self.async_write_ha_state()
+
+
+class FeedingSwitch(AquaterraEntity, SwitchEntity):
+    """Feeding mode: the pumps marked for it pause for a few minutes, then run on by themselves."""
+
+    _attr_icon = "mdi:fish"
+    _attr_entity_category = EntityCategory.CONFIG
+
+    @property
+    def is_on(self) -> bool:
+        c = self.runtime.controller
+        return c.feeding_until is not None and self.runtime.sim_now() < c.feeding_until
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        until = self.runtime.controller.feeding_until
+        return {"until": until.isoformat()} if until and self.is_on else {}
+
+    async def async_turn_on(self, **kwargs) -> None:
+        await self.runtime.async_set_feeding(True)
+        self.async_write_ha_state()
+
+    async def async_turn_off(self, **kwargs) -> None:
+        await self.runtime.async_set_feeding(False)
         self.async_write_ha_state()

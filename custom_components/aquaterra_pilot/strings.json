@@ -43,7 +43,11 @@
           "pump_type": "What kind of pump?",
           "pump_entity": "Switch / socket",
           "pump_power_sensor": "Power sensor (optional, enables the watchdog)",
-          "add_another": "Add another pump"
+          "add_another": "Add another pump",
+          "pump_mode": "Run mode",
+          "on_min": "Interval: minutes on",
+          "off_min": "Interval: minutes off",
+          "pause_when_feeding": "Pause during feeding mode"
         }
       },
       "notifications": {
@@ -51,7 +55,8 @@
         "description": "Pick the notify services that should reach your phone(s). Leave empty for no phone messages. Alarms fire only after the delay below.",
         "data": {
           "notify_services": "Phones (notify services)",
-          "alarm_delay_min": "Alarm after (minutes)"
+          "alarm_delay_min": "Alarm after (minutes)",
+          "stale_min": "Warn if a sensor sends nothing for (minutes, 0 = off)"
         }
       },
       "fan": {
@@ -271,6 +276,12 @@
         "strips": "Test strips",
         "both": "Both"
       }
+    },
+    "pump_mode": {
+      "options": {
+        "always": "Always on",
+        "interval": "Interval (on / off in a cycle)"
+      }
     }
   },
   "entity": {
@@ -280,6 +291,9 @@
       },
       "test": {
         "name": "Test mode"
+      },
+      "feeding": {
+        "name": "Feeding mode"
       }
     },
     "binary_sensor": {
@@ -356,7 +370,11 @@
           "pump_type": "What kind of pump?",
           "pump_entity": "Switch / socket",
           "pump_power_sensor": "Power sensor (optional, enables the watchdog)",
-          "add_another": "Add another pump"
+          "add_another": "Add another pump",
+          "pump_mode": "Run mode",
+          "on_min": "Interval: minutes on",
+          "off_min": "Interval: minutes off",
+          "pause_when_feeding": "Pause during feeding mode"
         }
       },
       "notifications": {
@@ -364,7 +382,8 @@
         "description": "Pick the notify services that should reach your phone(s). Leave empty for no phone messages. Alarms fire only after the delay below.",
         "data": {
           "notify_services": "Phones (notify services)",
-          "alarm_delay_min": "Alarm after (minutes)"
+          "alarm_delay_min": "Alarm after (minutes)",
+          "stale_min": "Warn if a sensor sends nothing for (minutes, 0 = off)"
         }
       },
       "fan": {

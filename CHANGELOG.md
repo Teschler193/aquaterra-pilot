@@ -2,6 +2,19 @@
 
 All notable changes per version. Newest first. Planned work is in the [roadmap](#roadmap) below.
 
+## 0.3.0
+Safe to run for real: setup checks, more watchdogs, pump programs.
+- **Setup self-test.** Checks that every entity of the setup exists and answers. Runs 2 minutes after start and on demand (`aquaterra_pilot.self_test`); the result goes to the logbook, problems also appear as a notification in Home Assistant.
+- **Options form prefilled.** When you change a tank later (or redo one module), the form starts with your saved answers instead of empty fields.
+- **Stale sensor detection.** A water/air sensor that stays "available" but sends nothing for a long time (default 180 minutes, 0 = off, set under Warnings) raises a warning.
+- **Fan power watchdog.** A fan that is on but draws no power raises a warning (needs the fan's power sensor; the fan no longer needs a trigger sensor for this).
+- **Pump programs.** Each pump can run always or in an on/off interval cycle (minutes on / minutes off).
+- **Feeding mode.** New switch "Feeding mode" and service `aquaterra_pilot.feeding_mode`: pumps marked for it pause for 10 minutes (or the given time) and start again by themselves. Air pumps are not paused by default.
+- **Strip tests.** In the logbook you pick the colour field of a typical 6-in-1 strip for GH, KH, pH, NO2, NO3; the value is converted (approximate, your pack's colour chart is what counts).
+- **Thresholds compared** with the existing Paludarium automations: see `docs/MIGRATION.md`. Defaults for heater (23.5 / 24.0) and mister (day 60/75, night 75/85) now match them.
+- Card: Light button fix and simulated switching in test mode (see 0.2.3).
+- Tests: 57.
+
 ## 0.2.3
 - **Simulator in test mode.** The test mode is now a complete simulated tank: lamp, socket, pumps, heater, fan and mister are simulated devices, and the sensors react to them (heater warms the water, the water cools towards room temperature, mister raises the humidity, power sensors show watts when a device is on). It starts from the real values and never touches a real entity. The card shows the simulated values and the simulated time.
 - **Fast forward.** Service `aquaterra_pilot.set_speed` runs the simulated clock faster (60 = a day in 24 minutes, 720 = a day in 2 minutes). Light schedule with sunrise/sunset, mister runs, alarms and reminders follow the simulated clock.
@@ -124,15 +137,6 @@ Summary of what this release brings compared with 0.1.6:
 ## Roadmap
 
 Nothing below is built yet unless it appears in a version above.
-
-**Release 0.3.0 - safe to run for real** (control, safety, setup)
-- Setup self-test before the first start (check all chosen entities exist and answer).
-- Options form prefilled with the saved values.
-- Compare all thresholds with the existing Paludarium automations before the control switch is meant to replace them.
-- Stale-sensor detection (sensor stopped reporting).
-- Fan power watchdog.
-- Time-based pump programs (interval pumps) and a manual "feeding mode" that pauses pumps.
-- Strip test conversion for water values (colour levels to values).
 
 **Release 0.4.0 - look and reach** (dashboard, scenes, light)
 - Own dashboard page (sidebar panel) next to the card.

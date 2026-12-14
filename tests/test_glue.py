@@ -59,6 +59,7 @@ class Finder:
         if n == "homeassistant.helpers.event":
             module.async_track_state_change_event = lambda hass, ids, cb: (lambda: None)
             module.async_track_time_interval = lambda hass, cb, iv: (lambda: None)
+            module.async_call_later = lambda hass, d, cb: (lambda: None)
         if n == "homeassistant.helpers.dispatcher":
             module.async_dispatcher_send = lambda hass, sig, *a: hass.sent.append(sig)
             module.async_dispatcher_connect = lambda hass, sig, cb: (lambda: None)
@@ -173,6 +174,14 @@ def test_glue_imports_and_ticks():
     e = asyncio.run(rt.async_log("feeding", "Flocken"))
     assert e["kind"] == "feeding" and rt.log["entries"][-1]["text"] == "Flocken"
     assert rt.store.saved is rt.log
+    # self-test: all fine, then one entity disappears
+    res = asyncio.run(rt.async_self_test())
+    assert res["ok"] and "alle" in res["message"]
+    hass._states.pop("sensor.t")
+    res = asyncio.run(rt.async_self_test())
+    assert not res["ok"] and res["missing"] == ["sensor.t"]
+    assert any(c[0] == "persistent_notification" for c in hass.calls)
+    assert rt.log["entries"][-1]["kind"] == "note" and "sensor.t" in rt.log["entries"][-1]["text"]
 
 
 def test_test_mode_touches_nothing_real():
