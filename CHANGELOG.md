@@ -2,6 +2,9 @@
 
 All notable changes per version. Newest first. Planned work is in the [roadmap](#roadmap) below.
 
+## 0.0.12
+- Water values: the usual set GH, KH, pH, nitrite and nitrate is pre-ticked. Every value in the list can be ticked or unticked, so each person tracks only what they measure (CO2, phosphate, iron and others stay optional).
+
 ## 0.0.11
 - **Scene shows only what you set up.** New pictures: an **air pump** in the cabinet with a hose, air stone and rising bubbles, and a **fan** in the tank lid that spins when on. Water pump / filter pipes, heater and mister appear only if the module was chosen. Without any setup (preview) everything is shown.
 - Water pumps (water, internal or external filter) drive the pipes and the filter; an air pump no longer does.

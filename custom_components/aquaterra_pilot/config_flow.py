@@ -421,7 +421,7 @@ class AquaterraPilotConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             step_id="water_values",
             data_schema=vol.Schema(
                 {
-                    vol.Required(CONF_WV_VALUES, default=["gh", "kh", "ph"]): selector.SelectSelector(
+                    vol.Required(CONF_WV_VALUES, default=["gh", "kh", "ph", "no2", "no3"]): selector.SelectSelector(
                         selector.SelectSelectorConfig(
                             options=WATER_VALUES,
                             multiple=True,
