@@ -32,3 +32,24 @@ clear_virtual:
       description: Only for this tank (optional).
       selector:
         text:
+set_speed:
+  name: Set simulation speed
+  description: >-
+    Test mode only. Run the simulated clock faster. 1 = real time, 60 = one simulated hour per real minute
+    (a whole day in 24 minutes), 720 = a day in two minutes. Light schedule, sunrise, mister runs and reminders follow the simulated clock.
+  fields:
+    speed:
+      name: Speed
+      description: Simulated seconds per real second (1 to 7200).
+      required: true
+      example: 60
+      selector:
+        number:
+          min: 1
+          max: 7200
+          mode: box
+    entry_id:
+      name: Tank
+      description: Only for this tank (optional).
+      selector:
+        text:

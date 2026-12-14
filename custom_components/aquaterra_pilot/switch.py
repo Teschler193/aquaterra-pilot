@@ -55,6 +55,19 @@ class TestSwitch(AquaterraEntity, SwitchEntity, RestoreEntity):
     def is_on(self) -> bool:
         return self.runtime.io.dry_run
 
+    @property
+    def extra_state_attributes(self) -> dict:
+        """What the simulation shows the card: simulated states of the devices and the simulated clock."""
+        rt = self.runtime
+        if not rt.io.dry_run:
+            return {}
+        sim = rt.sim
+        return {
+            "virtual": {e: rt.io.virtual[e].state for e in sim.devices() + sim.sensors() if e in rt.io.virtual},
+            "sim_time": rt.sim_now().isoformat(),
+            "speed": rt.speed,
+        }
+
     async def async_turn_on(self, **kwargs) -> None:
         await self.runtime.async_set_test_mode(True)
         self.async_write_ha_state()

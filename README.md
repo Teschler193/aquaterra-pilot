@@ -9,7 +9,7 @@ plus tracking of feeding, water changes, additives and water values.
 You set up a **virtual tank** (aquarium, paludarium or terrarium), pick the modules you have,
 and assign your own entities. Works with any switchable or measuring sockets, no specific brands.
 
-**Status:** early development (v0.2.2). Setup dialog, options dialog, dashboard card with night mode and logbook, control (light, heater, pumps, mister, fan, watchdogs, warnings) and reminders exist. Control is **off by default**, see below.
+**Status:** early development (v0.2.3). Setup dialog, options dialog, dashboard card with night mode and logbook, control (light, heater, pumps, mister, fan, watchdogs, warnings) and reminders exist. Control is **off by default**, see below.
 See [CHANGELOG.md](CHANGELOG.md) for what each version added and what is planned.
 
 ## Setup and changing settings
@@ -49,8 +49,15 @@ Each tank has a switch **Control**. It is off after setup, so nothing is switche
 
 The entities of the integration carry an entity category, so Home Assistant does not offer them to Alexa, Google or Assist automatically.
 
-## Test mode (safe development)
-Every tank has a switch **Test mode**, **on by default**. While it is on, nothing reaches real devices or phones. The controller reads the real sensors but only simulates its switching and logs what it *would* do (card -> Logbook, section "Testmodus"). To try situations, use the services `aquaterra_pilot.set_virtual` (for example `entity_id: sensor.my_water_temperature`, `state: "17"`) and `aquaterra_pilot.clear_virtual`. Real entities are never changed. Turn test mode off only when you want the tank to be really controlled (and the Control switch on).
+## Test mode and simulator (safe development)
+Every tank has a switch **Test mode**, **on by default**. While it is on, the tank is a **simulation**: nothing reaches real devices or phones. Lamp, socket, pumps, heater, fan and mister are simulated devices, and the sensors react to them (the heater warms the water, the water cools to room temperature, the mister raises the humidity, power sensors show watts). The simulation starts from the real values. The card shows the simulated values and time; the logbook dialog lists what the controller *would* have switched. The card buttons do not switch real devices in test mode.
+
+Services (test mode only, real entities are never changed):
+- `aquaterra_pilot.set_virtual`: pretend an entity has a value, e.g. `entity_id: sensor.my_water_temperature`, `state: "28"`.
+- `aquaterra_pilot.clear_virtual`: restart the simulation from the real values.
+- `aquaterra_pilot.set_speed`: fast forward, `speed: 60` = a whole day in 24 minutes, `720` = a day in 2 minutes, `1` = real time.
+
+To control the real tank, turn test mode **off** and the Control switch **on**.
 
 ## Tracking and logbook
 Reminders go to the phones chosen in the setup, once per day until done: feeding at the set times (from the weekly plan), water change after the interval (with litres when the tank volume is known), additives and water value tests per their interval. The **Logbook** button on the card opens a dialog to log feeding, water change, additives, water values (GH/KH in degrees dH) and notes.
@@ -59,6 +66,9 @@ Reminders go to the phones chosen in the setup, once per day until done: feeding
 1. On/off only
 2. With power measurement (watchdog)
 3. With temperature sensor and hard cut-off
+
+## Made with AI
+This project is vibe-coded: the author (Teschler193) describes what is wanted and tests it on a real tank; the code is written by the AI assistant Claude (Anthropic). Treat it as early software and use the test mode first.
 
 ## Installation (HACS, custom repository)
 HACS -> three dots -> Custom repositories -> add this repo as type "Integration".

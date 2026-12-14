@@ -17,11 +17,13 @@ from homeassistant.util import dt as dt_util
 from .const import DOMAIN
 from .controller import TankController
 from .light_control import Obs
+from .simulator import Simulator
 from .tracking import Tracker, add_entry
 
 _LOGGER = logging.getLogger(__name__)
 
 TICK = timedelta(seconds=30)
+SIM_TICK = timedelta(seconds=5)  # the clock of the runtime; real mode acts only every 6th call (= 30 s)
 ONOFF_GRACE_S = 20  # devices report back a moment after our own command
 BRIGHTNESS_GRACE_S = 90
 
@@ -49,6 +51,10 @@ class HaIo:
     def get(self, entity_id: str) -> Obs | None:
         if self.dry_run and entity_id in self.virtual:
             return self.virtual[entity_id]
+        st = self.hass.states.get(entity_id)
+        return None if st is None else Obs(st.state, dict(st.attributes))
+
+    def get_real(self, entity_id: str) -> Obs | None:
         st = self.hass.states.get(entity_id)
         return None if st is None else Obs(st.state, dict(st.attributes))
 
@@ -112,6 +118,13 @@ class TankRuntime:
         self.store = Store(hass, 1, f"{DOMAIN}.{entry.entry_id}")
         self.log: dict[str, Any] = {"entries": [], "sent": {}, "started": None}
         self.tracker = Tracker(dict(entry.data), entry.title, hass.config.language)
+        self.sim = Simulator(dict(entry.data))
+        self.speed = 1.0  # test mode only: simulated seconds per real second
+        self._seeded = False
+        self._real0 = None
+        self._virt0 = None
+        self._last_sim_now = None
+        self._calls = 0
 
     async def async_set_test_mode(self, on: bool) -> None:
         """Test mode on: nothing reaches real devices. Off: virtual values and the test log are dropped."""
@@ -119,6 +132,23 @@ class TankRuntime:
         if not on:
             self.io.virtual.clear()
             self.io.sim_log.clear()
+            self.speed = 1.0
+            self._seeded = False
+            self._last_sim_now = None
+        await self.tick()
+
+    def sim_now(self):
+        """The tank's clock: the real time, or the sped-up time in test mode."""
+        real = dt_util.now()
+        if not self.io.dry_run or self.speed == 1.0 or self._real0 is None:
+            return real
+        return self._virt0 + (real - self._real0) * self.speed
+
+    async def async_set_speed(self, speed: float) -> None:
+        """Test mode: run the simulated time faster (1 = real time)."""
+        now = self.sim_now()
+        self.speed = max(1.0, min(float(speed), 7200.0))
+        self._virt0, self._real0 = now, dt_util.now()
         await self.tick()
 
     async def async_set_virtual(self, entity_id: str, state: str, attrs: dict[str, Any] | None = None) -> None:
@@ -128,6 +158,7 @@ class TankRuntime:
 
     async def async_clear_virtual(self) -> None:
         self.io.virtual.clear()
+        self._seeded = False  # the simulation starts again from the real values
         await self.tick()
 
     async def async_start(self) -> None:
@@ -140,7 +171,7 @@ class TankRuntime:
         watched = self.controller.watched_entities()
         if watched:
             self._unsubs.append(async_track_state_change_event(self.hass, watched, self._state_changed))
-        self._unsubs.append(async_track_time_interval(self.hass, self._interval, TICK))
+        self._unsubs.append(async_track_time_interval(self.hass, self._interval, SIM_TICK))
         await self.tick()
 
     @callback
@@ -150,7 +181,9 @@ class TankRuntime:
         self._unsubs.clear()
 
     async def _interval(self, _now) -> None:
-        await self.tick()
+        self._calls += 1
+        if self.io.dry_run and self.speed > 1 or self._calls % 6 == 0:
+            await self.tick()
 
     @callback
     def _state_changed(self, event: Event) -> None:
@@ -174,19 +207,33 @@ class TankRuntime:
         if self._lock.locked():
             return
         async with self._lock:
+            now = self.sim_now()
             try:
-                await self.controller.tick(dt_util.now())
+                if self.io.dry_run:
+                    self._simulate(now)
+                await self.controller.tick(now)
             except Exception:
                 _LOGGER.exception("Aquaterra Pilot tick failed")
             try:
-                await self._track()
+                await self._track(now)
             except Exception:
                 _LOGGER.exception("Aquaterra Pilot tracking failed")
             async_dispatcher_send(self.hass, signal(self.entry.entry_id))
 
-    async def _track(self) -> None:
+    def _simulate(self, now) -> None:
+        """Test mode: keep the simulated tank (devices and sensors) running."""
+        io = self.io
+        if not self._seeded:
+            self.sim.seed(io.get_real, io.set_virtual)
+            self._seeded = True
+            self._last_sim_now = now
+            return
+        dt = (now - self._last_sim_now).total_seconds() if self._last_sim_now else 0.0
+        self._last_sim_now = now
+        self.sim.step(io.get, io.set_virtual, dt)
+
+    async def _track(self, now) -> None:
         """Send due feeding / water change / additive / water value reminders, each once per day."""
-        now = dt_util.now()
         started = dt_util.parse_datetime(self.log["started"]) or now
         sent: dict[str, str] = self.log["sent"]
         changed = False

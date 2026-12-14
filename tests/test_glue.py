@@ -202,3 +202,28 @@ def test_test_mode_touches_nothing_real():
     # leaving test mode forgets everything virtual
     asyncio.run(rt.async_set_test_mode(False))
     assert not rt.io.virtual and not rt.io.sim_log
+
+
+def test_fast_forward_moves_clock_and_sensors():
+    from datetime import timedelta
+    _setup()
+    rt_mod = importlib.import_module("aquaterra_pilot.runtime")
+    hass = Hass()
+    hass._states.update({"sensor.t": State("18.0"), "switch.h": State("off")})
+    entry = types.SimpleNamespace(
+        entry_id="e3", title="Palu",
+        data={"name": "Palu", "tank_type": "paludarium", "modules": ["heater", "sensors"],
+              "heater": {"stage": "3", "entity": "switch.h", "temp_sensors": ["sensor.t"], "on_below": 22, "off_above": 23, "hard_off_above": 26, "alarm_below": 19},
+              "sensors": {"water_temp_sensors": ["sensor.t"]},
+              "notifications": {"notify_services": [], "alarm_delay_min": 15}},
+    )
+    rt = rt_mod.TankRuntime(hass, entry)
+    asyncio.run(rt.async_start())
+    rt.controller.set_enabled(True)
+    asyncio.run(rt.async_set_speed(3600))
+    t0 = rt.sim_now()
+    rt._real0 -= timedelta(seconds=5)  # five real seconds later = five simulated hours
+    assert (rt.sim_now() - t0).total_seconds() >= 5 * 3600 - 1
+    asyncio.run(rt.tick())
+    assert float(rt.io.virtual["sensor.t"].state) > 18.5  # the simulated heater warmed the simulated water
+    assert hass._states["sensor.t"].state == "18.0" and hass.calls == []

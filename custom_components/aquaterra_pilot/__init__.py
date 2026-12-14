@@ -131,6 +131,12 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         for rt in _test_runtimes(hass, call.data.get("entry_id")):
             await rt.async_clear_virtual()
 
+    async def _set_speed(call) -> None:
+        for rt in _test_runtimes(hass, call.data.get("entry_id")):
+            await rt.async_set_speed(call.data["speed"])
+
+    hass.services.async_register(DOMAIN, "set_speed", _set_speed, schema=vol.Schema({
+        vol.Required("speed"): vol.Coerce(float), vol.Optional("entry_id"): str}))
     hass.services.async_register(DOMAIN, "set_virtual", _set_virtual, schema=vol.Schema({
         vol.Required("entity_id"): str, vol.Required("state"): vol.Coerce(str),
         vol.Optional("attributes"): dict, vol.Optional("entry_id"): str}))

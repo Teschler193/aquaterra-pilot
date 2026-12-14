@@ -2,6 +2,13 @@
 
 All notable changes per version. Newest first. Planned work is in the [roadmap](#roadmap) below.
 
+## 0.2.3
+- **Simulator in test mode.** The test mode is now a complete simulated tank: lamp, socket, pumps, heater, fan and mister are simulated devices, and the sensors react to them (heater warms the water, the water cools towards room temperature, mister raises the humidity, power sensors show watts when a device is on). It starts from the real values and never touches a real entity. The card shows the simulated values and the simulated time.
+- **Fast forward.** Service `aquaterra_pilot.set_speed` runs the simulated clock faster (60 = a day in 24 minutes, 720 = a day in 2 minutes). Light schedule with sunrise/sunset, mister runs, alarms and reminders follow the simulated clock.
+- `set_virtual` now overrides a value inside the simulation (for example water 28 degrees), `clear_virtual` restarts the simulation from the real values.
+- In test mode the card buttons (and tap-to-toggle) no longer switch real devices.
+- README: note that the project is vibe-coded with AI.
+
 ## 0.2.2 - big update (everything since 0.1.6)
 Summary of what this release brings compared with 0.1.6:
 - **Test mode** with virtual sensors (on by default; nothing reaches real devices or phones). Services `set_virtual` / `clear_virtual`.

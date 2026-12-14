@@ -256,6 +256,12 @@ class AquaterraPilotCard extends HTMLElement {
   _state(key) {
     const id = this._cfg()[key];
     if (!id || !this._hass) return undefined;
+    // test mode: show the simulated values, not the real ones
+    if (key !== "test" && key !== "control") {
+      const t = this._hass.states[this._cfg().test];
+      const v = t && t.state === "on" ? t.attributes?.virtual : null;
+      if (v && Object.prototype.hasOwnProperty.call(v, id)) return v[id];
+    }
     const st = this._hass.states[id];
     return st ? st.state : undefined;
   }
@@ -343,6 +349,18 @@ class AquaterraPilotCard extends HTMLElement {
     this._hass.callService("homeassistant", "toggle", { entity_id: id });
   }
 
+  _simInfo(de) {
+    const a = this._hass.states[this._cfg().test]?.attributes || {};
+    if (!a.sim_time) return "";
+    let t = "";
+    try {
+      t = new Date(a.sim_time).toLocaleString(this._hass.language || "de", { weekday: "short", hour: "2-digit", minute: "2-digit" });
+    } catch (e) {
+      return "";
+    }
+    return ` ${de ? "Simulierte Zeit" : "Simulated time"}: ${t}${a.speed > 1 ? ` (\u00d7${a.speed})` : ""}.`;
+  }
+
   _controls() {
     const box = this._q("ctl");
     if (!box) return;
@@ -383,7 +401,7 @@ class AquaterraPilotCard extends HTMLElement {
       const testOn = c.test && this._state("test") === "on";
       hint.textContent = this._config.show_controls === false ? ""
         : testOn
-          ? (de ? "Testmodus: Es wird nichts am Becken oder am Handy geschaltet, alles wird nur simuliert." : "Test mode: nothing is switched on the tank or sent to phones, everything is simulated.")
+          ? (de ? "Testmodus: Es wird nichts am Becken oder am Handy geschaltet, alles wird simuliert." : "Test mode: nothing is switched on the tank or sent to phones, everything is simulated.") + this._simInfo(de)
           : c.control && this._state("control") === "off"
             ? (de ? "Die Automatik (Steuerung) ist aus \u2013 es wird nichts automatisch geschaltet." : "Automation is off \u2013 nothing is switched automatically.")
             : "";
