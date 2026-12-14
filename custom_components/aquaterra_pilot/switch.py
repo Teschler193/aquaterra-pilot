@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from homeassistant.components.switch import SwitchEntity
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.restore_state import RestoreEntity
@@ -16,6 +17,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
 
 class ControlSwitch(AquaterraEntity, SwitchEntity, RestoreEntity):
     _attr_icon = "mdi:robot"
+    _attr_entity_category = EntityCategory.CONFIG
 
     async def async_added_to_hass(self) -> None:
         await super().async_added_to_hass()

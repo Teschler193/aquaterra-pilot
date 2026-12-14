@@ -1,6 +1,7 @@
 """Base class for the entities of one tank."""
 from __future__ import annotations
 
+from homeassistant.const import EntityCategory
 from homeassistant.core import callback
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
@@ -13,6 +14,8 @@ from .runtime import TankRuntime, signal
 class AquaterraEntity(Entity):
     _attr_has_entity_name = True
     _attr_should_poll = False
+    # Entities with a category are never offered to Alexa / Google / Assist automatically.
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
 
     def __init__(self, runtime: TankRuntime, key: str) -> None:
         self.runtime = runtime
