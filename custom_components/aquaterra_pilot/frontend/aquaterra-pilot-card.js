@@ -428,7 +428,8 @@ class AquaterraPilotSectionStrategy extends HTMLElement {
     const { type, strategy, ...card } = config || {};
     return {
       type: "grid",
-      cards: [{ ...card, type: "custom:aquaterra-pilot-card" }],
+      column_span: 4,
+      cards: [{ ...card, type: "custom:aquaterra-pilot-card", grid_options: { columns: "full" } }],
     };
   }
 }
