@@ -2,6 +2,9 @@
 
 All notable changes per version. Newest first. Planned work is in the [roadmap](#roadmap) below.
 
+## 0.1.6
+- **Control buttons under the picture.** Steuerung (the automation master switch), Licht, Pumpe, Luftpumpe, Lüfter, Heizung and Nebler - only for what was set up, lit when on, tap to switch. Entities come from the setup automatically; the master switch is looked up by the integration. Can be hidden with `show_controls: false` (also in the visual editor).
+
 ## 0.1.5
 - **Full width in the automatic section.** The section now asks for the full row width (column span 4, card columns full) instead of the default half-width grid cell.
 

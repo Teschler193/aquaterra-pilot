@@ -12,6 +12,7 @@ from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.typing import ConfigType
 
 from .card_entities import card_entities
@@ -35,15 +36,21 @@ def _version() -> str:
 @callback
 def ws_tanks(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
     """Tell the dashboard card which entities each set-up tank uses, so nobody has to type them again."""
-    tanks = [
-        {
-            "entry_id": entry.entry_id,
-            "name": entry.data.get("name", entry.title),
-            "tank_type": entry.data.get("tank_type", ""),
-            "entities": card_entities(dict(entry.data)),
-        }
-        for entry in hass.config_entries.async_entries(DOMAIN)
-    ]
+    registry = er.async_get(hass)
+    tanks = []
+    for entry in hass.config_entries.async_entries(DOMAIN):
+        entities = card_entities(dict(entry.data))
+        control = registry.async_get_entity_id("switch", DOMAIN, f"{entry.entry_id}_control")
+        if control:
+            entities["control"] = control
+        tanks.append(
+            {
+                "entry_id": entry.entry_id,
+                "name": entry.data.get("name", entry.title),
+                "tank_type": entry.data.get("tank_type", ""),
+                "entities": entities,
+            }
+        )
     connection.send_result(msg["id"], tanks)
 
 
