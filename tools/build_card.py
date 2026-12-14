@@ -172,9 +172,9 @@ class AquaterraPilotCard extends HTMLElement {
     const c = this._cfg();
     const de = (this._hass?.language || "en").startsWith("de");
     const names = de
-      ? { control: "Steuerung", light: "Licht", pump: "Pumpe", air_pump: "Luftpumpe", fan: "L\u00fcfter", heater: "Heizung", mister: "Nebler" }
-      : { control: "Automation", light: "Light", pump: "Pump", air_pump: "Air pump", fan: "Fan", heater: "Heater", mister: "Mister" };
-    const keys = ["control", "light", "pump", "air_pump", "fan", "heater", "mister"].filter((k) => c[k] || (k === "light" && c.light_socket));
+      ? { control: "Steuerung", test: "Testmodus", light: "Licht", pump: "Pumpe", air_pump: "Luftpumpe", fan: "L\u00fcfter", heater: "Heizung", mister: "Nebler" }
+      : { control: "Automation", test: "Test mode", light: "Light", pump: "Pump", air_pump: "Air pump", fan: "Fan", heater: "Heater", mister: "Mister" };
+    const keys = ["control", "test", "light", "pump", "air_pump", "fan", "heater", "mister"].filter((k) => c[k] || (k === "light" && c.light_socket));
     const sig = keys.join(",") + this._config.show_controls + (this._entryId || "");
     if (this._ctlSig !== sig) {
       this._ctlSig = sig;
@@ -184,7 +184,7 @@ class AquaterraPilotCard extends HTMLElement {
         const b = document.createElement("button");
         b.dataset.k = k;
         b.textContent = names[k];
-        if (k === "control") b.className = "ctrl";
+        if (k === "control" || k === "test") b.className = "ctrl";
         b.addEventListener("click", () => {
           const id = k === "light" ? c.light || c.light_socket : this._cfg()[k];
           if (id && this._hass) this._hass.callService("homeassistant", "toggle", { entity_id: id });
@@ -203,9 +203,13 @@ class AquaterraPilotCard extends HTMLElement {
     const hint = this._q("hint");
     if (hint) {
       const cs = this._state("control");
-      hint.textContent = c.control && cs === "off" && this._config.show_controls !== false
-        ? (de ? "Die Automatik (Steuerung) ist aus \u2013 es wird nichts automatisch geschaltet." : "Automation is off \u2013 nothing is switched automatically.")
-        : "";
+      const testOn = c.test && this._state("test") === "on";
+      hint.textContent = this._config.show_controls === false ? ""
+        : testOn
+          ? (de ? "Testmodus: Es wird nichts am Becken oder am Handy geschaltet, alles wird nur simuliert." : "Test mode: nothing is switched on the tank or sent to phones, everything is simulated.")
+          : c.control && this._state("control") === "off"
+            ? (de ? "Die Automatik (Steuerung) ist aus \u2013 es wird nichts automatisch geschaltet." : "Automation is off \u2013 nothing is switched automatically.")
+            : "";
     }
     for (const b of box.querySelectorAll("button")) {
       const k = b.dataset.k;
@@ -275,6 +279,16 @@ class AquaterraPilotCard extends HTMLElement {
     }
     for (const a of info.additives || []) btn(`${T.add}: ${a}`, () => add("additive", { name: a }));
     panel.append(row);
+    if (info.test) {
+      const box = el("div", { className: "row" });
+      box.style.flexDirection = "column";
+      box.append(el("b", { textContent: de ? "Testmodus \u2013 das w\u00fcrde geschaltet" : "Test mode \u2013 what would be switched" }));
+      const tl = el("ul");
+      for (const t of info.test_log || []) tl.append(el("li", { textContent: `${new Date(t.ts).toLocaleTimeString(this._hass?.language || "de")}  ${t.text}` }));
+      if (!(info.test_log || []).length) tl.append(el("li", { textContent: de ? "Noch nichts." : "Nothing yet." }));
+      box.append(tl);
+      panel.append(box);
+    }
     if (mods.includes("water_values") && (info.values || []).length) {
       const vrow = el("div", { className: "row" });
       const inputs = {};
@@ -334,8 +348,8 @@ class AquaterraPilotCard extends HTMLElement {
 }
 
 const LABELS = {
-  de: { light: "Licht", pump: "Wasser-/Filterpumpe", air_pump: "Luftpumpe", fan: "L\u00fcfter", heater: "Heizung", mister: "Nebler", water_temp: "Wassertemperatur", air_temp: "Lufttemperatur", humidity: "Luftfeuchtigkeit", tap_toggle: "Antippen schaltet Lampe, Pumpe, Heizung und Nebler", show_controls: "Schaltfl\u00e4chen unter dem Bild anzeigen", night: "Nachtmodus (auto = folgt Sonnenstand)", control: "Steuerung (Automatik-Schalter)" },
-  en: { light: "Light", pump: "Water / filter pump", air_pump: "Air pump", fan: "Fan", heater: "Heater", mister: "Mister", water_temp: "Water temperature", air_temp: "Air temperature", humidity: "Air humidity", tap_toggle: "Tapping toggles lamp, pump, heater and mister", show_controls: "Show buttons below the picture", night: "Night mode (auto = follows the sun)", control: "Automation switch" },
+  de: { light: "Licht", pump: "Wasser-/Filterpumpe", air_pump: "Luftpumpe", fan: "L\u00fcfter", heater: "Heizung", mister: "Nebler", water_temp: "Wassertemperatur", air_temp: "Lufttemperatur", humidity: "Luftfeuchtigkeit", tap_toggle: "Antippen schaltet Lampe, Pumpe, Heizung und Nebler", show_controls: "Schaltfl\u00e4chen unter dem Bild anzeigen", night: "Nachtmodus (auto = folgt Sonnenstand)", control: "Steuerung (Automatik-Schalter)", test: "Testmodus (Schalter)" },
+  en: { light: "Light", pump: "Water / filter pump", air_pump: "Air pump", fan: "Fan", heater: "Heater", mister: "Mister", water_temp: "Water temperature", air_temp: "Air temperature", humidity: "Air humidity", tap_toggle: "Tapping toggles lamp, pump, heater and mister", show_controls: "Show buttons below the picture", night: "Night mode (auto = follows the sun)", control: "Automation switch", test: "Test mode switch" },
 };
 
 const SCHEMA = [

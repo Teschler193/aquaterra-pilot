@@ -9,7 +9,7 @@ plus tracking of feeding, water changes, additives and water values.
 You set up a **virtual tank** (aquarium, paludarium or terrarium), pick the modules you have,
 and assign your own entities. Works with any switchable or measuring sockets, no specific brands.
 
-**Status:** early development (v0.2.0). Setup dialog, options dialog, dashboard card with night mode and logbook, control (light, heater, pumps, mister, fan, watchdogs, warnings) and reminders exist. Control is **off by default**, see below.
+**Status:** early development (v0.2.1). Setup dialog, options dialog, dashboard card with night mode and logbook, control (light, heater, pumps, mister, fan, watchdogs, warnings) and reminders exist. Control is **off by default**, see below.
 See [CHANGELOG.md](CHANGELOG.md) for what each version added and what is planned.
 
 ## Setup and changing settings
@@ -48,6 +48,9 @@ The scene is generated from `docs/preview/paludarium.html` with `python3 tools/b
 Each tank has a switch **Control**. It is off after setup, so nothing is switched until you turn it on. Warnings and the status sensors (Problem, Light phase, Heater state, Water temperature) work while it is off. Do not run old automations and this control on the same device at the same time.
 
 The entities of the integration carry an entity category, so Home Assistant does not offer them to Alexa, Google or Assist automatically.
+
+## Test mode (safe development)
+Every tank has a switch **Test mode**, **on by default**. While it is on, nothing reaches real devices or phones. The controller reads the real sensors but only simulates its switching and logs what it *would* do (card -> Logbook, section "Testmodus"). To try situations, use the services `aquaterra_pilot.set_virtual` (for example `entity_id: sensor.my_water_temperature`, `state: "17"`) and `aquaterra_pilot.clear_virtual`. Real entities are never changed. Turn test mode off only when you want the tank to be really controlled (and the Control switch on).
 
 ## Tracking and logbook
 Reminders go to the phones chosen in the setup, once per day until done: feeding at the set times (from the weekly plan), water change after the interval (with litres when the tank volume is known), additives and water value tests per their interval. The **Logbook** button on the card opens a dialog to log feeding, water change, additives, water values (GH/KH in degrees dH) and notes.

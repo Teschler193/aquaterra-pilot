@@ -2,6 +2,10 @@
 
 All notable changes per version. Newest first. Planned work is in the [roadmap](#roadmap) below.
 
+## 0.2.1
+- **Test mode.** Every tank gets a switch **Test mode** (on by default, also after any failed start). While it is on, nothing is sent to real devices or to phones: the controller runs on the real sensor values but only *simulates* its switching (simulated states, a log of what it would do). The card shows a hint, a "Testmodus" button and, in the logbook dialog, the list of what would have been switched.
+- **Virtual sensors.** Services `aquaterra_pilot.set_virtual` (pretend an entity has a state, e.g. water 17 or 28 degrees) and `aquaterra_pilot.clear_virtual`. They only work in test mode, the real entities are never changed. Leaving test mode drops all virtual values.
+
 ## 0.2.0
 - Removed the dark rectangle in the back wall of the scene; scene pictures for the README (day, night). README restored and brought up to date (it had been emptied by mistake in 0.1.2).
 - **Night mode for the card.** When the sun is down (`sun.sun`), the card shows a night sky with moon and stars and dims the scene; the lamp glow stays bright. Option `night: auto | on | off` (also in the visual editor). Without `sun.sun` it falls back to 21:00-06:00.

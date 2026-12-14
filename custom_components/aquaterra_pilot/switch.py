@@ -12,7 +12,7 @@ from .entity import AquaterraEntity
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback) -> None:
-    async_add_entities([ControlSwitch(entry.runtime_data, "control")])
+    async_add_entities([ControlSwitch(entry.runtime_data, "control"), TestSwitch(entry.runtime_data, "test")])
 
 
 class ControlSwitch(AquaterraEntity, SwitchEntity, RestoreEntity):
@@ -37,3 +37,28 @@ class ControlSwitch(AquaterraEntity, SwitchEntity, RestoreEntity):
         self.runtime.controller.set_enabled(False)
         self.async_write_ha_state()
         await self.runtime.tick()
+
+
+class TestSwitch(AquaterraEntity, SwitchEntity, RestoreEntity):
+    """Test mode: the controller runs and logs what it would do, but nothing reaches real devices or phones."""
+
+    _attr_icon = "mdi:flask-outline"
+    _attr_entity_category = EntityCategory.CONFIG
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        last = await self.async_get_last_state()
+        # a new tank starts in test mode; afterwards the last choice is kept
+        self.runtime.io.dry_run = last is None or last.state == "on"
+
+    @property
+    def is_on(self) -> bool:
+        return self.runtime.io.dry_run
+
+    async def async_turn_on(self, **kwargs) -> None:
+        await self.runtime.async_set_test_mode(True)
+        self.async_write_ha_state()
+
+    async def async_turn_off(self, **kwargs) -> None:
+        await self.runtime.async_set_test_mode(False)
+        self.async_write_ha_state()

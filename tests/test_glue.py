@@ -146,6 +146,8 @@ def test_glue_imports_and_ticks():
               "notifications": {"notify_services": ["notify.phone"], "alarm_delay_min": 15}},
     )
     rt = rt_mod.TankRuntime(hass, entry)
+    assert rt.io.dry_run  # safe default: test mode until the test switch says otherwise
+    rt.io.dry_run = False
     asyncio.run(rt.async_start())
     # control is off by default: no switching, but the warning goes out
     assert not [c for c in hass.calls if c[0] != "notify"]
@@ -171,3 +173,32 @@ def test_glue_imports_and_ticks():
     e = asyncio.run(rt.async_log("feeding", "Flocken"))
     assert e["kind"] == "feeding" and rt.log["entries"][-1]["text"] == "Flocken"
     assert rt.store.saved is rt.log
+
+
+def test_test_mode_touches_nothing_real():
+    _setup()
+    rt_mod = importlib.import_module("aquaterra_pilot.runtime")
+    hass = Hass()
+    hass._states.update({"sensor.t": State("18.0"), "switch.h": State("off")})
+    entry = types.SimpleNamespace(
+        entry_id="e2", title="Palu",
+        data={"name": "Palu", "tank_type": "paludarium", "modules": ["heater", "sensors"],
+              "heater": {"stage": "3", "entity": "switch.h", "temp_sensors": ["sensor.t"], "on_below": 22, "off_above": 23, "hard_off_above": 26, "alarm_below": 19},
+              "sensors": {"water_temp_sensors": ["sensor.t"]},
+              "notifications": {"notify_services": ["notify.phone"], "alarm_delay_min": 0}},
+    )
+    rt = rt_mod.TankRuntime(hass, entry)  # test mode is the default
+    asyncio.run(rt.async_start())
+    rt.controller.set_enabled(True)
+    asyncio.run(rt.tick())
+    assert hass.calls == []  # no device, no phone
+    assert rt.io.virtual["switch.h"].state == "on"  # the simulated heater was switched on
+    assert any("switch.h" in x["text"] for x in rt.io.sim_log)
+    # a virtual temperature above the limit: simulated heater goes off, real sensor untouched
+    asyncio.run(rt.async_set_virtual("sensor.t", "27.0"))
+    asyncio.run(rt.tick())
+    assert rt.io.virtual["switch.h"].state == "off" and hass._states["sensor.t"].state == "18.0"
+    assert hass.calls == []
+    # leaving test mode forgets everything virtual
+    asyncio.run(rt.async_set_test_mode(False))
+    assert not rt.io.virtual and not rt.io.sim_log

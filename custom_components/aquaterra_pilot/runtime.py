@@ -37,16 +37,48 @@ class HaIo:
         self.hass = hass
         self.own_contexts: deque[str] = deque(maxlen=300)
         self._last_cmd: dict[str, Any] = {}
+        # Test mode: nothing is sent to devices or phones. Commands only change `virtual` states and are written to `sim_log`.
+        # It starts on, so a fresh or failed start never switches real devices by accident.
+        self.dry_run = True
+        self.virtual: dict[str, Obs] = {}
+        self.sim_log: deque[dict[str, Any]] = deque(maxlen=200)
+
+    def _sim(self, text: str) -> None:
+        self.sim_log.append({"ts": dt_util.now().isoformat(), "text": text})
 
     def get(self, entity_id: str) -> Obs | None:
+        if self.dry_run and entity_id in self.virtual:
+            return self.virtual[entity_id]
         st = self.hass.states.get(entity_id)
         return None if st is None else Obs(st.state, dict(st.attributes))
+
+    def set_virtual(self, entity_id: str, state: str, attrs: dict[str, Any] | None = None) -> None:
+        self.virtual[entity_id] = Obs(state, dict(attrs or {}))
+
+    def _apply_virtual(self, service: str, data: dict[str, Any]) -> None:
+        eid = data.get("entity_id")
+        if not eid or service not in ("turn_on", "turn_off"):
+            return
+        old = self.get(eid)
+        attrs = dict(old.attrs) if old else {}
+        if service == "turn_on":
+            if "brightness_pct" in data:
+                attrs["brightness"] = round(float(data["brightness_pct"]) * 2.55)
+            for k in ("rgb_color", "color_temp_kelvin"):
+                if k in data:
+                    attrs[k] = data[k]
+        self.virtual[eid] = Obs("on" if service == "turn_on" else "off", attrs)
 
     def recently_commanded(self, entity_id: str, seconds: float) -> bool:
         t = self._last_cmd.get(entity_id)
         return t is not None and (dt_util.utcnow() - t).total_seconds() < seconds
 
     async def call(self, domain: str, service: str, data: dict[str, Any]) -> None:
+        if self.dry_run:
+            extra = {k: v for k, v in data.items() if k != "entity_id"}
+            self._sim(f"{domain}.{service} {data.get('entity_id', '')}" + (f" {extra}" if extra else ""))
+            self._apply_virtual(service, data)
+            return
         ctx = Context()
         self.own_contexts.append(ctx.id)
         self._last_cmd[data.get("entity_id", "")] = dt_util.utcnow()
@@ -56,6 +88,9 @@ class HaIo:
             _LOGGER.warning("Service %s.%s for %s failed", domain, service, data.get("entity_id"), exc_info=True)
 
     async def notify(self, service: str, title: str, message: str) -> None:
+        if self.dry_run:
+            self._sim(f"{service}: {title} - {message}")
+            return
         domain, _, name = service.partition(".")
         try:
             await self.hass.services.async_call(domain, name, {"title": title, "message": message}, blocking=True)
@@ -77,6 +112,23 @@ class TankRuntime:
         self.store = Store(hass, 1, f"{DOMAIN}.{entry.entry_id}")
         self.log: dict[str, Any] = {"entries": [], "sent": {}, "started": None}
         self.tracker = Tracker(dict(entry.data), entry.title, hass.config.language)
+
+    async def async_set_test_mode(self, on: bool) -> None:
+        """Test mode on: nothing reaches real devices. Off: virtual values and the test log are dropped."""
+        self.io.dry_run = on
+        if not on:
+            self.io.virtual.clear()
+            self.io.sim_log.clear()
+        await self.tick()
+
+    async def async_set_virtual(self, entity_id: str, state: str, attrs: dict[str, Any] | None = None) -> None:
+        self.io.set_virtual(entity_id, state, attrs)
+        self.io._sim(f"virtual {entity_id} = {state}")
+        await self.tick()
+
+    async def async_clear_virtual(self) -> None:
+        self.io.virtual.clear()
+        await self.tick()
 
     async def async_start(self) -> None:
         saved = await self.store.async_load()

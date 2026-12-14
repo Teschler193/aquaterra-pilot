@@ -33,6 +33,16 @@ def _version() -> str:
     return json.loads(manifest.read_text()).get("version", "0")
 
 
+def _test_runtimes(hass: HomeAssistant, entry_id: str | None):
+    """Runtimes that are in test mode (virtual values only ever apply there)."""
+    out = []
+    for entry in hass.config_entries.async_entries(DOMAIN):
+        rt = getattr(entry, "runtime_data", None)
+        if rt is not None and rt.io.dry_run and (entry_id is None or entry.entry_id == entry_id):
+            out.append(rt)
+    return out
+
+
 def _runtime(hass: HomeAssistant, entry_id: str):
     entry = hass.config_entries.async_get_entry(entry_id)
     return getattr(entry, "runtime_data", None) if entry and entry.domain == DOMAIN else None
@@ -58,6 +68,8 @@ def ws_logbook(hass: HomeAssistant, connection: websocket_api.ActiveConnection, 
         "volume_l": (d.get("water_changes") or {}).get("volume_l"),
         "percent": (d.get("water_changes") or {}).get("percent"),
         "has_plan": bool(today),
+        "test": rt.io.dry_run,
+        "test_log": list(reversed(rt.io.sim_log))[:60] if rt.io.dry_run else [],
     })
 
 
@@ -91,6 +103,9 @@ def ws_tanks(hass: HomeAssistant, connection: websocket_api.ActiveConnection, ms
         control = registry.async_get_entity_id("switch", DOMAIN, f"{entry.entry_id}_control")
         if control:
             entities["control"] = control
+        test = registry.async_get_entity_id("switch", DOMAIN, f"{entry.entry_id}_test")
+        if test:
+            entities["test"] = test
         tanks.append(
             {
                 "entry_id": entry.entry_id,
@@ -108,6 +123,18 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     await hass.http.async_register_static_paths(
         [StaticPathConfig(FRONTEND_URL, str(frontend_dir), cache_headers=False)]
     )
+    async def _set_virtual(call) -> None:
+        for rt in _test_runtimes(hass, call.data.get("entry_id")):
+            await rt.async_set_virtual(call.data["entity_id"], str(call.data["state"]), call.data.get("attributes"))
+
+    async def _clear_virtual(call) -> None:
+        for rt in _test_runtimes(hass, call.data.get("entry_id")):
+            await rt.async_clear_virtual()
+
+    hass.services.async_register(DOMAIN, "set_virtual", _set_virtual, schema=vol.Schema({
+        vol.Required("entity_id"): str, vol.Required("state"): vol.Coerce(str),
+        vol.Optional("attributes"): dict, vol.Optional("entry_id"): str}))
+    hass.services.async_register(DOMAIN, "clear_virtual", _clear_virtual, schema=vol.Schema({vol.Optional("entry_id"): str}))
     websocket_api.async_register_command(hass, ws_tanks)
     websocket_api.async_register_command(hass, ws_logbook)
     websocket_api.async_register_command(hass, ws_log_add)

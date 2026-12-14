@@ -277,6 +277,9 @@
     "switch": {
       "control": {
         "name": "Control"
+      },
+      "test": {
+        "name": "Test mode"
       }
     },
     "binary_sensor": {

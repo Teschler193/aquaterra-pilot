@@ -1,0 +1,34 @@
+set_virtual:
+  name: Set virtual value
+  description: >-
+    Test mode only. Pretend that an entity (sensor, switch, light) has this state. The tank controller
+    reads it instead of the real value; nothing is sent to the real device.
+  fields:
+    entity_id:
+      name: Entity
+      description: The sensor or switch to override (the same entity the tank uses).
+      required: true
+      example: sensor.paludarium_wassertemperatur_mittel
+      selector:
+        entity:
+    state:
+      name: State
+      description: The virtual state, for example 21.5 or "on".
+      required: true
+      example: "21.5"
+      selector:
+        text:
+    entry_id:
+      name: Tank
+      description: Only for this tank (optional).
+      selector:
+        text:
+clear_virtual:
+  name: Clear virtual values
+  description: Test mode only. Forget all virtual values, the tank reads the real ones again.
+  fields:
+    entry_id:
+      name: Tank
+      description: Only for this tank (optional).
+      selector:
+        text:
