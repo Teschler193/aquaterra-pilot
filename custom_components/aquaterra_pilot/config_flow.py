@@ -8,6 +8,7 @@ import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.helpers import selector
 
+from .messages import water_change_liters
 from .const import (
     CONF_ADD_ANOTHER, CONF_AIR_HUMIDITY, CONF_AIR_TEMP, CONF_ALARM_DELAY, CONF_ALARM_LOW,
     CONF_DAY_OFF_ABOVE, CONF_DAY_ON_BELOW, CONF_DAY_START, CONF_ENTITY, CONF_FAN,
@@ -22,7 +23,7 @@ from .const import (
     LIGHT_STAGES, MODULE_ORDER, MODULES, PUMP_TYPES, TANK_TYPES,
     CONF_LIGHT_BRIGHTNESS, CONF_ADDITIVE_DOSE, CONF_ADDITIVE_INTERVAL, CONF_ADDITIVE_NAME, CONF_ADDITIVES,
     CONF_FEED_FOODS, CONF_FEED_PLAN, FOOD_SUGGESTIONS, WEEKDAYS, CONF_FEED_REMINDER, CONF_FEED_TIME_1, CONF_FEED_TIME_2, CONF_FEED_TIME_3,
-    CONF_FEEDING, CONF_WATER_CHANGES, CONF_WATER_VALUES, CONF_WC_INTERVAL, CONF_WC_PERCENT,
+    CONF_FEEDING, CONF_WATER_CHANGES, CONF_WATER_VALUES, CONF_WC_INTERVAL, CONF_WC_PERCENT, CONF_WC_VOLUME,
     CONF_WC_REMINDER, CONF_WC_TIME, CONF_WV_INTERVAL, CONF_WV_METHOD, CONF_WV_REMINDER,
     CONF_WV_VALUES, TEST_METHODS, WATER_VALUES,
 )
@@ -432,6 +433,7 @@ class AquaterraPilotConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             data_schema=vol.Schema(
                 {
                     vol.Required(CONF_WC_INTERVAL, default=7): _num(1, 90, 1, "d"),
+                    vol.Optional(CONF_WC_VOLUME): _num(1, 5000, 1, "l"),
                     vol.Required(CONF_WC_PERCENT, default=30): _num(5, 90, 5, "%"),
                     vol.Required(CONF_WC_REMINDER, default=True): bool,
                     vol.Required(CONF_WC_TIME, default="18:00:00"): selector.TimeSelector(),
@@ -502,6 +504,11 @@ class AquaterraPilotConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             value = d.get(mod)
             if mod == "pumps" and isinstance(value, list):
                 detail = ", ".join(f"{p.get(CONF_PUMP_NAME)} ({p.get(CONF_PUMP_TYPE)})" for p in value)
+            elif mod == "water_changes" and isinstance(value, dict):
+                liters = water_change_liters(value.get(CONF_WC_VOLUME), value.get(CONF_WC_PERCENT))
+                detail = ", ".join(
+                    f"{k}: {v}" for k, v in value.items() if v not in (None, "", [])
+                ) + (f", = {liters} l" if liters else "")
             elif mod == "additives" and isinstance(value, list):
                 detail = ", ".join(str(a.get(CONF_ADDITIVE_NAME)) for a in value)
             elif isinstance(value, dict):

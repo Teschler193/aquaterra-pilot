@@ -139,12 +139,13 @@
       },
       "water_changes": {
         "title": "Water changes",
-        "description": "How often and how much water do you change?",
+        "description": "How often and how much water do you change? With the tank volume the reminder tells you how many litres to change.",
         "data": {
           "interval_days": "Every how many days",
           "percent": "Amount of water changed",
           "reminder": "Remind me when a change is due",
-          "reminder_time": "Reminder time"
+          "reminder_time": "Reminder time",
+          "volume_l": "Total tank volume (optional, to calculate the litres)"
         }
       },
       "additives": {

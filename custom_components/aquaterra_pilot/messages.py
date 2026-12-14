@@ -63,3 +63,23 @@ def notification(kind: str, key: str, params: dict[str, Any], tank: str, lang: s
     """Return (title, message) for a notification event."""
     title = _TITLE[kind][_lang(lang)].format(tank=tank)
     return title, alarm_text(key, params, lang)
+
+
+def water_change_liters(volume: float | None, percent: float | None) -> int | None:
+    """Litres to change for a tank volume and a percentage (None without a volume)."""
+    if not volume or not percent:
+        return None
+    return round(float(volume) * float(percent) / 100)
+
+
+def water_change_text(percent: float, volume: float | None, lang: str) -> str:
+    """Reminder text for a due water change, with the amount in litres when the volume is known."""
+    liters = water_change_liters(volume, percent)
+    p = round(float(percent))
+    if liters:
+        return (
+            f"Wasserwechsel f\u00e4llig: {p} % von {round(float(volume))} l = {liters} Liter wechseln."
+            if _lang(lang) == 0
+            else f"Water change due: {p} % of {round(float(volume))} l = change {liters} litres."
+        )
+    return f"Wasserwechsel f\u00e4llig: {p} % des Wassers wechseln." if _lang(lang) == 0 else f"Water change due: change {p} % of the water."

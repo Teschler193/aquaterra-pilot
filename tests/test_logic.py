@@ -185,3 +185,9 @@ def test_messages_both_languages():
     t, m = msg.notification("cleared", "sensor_unavailable:sensor.x", {"entity": "sensor.x", "minutes": 20}, "Palu", "en")
     assert t == "Palu: resolved" and "sensor.x" in m
     assert msg.alarm_text("nope", {}, "de") == "nope"
+
+
+def test_water_change_amount():
+    assert msg.water_change_liters(120, 30) == 36 and msg.water_change_liters(None, 30) is None
+    assert "36 Liter" in msg.water_change_text(30, 120, "de") and "36 litres" in msg.water_change_text(30, 120, "en")
+    assert "30 %" in msg.water_change_text(30, None, "de") and "Liter" not in msg.water_change_text(30, None, "de")

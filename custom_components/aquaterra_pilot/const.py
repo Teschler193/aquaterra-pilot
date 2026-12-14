@@ -78,6 +78,7 @@ CONF_FEED_REMINDER = "feed_reminder"
 CONF_WATER_CHANGES = "water_changes"
 CONF_WC_INTERVAL = "interval_days"
 CONF_WC_PERCENT = "percent"
+CONF_WC_VOLUME = "volume_l"
 CONF_WC_REMINDER = "reminder"
 CONF_WC_TIME = "reminder_time"
 

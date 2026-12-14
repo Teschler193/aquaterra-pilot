@@ -2,6 +2,9 @@
 
 All notable changes per version. Newest first. Planned work is in the [roadmap](#roadmap) below.
 
+## 0.1.2
+- **Water changes with tank volume.** Enter the total volume (optional); the setup summary and the coming reminder then say how many litres to change, e.g. 30 % of 120 l = 36 litres. Without a volume the reminder names only the percentage.
+
 ## 0.1.1
 - **Feeding plan as a weekly calendar.** Three steps: feeding times and reminder; the foods you use (pick suggestions or type your own); then for every weekday which foods are fed. An empty day is a fasting day. The reminder logic that uses the plan comes with the tracking part.
 

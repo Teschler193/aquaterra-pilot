@@ -98,7 +98,7 @@ def test_all_modules_chain_to_confirm():
             "feeding": {"feed_time_1": "09:00:00", "feed_reminder": True},
             "feeding_foods": {"foods": ["Flocken", "Frostfutter"]},
             "feeding_plan": {"mon": ["Flocken"], "tue": ["Frostfutter"], "wed": []},
-            "water_changes": {"interval_days": 7, "percent": 30, "reminder": True, "reminder_time": "18:00:00"},
+            "water_changes": {"volume_l": 120, "interval_days": 7, "percent": 30, "reminder": True, "reminder_time": "18:00:00"},
             "additives": {"additive_name": "Dünger", "additive_interval_days": 7, "add_another": True},
             "water_values": {"values": ["gh", "kh"], "test_method": "drops", "interval_days": 7, "reminder": True},
             "notifications": {"notify_services": [], "alarm_delay_min": 15},
@@ -129,7 +129,7 @@ def test_all_modules_chain_to_confirm():
     assert d["feeding"]["foods"] == ["Flocken", "Frostfutter"]
     assert plan["mon"] == ["Flocken"] and plan["tue"] == ["Frostfutter"] and plan["sun"] == []
     summary = f._summary()
-    assert "Dünger, Bakterien" in summary
+    assert "Dünger, Bakterien" in summary and "= 36 l" in summary
     done = asyncio.run(f.async_step_confirm_create())
     assert done["type"] == "create_entry" and done["title"] == "T"
 

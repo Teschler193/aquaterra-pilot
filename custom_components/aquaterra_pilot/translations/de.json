@@ -139,12 +139,13 @@
       },
       "water_changes": {
         "title": "Wasserwechsel",
-        "description": "Wie oft und wie viel Wasser wechselst du?",
+        "description": "Wie oft und wie viel Wasser wechselst du? Mit dem Beckenvolumen sagt dir die Erinnerung, wie viele Liter du wechseln sollst.",
         "data": {
           "interval_days": "Alle wie viele Tage",
           "percent": "Gewechselte Wassermenge",
           "reminder": "Erinnern, wenn ein Wechsel fällig ist",
-          "reminder_time": "Uhrzeit der Erinnerung"
+          "reminder_time": "Uhrzeit der Erinnerung",
+          "volume_l": "Gesamtvolumen des Beckens (optional, dafür wird die Literzahl berechnet)"
         }
       },
       "additives": {
