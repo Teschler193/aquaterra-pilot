@@ -1,0 +1,49 @@
+# Aquaterra Pilot - architecture draft (v0)
+
+Derived from a read-only inventory of an existing paludarium setup (one master blueprint,
+a sunrise/sunset light automation with helper scripts, a temperature comparison automation,
+a polling automation and a water-value input form). Nothing here is brand specific:
+every function is bound to user-selected entities.
+
+## Concept
+One config entry = one **virtual tank** (type: aquarium, paludarium, terrarium).
+Modules are enabled per tank; each module asks only for the entities it needs and
+unlocks optional features depending on what is available (e.g. power sensor -> watchdog).
+
+## Modules and stages
+
+| Module | Required | Optional (unlocks) |
+|---|---|---|
+| Light | switch or light entity, on/off time | brightness, sunrise/sunset ramp (duration), colour mix (fixed values, plants), socket lead/lag, controller reachability + self-heal (power cycle), overheat cut-off (air temp) |
+| Pumps / filter | switch(es) | power sensor -> watchdog (alarm below X W), auto restart after N min |
+| Fan | switch | air temp / humidity as trigger |
+| Mister | switch + humidity sensor | day/night hysteresis, max runtime + minimum pause |
+| Heater | switch | see heater stages |
+| Sensors | any temp / humidity sensors | mean + difference of two water sensors, failure alarm, min/max alarms with delay |
+| Feeding | - | plan (interval, portions), reminder, log |
+| Water changes | - | interval, amount, reminder, log |
+| Additives | - | product list, dose, log |
+| Water values | - | test type (drops or strips) with internal conversion to mg/l, dH, pH ... |
+
+### Heater stages
+1. **On/off only** - hysteresis only if a temperature sensor exists; otherwise a plain switch.
+2. **With power measurement** - detects "heater switched on but draws no power" (defect, tripped thermostat).
+3. **With temperature sensor + hard cut-off** - hysteresis on the water temperature, hard OFF above a limit,
+   alarm below/above limits. Sensor failure -> heater off + alarm. The heater's own mechanical thermostat stays the last line of defence.
+
+## Inventory findings (to take over)
+- Mister: day/night humidity windows, max runtime and minimum pause.
+- Pump watchdog: restart after 5 min, power below 0.5 W for 2 min raises an alarm.
+- Heater: on below / off above (hysteresis), hard OFF above max, alarms.
+- Light socket: schedule with 1 min lead/lag, restart in window after 2 min, controller unreachable 5 min -> power cycle, 2nd alert after 15 min.
+- Sunrise/sunset: 60 min wave over 8 segments (red -> orange -> white), fixed plant mix of white/red/blue. Segments are an LED-controller specific detail -> optional "segmented light" feature.
+- Sensor watchdog (timeout 10 min), alarms with 15 min delay, notifications to several notify services.
+- Polling of a power strip every minute via MQTT: Zigbee2MQTT specific -> optional "refresh action" per socket group.
+- Water values: nine numeric helpers + a script writing the value and a tablet notification.
+- Feeding plan, water changes, additives: not present yet -> new in the integration.
+
+## Open items
+- Dashboard: one generated view per tank (cards depend on enabled modules).
+- Data model: config entry + options flow per module, entities (sensor/binary_sensor/number/time/switch), services for logging events.
+- Migration: run next to existing automations for several days before switching them off.
+- Before making the repo public: remove all personal entity ids, names and addresses from docs and tests.
