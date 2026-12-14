@@ -14,6 +14,7 @@ from .const import (
     CONF_LIGHT_OFF,
     CONF_LIGHT_ON,
     CONF_LIGHT_RAMP,
+    CONF_LIGHT_SOCKET,
     CONF_LIGHT_STAGE,
     CONF_MODULES,
     CONF_NAME,
@@ -86,28 +87,56 @@ class AquaterraPilotConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         return self.async_create_entry(title=self._data[CONF_NAME], data=self._data)
 
     async def async_step_light(self, user_input: dict[str, Any] | None = None):
-        """Light module. Stage 1 (switch only) is the default and needs only schedule."""
+        """Light module, part 1: what kind of light is it? Decides which fields come next."""
         if user_input is not None:
-            self._data[CONF_LIGHT] = user_input
-            return await self._next_module_step()
+            self._light: dict[str, Any] = {CONF_LIGHT_STAGE: user_input[CONF_LIGHT_STAGE]}
+            return await self.async_step_light_setup()
         return self.async_show_form(
             step_id="light",
             data_schema=vol.Schema(
                 {
-                    vol.Required(CONF_LIGHT_STAGE, default=LIGHT_STAGES[0]): _select(
+                    vol.Required(CONF_LIGHT_STAGE, default=str(LIGHT_STAGES[0])): _select(
                         [str(s) for s in LIGHT_STAGES], "light_stage"
-                    ),
-                    vol.Required(CONF_LIGHT_ENTITY): selector.EntitySelector(
-                        selector.EntitySelectorConfig(domain=["switch", "light"])
-                    ),
-                    vol.Required(CONF_LIGHT_ON, default="08:00:00"): selector.TimeSelector(),
-                    vol.Required(CONF_LIGHT_OFF, default="16:00:00"): selector.TimeSelector(),
-                    vol.Optional(CONF_LIGHT_RAMP, default=60): selector.NumberSelector(
-                        selector.NumberSelectorConfig(
-                            min=0, max=180, step=5, unit_of_measurement="min",
-                            mode=selector.NumberSelectorMode.BOX,
-                        )
                     ),
                 }
             ),
+        )
+
+    async def async_step_light_setup(self, user_input: dict[str, Any] | None = None):
+        """Light module, part 2: fields depend on the stage.
+
+        Stage 1 (switch only): one switch/light, schedule. No sunrise (nothing to dim).
+        Stage 2-4 (lamp HA can dim/colour): a light entity, optional power socket,
+        schedule and sunrise/sunset duration.
+        """
+        stage = int(self._light[CONF_LIGHT_STAGE])
+        if user_input is not None:
+            self._data[CONF_LIGHT] = {**self._light, **user_input}
+            return await self._next_module_step()
+
+        schema: dict[Any, Any] = {}
+        if stage == 1:
+            schema[vol.Required(CONF_LIGHT_ENTITY)] = selector.EntitySelector(
+                selector.EntitySelectorConfig(domain=["switch", "light"])
+            )
+        else:
+            schema[vol.Required(CONF_LIGHT_ENTITY)] = selector.EntitySelector(
+                selector.EntitySelectorConfig(domain=["light"])
+            )
+            schema[vol.Optional(CONF_LIGHT_SOCKET)] = selector.EntitySelector(
+                selector.EntitySelectorConfig(domain=["switch"])
+            )
+        schema[vol.Required(CONF_LIGHT_ON, default="08:00:00")] = selector.TimeSelector()
+        schema[vol.Required(CONF_LIGHT_OFF, default="16:00:00")] = selector.TimeSelector()
+        if stage >= 2:
+            schema[vol.Optional(CONF_LIGHT_RAMP, default=60)] = selector.NumberSelector(
+                selector.NumberSelectorConfig(
+                    min=0, max=180, step=5, unit_of_measurement="min",
+                    mode=selector.NumberSelectorMode.BOX,
+                )
+            )
+        return self.async_show_form(
+            step_id="light_setup",
+            data_schema=vol.Schema(schema),
+            description_placeholders={"stage": str(stage)},
         )

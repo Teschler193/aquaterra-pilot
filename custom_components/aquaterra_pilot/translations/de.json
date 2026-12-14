@@ -17,10 +17,17 @@
       },
       "light": {
         "title": "Licht",
-        "description": "Stufe 1 schaltet nur nach Zeitplan ein und aus. Höhere Stufen schalten Dimmen und Farbe frei.",
+        "description": "Was für ein Licht hast du? Das nächste Formular zeigt nur, was dazu passt.",
         "data": {
-          "stage": "Lichtart",
-          "entity": "Licht oder Steckdose",
+          "stage": "Lichtart"
+        }
+      },
+      "light_setup": {
+        "title": "Licht einrichten",
+        "description": "Lichtart {stage}. Ein reines An/Aus-Licht hat keinen Sonnenauf-/untergang. Lampen, die HA dimmen kann, bekommen zusätzlich einen Verlauf; die optionale Steckdose versorgt den Controller der Lampe.",
+        "data": {
+          "entity": "Licht",
+          "socket": "Steckdose (optional)",
           "on_time": "Licht an",
           "off_time": "Licht aus",
           "ramp_min": "Dauer Sonnenauf-/untergang"

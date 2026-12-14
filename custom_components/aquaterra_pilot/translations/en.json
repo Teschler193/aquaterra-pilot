@@ -17,10 +17,17 @@
       },
       "light": {
         "title": "Light",
-        "description": "Stage 1 only switches on and off by schedule. Higher stages unlock dimming and colour.",
+        "description": "What kind of light do you have? The next form only shows what fits.",
         "data": {
-          "stage": "Light type",
-          "entity": "Light or socket",
+          "stage": "Light type"
+        }
+      },
+      "light_setup": {
+        "title": "Light setup",
+        "description": "Light type {stage}. A plain on/off light has no sunrise/sunset. Lamps that Home Assistant can dim also get a ramp; the optional socket powers the lamp's controller.",
+        "data": {
+          "entity": "Light",
+          "socket": "Power socket (optional)",
           "on_time": "Light on",
           "off_time": "Light off",
           "ramp_min": "Sunrise/sunset duration"
