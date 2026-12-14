@@ -30,7 +30,27 @@
           "socket": "Steckdose (optional)",
           "on_time": "Licht an",
           "off_time": "Licht aus",
-          "ramp_min": "Dauer Sonnenauf-/untergang"
+          "ramp_min": "Dauer Sonnenauf-/untergang",
+          "power_sensor": "Stromsensor der Steckdose (optional)"
+        }
+      },
+      "pumps": {
+        "title": "Pumpe",
+        "description": "Bisher hinzugefügte Pumpen: {count}. Hake das Kästchen an, um nach dieser noch eine weitere Pumpe anzulegen.",
+        "data": {
+          "pump_name": "Name",
+          "pump_type": "Was für eine Pumpe?",
+          "pump_entity": "Schalter / Steckdose",
+          "pump_power_sensor": "Stromsensor (optional, schaltet den Wächter frei)",
+          "add_another": "Weitere Pumpe hinzufügen"
+        }
+      },
+      "notifications": {
+        "title": "Warnungen",
+        "description": "Wähle die Benachrichtigungsdienste, die dein Handy erreichen sollen. Leer lassen = keine Handy-Meldungen. Alarme kommen erst nach der Verzögerung unten.",
+        "data": {
+          "notify_services": "Handys (notify-Dienste)",
+          "alarm_delay_min": "Alarm nach (Minuten)"
         }
       }
     }
@@ -63,6 +83,15 @@
         "2": "2 - Dimmbar",
         "3": "3 - Farbe / Weiß",
         "4": "4 - Segmentiert (z. B. WLED)"
+      }
+    },
+    "pump_type": {
+      "options": {
+        "water": "Wasserpumpe (Umwälzung, Bachlauf)",
+        "air": "Luftpumpe",
+        "filter_internal": "Pumpe eines Innenfilters",
+        "filter_external": "Pumpe eines Außenfilters",
+        "other": "Andere"
       }
     }
   }

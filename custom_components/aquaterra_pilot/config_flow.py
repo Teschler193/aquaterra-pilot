@@ -15,6 +15,17 @@ from .const import (
     CONF_LIGHT_ON,
     CONF_LIGHT_RAMP,
     CONF_LIGHT_SOCKET,
+    CONF_LIGHT_POWER,
+    CONF_ADD_ANOTHER,
+    CONF_ALARM_DELAY,
+    CONF_NOTIFY,
+    CONF_NOTIFY_SERVICES,
+    CONF_PUMPS,
+    CONF_PUMP_ENTITY,
+    CONF_PUMP_NAME,
+    CONF_PUMP_POWER,
+    CONF_PUMP_TYPE,
+    PUMP_TYPES,
     CONF_LIGHT_STAGE,
     CONF_MODULES,
     CONF_NAME,
@@ -81,9 +92,15 @@ class AquaterraPilotConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         )
 
     async def _next_module_step(self):
-        """Run the setup step of the next enabled module, then finish."""
-        if "light" in self._data.get(CONF_MODULES, []) and CONF_LIGHT not in self._data:
+        """Run the setup step of the next enabled module, then notifications, then finish."""
+        mods = self._data.get(CONF_MODULES, [])
+        if "light" in mods and CONF_LIGHT not in self._data:
             return await self.async_step_light()
+        if "pumps" in mods and CONF_PUMPS not in self._data:
+            self._pumps: list[dict[str, Any]] = []
+            return await self.async_step_pumps()
+        if CONF_NOTIFY not in self._data:
+            return await self.async_step_notifications()
         return self.async_create_entry(title=self._data[CONF_NAME], data=self._data)
 
     async def async_step_light(self, user_input: dict[str, Any] | None = None):
@@ -126,6 +143,9 @@ class AquaterraPilotConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             schema[vol.Optional(CONF_LIGHT_SOCKET)] = selector.EntitySelector(
                 selector.EntitySelectorConfig(domain=["switch"])
             )
+        schema[vol.Optional(CONF_LIGHT_POWER)] = selector.EntitySelector(
+            selector.EntitySelectorConfig(domain=["sensor"], device_class=["power"])
+        )
         schema[vol.Required(CONF_LIGHT_ON, default="08:00:00")] = selector.TimeSelector()
         schema[vol.Required(CONF_LIGHT_OFF, default="16:00:00")] = selector.TimeSelector()
         if stage >= 2:
@@ -139,4 +159,62 @@ class AquaterraPilotConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             step_id="light_setup",
             data_schema=vol.Schema(schema),
             description_placeholders={"stage": str(stage)},
+        )
+
+    async def async_step_pumps(self, user_input: dict[str, Any] | None = None):
+        """Pumps: any number, each with a type (water, air, internal/external filter)."""
+        if user_input is not None:
+            again = user_input.pop(CONF_ADD_ANOTHER, False)
+            self._pumps.append(user_input)
+            if again:
+                return await self.async_step_pumps()
+            self._data[CONF_PUMPS] = self._pumps
+            return await self._next_module_step()
+        return self.async_show_form(
+            step_id="pumps",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(CONF_PUMP_NAME): str,
+                    vol.Required(CONF_PUMP_TYPE, default=PUMP_TYPES[0]): _select(
+                        PUMP_TYPES, "pump_type"
+                    ),
+                    vol.Required(CONF_PUMP_ENTITY): selector.EntitySelector(
+                        selector.EntitySelectorConfig(domain=["switch"])
+                    ),
+                    vol.Optional(CONF_PUMP_POWER): selector.EntitySelector(
+                        selector.EntitySelectorConfig(domain=["sensor"], device_class=["power"])
+                    ),
+                    vol.Required(CONF_ADD_ANOTHER, default=False): bool,
+                }
+            ),
+            description_placeholders={"count": str(len(self._pumps))},
+        )
+
+    async def async_step_notifications(self, user_input: dict[str, Any] | None = None):
+        """Warnings: which phone(s) get notifications, and after how long an alarm fires."""
+        if user_input is not None:
+            self._data[CONF_NOTIFY] = user_input
+            return await self._next_module_step()
+        services = self.hass.services.async_services().get("notify", {})
+        options = sorted(f"notify.{name}" for name in services if name != "send_message")
+        return self.async_show_form(
+            step_id="notifications",
+            data_schema=vol.Schema(
+                {
+                    vol.Optional(CONF_NOTIFY_SERVICES, default=[]): selector.SelectSelector(
+                        selector.SelectSelectorConfig(
+                            options=options,
+                            multiple=True,
+                            custom_value=True,
+                            mode=selector.SelectSelectorMode.DROPDOWN,
+                        )
+                    ),
+                    vol.Required(CONF_ALARM_DELAY, default=15): selector.NumberSelector(
+                        selector.NumberSelectorConfig(
+                            min=0, max=120, step=1, unit_of_measurement="min",
+                            mode=selector.NumberSelectorMode.BOX,
+                        )
+                    ),
+                }
+            ),
         )

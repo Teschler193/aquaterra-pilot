@@ -52,6 +52,13 @@ Only stage 1 is required to work; the richer stages are never the default.
 - Water values: nine numeric helpers + a script writing the value and a tablet notification.
 - Feeding plan, water changes, additives: not present yet -> new in the integration.
 
+## Requirements added later
+- **Logo/icon** in `custom_components/aquaterra_pilot/brand/` (icon, logo, dark variants).
+- **Dashboard in two forms:** (a) the card `aquaterra-pilot-card` for existing dashboards, (b) an own sidebar page (panel) per tank. Both show the same scene.
+- **Light:** the socket is optional on every light type; with a power sensor the socket gets measurement (and, later, a watchdog). The light entity and the socket are two separate things.
+- **Pumps:** any number of pumps, each with a name, a type (water pump, air pump, internal filter pump, external filter pump, other), a switch and an optional power sensor.
+- **Warnings and phone notifications:** notify services chosen at setup, alarms with a delay, later per-alarm switches.
+
 ## Open items
 - Dashboard: one generated view per tank (cards depend on enabled modules).
 - Data model: config entry + options flow per module, entities (sensor/binary_sensor/number/time/switch), services for logging events.

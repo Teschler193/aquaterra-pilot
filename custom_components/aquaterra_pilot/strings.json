@@ -30,7 +30,27 @@
           "socket": "Power socket (optional)",
           "on_time": "Light on",
           "off_time": "Light off",
-          "ramp_min": "Sunrise/sunset duration"
+          "ramp_min": "Sunrise/sunset duration",
+          "power_sensor": "Power sensor of the socket (optional)"
+        }
+      },
+      "pumps": {
+        "title": "Pump",
+        "description": "Pumps added so far: {count}. Tick the box to add another pump after this one.",
+        "data": {
+          "pump_name": "Name",
+          "pump_type": "What kind of pump?",
+          "pump_entity": "Switch / socket",
+          "pump_power_sensor": "Power sensor (optional, enables the watchdog)",
+          "add_another": "Add another pump"
+        }
+      },
+      "notifications": {
+        "title": "Warnings",
+        "description": "Pick the notify services that should reach your phone(s). Leave empty for no phone messages. Alarms fire only after the delay below.",
+        "data": {
+          "notify_services": "Phones (notify services)",
+          "alarm_delay_min": "Alarm after (minutes)"
         }
       }
     }
@@ -63,6 +83,15 @@
         "2": "2 - Dimmable",
         "3": "3 - Colour / white",
         "4": "4 - Segmented (e.g. WLED)"
+      }
+    },
+    "pump_type": {
+      "options": {
+        "water": "Water pump (circulation, stream)",
+        "air": "Air pump",
+        "filter_internal": "Pump of an internal filter",
+        "filter_external": "Pump of an external filter",
+        "other": "Other"
       }
     }
   }
