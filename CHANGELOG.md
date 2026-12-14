@@ -2,6 +2,20 @@
 
 All notable changes per version. Newest first. Planned work is in the [roadmap](#roadmap) below.
 
+## 0.1.0 - first version that controls things
+**Safety first:** every tank gets a switch **Control** (`switch.<name>_steuerung`). It is **off** after setup and then keeps its last state across restarts. While it is off nothing is switched. Warnings and status sensors work anyway, so you can watch first and switch control on when you trust it. Your existing automations are not touched; do not run both on the same device.
+
+- **Light**: schedule with sunrise and sunset. Plain lights: on/off. Dimmable lights: brightness ramp (set the day brightness in the setup). Colour lights: red - orange - warm white wave, white day. An optional socket in front of the lamp goes on before the lamp is addressed and off after it. If somebody switches the light by hand, the control leaves it alone until the next phase.
+- **Heater**: stage 1 keeps it on. Stage 2 adds a watchdog (on but no power for 3 hours). Stage 3 regulates with the temperature sensors (mean value, on below / off above), **hard cut-off** at the limit that stays off until the water cooled down, fail-safe off when all sensors are gone, low-temperature warning and "heater on, water cold, no power" warning. The cut-off also wins over a hand override.
+- **Pumps**: kept running. With a power sensor: a pump that is on but draws almost nothing for the alarm delay is restarted once, then you get a warning. Switched off by hand (feeding): back on after 30 minutes.
+- **Mister**: day/night humidity windows, maximum run time, minimum pause. If it runs the maximum without reaching the target (empty tank?) it stops and warns. Never keeps running without a humidity reading.
+- **Fan**: on/off by a humidity or temperature sensor with hysteresis.
+- **Sensor watchdog**: warning when a sensor is gone for the alarm delay, or when redundant water sensors differ by 2 degrees or more.
+- **Warnings** by phone notification (German or English following your Home Assistant language): when raised, still active after 6 hours, and when resolved.
+- New entities per tank: Control (switch), Problem (binary sensor with the list of warnings), Light phase, Heater state, Water temperature (mean) as sensors.
+- Setup: light setup has a "brightness during the day" field. Existing tanks keep working with 100 percent; a tank set up before this version has no such field, set it up again to choose it.
+- Tests simulate whole days (morning sequence, hand switching, hard cut-off, sensor loss, pump watchdog, mister, fan, warnings).
+
 ## 0.0.12
 - Water values: the usual set GH, KH, pH, nitrite and nitrate is pre-ticked. Every value in the list can be ticked or unticked, so each person tracks only what they measure (CO2, phosphate, iron and others stay optional).
 
@@ -58,17 +72,14 @@ All notable changes per version. Newest first. Planned work is in the [roadmap](
 Nothing below is built yet unless it appears in a version above.
 
 **Next**
-- Light control: schedule, on/off, sunrise/sunset ramp (dimming, colour, segmented lights), socket lead/lag, controller self-heal.
-- Heater control for all three stages, with alarms and hard cut-off.
-- Pump watchdog (restart, power watchdog) and mister control with protection.
-- Entities for status, alarms and measured values; warnings by phone notification.
+- Options dialog (change settings without removing the integration).
+- Tracking logic behind the setup steps: feeding reminders, water change log, additives, water values (drop/strip conversion, nicer GH/KH entry).
+- Own dashboard page (sidebar panel) next to the card.
 
 **Then**
-- Options dialog (change settings without removing the integration).
-- Own dashboard page (sidebar panel) next to the card; card finds the entities by itself.
 - Scenes for aquarium and terrarium; paludarium scene exists.
-- Tracking logic behind the new setup steps: reminders, logbook, drop/strip test conversion, nicer entry of GH/KH.
-- Fan control, sensor watchdog, temperature comparison.
+- Light stage 4 (segments, per-segment colours); fan power watchdog; stale-sensor detection.
+- Time-based pump programs (interval pumps), manual "feeding mode" that pauses pumps.
 
 **Later**
 - Release tags for HACS update notices, HACS default list, more languages.

@@ -31,7 +31,8 @@
           "on_time": "Light on",
           "off_time": "Light off",
           "ramp_min": "Sunrise/sunset duration",
-          "power_sensor": "Power sensor of the socket (optional)"
+          "power_sensor": "Power sensor of the socket (optional)",
+          "brightness_pct": "Brightness during the day"
         }
       },
       "pumps": {
@@ -249,6 +250,42 @@
         "drops": "Drop test",
         "strips": "Test strips",
         "both": "Both"
+      }
+    }
+  },
+  "entity": {
+    "switch": {
+      "control": {
+        "name": "Control"
+      }
+    },
+    "binary_sensor": {
+      "problem": {
+        "name": "Problem"
+      }
+    },
+    "sensor": {
+      "light_phase": {
+        "name": "Light phase",
+        "state": {
+          "off": "Off",
+          "sunrise": "Sunrise",
+          "day": "Day",
+          "sunset": "Sunset"
+        }
+      },
+      "heater_state": {
+        "name": "Heater",
+        "state": {
+          "off": "Off",
+          "on": "On",
+          "idle": "Idle",
+          "heating": "Heating",
+          "cutoff": "Cut off (too hot)"
+        }
+      },
+      "water_temperature": {
+        "name": "Water temperature"
       }
     }
   }

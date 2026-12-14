@@ -11,7 +11,9 @@ import pytest
 
 def _install_fakes():
     try:
-        import voluptuous  # noqa: F401
+        import voluptuous
+        if not hasattr(voluptuous, "Schema"):
+            raise ImportError
     except ImportError:  # minimal stand-in, enough to build the form schemas
         vol = types.ModuleType("voluptuous")
 

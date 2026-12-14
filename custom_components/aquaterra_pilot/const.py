@@ -25,6 +25,7 @@ CONF_ALARM_DELAY = "alarm_delay_min"
 CONF_LIGHT_ON = "on_time"
 CONF_LIGHT_OFF = "off_time"
 CONF_LIGHT_RAMP = "ramp_min"
+CONF_LIGHT_BRIGHTNESS = "brightness_pct"
 
 # Tank types (virtual tank)
 TANK_TYPES = ["aquarium", "paludarium", "terrarium"]

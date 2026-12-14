@@ -7,7 +7,7 @@ plus tracking of feeding, water changes, additives and water values.
 You set up a **virtual tank** (aquarium, paludarium or terrarium), pick the modules you have,
 and assign your own entities. Works with any switchable or measuring sockets, no specific brands.
 
-**Status:** early development (v0.0.12). The setup dialog and the dashboard card exist; the control logic (light, heater, pumps, mister) is being built next.
+**Status:** early development (v0.1.0). Setup dialog, dashboard card and the control (light, heater, pumps, mister, fan, watchdogs, warnings) exist. Control is **off by default**, see below.
 See [CHANGELOG.md](CHANGELOG.md) for what each version added and what is planned.
 
 ## Dashboard card
@@ -31,7 +31,10 @@ On Home Assistant 2026.11 or newer the card is also offered as an automatic sect
 
 The scene is generated from `docs/preview/paludarium.html` with `python3 tools/build_card.py`.
 
-## Planned heater stages
+## Control and warnings
+Each tank has a switch **Control**. It is off after setup, so nothing is switched until you turn it on. Warnings and the status sensors (Problem, Light phase, Heater state, Water temperature) work while it is off. Do not run the old automations and this control on the same device at the same time.
+
+## Heater stages
 1. On/off only
 2. With power measurement (watchdog)
 3. With temperature sensor and hard cut-off

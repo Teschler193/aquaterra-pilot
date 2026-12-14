@@ -1,0 +1,300 @@
+"""Tank controller: reads the setup data, decides, acts and warns (no Home Assistant imports).
+
+The Home Assistant glue (runtime.py) supplies an `Io` object with three async/sync methods:
+    get(entity_id) -> Obs | None
+    await call(domain, service, data)
+    await notify(service, title, message)
+Everything else is plain Python and covered by tests.
+
+Safety: nothing is switched while `enabled` is False. Warnings are always evaluated.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from datetime import datetime, time, timedelta
+from typing import Any, Protocol
+
+from .alarms import AlarmBook, Timers
+from .fan_logic import decide_fan
+from .heater_logic import decide_heater
+from .light_control import Action, LightControl, Obs
+from .light_logic import evaluate
+from .messages import notification
+from .mister_logic import decide_mister
+from .watchdog_logic import SENSOR_DIFF_LIMIT, pump_no_power, sensor_alarms, sensor_difference
+
+OVERRIDE_MIN = 30  # hand switching pauses the automatic control of that device
+RESTART_OFF_S = 5
+
+
+class Io(Protocol):
+    def get(self, entity_id: str) -> Obs | None: ...
+    async def call(self, domain: str, service: str, data: dict[str, Any]) -> None: ...
+    async def notify(self, service: str, title: str, message: str) -> None: ...
+
+
+def _num(obs: Obs | None) -> float | None:
+    if obs is None or not obs.available:
+        return None
+    try:
+        return float(obs.state)
+    except (TypeError, ValueError):
+        return None
+
+
+def _t(value: Any, default: str) -> time:
+    return time.fromisoformat(str(value or default))
+
+
+def _list(v: Any) -> list[str]:
+    if not v:
+        return []
+    return list(v) if isinstance(v, (list, tuple)) else [v]
+
+
+@dataclass
+class Snapshot:
+    enabled: bool = False
+    light_phase: str | None = None
+    light_progress: float = 0.0
+    heater_state: str | None = None
+    water_temp: float | None = None
+    alarms: list[str] = field(default_factory=list)
+
+
+class TankController:
+    def __init__(self, data: dict[str, Any], io: Io, tank_name: str = "", lang: str = "en") -> None:
+        self.data = data
+        self.io = io
+        self.name = tank_name or data.get("name", "")
+        self.lang = lang
+        self.enabled = False
+        self.snapshot = Snapshot()
+
+        notify = data.get("notifications") or {}
+        self.delay = float(notify.get("alarm_delay_min", 15))
+        self.notify_services = _list(notify.get("notify_services"))
+
+        mods = set(data.get("modules") or [])
+        self.mods = mods
+        self.timers = Timers()
+        self.book = AlarmBook()
+        self._override_until: dict[str, datetime] = {}
+        self._heater_latched = False
+        self._mister_on_since: datetime | None = None
+        self._mister_off_since: datetime | None = None
+        self._mister_runtime_alarm = False
+        self._restarted: set[str] = set()
+
+        self.light_ctl: LightControl | None = None
+        light = data.get("light") or {}
+        if "light" in mods and light.get("entity"):
+            self.light_ctl = LightControl(
+                int(light.get("stage", 1)), light["entity"], light.get("socket"),
+                int(light.get("brightness_pct", 100)),
+            )
+            self.light_cfg = light
+
+    # ------------------------------------------------------------ plumbing
+    def set_enabled(self, value: bool) -> None:
+        self.enabled = value
+        self.snapshot.enabled = value
+
+    def note_external(self, entity_id: str, now: datetime) -> None:
+        """Somebody switched a controlled device by hand (or another automation did)."""
+        lc = self.light_ctl
+        if lc and entity_id in (lc.light, lc.socket):
+            lc.paused = True
+            return
+        self._override_until[entity_id] = now + timedelta(minutes=OVERRIDE_MIN)
+
+    def watched_entities(self) -> list[str]:
+        d = self.data
+        ids: list[str] = []
+        light = d.get("light") or {}
+        ids += [light.get("entity"), light.get("socket"), light.get("power_sensor")]
+        for p in d.get("pumps") or []:
+            ids += [p.get("pump_entity"), p.get("pump_power_sensor")]
+        for key in ("fan", "heater", "mister"):
+            m = d.get(key) or {}
+            ids += [m.get("entity"), m.get("power_sensor"), m.get("trigger_sensor"), m.get("humidity_sensor")]
+            ids += _list(m.get("temp_sensors"))
+        s = d.get("sensors") or {}
+        ids += _list(s.get("water_temp_sensors")) + [s.get("air_temp_sensor"), s.get("air_humidity_sensor")]
+        return sorted({i for i in ids if i})
+
+    def controlled_entities(self) -> list[str]:
+        d = self.data
+        ids: list[str] = []
+        if self.light_ctl:
+            ids += [self.light_ctl.light, self.light_ctl.socket]
+        ids += [p.get("pump_entity") for p in d.get("pumps") or []]
+        ids += [(d.get(k) or {}).get("entity") for k in ("fan", "heater", "mister")]
+        return [i for i in ids if i]
+
+    def _free(self, entity_id: str, now: datetime) -> bool:
+        until = self._override_until.get(entity_id)
+        if until and now < until:
+            return False
+        self._override_until.pop(entity_id, None)
+        return True
+
+    async def _apply(self, actions: list[Action]) -> None:
+        if not self.enabled:
+            return
+        for a in actions:
+            await self.io.call(a.domain, a.service, a.data)
+
+    async def _switch(self, entity_id: str, on: bool) -> None:
+        if self.enabled:
+            await self.io.call("homeassistant", "turn_on" if on else "turn_off", {"entity_id": entity_id})
+
+    # ---------------------------------------------------------------- tick
+    async def tick(self, now: datetime) -> None:
+        alarms: dict[str, dict[str, Any]] = {}
+        snap = self.snapshot
+        snap.enabled = self.enabled
+        d = self.data
+        get = self.io.get
+
+        # ---- light
+        if self.light_ctl:
+            lc = self.light_ctl
+            cfg = self.light_cfg
+            st = evaluate(
+                now, _t(cfg.get("on_time"), "08:00:00"), _t(cfg.get("off_time"), "16:00:00"),
+                int(cfg.get("ramp_min", 60) or 0) if lc.stage >= 2 else 0,
+            )
+            snap.light_phase, snap.light_progress = st.phase, st.progress
+            await self._apply(lc.step(st, get(lc.light), get(lc.socket) if lc.socket else None))
+
+        # ---- sensors
+        s = d.get("sensors") or {}
+        water_ids = _list(s.get("water_temp_sensors")) or _list((d.get("heater") or {}).get("temp_sensors"))
+        water_vals = [v for v in (_num(get(i)) for i in water_ids) if v is not None]
+        snap.water_temp = round(sum(water_vals) / len(water_vals), 2) if water_vals else None
+        sensor_ids = water_ids + [x for x in (s.get("air_temp_sensor"), s.get("air_humidity_sensor")) if x]
+        unavailable = {}
+        for sid in sensor_ids:
+            o = get(sid)
+            gone = o is None or not o.available
+            unavailable[sid] = self.timers.minutes(f"unavail:{sid}", gone, now)
+        alarms.update(sensor_alarms(unavailable, self.delay))
+        diff = sensor_difference(water_vals)
+        if diff is not None and diff >= SENSOR_DIFF_LIMIT:
+            alarms["sensor_diff"] = {"diff": diff}
+
+        # ---- heater
+        h = d.get("heater") or {}
+        if "heater" in self.mods and h.get("entity"):
+            eid = h["entity"]
+            o = get(eid)
+            is_on = o.is_on if o and o.available else None
+            stage = int(h.get("stage", 1))
+            temp = snap.water_temp if stage >= 3 else None
+            temp_ids = _list(h.get("temp_sensors"))
+            if stage >= 3 and temp_ids:
+                tv = [v for v in (_num(get(i)) for i in temp_ids) if v is not None]
+                temp = round(sum(tv) / len(tv), 2) if tv else None
+            power = _num(get(h["power_sensor"])) if h.get("power_sensor") else None
+            min_power = float(h.get("min_power_w", 5))
+            no_power = self.timers.minutes("heater_power", bool(is_on) and power is not None and power < min_power, now)
+            no_sensor = self.timers.minutes("heater_sensor", stage >= 3 and temp is None, now)
+            dec = decide_heater(
+                stage, is_on=is_on, temp=temp, power=power,
+                on_below=float(h.get("on_below", 22.0)), off_above=float(h.get("off_above", 23.0)),
+                hard_off=float(h.get("hard_off_above", 26.0)), alarm_below=float(h.get("alarm_below", 19.0)),
+                min_power=min_power, latched=self._heater_latched,
+                no_sensor_min=no_sensor, no_power_min=no_power, delay_min=self.delay,
+            )
+            self._heater_latched = dec.latched
+            snap.heater_state = dec.state
+            alarms.update(dec.alarms)
+            if dec.action:
+                # the hard cut-off and the sensor fail-safe ignore hand overrides
+                forced = dec.state == "cutoff" or "heater_sensor_lost" in dec.alarms
+                if forced or self._free(eid, now):
+                    await self._switch(eid, dec.action == "on")
+
+        # ---- pumps (keep running, watchdog with power measurement)
+        for p in d.get("pumps") or []:
+            eid = p.get("pump_entity")
+            if not eid:
+                continue
+            o = get(eid)
+            is_on = o.is_on if o and o.available else None
+            power = _num(get(p["pump_power_sensor"])) if p.get("pump_power_sensor") else None
+            weak = bool(is_on) and power is not None and power < 1.0
+            low = self.timers.minutes(f"pump:{eid}", weak, now)
+            if pump_no_power(is_on, power, low, self.delay):
+                if eid not in self._restarted and self.enabled and self._free(eid, now):
+                    self._restarted.add(eid)
+                    await self.io.call("homeassistant", "turn_off", {"entity_id": eid})
+                    await self.io.call("homeassistant", "turn_on", {"entity_id": eid})
+                    self.timers.minutes(f"pump:{eid}", False, now)  # start the delay again
+                else:
+                    alarms[f"pump_no_power:{eid}"] = {"name": p.get("pump_name", eid), "power": power or 0.0}
+            else:
+                if not weak:
+                    self._restarted.discard(eid)
+                if is_on is False and self._free(eid, now):
+                    await self._switch(eid, True)
+
+        # ---- fan
+        f = d.get("fan") or {}
+        if "fan" in self.mods and f.get("entity") and f.get("trigger_sensor"):
+            o = get(f["entity"])
+            is_on = o.is_on if o and o.available else None
+            act = decide_fan(
+                is_on=is_on, value=_num(get(f["trigger_sensor"])),
+                on_above=float(f.get("on_above", 80)), off_below=float(f.get("off_below", 70)),
+            )
+            if act and self._free(f["entity"], now):
+                await self._switch(f["entity"], act == "on")
+
+        # ---- mister
+        m = d.get("mister") or {}
+        if "mister" in self.mods and m.get("entity"):
+            eid = m["entity"]
+            o = get(eid)
+            is_on = o.is_on if o and o.available else None
+            if is_on:
+                if self._mister_on_since is None:
+                    self._mister_on_since = now
+            elif is_on is False:
+                if self._mister_on_since is not None:  # just went off
+                    self._mister_off_since = now
+                    self._mister_on_since = None
+                elif self._mister_off_since is None:
+                    self._mister_off_since = now - timedelta(days=1)  # unknown: assume long ago
+            humidity_id = m.get("humidity_sensor") or s.get("air_humidity_sensor")
+            running = (now - self._mister_on_since).total_seconds() / 60 if self._mister_on_since else 0.0
+            paused = (now - self._mister_off_since).total_seconds() / 60 if self._mister_off_since else 9999.0
+            action, reason = decide_mister(
+                is_on=is_on, humidity=_num(get(humidity_id)) if humidity_id else None, now=now.time(),
+                day_start=_t(m.get("day_start"), "07:00:00"), night_start=_t(m.get("night_start"), "21:00:00"),
+                day_on_below=float(m.get("day_on_below", 70)), day_off_above=float(m.get("day_off_above", 85)),
+                night_on_below=float(m.get("night_on_below", 80)), night_off_above=float(m.get("night_off_above", 95)),
+                running_min=running, since_off_min=paused,
+                max_runtime_min=float(m.get("max_runtime_min", 10)), min_pause_min=float(m.get("min_pause_min", 10)),
+            )
+            if reason == "runtime":
+                self._mister_runtime_alarm = True
+            elif reason == "target":
+                self._mister_runtime_alarm = False
+            if self._mister_runtime_alarm:
+                alarms["mister_runtime"] = {"minutes": int(m.get("max_runtime_min", 10))}
+            if action and (reason in ("runtime", "no_reading") or self._free(eid, now)):
+                await self._switch(eid, action == "on")
+                if action == "off":
+                    self._mister_off_since = now
+                    self._mister_on_since = None
+                elif self.enabled:
+                    self._mister_on_since = now
+
+        # ---- warnings
+        snap.alarms = sorted(alarms)
+        for ev in self.book.update(alarms, now):
+            title, text = notification(ev.kind, ev.key, ev.params, self.name, self.lang)
+            for svc in self.notify_services:
+                await self.io.notify(svc, title, text)

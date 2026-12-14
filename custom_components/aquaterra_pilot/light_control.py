@@ -1,0 +1,136 @@
+"""Light control: turns the schedule into service calls (pure Python, no Home Assistant imports).
+
+Light stages: 1 = plain on/off, 2 = dimmable, 3 = colour/white, 4 = segmented (handled like 3).
+A power socket in front of the lamp is switched on before the lamp is addressed and
+off after the lamp itself is off.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Any
+
+from .light_logic import OFF, SUNRISE, SUNSET, LightState, wave_stage
+
+UNAVAILABLE = ("unavailable", "unknown", None)
+
+# colours of the sunrise/sunset wave and of the day
+WAVE_RGB = {0: (255, 40, 0), 1: (255, 140, 30), 2: (255, 214, 170)}
+DAY_KELVIN = 4500
+BRIGHTNESS_TOLERANCE = 2  # percent
+TICK_TRANSITION_S = 30
+
+
+@dataclass
+class Obs:
+    """What we know about an entity right now."""
+
+    state: str | None
+    attrs: dict[str, Any] = field(default_factory=dict)
+
+    @property
+    def available(self) -> bool:
+        return self.state not in UNAVAILABLE
+
+    @property
+    def is_on(self) -> bool:
+        return self.state == "on"
+
+
+@dataclass(frozen=True)
+class Action:
+    domain: str
+    service: str
+    data: dict[str, Any]
+
+
+def _switch_action(entity_id: str, on: bool) -> Action:
+    return Action("homeassistant", "turn_on" if on else "turn_off", {"entity_id": entity_id})
+
+
+def _pct(obs: Obs) -> int | None:
+    b = obs.attrs.get("brightness")
+    return None if b is None else round(int(b) / 255 * 100)
+
+
+class LightControl:
+    def __init__(self, stage: int, light_entity: str, socket_entity: str | None = None, day_pct: int = 100) -> None:
+        self.stage = stage
+        self.light = light_entity
+        self.socket = socket_entity
+        self.day_pct = max(1, min(100, day_pct))
+        self.last_phase: str | None = None
+        self.paused = False  # somebody changed the light by hand: leave it alone until the next phase
+        self._last_key: tuple | None = None
+
+    # ---------------------------------------------------------------- helpers
+    def target_pct(self, st: LightState) -> int:
+        if st.phase == SUNRISE:
+            f = st.progress
+        elif st.phase == SUNSET:
+            f = 1 - st.progress
+        else:
+            f = 1.0
+        return max(1, round(self.day_pct * f))
+
+    def _colour_key(self, st: LightState) -> tuple:
+        if st.phase == SUNRISE:
+            return ("wave", wave_stage(st.progress))
+        if st.phase == SUNSET:
+            return ("wave", wave_stage(1 - st.progress))
+        return ("day",)
+
+    def _colour_data(self, key: tuple) -> dict[str, Any]:
+        if key[0] == "wave":
+            return {"rgb_color": list(WAVE_RGB[key[1]])}
+        return {"color_temp_kelvin": DAY_KELVIN}
+
+    # ------------------------------------------------------------------- step
+    def step(self, st: LightState, light: Obs | None, socket: Obs | None) -> list[Action]:
+        if st.phase != self.last_phase:
+            self.last_phase = st.phase
+            self.paused = False
+            self._last_key = None
+        if self.paused:
+            return []
+
+        actions: list[Action] = []
+        light_ok = light is not None and light.available
+        socket_on = socket is not None and socket.is_on
+
+        if st.phase == OFF:
+            if light_ok and light.is_on:
+                actions.append(_switch_action(self.light, False))
+            elif self.socket and socket_on:
+                actions.append(_switch_action(self.socket, False))
+            return actions
+
+        # light should be on
+        if self.socket and not socket_on:
+            actions.append(_switch_action(self.socket, True))
+        if not light_ok:
+            return actions  # wait until the lamp answers
+
+        if self.stage == 1:
+            if not light.is_on:
+                actions.append(_switch_action(self.light, True))
+            return actions
+
+        target = self.target_pct(st)
+        cur = _pct(light) if light.is_on else None
+        key = self._colour_key(st) if self.stage >= 3 else None
+        ramping = st.phase in (SUNRISE, SUNSET)
+        need = (
+            not light.is_on
+            or cur is None
+            or abs(cur - target) >= BRIGHTNESS_TOLERANCE
+            or (key is not None and key != self._last_key)
+        )
+        if need:
+            data: dict[str, Any] = {"entity_id": self.light, "brightness_pct": target}
+            if key is not None and key != self._last_key:
+                data.update(self._colour_data(key))
+            if ramping:
+                data["transition"] = TICK_TRANSITION_S
+            actions.append(Action("light", "turn_on", data))
+            self._last_key = key
+        return actions

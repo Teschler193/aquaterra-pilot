@@ -1,0 +1,155 @@
+"""Import and run the Home Assistant glue (runtime, entities) against a stand-in for Home Assistant.
+
+Only catches typos, wrong names and wiring mistakes, not real Home Assistant behaviour.
+"""
+import asyncio
+import importlib
+import sys
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).parent.parent / "custom_components"
+
+
+class Dummy:
+    def __init__(self, *a, **k):
+        self.args, self.kwargs = a, k
+
+    def __call__(self, f=None, *a, **k):
+        return f
+
+
+SUBMODULES = {"dt", "event", "dispatcher", "device_registry", "entity_platform", "restore_state", "entity",
+              "typing", "config_validation", "websocket_api", "frontend", "http", "sensor", "binary_sensor",
+              "switch", "util", "helpers", "components"}
+
+
+class Stub(types.ModuleType):
+    def __getattr__(self, name):
+        if name.startswith("__"):
+            raise AttributeError(name)
+        if name in SUBMODULES:
+            return importlib.import_module(f"{self.__name__}.{name}")
+        cls = type(name, (Dummy,), {})
+        setattr(self, name, cls)
+        return cls
+
+
+class Finder:
+    def find_spec(self, name, path=None, target=None):
+        if name == "homeassistant" or name.startswith("homeassistant."):
+            from importlib.machinery import ModuleSpec
+            return ModuleSpec(name, self)
+        return None
+
+    def create_module(self, spec):
+        m = Stub(spec.name)
+        m.__path__ = []
+        return m
+
+    def exec_module(self, module):
+        n = module.__name__
+        if n == "homeassistant.core":
+            module.callback = lambda f: f
+            module.Context = type("Context", (), {"__init__": lambda self: setattr(self, "id", f"ctx{id(self)}")})
+        if n == "homeassistant.util.dt":
+            module.now = lambda: datetime(2026, 12, 14, 9, 0, tzinfo=timezone.utc)
+            module.utcnow = lambda: datetime(2026, 12, 14, 9, 0, tzinfo=timezone.utc)
+        if n == "homeassistant.helpers.event":
+            module.async_track_state_change_event = lambda hass, ids, cb: (lambda: None)
+            module.async_track_time_interval = lambda hass, cb, iv: (lambda: None)
+        if n == "homeassistant.helpers.dispatcher":
+            module.async_dispatcher_send = lambda hass, sig, *a: hass.sent.append(sig)
+            module.async_dispatcher_connect = lambda hass, sig, cb: (lambda: None)
+        if n == "homeassistant.components.websocket_api":
+            module.websocket_command = lambda schema: (lambda f: f)
+            module.async_register_command = lambda *a: None
+        if n == "homeassistant.const":
+            module.Platform = types.SimpleNamespace(SWITCH="switch", SENSOR="sensor", BINARY_SENSOR="binary_sensor")
+            module.UnitOfTemperature = types.SimpleNamespace(CELSIUS="°C")
+        if n == "homeassistant.components.sensor":
+            module.SensorDeviceClass = types.SimpleNamespace(ENUM="enum", TEMPERATURE="temperature")
+            module.SensorStateClass = types.SimpleNamespace(MEASUREMENT="measurement")
+        if n == "homeassistant.components.binary_sensor":
+            module.BinarySensorDeviceClass = types.SimpleNamespace(PROBLEM="problem")
+
+
+def _setup():
+    for m in [m for m in sys.modules if m == "homeassistant" or m.startswith("homeassistant.")]:
+        del sys.modules[m]  # other tests install smaller fakes
+    if not any(isinstance(f, Finder) for f in sys.meta_path):
+        sys.meta_path.insert(0, Finder())
+    for m in [m for m in sys.modules if m.startswith("aquaterra_pilot")]:
+        del sys.modules[m]
+    pkg = types.ModuleType("aquaterra_pilot")
+    pkg.__path__ = [str(ROOT / "aquaterra_pilot")]
+    sys.modules["aquaterra_pilot"] = pkg
+    try:
+        import voluptuous  # noqa: F401
+    except ImportError:
+        v = types.ModuleType("voluptuous")
+        v.Required = lambda k, *a, **kw: k
+        sys.modules["voluptuous"] = v
+
+
+class State:
+    def __init__(self, state, attrs=None):
+        self.state, self.attributes = state, attrs or {}
+
+
+class Hass:
+    def __init__(self):
+        self.sent, self.calls = [], []
+        self.config = types.SimpleNamespace(language="de")
+        self._states = {}
+        self.services = types.SimpleNamespace(async_call=self._call)
+
+        class _States:
+            get = staticmethod(lambda eid: self._states.get(eid))
+
+        self.states = _States()
+
+    async def _call(self, domain, service, data, blocking=False, context=None):
+        self.calls.append((domain, service, dict(data)))
+        if domain == "notify":
+            return
+
+
+def test_glue_imports_and_ticks():
+    _setup()
+    rt_mod = importlib.import_module("aquaterra_pilot.runtime")
+    for mod in ("entity", "switch", "sensor", "binary_sensor", "__init__"):
+        importlib.import_module(f"aquaterra_pilot.{mod}" if mod != "__init__" else "aquaterra_pilot")
+
+    hass = Hass()
+    hass._states.update({"sensor.t": State("18.0"), "switch.h": State("off")})
+    entry = types.SimpleNamespace(
+        entry_id="e1", title="Palu",
+        data={"name": "Palu", "tank_type": "paludarium", "modules": ["heater", "sensors"],
+              "heater": {"stage": "3", "entity": "switch.h", "temp_sensors": ["sensor.t"], "on_below": 22, "off_above": 23, "hard_off_above": 26, "alarm_below": 19},
+              "sensors": {"water_temp_sensors": ["sensor.t"]},
+              "notifications": {"notify_services": ["notify.phone"], "alarm_delay_min": 15}},
+    )
+    rt = rt_mod.TankRuntime(hass, entry)
+    asyncio.run(rt.async_start())
+    # control is off by default: no switching, but the warning goes out
+    assert not [c for c in hass.calls if c[0] != "notify"]
+    assert any(c[0] == "notify" and c[1] == "phone" and "unter" in c[2]["message"] for c in hass.calls)
+    # switch it on: heater is switched on
+    rt.controller.set_enabled(True)
+    asyncio.run(rt.tick())
+    assert ("homeassistant", "turn_on", {"entity_id": "switch.h"}) in hass.calls
+    # foreign switching pauses
+    ev = types.SimpleNamespace(data={"entity_id": "switch.h", "old_state": State("on"), "new_state": State("off")},
+                               context=types.SimpleNamespace(id="foreign"))
+    hass.async_create_task = lambda coro: coro.close()
+    rt._state_changed(ev)
+    assert "switch.h" not in rt.controller._override_until  # right after our own command: ignored (grace)
+    rt.io._last_cmd.clear()
+    rt._state_changed(ev)
+    assert "switch.h" in rt.controller._override_until
+    assert hass.sent  # entities were told to refresh
+    # card mapping still works
+    ce = importlib.import_module("aquaterra_pilot.card_entities")
+    assert ce.card_entities(dict(entry.data))["heater"] == "switch.h"

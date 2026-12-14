@@ -10,13 +10,17 @@ from homeassistant.components import websocket_api
 from homeassistant.components.frontend import add_extra_js_url
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.typing import ConfigType
 
 from .card_entities import card_entities
 from .const import DOMAIN
+from .runtime import TankRuntime
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+
+PLATFORMS = [Platform.SWITCH, Platform.SENSOR, Platform.BINARY_SENSOR]
 
 FRONTEND_URL = f"/{DOMAIN}"
 CARD_FILE = "aquaterra-pilot-card.js"
@@ -33,12 +37,12 @@ def ws_tanks(hass: HomeAssistant, connection: websocket_api.ActiveConnection, ms
     """Tell the dashboard card which entities each set-up tank uses, so nobody has to type them again."""
     tanks = [
         {
-            "entry_id": entry_id,
-            "name": data.get("name", ""),
-            "tank_type": data.get("tank_type", ""),
-            "entities": card_entities(data),
+            "entry_id": entry.entry_id,
+            "name": entry.data.get("name", entry.title),
+            "tank_type": entry.data.get("tank_type", ""),
+            "entities": card_entities(dict(entry.data)),
         }
-        for entry_id, data in hass.data.get(DOMAIN, {}).items()
+        for entry in hass.config_entries.async_entries(DOMAIN)
     ]
     connection.send_result(msg["id"], tanks)
 
@@ -56,12 +60,15 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """Set up Aquaterra Pilot from a config entry."""
-    hass.data.setdefault(DOMAIN, {})[entry.entry_id] = dict(entry.data)
+    """Set up one tank: entities first (the control switch restores its state), then the controller."""
+    runtime = TankRuntime(hass, entry)
+    entry.runtime_data = runtime
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    await runtime.async_start()
     return True
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """Unload a config entry."""
-    hass.data.get(DOMAIN, {}).pop(entry.entry_id, None)
-    return True
+    """Unload a tank."""
+    entry.runtime_data.async_stop()
+    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)

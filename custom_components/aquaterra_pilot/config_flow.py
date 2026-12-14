@@ -20,7 +20,7 @@ from .const import (
     CONF_PUMP_POWER, CONF_PUMP_TYPE, CONF_PUMPS, CONF_SENSORS, CONF_TANK_TYPE,
     CONF_TEMP_SENSORS, CONF_TRIGGER_SENSOR, CONF_WATER_TEMP, DOMAIN, HEATER_STAGES,
     LIGHT_STAGES, MODULE_ORDER, MODULES, PUMP_TYPES, TANK_TYPES,
-    CONF_ADDITIVE_DOSE, CONF_ADDITIVE_INTERVAL, CONF_ADDITIVE_NAME, CONF_ADDITIVES,
+    CONF_LIGHT_BRIGHTNESS, CONF_ADDITIVE_DOSE, CONF_ADDITIVE_INTERVAL, CONF_ADDITIVE_NAME, CONF_ADDITIVES,
     CONF_FEED_FOOD, CONF_FEED_REMINDER, CONF_FEED_TIME_1, CONF_FEED_TIME_2, CONF_FEED_TIME_3,
     CONF_FEEDING, CONF_WATER_CHANGES, CONF_WATER_VALUES, CONF_WC_INTERVAL, CONF_WC_PERCENT,
     CONF_WC_REMINDER, CONF_WC_TIME, CONF_WV_INTERVAL, CONF_WV_METHOD, CONF_WV_REMINDER,
@@ -155,6 +155,7 @@ class AquaterraPilotConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         schema[vol.Required(CONF_LIGHT_ON, default="08:00:00")] = selector.TimeSelector()
         schema[vol.Required(CONF_LIGHT_OFF, default="16:00:00")] = selector.TimeSelector()
         if stage >= 2:
+            schema[vol.Optional(CONF_LIGHT_BRIGHTNESS, default=100)] = _num(1, 100, 1, "%")
             schema[vol.Optional(CONF_LIGHT_RAMP, default=60)] = selector.NumberSelector(
                 selector.NumberSelectorConfig(
                     min=0, max=180, step=5, unit_of_measurement="min",

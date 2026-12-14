@@ -1,0 +1,37 @@
+"""Master switch: the tank is only controlled while it is on. It starts off after a first setup."""
+from __future__ import annotations
+
+from homeassistant.components.switch import SwitchEntity
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.restore_state import RestoreEntity
+
+from .entity import AquaterraEntity
+
+
+async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback) -> None:
+    async_add_entities([ControlSwitch(entry.runtime_data, "control")])
+
+
+class ControlSwitch(AquaterraEntity, SwitchEntity, RestoreEntity):
+    _attr_icon = "mdi:robot"
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        last = await self.async_get_last_state()
+        self.runtime.controller.set_enabled(last is not None and last.state == "on")
+
+    @property
+    def is_on(self) -> bool:
+        return self.runtime.controller.enabled
+
+    async def async_turn_on(self, **kwargs) -> None:
+        self.runtime.controller.set_enabled(True)
+        self.async_write_ha_state()
+        await self.runtime.tick()
+
+    async def async_turn_off(self, **kwargs) -> None:
+        self.runtime.controller.set_enabled(False)
+        self.async_write_ha_state()
+        await self.runtime.tick()

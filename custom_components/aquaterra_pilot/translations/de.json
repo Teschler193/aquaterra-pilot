@@ -31,7 +31,8 @@
           "on_time": "Licht an",
           "off_time": "Licht aus",
           "ramp_min": "Dauer Sonnenauf-/untergang",
-          "power_sensor": "Stromsensor der Steckdose (optional)"
+          "power_sensor": "Stromsensor der Steckdose (optional)",
+          "brightness_pct": "Helligkeit am Tag"
         }
       },
       "pumps": {
@@ -249,6 +250,42 @@
         "drops": "Tropfentest",
         "strips": "Teststreifen",
         "both": "Beides"
+      }
+    }
+  },
+  "entity": {
+    "switch": {
+      "control": {
+        "name": "Steuerung"
+      }
+    },
+    "binary_sensor": {
+      "problem": {
+        "name": "Problem"
+      }
+    },
+    "sensor": {
+      "light_phase": {
+        "name": "Lichtphase",
+        "state": {
+          "off": "Aus",
+          "sunrise": "Sonnenaufgang",
+          "day": "Tag",
+          "sunset": "Sonnenuntergang"
+        }
+      },
+      "heater_state": {
+        "name": "Heizung",
+        "state": {
+          "off": "Aus",
+          "on": "An",
+          "idle": "Bereit",
+          "heating": "Heizt",
+          "cutoff": "Abgeschaltet (zu heiß)"
+        }
+      },
+      "water_temperature": {
+        "name": "Wassertemperatur"
       }
     }
   }
