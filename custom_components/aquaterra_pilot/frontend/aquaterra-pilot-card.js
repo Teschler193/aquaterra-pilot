@@ -240,3 +240,27 @@ window.customCards.push({
   name: "Aquaterra Pilot",
   description: "Animated tank scene with live light, pump, heater, mister and climate values.",
 });
+
+// Section strategy: shows up under "Community sections" when adding an automatic section (HA 2026.11+).
+class AquaterraPilotSectionStrategy extends HTMLElement {
+  static getStubConfig() {
+    return { type: "custom:aquaterra-pilot" };
+  }
+
+  static async generate(config) {
+    const { type, strategy, ...card } = config || {};
+    return {
+      type: "grid",
+      cards: [{ ...card, type: "custom:aquaterra-pilot-card" }],
+    };
+  }
+}
+
+customElements.define("ll-strategy-section-aquaterra-pilot", AquaterraPilotSectionStrategy);
+window.customStrategies = window.customStrategies || [];
+window.customStrategies.push({
+  type: "aquaterra-pilot",
+  strategyType: "section",
+  name: "Aquaterra Pilot",
+  description: "Animated tank scene with live light, pump, heater, mister and climate values.",
+});

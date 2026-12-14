@@ -2,6 +2,9 @@
 
 All notable changes per version. Newest first. Planned work is in the [roadmap](#roadmap) below.
 
+## 0.0.7
+- The card can now also be added as an **automatic section** (Home Assistant 2026.11+): it appears under *Community sections* in the section picker of a sections dashboard.
+
 ## 0.0.6
 - Setup dialog ends with a **summary page**: save, redo a single module, or start over. (Home Assistant dialogs have no back button.)
 
