@@ -178,6 +178,7 @@ class AquaterraPilotCard extends HTMLElement {
 
   setConfig(config) {
     this._config = { tap_toggle: false, ...config };
+    this.style.display = "block";
     if (!this.shadowRoot) {
       this.attachShadow({ mode: "open" });
       this.shadowRoot.innerHTML = `<style>${CSS}</style><ha-card>${SVG}</ha-card>`;
@@ -195,6 +196,11 @@ class AquaterraPilotCard extends HTMLElement {
 
   getCardSize() {
     return 6;
+  }
+
+  // Sections view: fill the whole section width, height follows the picture.
+  getGridOptions() {
+    return { columns: 12, min_columns: 6, rows: "auto" };
   }
 
   set hass(hass) {

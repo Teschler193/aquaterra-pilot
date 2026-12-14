@@ -2,6 +2,9 @@
 
 All notable changes per version. Newest first. Planned work is in the [roadmap](#roadmap) below.
 
+## 0.0.10
+- Card fills the full width of its section in sections dashboards (grid options, block layout).
+
 ## 0.0.9
 - The card and the automatic section **take their entities from the setup** (light, pump, heater, mister, water/air temperature, humidity). Nothing has to be entered twice; fields in the editor or YAML only override.
 - A light whose own entity is unavailable (e.g. WLED while its socket is off) falls back to the socket state for the lamp glow.
