@@ -113,7 +113,7 @@
       },
       "confirm": {
         "title": "Einrichtung prüfen",
-        "description": "{summary}\\n\\nAlles richtig? Du kannst auch ein einzelnes Modul noch einmal ausfüllen oder von vorn beginnen.",
+        "description": "{summary}\n\nAlles richtig? Du kannst auch ein einzelnes Modul noch einmal ausfüllen oder von vorn beginnen.",
         "menu_options": {
           "confirm_create": "Passt, anlegen",
           "confirm_redo": "Ein Modul nochmal ausfüllen",

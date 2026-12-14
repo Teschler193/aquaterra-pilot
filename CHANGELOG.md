@@ -2,6 +2,10 @@
 
 All notable changes per version. Newest first. Planned work is in the [roadmap](#roadmap) below.
 
+## 0.1.3
+- **Readable setup summary** with real names (light type, pump types, weekly feeding plan, litres per water change, water values) in German or English instead of raw field names.
+- Fixed a stray `\n\n` that showed up as text under the summary.
+
 ## 0.1.2
 - **Water changes with tank volume.** Enter the total volume (optional); the setup summary and the coming reminder then say how many litres to change, e.g. 30 % of 120 l = 36 litres. Without a volume the reminder names only the percentage.
 

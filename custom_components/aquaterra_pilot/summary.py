@@ -1,0 +1,153 @@
+"""Readable setup summary shown before saving (pure Python, German and English)."""
+from __future__ import annotations
+
+from typing import Any
+
+from .messages import water_change_liters
+
+_TANK = {"aquarium": ("Aquarium", "Aquarium"), "paludarium": ("Paludarium", "Paludarium"), "terrarium": ("Terrarium", "Terrarium")}
+_LIGHT = {
+    "1": ("nur An/Aus", "on/off only"), "2": ("dimmbar", "dimmable"),
+    "3": ("Farbe/Weiß", "colour/white"), "4": ("Segmente", "segmented"),
+}
+_PUMP = {
+    "water": ("Wasserpumpe", "water pump"), "air": ("Luftpumpe", "air pump"),
+    "filter_internal": ("Innenfilter", "internal filter"), "filter_external": ("Außenfilter", "external filter"),
+    "other": ("andere", "other"),
+}
+_HEATER = {"1": ("nur An/Aus", "on/off only"), "2": ("mit Strommessung", "with power measurement"), "3": ("mit Temperatursensor", "with temperature sensor")}
+_METHOD = {"drops": ("Tropfentest", "drop test"), "strips": ("Teststreifen", "strips"), "both": ("beides", "both")}
+_VALUES = {
+    "gh": "GH", "kh": "KH", "ph": "pH", "no2": "NO2", "no3": "NO3", "nh4": "NH4/NH3", "po4": "PO4",
+    "fe": "Fe", "co2": "CO2", "conductivity": ("Leitwert", "conductivity"),
+}
+_DAYS = {
+    "mon": ("Mo", "Mon"), "tue": ("Di", "Tue"), "wed": ("Mi", "Wed"), "thu": ("Do", "Thu"),
+    "fri": ("Fr", "Fri"), "sat": ("Sa", "Sat"), "sun": ("So", "Sun"),
+}
+_MODULE = {
+    "light": ("Licht", "Light"), "pumps": ("Pumpen", "Pumps"), "fan": ("Lüfter", "Fan"),
+    "heater": ("Heizung", "Heater"), "mister": ("Nebler", "Mister"), "sensors": ("Sensoren", "Sensors"),
+    "feeding": ("Futterplan", "Feeding plan"), "water_changes": ("Wasserwechsel", "Water changes"),
+    "additives": ("Zusätze", "Additives"), "water_values": ("Wasserwerte", "Water values"),
+}
+
+
+def _pick(v: Any, i: int) -> str:
+    return v[i] if isinstance(v, tuple) else str(v)
+
+
+def _hm(t: Any) -> str:
+    return str(t)[:5]
+
+
+def _num(v: Any) -> str:
+    try:
+        f = float(v)
+    except (TypeError, ValueError):
+        return str(v)
+    return str(int(f)) if f == int(f) else f"{f:.1f}"
+
+
+def build_summary(d: dict[str, Any], lang: str) -> str:
+    i = 0 if (lang or "").lower().startswith("de") else 1
+    de = i == 0
+    tr = lambda a, b: a if de else b  # noqa: E731
+    lines: list[str] = []
+
+    tank = _pick(_TANK.get(d.get("tank_type"), d.get("tank_type", "")), i)
+    lines.append(f"**{d.get('name', '')}** ({tank})")
+
+    def add(module: str, text: str) -> None:
+        lines.append(f"- **{_pick(_MODULE[module], i)}:** {text}")
+
+    mods = d.get("modules") or []
+    if "light" in mods and (x := d.get("light")):
+        stage = str(x.get("stage", "1"))
+        t = [f"{_pick(_LIGHT.get(stage, stage), i)}, {x.get('entity')}"]
+        if x.get("socket"):
+            t.append(tr(f"Steckdose {x['socket']}", f"socket {x['socket']}"))
+        if x.get("power_sensor"):
+            t.append(tr(f"Strom {x['power_sensor']}", f"power {x['power_sensor']}"))
+        t.append(tr(f"{_hm(x.get('on_time'))} bis {_hm(x.get('off_time'))} Uhr", f"{_hm(x.get('on_time'))} to {_hm(x.get('off_time'))}"))
+        if stage != "1" and x.get("ramp_min") is not None:
+            t.append(tr(f"Verlauf {_num(x['ramp_min'])} min", f"ramp {_num(x['ramp_min'])} min"))
+        if stage != "1" and x.get("brightness_pct") is not None:
+            t.append(tr(f"Tag {_num(x['brightness_pct'])} %", f"day {_num(x['brightness_pct'])} %"))
+        add("light", "; ".join(t))
+    if "pumps" in mods and (x := d.get("pumps")):
+        add("pumps", "; ".join(
+            f"{p.get('pump_name')} ({_pick(_PUMP.get(p.get('pump_type'), p.get('pump_type', '')), i)})"
+            + (tr(", mit Strommessung", ", with power sensor") if p.get("pump_power_sensor") else "")
+            for p in x
+        ))
+    if "fan" in mods and (x := d.get("fan")):
+        t = [str(x.get("entity"))]
+        if x.get("trigger_sensor"):
+            t.append(tr(f"an ab {_num(x.get('on_above'))}, aus unter {_num(x.get('off_below'))} ({x['trigger_sensor']})",
+                        f"on above {_num(x.get('on_above'))}, off below {_num(x.get('off_below'))} ({x['trigger_sensor']})"))
+        add("fan", "; ".join(t))
+    if "heater" in mods and (x := d.get("heater")):
+        stage = str(x.get("stage", "1"))
+        t = [f"{_pick(_HEATER.get(stage, stage), i)}, {x.get('entity')}"]
+        if stage == "3":
+            t.append(tr(
+                f"an unter {_num(x.get('on_below'))} °C, aus ab {_num(x.get('off_above'))} °C, "
+                f"Notaus {_num(x.get('hard_off_above'))} °C, Alarm unter {_num(x.get('alarm_below'))} °C",
+                f"on below {_num(x.get('on_below'))} °C, off above {_num(x.get('off_above'))} °C, "
+                f"cut-off {_num(x.get('hard_off_above'))} °C, alarm below {_num(x.get('alarm_below'))} °C"))
+        add("heater", "; ".join(t))
+    if "mister" in mods and (x := d.get("mister")):
+        add("mister", tr(
+            f"{x.get('entity')}; Tag {_num(x.get('day_on_below'))}-{_num(x.get('day_off_above'))} %, "
+            f"Nacht {_num(x.get('night_on_below'))}-{_num(x.get('night_off_above'))} %; "
+            f"max. {_num(x.get('max_runtime_min'))} min, Pause {_num(x.get('min_pause_min'))} min",
+            f"{x.get('entity')}; day {_num(x.get('day_on_below'))}-{_num(x.get('day_off_above'))} %, "
+            f"night {_num(x.get('night_on_below'))}-{_num(x.get('night_off_above'))} %; "
+            f"max {_num(x.get('max_runtime_min'))} min, pause {_num(x.get('min_pause_min'))} min"))
+    if "sensors" in mods and (x := d.get("sensors")):
+        t = []
+        if x.get("water_temp_sensors"):
+            t.append(tr(f"{len(x['water_temp_sensors'])} Wassertemperatur-Sensor(en)", f"{len(x['water_temp_sensors'])} water temperature sensor(s)"))
+        if x.get("air_temp_sensor"):
+            t.append(tr("Lufttemperatur", "air temperature"))
+        if x.get("air_humidity_sensor"):
+            t.append(tr("Luftfeuchtigkeit", "air humidity"))
+        add("sensors", ", ".join(t) or "-")
+    if "feeding" in mods and (x := d.get("feeding")):
+        times = [_hm(x[k]) for k in ("feed_time_1", "feed_time_2", "feed_time_3") if x.get(k)]
+        t = [tr("um ", "at ") + ", ".join(times)]
+        if x.get("foods"):
+            t.append(tr("Sorten: ", "foods: ") + ", ".join(x["foods"]))
+        plan = x.get("plan") or {}
+        if plan:
+            t.append(tr("Woche: ", "week: ") + "; ".join(
+                f"{_pick(_DAYS[k], i)} {', '.join(plan.get(k) or []) or tr('Fasten', 'fasting')}" for k in _DAYS if k in plan
+            ))
+        t.append(tr("Erinnerung an" if x.get("feed_reminder") else "keine Erinnerung", "reminder on" if x.get("feed_reminder") else "no reminder"))
+        add("feeding", "; ".join(t))
+    if "water_changes" in mods and (x := d.get("water_changes")):
+        liters = water_change_liters(x.get("volume_l"), x.get("percent"))
+        t = tr(f"alle {_num(x.get('interval_days'))} Tage {_num(x.get('percent'))} %", f"every {_num(x.get('interval_days'))} days {_num(x.get('percent'))} %")
+        if liters:
+            t += tr(f" von {_num(x['volume_l'])} l = {liters} Liter", f" of {_num(x['volume_l'])} l = {liters} litres")
+        if x.get("reminder"):
+            t += tr(f"; Erinnerung {_hm(x.get('reminder_time'))} Uhr", f"; reminder at {_hm(x.get('reminder_time'))}")
+        add("water_changes", t)
+    if "additives" in mods and (x := d.get("additives")):
+        add("additives", "; ".join(
+            f"{a.get('additive_name')}" + (f" {a['additive_dose']}" if a.get("additive_dose") else "")
+            + tr(f" alle {_num(a.get('additive_interval_days'))} Tage", f" every {_num(a.get('additive_interval_days'))} days")
+            for a in x
+        ))
+    if "water_values" in mods and (x := d.get("water_values")):
+        names = ", ".join(_pick(_VALUES.get(v, v), i) for v in x.get("values") or [])
+        add("water_values", tr(
+            f"{names}; {_pick(_METHOD.get(x.get('test_method'), x.get('test_method', '')), i)}; alle {_num(x.get('interval_days'))} Tage",
+            f"{names}; {_pick(_METHOD.get(x.get('test_method'), x.get('test_method', '')), i)}; every {_num(x.get('interval_days'))} days"))
+    n = d.get("notifications") or {}
+    services = n.get("notify_services") or []
+    lines.append(tr(
+        f"- **Warnungen:** {', '.join(services) if services else 'keine Handys'}; Alarm nach {_num(n.get('alarm_delay_min', 15))} min",
+        f"- **Warnings:** {', '.join(services) if services else 'no phones'}; alarm after {_num(n.get('alarm_delay_min', 15))} min"))
+    return "\n".join(lines)

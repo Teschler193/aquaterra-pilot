@@ -113,7 +113,7 @@
       },
       "confirm": {
         "title": "Check your setup",
-        "description": "{summary}\\n\\nEverything correct? You can also redo a single module or start over.",
+        "description": "{summary}\n\nEverything correct? You can also redo a single module or start over.",
         "menu_options": {
           "confirm_create": "Looks good, create it",
           "confirm_redo": "Redo one module",

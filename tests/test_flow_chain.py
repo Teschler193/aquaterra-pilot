@@ -129,7 +129,7 @@ def test_all_modules_chain_to_confirm():
     assert d["feeding"]["foods"] == ["Flocken", "Frostfutter"]
     assert plan["mon"] == ["Flocken"] and plan["tue"] == ["Frostfutter"] and plan["sun"] == []
     summary = f._summary()
-    assert "Dünger, Bakterien" in summary and "= 36 l" in summary
+    assert "Dünger" in summary and "Bakterien" in summary and "36 Liter" in summary
     done = asyncio.run(f.async_step_confirm_create())
     assert done["type"] == "create_entry" and done["title"] == "T"
 

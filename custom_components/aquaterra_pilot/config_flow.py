@@ -8,7 +8,7 @@ import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.helpers import selector
 
-from .messages import water_change_liters
+from .summary import build_summary
 from .const import (
     CONF_ADD_ANOTHER, CONF_AIR_HUMIDITY, CONF_AIR_TEMP, CONF_ALARM_DELAY, CONF_ALARM_LOW,
     CONF_DAY_OFF_ABOVE, CONF_DAY_ON_BELOW, CONF_DAY_START, CONF_ENTITY, CONF_FAN,
@@ -494,33 +494,7 @@ class AquaterraPilotConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     # ------------------------------------------------- summary / go back
     def _summary(self) -> str:
         """Readable overview of what was entered, shown before anything is saved."""
-        d = self._data
-        lines = [f"**{d.get(CONF_NAME, '')}** ({d.get(CONF_TANK_TYPE, '')})"]
-        names = {
-            "light": "light", "pumps": "pumps", "fan": "fan",
-            "heater": "heater", "mister": "mister", "sensors": "sensors",
-        }
-        for mod in d.get(CONF_MODULES, []):
-            value = d.get(mod)
-            if mod == "pumps" and isinstance(value, list):
-                detail = ", ".join(f"{p.get(CONF_PUMP_NAME)} ({p.get(CONF_PUMP_TYPE)})" for p in value)
-            elif mod == "water_changes" and isinstance(value, dict):
-                liters = water_change_liters(value.get(CONF_WC_VOLUME), value.get(CONF_WC_PERCENT))
-                detail = ", ".join(
-                    f"{k}: {v}" for k, v in value.items() if v not in (None, "", [])
-                ) + (f", = {liters} l" if liters else "")
-            elif mod == "additives" and isinstance(value, list):
-                detail = ", ".join(str(a.get(CONF_ADDITIVE_NAME)) for a in value)
-            elif isinstance(value, dict):
-                detail = ", ".join(
-                    f"{k}: {v}" for k, v in value.items() if v not in (None, "", [])
-                )
-            else:
-                detail = "-"
-            lines.append(f"- {names.get(mod, mod)}: {detail}")
-        notify = d.get(CONF_NOTIFY, {}).get(CONF_NOTIFY_SERVICES) or []
-        lines.append(f"- notifications: {', '.join(notify) if notify else '-'}")
-        return "\n".join(lines)
+        return build_summary(self._data, self.hass.config.language)
 
     async def async_step_confirm(self, user_input: dict[str, Any] | None = None):
         """Summary with menu: save, redo one module, or start over (HA has no back button)."""
