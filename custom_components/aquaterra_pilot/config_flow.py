@@ -20,6 +20,11 @@ from .const import (
     CONF_PUMP_POWER, CONF_PUMP_TYPE, CONF_PUMPS, CONF_SENSORS, CONF_TANK_TYPE,
     CONF_TEMP_SENSORS, CONF_TRIGGER_SENSOR, CONF_WATER_TEMP, DOMAIN, HEATER_STAGES,
     LIGHT_STAGES, MODULE_ORDER, MODULES, PUMP_TYPES, TANK_TYPES,
+    CONF_ADDITIVE_DOSE, CONF_ADDITIVE_INTERVAL, CONF_ADDITIVE_NAME, CONF_ADDITIVES,
+    CONF_FEED_FOOD, CONF_FEED_REMINDER, CONF_FEED_TIME_1, CONF_FEED_TIME_2, CONF_FEED_TIME_3,
+    CONF_FEEDING, CONF_WATER_CHANGES, CONF_WATER_VALUES, CONF_WC_INTERVAL, CONF_WC_PERCENT,
+    CONF_WC_REMINDER, CONF_WC_TIME, CONF_WV_INTERVAL, CONF_WV_METHOD, CONF_WV_REMINDER,
+    CONF_WV_VALUES, TEST_METHODS, WATER_VALUES,
 )
 
 
@@ -97,6 +102,8 @@ class AquaterraPilotConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             if mod in mods and mod not in self._data:
                 if mod == "pumps":
                     self._pumps: list[dict[str, Any]] = []
+                if mod == "additives":
+                    self._additives: list[dict[str, Any]] = []
                 return await getattr(self, f"async_step_{mod}")()
         if CONF_NOTIFY not in self._data:
             return await self.async_step_notifications()
@@ -344,6 +351,93 @@ class AquaterraPilotConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             ),
         )
 
+    # -------------------------------------------------------------- feeding
+    async def async_step_feeding(self, user_input: dict[str, Any] | None = None):
+        """Feeding plan: up to three feeding times a day, what is fed, optional reminder."""
+        if user_input is not None:
+            self._data[CONF_FEEDING] = user_input
+            return await self._next_module_step()
+        return self.async_show_form(
+            step_id="feeding",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(CONF_FEED_TIME_1, default="09:00:00"): selector.TimeSelector(),
+                    vol.Optional(CONF_FEED_TIME_2): selector.TimeSelector(),
+                    vol.Optional(CONF_FEED_TIME_3): selector.TimeSelector(),
+                    vol.Optional(CONF_FEED_FOOD): str,
+                    vol.Required(CONF_FEED_REMINDER, default=True): bool,
+                }
+            ),
+        )
+
+    # -------------------------------------------------------- water changes
+    async def async_step_water_changes(self, user_input: dict[str, Any] | None = None):
+        """Water changes: how often, how much, reminder."""
+        if user_input is not None:
+            self._data[CONF_WATER_CHANGES] = user_input
+            return await self._next_module_step()
+        return self.async_show_form(
+            step_id="water_changes",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(CONF_WC_INTERVAL, default=7): _num(1, 90, 1, "d"),
+                    vol.Required(CONF_WC_PERCENT, default=30): _num(5, 90, 5, "%"),
+                    vol.Required(CONF_WC_REMINDER, default=True): bool,
+                    vol.Required(CONF_WC_TIME, default="18:00:00"): selector.TimeSelector(),
+                }
+            ),
+        )
+
+    # ------------------------------------------------------------ additives
+    async def async_step_additives(self, user_input: dict[str, Any] | None = None):
+        """Additives (fertiliser, conditioner, ...): any number, each with a dose and an interval."""
+        if user_input is not None:
+            again = user_input.pop(CONF_ADD_ANOTHER, False)
+            self._additives.append(user_input)
+            if again:
+                return await self.async_step_additives()
+            self._data[CONF_ADDITIVES] = self._additives
+            return await self._next_module_step()
+        return self.async_show_form(
+            step_id="additives",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(CONF_ADDITIVE_NAME): str,
+                    vol.Optional(CONF_ADDITIVE_DOSE): str,
+                    vol.Required(CONF_ADDITIVE_INTERVAL, default=7): _num(1, 90, 1, "d"),
+                    vol.Required(CONF_ADD_ANOTHER, default=False): bool,
+                }
+            ),
+            description_placeholders={"count": str(len(self._additives))},
+        )
+
+    # --------------------------------------------------------- water values
+    async def async_step_water_values(self, user_input: dict[str, Any] | None = None):
+        """Water values: which ones you measure, drop or strip test (converted internally), reminder."""
+        if user_input is not None:
+            self._data[CONF_WATER_VALUES] = user_input
+            return await self._next_module_step()
+        return self.async_show_form(
+            step_id="water_values",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(CONF_WV_VALUES, default=["gh", "kh", "ph"]): selector.SelectSelector(
+                        selector.SelectSelectorConfig(
+                            options=WATER_VALUES,
+                            multiple=True,
+                            translation_key="water_value",
+                            mode=selector.SelectSelectorMode.LIST,
+                        )
+                    ),
+                    vol.Required(CONF_WV_METHOD, default=TEST_METHODS[0]): _select(
+                        TEST_METHODS, "test_method"
+                    ),
+                    vol.Required(CONF_WV_INTERVAL, default=7): _num(1, 90, 1, "d"),
+                    vol.Required(CONF_WV_REMINDER, default=True): bool,
+                }
+            ),
+        )
+
     # ------------------------------------------------- summary / go back
     def _summary(self) -> str:
         """Readable overview of what was entered, shown before anything is saved."""
@@ -357,6 +451,8 @@ class AquaterraPilotConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             value = d.get(mod)
             if mod == "pumps" and isinstance(value, list):
                 detail = ", ".join(f"{p.get(CONF_PUMP_NAME)} ({p.get(CONF_PUMP_TYPE)})" for p in value)
+            elif mod == "additives" and isinstance(value, list):
+                detail = ", ".join(str(a.get(CONF_ADDITIVE_NAME)) for a in value)
             elif isinstance(value, dict):
                 detail = ", ".join(
                     f"{k}: {v}" for k, v in value.items() if v not in (None, "", [])

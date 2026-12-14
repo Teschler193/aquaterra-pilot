@@ -19,6 +19,15 @@ const CSS = `svg{width:100%;height:auto;display:block;border-radius:6px;backgrou
 .sway{transform-origin:bottom center;transform-box:fill-box;animation:sway 4s ease-in-out infinite alternate}
 @keyframes sway{to{transform:rotate(4deg)}}
 #lampglow,#lampbeam,#heat,#fogs{transition:opacity .6s}
+@keyframes arise{0%{transform:translateY(0);opacity:0}12%{opacity:.95}100%{transform:translateY(-100px);opacity:0}}
+.abub{animation:arise 2.2s ease-in infinite;opacity:0}
+.off .abub{animation:none;opacity:0}
+.spin{transform-box:fill-box;transform-origin:center;animation:spin .55s linear infinite}
+.off .spin{animation:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.buzz{animation:buzz .18s linear infinite}
+.off .buzz{animation:none}
+@keyframes buzz{50%{transform:translateY(.7px)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 svg{width:100%;height:auto;display:block}
 ha-card{overflow:hidden}
@@ -48,7 +57,7 @@ const SVG = `<svg id="scene" viewBox="0 0 960 600" role="img" aria-label="Paluda
 <path d="M80 520 h800 v38 q0 18 -18 18 h-764 q-18 0 -18 -18z" fill="#b4714c"/>
 <path d="M80 448 h800 v110 q0 18 -18 18 h-764 q-18 0 -18 -18z" fill="none" stroke="#2a1620" stroke-width="5" stroke-linejoin="round"/>
 <path d="M100 460 h560" stroke="#ffd0a0" stroke-width="4" stroke-linecap="round"/>
-<g><rect x="400" y="480" width="92" height="70" rx="7" fill="#6a4332" stroke="#2a1620" stroke-width="5"/><path d="M403 520 h86 v27 a4 4 0 0 1 -4 4 h-78 a4 4 0 0 1 -4 -4z" fill="#46291f"/><rect x="412" y="492" width="68" height="9" rx="3" fill="#b88a68"/><rect x="412" y="507" width="68" height="9" rx="3" fill="#b88a68"/><text x="446" y="540" text-anchor="middle" font-size="12" fill="#ffe9cf" font-weight="700">Filter</text></g>
+<g id="filterbox"><rect x="400" y="480" width="92" height="70" rx="7" fill="#6a4332" stroke="#2a1620" stroke-width="5"/><path d="M403 520 h86 v27 a4 4 0 0 1 -4 4 h-78 a4 4 0 0 1 -4 -4z" fill="#46291f"/><rect x="412" y="492" width="68" height="9" rx="3" fill="#b88a68"/><rect x="412" y="507" width="68" height="9" rx="3" fill="#b88a68"/><text x="446" y="540" text-anchor="middle" font-size="12" fill="#ffe9cf" font-weight="700">Filter</text></g>
 
 <!-- Rohre -->
 <g id="pipes" fill="none" stroke-linecap="round" stroke-linejoin="round">
@@ -57,6 +66,10 @@ const SVG = `<svg id="scene" viewBox="0 0 960 600" role="img" aria-label="Paluda
  <g class="flow" stroke="#3fa8e0" stroke-width="3.5"><path d="M820 236 v-6 q50 -4 50 40 v230 q0 30 -30 30 h-348 q-25 0 -25 -25 v-18"/></g>
  <g class="flow" stroke="#3fa8e0" stroke-width="3.5"><path d="M420 480 v-14 q0 -10 -12 -10 h-280 q-50 0 -50 -50 v-150 q0 -30 30 -30 h12"/></g>
 </g>
+
+<!-- Luftpumpe im Schrank mit Schlauch -->
+<g id="airunit"><path d="M600 484 V441" fill="none" stroke="#2a1620" stroke-width="8" stroke-linecap="round"/><path d="M600 484 V441" fill="none" stroke="#ffe9cf" stroke-width="4" stroke-linecap="round"/>
+ <g class="buzz"><rect x="566" y="484" width="68" height="40" rx="6" fill="#6a4332" stroke="#2a1620" stroke-width="4.5"/><rect x="574" y="494" width="52" height="5" rx="2" fill="#b88a68"/><rect x="574" y="504" width="52" height="5" rx="2" fill="#b88a68"/><rect x="594" y="477" width="12" height="9" rx="2" fill="#46291f" stroke="#2a1620" stroke-width="3"/><circle id="airled" cx="622" cy="516" r="2.6" fill="#7fe8a8"/></g></g>
 
 <!-- Becken-Innenleben -->
 <rect x="100" y="228" width="760" height="212" rx="4" fill="#ffe6c4" opacity=".22"/>
@@ -117,10 +130,18 @@ const SVG = `<svg id="scene" viewBox="0 0 960 600" role="img" aria-label="Paluda
   <path d="M2 1 q13 10 27 -3 l12 8 v-4 l-12 -6 q-16 12 -27 5z" fill="#d9a03f"/>
   <ellipse cx="8" cy="-3.6" rx="5" ry="5.6" fill="#fff" stroke="#2a1620" stroke-width="2"/><ellipse cx="9" cy="-3" rx="3.4" ry="4.2" fill="#8a3a2a"/><ellipse cx="9.3" cy="-3" rx="1.8" ry="2.5" fill="#2a1620"/><circle cx="7.8" cy="-5" r="1.2" fill="#fff"/>
   <path d="M2 -9 q5 -3 11 0" stroke="#2a1620" stroke-width="2.1" fill="none" stroke-linecap="round"/></g></g>
- <g fill="none" stroke="#ffe9cf" stroke-width="2"><circle class="bub" cx="470" cy="420" r="4"/><circle class="bub" cx="480" cy="430" r="3" style="animation-delay:-1.5s"/><circle class="bub" cx="462" cy="426" r="2.5" style="animation-delay:-3s"/></g>
+ 
  <!-- Heizer -->
- <g><rect x="824" y="338" width="11" height="92" rx="5.5" fill="#3a3a44" stroke="#2a1620" stroke-width="3"/><rect x="827" y="344" width="2.6" height="70" rx="1.3" fill="#8a8a98" opacity=".7"/><rect x="820" y="330" width="19" height="12" rx="3" fill="#2a2a32" stroke="#2a1620" stroke-width="3"/><circle id="heat" cx="829.5" cy="336" r="2.6" fill="#ff5a3a"/></g>
- <g id="heatwave" fill="none" stroke="#ffd9a0" stroke-width="2" stroke-linecap="round"><path class="shim" d="M842 420 q5 -10 0 -20 t0 -20"/><path class="shim" style="animation-delay:-1s" d="M850 424 q5 -10 0 -20 t0 -20"/><path class="shim" style="animation-delay:-2s" d="M818 420 q-5 -10 0 -20 t0 -20"/></g>
+ <g id="heaterg"><g><rect x="824" y="338" width="11" height="92" rx="5.5" fill="#3a3a44" stroke="#2a1620" stroke-width="3"/><rect x="827" y="344" width="2.6" height="70" rx="1.3" fill="#8a8a98" opacity=".7"/><rect x="820" y="330" width="19" height="12" rx="3" fill="#2a2a32" stroke="#2a1620" stroke-width="3"/><circle id="heat" cx="829.5" cy="336" r="2.6" fill="#ff5a3a"/></g>
+ <g id="heatwave" fill="none" stroke="#ffd9a0" stroke-width="2" stroke-linecap="round"><path class="shim" d="M842 420 q5 -10 0 -20 t0 -20"/><path class="shim" style="animation-delay:-1s" d="M850 424 q5 -10 0 -20 t0 -20"/><path class="shim" style="animation-delay:-2s" d="M818 420 q-5 -10 0 -20 t0 -20"/></g></g>
+ <!-- Luefter -->
+ <g id="fanunit"><rect x="689" y="236" width="52" height="52" rx="7" fill="#3a3a44" stroke="#2a1620" stroke-width="3.5"/><circle cx="715" cy="262" r="21" fill="#23232a" stroke="#1a0f16" stroke-width="2"/>
+  <g class="spin"><g fill="#9a9aa8" stroke="#2a1620" stroke-width="1.8" stroke-linejoin="round"><path d="M715 262 C708 248 712 240 721 242 C727 246 722 255 715 262z"/><path transform="rotate(90 715 262)" d="M715 262 C708 248 712 240 721 242 C727 246 722 255 715 262z"/><path transform="rotate(180 715 262)" d="M715 262 C708 248 712 240 721 242 C727 246 722 255 715 262z"/><path transform="rotate(270 715 262)" d="M715 262 C708 248 712 240 721 242 C727 246 722 255 715 262z"/></g></g>
+  <circle cx="715" cy="262" r="5" fill="#6a6a78" stroke="#2a1620" stroke-width="2"/><g fill="#1a0f16"><circle cx="694" cy="241" r="1.8"/><circle cx="736" cy="241" r="1.8"/><circle cx="694" cy="283" r="1.8"/><circle cx="736" cy="283" r="1.8"/></g></g>
+ <!-- Luftschlauch im Becken, Ausstroemer und Blasen -->
+ <g id="airinside"><path d="M600 441 V430" fill="none" stroke="#2a1620" stroke-width="8" stroke-linecap="round"/><path d="M600 441 V430" fill="none" stroke="#ffe9cf" stroke-width="4" stroke-linecap="round"/>
+  <ellipse cx="600" cy="427" rx="10" ry="4.5" fill="#8a8a98" stroke="#2a1620" stroke-width="3"/>
+  <g fill="none" stroke="#ffe9cf" stroke-width="2"><circle class="abub" cx="598" cy="422" r="3.2"/><circle class="abub" cx="604" cy="422" r="2.4" style="animation-delay:-.7s"/><circle class="abub" cx="600" cy="422" r="3.6" style="animation-delay:-1.4s"/><circle class="abub" cx="596" cy="422" r="2" style="animation-delay:-1.9s"/></g></g>
 </g>
 <!-- Glasrahmen + Glanz -->
 <rect x="100" y="228" width="760" height="212" rx="4" fill="none" stroke="#2a1620" stroke-width="7"/>
@@ -169,6 +190,7 @@ class AquaterraPilotCard extends HTMLElement {
       const want = this._config.tank;
       const tank = (want && tanks.find((t) => t.name === want || t.entry_id === want)) || tanks[0];
       this._auto = tank ? tank.entities : {};
+      this._autoTank = !!tank;
       if (this.shadowRoot) this._render();
     } catch (e) {
       window.__aquaterraTanks = undefined;
@@ -248,6 +270,27 @@ class AquaterraPilotCard extends HTMLElement {
     this._q("fogs").style.opacity = fog ? 1 : 0;
     this._q("pipes").classList.toggle("off", !pump);
 
+    // Show only what was set up. Without any configuration (demo / stub preview) show everything.
+    const anyCfg = !!this._autoTank || ["light", "pump", "heater", "mister", "fan", "air_pump"].some(configured);
+    const show = (k) => !anyCfg || configured(k);
+    const vis = (id, on) => {
+      const el = this._q(id);
+      if (el) el.style.display = on ? "" : "none";
+    };
+    const air = configured("air_pump") ? ON(this._state("air_pump")) : true;
+    const fan = configured("fan") ? ON(this._state("fan")) : true;
+    vis("filterbox", show("pump"));
+    vis("pipes", show("pump"));
+    vis("heaterg", show("heater"));
+    vis("fogs", show("mister"));
+    vis("airunit", show("air_pump"));
+    vis("airinside", show("air_pump"));
+    vis("fanunit", show("fan"));
+    this._q("airunit").classList.toggle("off", !air);
+    this._q("airinside").classList.toggle("off", !air);
+    this._q("airled").setAttribute("fill", air ? "#7fe8a8" : "#6a6a78");
+    this._q("fanunit").classList.toggle("off", !fan);
+
     const tw = this._num("water_temp");
     const ta = this._num("air_temp");
     const hu = this._num("humidity");
@@ -256,7 +299,7 @@ class AquaterraPilotCard extends HTMLElement {
   }
 
   _bindTaps() {
-    const map = { lampy: "light", pipes: "pump", heat: "heater", fogs: "mister" };
+    const map = { lampy: "light", pipes: "pump", heat: "heater", fogs: "mister", airunit: "air_pump", fanunit: "fan" };
     for (const [id, key] of Object.entries(map)) {
       const el = this._q(id);
       if (!el) continue;
@@ -271,14 +314,16 @@ class AquaterraPilotCard extends HTMLElement {
 }
 
 const LABELS = {
-  de: { light: "Licht", pump: "Pumpe / Filter", heater: "Heizung", mister: "Nebler", water_temp: "Wassertemperatur", air_temp: "Lufttemperatur", humidity: "Luftfeuchtigkeit", tap_toggle: "Antippen schaltet Lampe, Pumpe, Heizung und Nebler" },
-  en: { light: "Light", pump: "Pump / filter", heater: "Heater", mister: "Mister", water_temp: "Water temperature", air_temp: "Air temperature", humidity: "Air humidity", tap_toggle: "Tapping toggles lamp, pump, heater and mister" },
+  de: { light: "Licht", pump: "Wasser-/Filterpumpe", air_pump: "Luftpumpe", fan: "L\u00fcfter", heater: "Heizung", mister: "Nebler", water_temp: "Wassertemperatur", air_temp: "Lufttemperatur", humidity: "Luftfeuchtigkeit", tap_toggle: "Antippen schaltet Lampe, Pumpe, Heizung und Nebler" },
+  en: { light: "Light", pump: "Water / filter pump", air_pump: "Air pump", fan: "Fan", heater: "Heater", mister: "Mister", water_temp: "Water temperature", air_temp: "Air temperature", humidity: "Air humidity", tap_toggle: "Tapping toggles lamp, pump, heater and mister" },
 };
 
 const SCHEMA = [
   // all fields are optional: empty = taken from the integration setup
   { name: "light", selector: { entity: { domain: ["light", "switch"] } } },
   { name: "pump", selector: { entity: { domain: ["switch", "light"] } } },
+  { name: "air_pump", selector: { entity: { domain: ["switch", "light"] } } },
+  { name: "fan", selector: { entity: { domain: ["switch", "fan"] } } },
   { name: "heater", selector: { entity: { domain: ["switch", "climate"] } } },
   { name: "mister", selector: { entity: { domain: ["switch", "humidifier"] } } },
   { name: "water_temp", selector: { entity: { domain: "sensor", device_class: "temperature" } } },

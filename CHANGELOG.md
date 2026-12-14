@@ -2,6 +2,18 @@
 
 All notable changes per version. Newest first. Planned work is in the [roadmap](#roadmap) below.
 
+## 0.0.11
+- **Scene shows only what you set up.** New pictures: an **air pump** in the cabinet with a hose, air stone and rising bubbles, and a **fan** in the tank lid that spins when on. Water pump / filter pipes, heater and mister appear only if the module was chosen. Without any setup (preview) everything is shown.
+- Water pumps (water, internal or external filter) drive the pipes and the filter; an air pump no longer does.
+- Setup dialog: four new steps for the tracking modules.
+  - **Feeding plan**: up to three feeding times, what is fed, reminder.
+  - **Water changes**: every how many days, how much, reminder and time.
+  - **Additives**: any number, each with name, dose and interval.
+  - **Water values**: pick GH, KH, pH, nitrite, nitrate, ammonium, phosphate, iron, CO2, conductivity; drop test, strips or both (converted internally later); interval and reminder.
+- These steps only collect your plan so far. Reminders, the logbook and the drop/strip conversion come with the control logic.
+- Visual editor: new fields for air pump and fan.
+- Tests now also run the whole setup chain with a stand-in for Home Assistant.
+
 ## 0.0.10
 - Card fills the full width of its section in sections dashboards (grid options, block layout).
 
@@ -52,7 +64,7 @@ Nothing below is built yet unless it appears in a version above.
 - Options dialog (change settings without removing the integration).
 - Own dashboard page (sidebar panel) next to the card; card finds the entities by itself.
 - Scenes for aquarium and terrarium; paludarium scene exists.
-- Tracking: feeding plan, water changes, additives, water values (drop test or strip test with internal conversion).
+- Tracking logic behind the new setup steps: reminders, logbook, drop/strip test conversion, nicer entry of GH/KH.
 - Fan control, sensor watchdog, temperature comparison.
 
 **Later**

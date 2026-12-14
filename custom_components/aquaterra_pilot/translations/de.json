@@ -125,6 +125,47 @@
         "data": {
           "module": "Modul"
         }
+      },
+      "feeding": {
+        "title": "Futterplan",
+        "description": "Wann füttert du? Bis zu dreimal am Tag. Die Erinnerung geht an die Handys aus dem Schritt Warnungen.",
+        "data": {
+          "feed_time_1": "Fütterungszeit 1",
+          "feed_time_2": "Fütterungszeit 2 (optional)",
+          "feed_time_3": "Fütterungszeit 3 (optional)",
+          "feed_food": "Was fütterst du? (optional)",
+          "feed_reminder": "Zur Fütterungszeit erinnern"
+        }
+      },
+      "water_changes": {
+        "title": "Wasserwechsel",
+        "description": "Wie oft und wie viel Wasser wechselst du?",
+        "data": {
+          "interval_days": "Alle wie viele Tage",
+          "percent": "Gewechselte Wassermenge",
+          "reminder": "Erinnern, wenn ein Wechsel fällig ist",
+          "reminder_time": "Uhrzeit der Erinnerung"
+        }
+      },
+      "additives": {
+        "title": "Zusatz",
+        "description": "Bisher hinzugefügte Zusätze: {count}. Dünger, Wasseraufbereiter, Bakterien und so weiter. Mit dem Häkchen legst du danach noch einen an.",
+        "data": {
+          "additive_name": "Name",
+          "additive_dose": "Dosis (optional, z. B. 5 ml)",
+          "additive_interval_days": "Alle wie viele Tage",
+          "add_another": "Noch einen Zusatz hinzufügen"
+        }
+      },
+      "water_values": {
+        "title": "Wasserwerte",
+        "description": "Welche Werte misst du und womit? Tropfen- und Streifentests werden intern umgerechnet, du kannst also beides eingeben.",
+        "data": {
+          "values": "Werte, die erfasst werden",
+          "test_method": "Testart",
+          "interval_days": "Alle wie viele Tage messen",
+          "reminder": "Erinnern, wenn eine Messung fällig ist"
+        }
       }
     }
   },
@@ -182,7 +223,32 @@
         "heater": "Heizung",
         "mister": "Nebler",
         "sensors": "Sensoren",
-        "notifications": "Warnungen / Benachrichtigungen"
+        "notifications": "Warnungen / Benachrichtigungen",
+        "feeding": "Futterplan",
+        "water_changes": "Wasserwechsel",
+        "additives": "Zusätze",
+        "water_values": "Wasserwerte"
+      }
+    },
+    "water_value": {
+      "options": {
+        "gh": "GH (Gesamthärte)",
+        "kh": "KH (Karbonathärte)",
+        "ph": "pH",
+        "no2": "Nitrit (NO2)",
+        "no3": "Nitrat (NO3)",
+        "nh4": "Ammonium / Ammoniak (NH4/NH3)",
+        "po4": "Phosphat (PO4)",
+        "fe": "Eisen (Fe)",
+        "co2": "CO2",
+        "conductivity": "Leitwert"
+      }
+    },
+    "test_method": {
+      "options": {
+        "drops": "Tropfentest",
+        "strips": "Teststreifen",
+        "both": "Beides"
       }
     }
   }

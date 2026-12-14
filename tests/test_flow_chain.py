@@ -1,0 +1,135 @@
+"""Run the config flow's step chain with a tiny fake Home Assistant (no HA installed needed)."""
+import asyncio
+import importlib
+import sys
+import types
+from pathlib import Path
+
+import pytest
+
+
+
+def _install_fakes():
+    try:
+        import voluptuous  # noqa: F401
+    except ImportError:  # minimal stand-in, enough to build the form schemas
+        vol = types.ModuleType("voluptuous")
+
+        class _Marker:
+            def __init__(self, key, default=None, **kw):
+                self.schema = key
+
+        class Schema:
+            def __init__(self, schema):
+                self.schema = schema
+
+        vol.Schema, vol.Required, vol.Optional = Schema, type("Required", (_Marker,), {}), type("Optional", (_Marker,), {})
+        sys.modules["voluptuous"] = vol
+    ha = types.ModuleType("homeassistant")
+    ce = types.ModuleType("homeassistant.config_entries")
+
+    class ConfigFlow:
+        def __init_subclass__(cls, domain=None, **kw):
+            pass
+
+        def async_show_form(self, **kw):
+            return {"type": "form", **kw}
+
+        def async_show_menu(self, **kw):
+            return {"type": "menu", **kw}
+
+        def async_create_entry(self, **kw):
+            return {"type": "create_entry", **kw}
+
+    ce.ConfigFlow = ConfigFlow
+    helpers = types.ModuleType("homeassistant.helpers")
+    sel = types.ModuleType("homeassistant.helpers.selector")
+
+    class Any_:
+        def __init__(self, *a, **k):
+            pass
+
+    for n in ("SelectSelector", "SelectSelectorConfig", "NumberSelector", "NumberSelectorConfig",
+              "EntitySelector", "EntitySelectorConfig", "TimeSelector"):
+        setattr(sel, n, type(n, (Any_,), {}))
+    sel.SelectSelectorMode = types.SimpleNamespace(DROPDOWN="d", LIST="l")
+    sel.NumberSelectorMode = types.SimpleNamespace(BOX="b")
+    ha.config_entries, ha.helpers = ce, helpers
+    helpers.selector = sel
+    sys.modules.update({
+        "homeassistant": ha, "homeassistant.config_entries": ce,
+        "homeassistant.helpers": helpers, "homeassistant.helpers.selector": sel,
+    })
+
+
+def _load_flow():
+    _install_fakes()
+    root = Path(__file__).parent.parent / "custom_components"
+    sys.path.insert(0, str(root))
+    for m in [m for m in sys.modules if m.startswith("aquaterra_pilot")]:
+        del sys.modules[m]
+    pkg = types.ModuleType("aquaterra_pilot")
+    pkg.__path__ = [str(root / "aquaterra_pilot")]
+    sys.modules["aquaterra_pilot"] = pkg
+    return importlib.import_module("aquaterra_pilot.config_flow")
+
+
+def test_all_modules_chain_to_confirm():
+    flow_mod = _load_flow()
+    f = flow_mod.AquaterraPilotConfigFlow()
+    f.hass = types.SimpleNamespace(services=types.SimpleNamespace(async_services=lambda: {"notify": {"mobile_app_x": 1}}))
+
+    async def run():
+        r = await f.async_step_user({"name": "T", "tank_type": "paludarium"})
+        assert r["step_id"] == "modules"
+        r = await f.async_step_modules({"modules": ["light", "pumps", "fan", "heater", "mister", "sensors", "feeding", "water_changes", "additives", "water_values"]})
+        seq = [r["step_id"]]
+        answers = {
+            "light": {"stage": "1"},
+            "light_setup": {"entity": "switch.l", "on_time": "08:00:00", "off_time": "16:00:00"},
+            "pumps": {"pump_name": "P", "pump_type": "water", "pump_entity": "switch.p", "add_another": False},
+            "fan": {"entity": "switch.f"},
+            "heater": {"stage": "1"},
+            "heater_setup": {"entity": "switch.h"},
+            "mister": {"entity": "switch.m"},
+            "sensors": {},
+            "feeding": {"feed_time_1": "09:00:00", "feed_reminder": True},
+            "water_changes": {"interval_days": 7, "percent": 30, "reminder": True, "reminder_time": "18:00:00"},
+            "additives": {"additive_name": "Dünger", "additive_interval_days": 7, "add_another": True},
+            "water_values": {"values": ["gh", "kh"], "test_method": "drops", "interval_days": 7, "reminder": True},
+            "notifications": {"notify_services": [], "alarm_delay_min": 15},
+        }
+        guard = 0
+        added_second = False
+        while r["type"] == "form" and guard < 40:
+            guard += 1
+            sid = r["step_id"]
+            ans = dict(answers[sid])
+            if sid == "additives" and added_second:
+                ans = {"additive_name": "Bakterien", "additive_interval_days": 3, "add_another": False}
+            if sid == "additives":
+                added_second = added_second or ans["add_another"]
+            r = await getattr(f, f"async_step_{sid}")(ans)
+            if r["type"] == "form":
+                seq.append(r["step_id"])
+        return r, seq
+
+    r, seq = asyncio.run(run())
+    assert r["type"] == "menu" and r["step_id"] == "confirm"
+    assert seq == ["light", "light_setup", "pumps", "fan", "heater", "heater_setup", "mister", "sensors",
+                   "feeding", "water_changes", "additives", "additives", "water_values", "notifications"]
+    d = f._data
+    assert [a["additive_name"] for a in d["additives"]] == ["Dünger", "Bakterien"]
+    assert d["water_values"]["values"] == ["gh", "kh"] and d["feeding"]["feed_time_1"] == "09:00:00"
+    summary = f._summary()
+    assert "Dünger, Bakterien" in summary
+    done = asyncio.run(f.async_step_confirm_create())
+    assert done["type"] == "create_entry" and done["title"] == "T"
+
+
+def test_redo_additives_restarts_list():
+    flow_mod = _load_flow()
+    f = flow_mod.AquaterraPilotConfigFlow()
+    f._data = {"name": "T", "modules": ["additives"], "additives": [{"additive_name": "x"}], "notifications": {}}
+    r = asyncio.run(f.async_step_confirm_redo({"module": "additives"}))
+    assert r["step_id"] == "additives" and f._additives == []

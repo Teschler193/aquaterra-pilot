@@ -49,6 +49,7 @@ class AquaterraPilotCard extends HTMLElement {
       const want = this._config.tank;
       const tank = (want && tanks.find((t) => t.name === want || t.entry_id === want)) || tanks[0];
       this._auto = tank ? tank.entities : {};
+      this._autoTank = !!tank;
       if (this.shadowRoot) this._render();
     } catch (e) {
       window.__aquaterraTanks = undefined;
@@ -128,6 +129,27 @@ class AquaterraPilotCard extends HTMLElement {
     this._q("fogs").style.opacity = fog ? 1 : 0;
     this._q("pipes").classList.toggle("off", !pump);
 
+    // Show only what was set up. Without any configuration (demo / stub preview) show everything.
+    const anyCfg = !!this._autoTank || ["light", "pump", "heater", "mister", "fan", "air_pump"].some(configured);
+    const show = (k) => !anyCfg || configured(k);
+    const vis = (id, on) => {
+      const el = this._q(id);
+      if (el) el.style.display = on ? "" : "none";
+    };
+    const air = configured("air_pump") ? ON(this._state("air_pump")) : true;
+    const fan = configured("fan") ? ON(this._state("fan")) : true;
+    vis("filterbox", show("pump"));
+    vis("pipes", show("pump"));
+    vis("heaterg", show("heater"));
+    vis("fogs", show("mister"));
+    vis("airunit", show("air_pump"));
+    vis("airinside", show("air_pump"));
+    vis("fanunit", show("fan"));
+    this._q("airunit").classList.toggle("off", !air);
+    this._q("airinside").classList.toggle("off", !air);
+    this._q("airled").setAttribute("fill", air ? "#7fe8a8" : "#6a6a78");
+    this._q("fanunit").classList.toggle("off", !fan);
+
     const tw = this._num("water_temp");
     const ta = this._num("air_temp");
     const hu = this._num("humidity");
@@ -136,7 +158,7 @@ class AquaterraPilotCard extends HTMLElement {
   }
 
   _bindTaps() {
-    const map = { lampy: "light", pipes: "pump", heat: "heater", fogs: "mister" };
+    const map = { lampy: "light", pipes: "pump", heat: "heater", fogs: "mister", airunit: "air_pump", fanunit: "fan" };
     for (const [id, key] of Object.entries(map)) {
       const el = this._q(id);
       if (!el) continue;
@@ -151,14 +173,16 @@ class AquaterraPilotCard extends HTMLElement {
 }
 
 const LABELS = {
-  de: { light: "Licht", pump: "Pumpe / Filter", heater: "Heizung", mister: "Nebler", water_temp: "Wassertemperatur", air_temp: "Lufttemperatur", humidity: "Luftfeuchtigkeit", tap_toggle: "Antippen schaltet Lampe, Pumpe, Heizung und Nebler" },
-  en: { light: "Light", pump: "Pump / filter", heater: "Heater", mister: "Mister", water_temp: "Water temperature", air_temp: "Air temperature", humidity: "Air humidity", tap_toggle: "Tapping toggles lamp, pump, heater and mister" },
+  de: { light: "Licht", pump: "Wasser-/Filterpumpe", air_pump: "Luftpumpe", fan: "L\u00fcfter", heater: "Heizung", mister: "Nebler", water_temp: "Wassertemperatur", air_temp: "Lufttemperatur", humidity: "Luftfeuchtigkeit", tap_toggle: "Antippen schaltet Lampe, Pumpe, Heizung und Nebler" },
+  en: { light: "Light", pump: "Water / filter pump", air_pump: "Air pump", fan: "Fan", heater: "Heater", mister: "Mister", water_temp: "Water temperature", air_temp: "Air temperature", humidity: "Air humidity", tap_toggle: "Tapping toggles lamp, pump, heater and mister" },
 };
 
 const SCHEMA = [
   // all fields are optional: empty = taken from the integration setup
   { name: "light", selector: { entity: { domain: ["light", "switch"] } } },
   { name: "pump", selector: { entity: { domain: ["switch", "light"] } } },
+  { name: "air_pump", selector: { entity: { domain: ["switch", "light"] } } },
+  { name: "fan", selector: { entity: { domain: ["switch", "fan"] } } },
   { name: "heater", selector: { entity: { domain: ["switch", "climate"] } } },
   { name: "mister", selector: { entity: { domain: ["switch", "humidifier"] } } },
   { name: "water_temp", selector: { entity: { domain: "sensor", device_class: "temperature" } } },

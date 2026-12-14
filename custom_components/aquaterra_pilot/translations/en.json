@@ -125,6 +125,47 @@
         "data": {
           "module": "Module"
         }
+      },
+      "feeding": {
+        "title": "Feeding plan",
+        "description": "When do you feed? Up to three times a day. The reminder reaches the phones chosen in the warnings step.",
+        "data": {
+          "feed_time_1": "Feeding time 1",
+          "feed_time_2": "Feeding time 2 (optional)",
+          "feed_time_3": "Feeding time 3 (optional)",
+          "feed_food": "What do you feed? (optional)",
+          "feed_reminder": "Remind me at feeding time"
+        }
+      },
+      "water_changes": {
+        "title": "Water changes",
+        "description": "How often and how much water do you change?",
+        "data": {
+          "interval_days": "Every how many days",
+          "percent": "Amount of water changed",
+          "reminder": "Remind me when a change is due",
+          "reminder_time": "Reminder time"
+        }
+      },
+      "additives": {
+        "title": "Additive",
+        "description": "Additives added so far: {count}. Fertiliser, water conditioner, bacteria and so on. Tick the box to add another one after this.",
+        "data": {
+          "additive_name": "Name",
+          "additive_dose": "Dose (optional, e.g. 5 ml)",
+          "additive_interval_days": "Every how many days",
+          "add_another": "Add another additive"
+        }
+      },
+      "water_values": {
+        "title": "Water values",
+        "description": "Which values do you measure, and with what? Drop and strip results are converted internally, so you can enter either.",
+        "data": {
+          "values": "Values to track",
+          "test_method": "Test method",
+          "interval_days": "Measure every how many days",
+          "reminder": "Remind me when a measurement is due"
+        }
       }
     }
   },
@@ -182,7 +223,32 @@
         "heater": "Heater",
         "mister": "Mister",
         "sensors": "Sensors",
-        "notifications": "Warnings / notifications"
+        "notifications": "Warnings / notifications",
+        "feeding": "Feeding plan",
+        "water_changes": "Water changes",
+        "additives": "Additives",
+        "water_values": "Water values"
+      }
+    },
+    "water_value": {
+      "options": {
+        "gh": "GH (total hardness)",
+        "kh": "KH (carbonate hardness)",
+        "ph": "pH",
+        "no2": "Nitrite (NO2)",
+        "no3": "Nitrate (NO3)",
+        "nh4": "Ammonium / ammonia (NH4/NH3)",
+        "po4": "Phosphate (PO4)",
+        "fe": "Iron (Fe)",
+        "co2": "CO2",
+        "conductivity": "Conductivity"
+      }
+    },
+    "test_method": {
+      "options": {
+        "drops": "Drop test",
+        "strips": "Test strips",
+        "both": "Both"
       }
     }
   }

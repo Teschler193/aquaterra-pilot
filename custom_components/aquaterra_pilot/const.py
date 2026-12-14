@@ -55,7 +55,37 @@ CONF_MISTER = "mister"
 CONF_SENSORS = "sensors"
 
 # order in which module setup steps run
-MODULE_ORDER = ["light", "pumps", "fan", "heater", "mister", "sensors"]
+MODULE_ORDER = [
+    "light", "pumps", "fan", "heater", "mister", "sensors",
+    "feeding", "water_changes", "additives", "water_values",
+]
+
+# Tracking modules
+CONF_FEEDING = "feeding"
+CONF_FEED_TIME_1 = "feed_time_1"
+CONF_FEED_TIME_2 = "feed_time_2"
+CONF_FEED_TIME_3 = "feed_time_3"
+CONF_FEED_FOOD = "feed_food"
+CONF_FEED_REMINDER = "feed_reminder"
+
+CONF_WATER_CHANGES = "water_changes"
+CONF_WC_INTERVAL = "interval_days"
+CONF_WC_PERCENT = "percent"
+CONF_WC_REMINDER = "reminder"
+CONF_WC_TIME = "reminder_time"
+
+CONF_ADDITIVES = "additives"
+CONF_ADDITIVE_NAME = "additive_name"
+CONF_ADDITIVE_DOSE = "additive_dose"
+CONF_ADDITIVE_INTERVAL = "additive_interval_days"
+
+CONF_WATER_VALUES = "water_values"
+CONF_WV_VALUES = "values"
+CONF_WV_METHOD = "test_method"
+CONF_WV_INTERVAL = "interval_days"
+CONF_WV_REMINDER = "reminder"
+WATER_VALUES = ["gh", "kh", "ph", "no2", "no3", "nh4", "po4", "fe", "co2", "conductivity"]
+TEST_METHODS = ["drops", "strips", "both"]
 
 CONF_ENTITY = "entity"
 CONF_POWER_SENSOR = "power_sensor"

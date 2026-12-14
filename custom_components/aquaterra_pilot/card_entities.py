@@ -12,7 +12,7 @@ def _first(value: Any) -> str | None:
 
 
 def card_entities(data: dict[str, Any]) -> dict[str, str]:
-    """Return card keys (light, light_socket, pump, heater, mister, water_temp, air_temp, humidity)."""
+    """Return card keys (light, light_socket, pump, air_pump, fan, heater, mister, water_temp, air_temp, humidity)."""
     out: dict[str, str | None] = {}
 
     light = data.get("light") or {}
@@ -20,9 +20,14 @@ def card_entities(data: dict[str, Any]) -> dict[str, str]:
     out["light_socket"] = light.get("socket")
 
     pumps = data.get("pumps") or []
-    # the card shows water flow: prefer water/filter pumps over air pumps
-    flow = [p for p in pumps if p.get("pump_type") != "air"] or pumps
+    # water flow (pipes + filter) comes from water/filter pumps; an air pump gets its own picture
+    flow = [p for p in pumps if p.get("pump_type") != "air"]
     out["pump"] = next((p.get("pump_entity") for p in flow if p.get("pump_entity")), None)
+    out["air_pump"] = next(
+        (p.get("pump_entity") for p in pumps if p.get("pump_type") == "air" and p.get("pump_entity")), None
+    )
+
+    out["fan"] = (data.get("fan") or {}).get("entity")
 
     out["heater"] = (data.get("heater") or {}).get("entity")
 
