@@ -52,6 +52,63 @@
           "notify_services": "Phones (notify services)",
           "alarm_delay_min": "Alarm after (minutes)"
         }
+      },
+      "fan": {
+        "title": "Fan",
+        "description": "The fan can run on a schedule later; optionally it follows a humidity or temperature sensor (on above / off below).",
+        "data": {
+          "entity": "Fan or switch",
+          "power_sensor": "Power sensor (optional)",
+          "trigger_sensor": "Sensor that controls the fan (optional)",
+          "on_above": "Fan on above",
+          "off_below": "Fan off below"
+        }
+      },
+      "heater": {
+        "title": "Heater",
+        "description": "1 = on/off only. 2 = with power measurement. 3 = with temperature sensor and hard cut-off.",
+        "data": {
+          "stage": "Heater type"
+        }
+      },
+      "heater_setup": {
+        "title": "Heater setup",
+        "description": "Heater type {stage}. Stage 2 needs a power sensor (detects a dead or tripped heater). Stage 3 adds temperature sensors; several sensors are averaged. If a sensor fails the heater is switched off and you get an alarm.",
+        "data": {
+          "entity": "Heater socket",
+          "power_sensor": "Power sensor",
+          "min_power_w": "Alarm if it draws less than (W) while on",
+          "temp_sensors": "Temperature sensors (water)",
+          "on_below": "Heater on below",
+          "off_above": "Heater off from",
+          "hard_off_above": "Hard cut-off above",
+          "alarm_below": "Alarm below"
+        }
+      },
+      "mister": {
+        "title": "Mister",
+        "description": "With a humidity sensor the mister follows the day/night windows. Without one you only get on/off. The run-time limit protects against endless misting.",
+        "data": {
+          "entity": "Mister switch",
+          "humidity_sensor": "Humidity sensor (optional)",
+          "day_start": "Day starts at",
+          "night_start": "Night starts at",
+          "day_on_below": "Day: on below",
+          "day_off_above": "Day: off above",
+          "night_on_below": "Night: on below",
+          "night_off_above": "Night: off above",
+          "max_runtime_min": "Maximum run time",
+          "min_pause_min": "Minimum pause"
+        }
+      },
+      "sensors": {
+        "title": "Sensors",
+        "description": "Pick what you have. Several water sensors are averaged.",
+        "data": {
+          "water_temp_sensors": "Water temperature sensor(s)",
+          "air_temp_sensor": "Air temperature sensor",
+          "air_humidity_sensor": "Air humidity sensor"
+        }
       }
     }
   },
@@ -92,6 +149,13 @@
         "filter_internal": "Pump of an internal filter",
         "filter_external": "Pump of an external filter",
         "other": "Other"
+      }
+    },
+    "heater_stage": {
+      "options": {
+        "1": "1 - On/off only",
+        "2": "2 - With power measurement",
+        "3": "3 - With temperature sensor and hard cut-off"
       }
     }
   }

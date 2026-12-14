@@ -9,31 +9,17 @@ from homeassistant import config_entries
 from homeassistant.helpers import selector
 
 from .const import (
-    CONF_LIGHT,
-    CONF_LIGHT_ENTITY,
-    CONF_LIGHT_OFF,
-    CONF_LIGHT_ON,
-    CONF_LIGHT_RAMP,
-    CONF_LIGHT_SOCKET,
-    CONF_LIGHT_POWER,
-    CONF_ADD_ANOTHER,
-    CONF_ALARM_DELAY,
-    CONF_NOTIFY,
-    CONF_NOTIFY_SERVICES,
-    CONF_PUMPS,
-    CONF_PUMP_ENTITY,
-    CONF_PUMP_NAME,
-    CONF_PUMP_POWER,
-    CONF_PUMP_TYPE,
-    PUMP_TYPES,
-    CONF_LIGHT_STAGE,
-    CONF_MODULES,
-    CONF_NAME,
-    CONF_TANK_TYPE,
-    DOMAIN,
-    LIGHT_STAGES,
-    MODULES,
-    TANK_TYPES,
+    CONF_ADD_ANOTHER, CONF_AIR_HUMIDITY, CONF_AIR_TEMP, CONF_ALARM_DELAY, CONF_ALARM_LOW,
+    CONF_DAY_OFF_ABOVE, CONF_DAY_ON_BELOW, CONF_DAY_START, CONF_ENTITY, CONF_FAN,
+    CONF_HARD_OFF, CONF_HEATER, CONF_HEATER_STAGE, CONF_HUMIDITY_SENSOR, CONF_LIGHT,
+    CONF_LIGHT_ENTITY, CONF_LIGHT_OFF, CONF_LIGHT_ON, CONF_LIGHT_POWER, CONF_LIGHT_RAMP,
+    CONF_LIGHT_SOCKET, CONF_LIGHT_STAGE, CONF_MAX_RUNTIME, CONF_MIN_PAUSE, CONF_MIN_POWER,
+    CONF_MISTER, CONF_MODULES, CONF_NAME, CONF_NIGHT_OFF_ABOVE, CONF_NIGHT_ON_BELOW,
+    CONF_NIGHT_START, CONF_NOTIFY, CONF_NOTIFY_SERVICES, CONF_OFF_ABOVE, CONF_OFF_BELOW,
+    CONF_ON_ABOVE, CONF_ON_BELOW, CONF_POWER_SENSOR, CONF_PUMP_ENTITY, CONF_PUMP_NAME,
+    CONF_PUMP_POWER, CONF_PUMP_TYPE, CONF_PUMPS, CONF_SENSORS, CONF_TANK_TYPE,
+    CONF_TEMP_SENSORS, CONF_TRIGGER_SENSOR, CONF_WATER_TEMP, DOMAIN, HEATER_STAGES,
+    LIGHT_STAGES, MODULE_ORDER, MODULES, PUMP_TYPES, TANK_TYPES,
 )
 
 
@@ -44,6 +30,19 @@ def _select(options: list[str], key: str) -> selector.SelectSelector:
             translation_key=key,
             mode=selector.SelectSelectorMode.DROPDOWN,
         )
+    )
+
+
+def _num(lo: float, hi: float, step: float, unit: str | None = None) -> selector.NumberSelector:
+    cfg: dict[str, Any] = {"min": lo, "max": hi, "step": step, "mode": selector.NumberSelectorMode.BOX}
+    if unit:
+        cfg["unit_of_measurement"] = unit
+    return selector.NumberSelector(selector.NumberSelectorConfig(**cfg))
+
+
+def _power_sensor() -> selector.EntitySelector:
+    return selector.EntitySelector(
+        selector.EntitySelectorConfig(domain=["sensor"], device_class=["power"])
     )
 
 
@@ -94,11 +93,11 @@ class AquaterraPilotConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     async def _next_module_step(self):
         """Run the setup step of the next enabled module, then notifications, then finish."""
         mods = self._data.get(CONF_MODULES, [])
-        if "light" in mods and CONF_LIGHT not in self._data:
-            return await self.async_step_light()
-        if "pumps" in mods and CONF_PUMPS not in self._data:
-            self._pumps: list[dict[str, Any]] = []
-            return await self.async_step_pumps()
+        for mod in MODULE_ORDER:
+            if mod in mods and mod not in self._data:
+                if mod == "pumps":
+                    self._pumps: list[dict[str, Any]] = []
+                return await getattr(self, f"async_step_{mod}")()
         if CONF_NOTIFY not in self._data:
             return await self.async_step_notifications()
         return self.async_create_entry(title=self._data[CONF_NAME], data=self._data)
@@ -214,6 +213,132 @@ class AquaterraPilotConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                             min=0, max=120, step=1, unit_of_measurement="min",
                             mode=selector.NumberSelectorMode.BOX,
                         )
+                    ),
+                }
+            ),
+        )
+
+    # ------------------------------------------------------------------ fan
+    async def async_step_fan(self, user_input: dict[str, Any] | None = None):
+        """Fan: a switch, optionally driven by a sensor (humidity or temperature)."""
+        if user_input is not None:
+            self._data[CONF_FAN] = user_input
+            return await self._next_module_step()
+        return self.async_show_form(
+            step_id="fan",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(CONF_ENTITY): selector.EntitySelector(
+                        selector.EntitySelectorConfig(domain=["switch", "fan"])
+                    ),
+                    vol.Optional(CONF_POWER_SENSOR): _power_sensor(),
+                    vol.Optional(CONF_TRIGGER_SENSOR): selector.EntitySelector(
+                        selector.EntitySelectorConfig(
+                            domain=["sensor"], device_class=["humidity", "temperature"]
+                        )
+                    ),
+                    vol.Optional(CONF_ON_ABOVE, default=80): _num(0, 100, 1),
+                    vol.Optional(CONF_OFF_BELOW, default=70): _num(0, 100, 1),
+                }
+            ),
+        )
+
+    # --------------------------------------------------------------- heater
+    async def async_step_heater(self, user_input: dict[str, Any] | None = None):
+        """Heater, part 1: stage 1 on/off, 2 with power measurement, 3 with sensor + hard cut-off."""
+        if user_input is not None:
+            self._heater: dict[str, Any] = {CONF_HEATER_STAGE: user_input[CONF_HEATER_STAGE]}
+            return await self.async_step_heater_setup()
+        return self.async_show_form(
+            step_id="heater",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(CONF_HEATER_STAGE, default=str(HEATER_STAGES[0])): _select(
+                        [str(s) for s in HEATER_STAGES], "heater_stage"
+                    )
+                }
+            ),
+        )
+
+    async def async_step_heater_setup(self, user_input: dict[str, Any] | None = None):
+        """Heater, part 2: fields depend on the stage."""
+        stage = int(self._heater[CONF_HEATER_STAGE])
+        if user_input is not None:
+            self._data[CONF_HEATER] = {**self._heater, **user_input}
+            return await self._next_module_step()
+        schema: dict[Any, Any] = {
+            vol.Required(CONF_ENTITY): selector.EntitySelector(
+                selector.EntitySelectorConfig(domain=["switch"])
+            )
+        }
+        if stage >= 2:
+            key = vol.Required if stage == 2 else vol.Optional
+            schema[key(CONF_POWER_SENSOR)] = _power_sensor()
+            schema[vol.Optional(CONF_MIN_POWER, default=5)] = _num(0, 2000, 1, "W")
+        if stage >= 3:
+            schema[vol.Required(CONF_TEMP_SENSORS)] = selector.EntitySelector(
+                selector.EntitySelectorConfig(
+                    domain=["sensor"], device_class=["temperature"], multiple=True
+                )
+            )
+            schema[vol.Required(CONF_ON_BELOW, default=22.0)] = _num(5, 40, 0.1, "°C")
+            schema[vol.Required(CONF_OFF_ABOVE, default=23.0)] = _num(5, 40, 0.1, "°C")
+            schema[vol.Required(CONF_HARD_OFF, default=26.0)] = _num(5, 45, 0.1, "°C")
+            schema[vol.Optional(CONF_ALARM_LOW, default=19.0)] = _num(0, 40, 0.1, "°C")
+        return self.async_show_form(
+            step_id="heater_setup",
+            data_schema=vol.Schema(schema),
+            description_placeholders={"stage": str(stage)},
+        )
+
+    # --------------------------------------------------------------- mister
+    async def async_step_mister(self, user_input: dict[str, Any] | None = None):
+        """Mister: switch, humidity sensor, day/night windows, protection against endless running."""
+        if user_input is not None:
+            self._data[CONF_MISTER] = user_input
+            return await self._next_module_step()
+        return self.async_show_form(
+            step_id="mister",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(CONF_ENTITY): selector.EntitySelector(
+                        selector.EntitySelectorConfig(domain=["switch"])
+                    ),
+                    vol.Optional(CONF_HUMIDITY_SENSOR): selector.EntitySelector(
+                        selector.EntitySelectorConfig(domain=["sensor"], device_class=["humidity"])
+                    ),
+                    vol.Required(CONF_DAY_START, default="07:00:00"): selector.TimeSelector(),
+                    vol.Required(CONF_NIGHT_START, default="21:00:00"): selector.TimeSelector(),
+                    vol.Required(CONF_DAY_ON_BELOW, default=70): _num(0, 100, 1, "%"),
+                    vol.Required(CONF_DAY_OFF_ABOVE, default=85): _num(0, 100, 1, "%"),
+                    vol.Required(CONF_NIGHT_ON_BELOW, default=80): _num(0, 100, 1, "%"),
+                    vol.Required(CONF_NIGHT_OFF_ABOVE, default=95): _num(0, 100, 1, "%"),
+                    vol.Required(CONF_MAX_RUNTIME, default=10): _num(1, 240, 1, "min"),
+                    vol.Required(CONF_MIN_PAUSE, default=10): _num(0, 240, 1, "min"),
+                }
+            ),
+        )
+
+    # -------------------------------------------------------------- sensors
+    async def async_step_sensors(self, user_input: dict[str, Any] | None = None):
+        """Sensors: several water temperature sensors are averaged; air values are optional."""
+        if user_input is not None:
+            self._data[CONF_SENSORS] = user_input
+            return await self._next_module_step()
+        return self.async_show_form(
+            step_id="sensors",
+            data_schema=vol.Schema(
+                {
+                    vol.Optional(CONF_WATER_TEMP): selector.EntitySelector(
+                        selector.EntitySelectorConfig(
+                            domain=["sensor"], device_class=["temperature"], multiple=True
+                        )
+                    ),
+                    vol.Optional(CONF_AIR_TEMP): selector.EntitySelector(
+                        selector.EntitySelectorConfig(domain=["sensor"], device_class=["temperature"])
+                    ),
+                    vol.Optional(CONF_AIR_HUMIDITY): selector.EntitySelector(
+                        selector.EntitySelectorConfig(domain=["sensor"], device_class=["humidity"])
                     ),
                 }
             ),

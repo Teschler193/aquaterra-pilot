@@ -52,6 +52,63 @@
           "notify_services": "Handys (notify-Dienste)",
           "alarm_delay_min": "Alarm nach (Minuten)"
         }
+      },
+      "fan": {
+        "title": "Lüfter",
+        "description": "Der Lüfter kann später nach Zeitplan laufen; optional folgt er einem Feuchte- oder Temperatursensor (an über / aus unter).",
+        "data": {
+          "entity": "Lüfter oder Schalter",
+          "power_sensor": "Stromsensor (optional)",
+          "trigger_sensor": "Sensor, der den Lüfter steuert (optional)",
+          "on_above": "Lüfter an über",
+          "off_below": "Lüfter aus unter"
+        }
+      },
+      "heater": {
+        "title": "Heizung",
+        "description": "1 = nur an/aus. 2 = mit Strommessung. 3 = mit Temperatursensor und hartem Ausschalten.",
+        "data": {
+          "stage": "Heizungsart"
+        }
+      },
+      "heater_setup": {
+        "title": "Heizung einrichten",
+        "description": "Heizungsart {stage}. Stufe 2 braucht einen Stromsensor (erkennt eine defekte oder ausgelöste Heizung). Stufe 3 ergänzt Temperatursensoren; mehrere Sensoren werden gemittelt. Fällt ein Sensor aus, wird die Heizung ausgeschaltet und du bekommst einen Alarm.",
+        "data": {
+          "entity": "Heizungs-Steckdose",
+          "power_sensor": "Stromsensor",
+          "min_power_w": "Alarm, wenn sie im Betrieb weniger zieht als (W)",
+          "temp_sensors": "Temperatursensoren (Wasser)",
+          "on_below": "Heizung an unter",
+          "off_above": "Heizung aus ab",
+          "hard_off_above": "Hart AUS über",
+          "alarm_below": "Alarm unter"
+        }
+      },
+      "mister": {
+        "title": "Nebler",
+        "description": "Mit Feuchtesensor folgt der Nebler den Tag-/Nacht-Fenstern. Ohne Sensor gibt es nur an/aus. Die Laufzeitgrenze schützt vor Dauernebel.",
+        "data": {
+          "entity": "Nebler-Schalter",
+          "humidity_sensor": "Feuchtesensor (optional)",
+          "day_start": "Tag beginnt um",
+          "night_start": "Nacht beginnt um",
+          "day_on_below": "Tag: an unter",
+          "day_off_above": "Tag: aus über",
+          "night_on_below": "Nacht: an unter",
+          "night_off_above": "Nacht: aus über",
+          "max_runtime_min": "Maximale Laufzeit",
+          "min_pause_min": "Mindestpause"
+        }
+      },
+      "sensors": {
+        "title": "Sensoren",
+        "description": "Wähle, was du hast. Mehrere Wassersensoren werden gemittelt.",
+        "data": {
+          "water_temp_sensors": "Wassertemperatur-Sensor(en)",
+          "air_temp_sensor": "Lufttemperatur-Sensor",
+          "air_humidity_sensor": "Luftfeuchte-Sensor"
+        }
       }
     }
   },
@@ -92,6 +149,13 @@
         "filter_internal": "Pumpe eines Innenfilters",
         "filter_external": "Pumpe eines Außenfilters",
         "other": "Andere"
+      }
+    },
+    "heater_stage": {
+      "options": {
+        "1": "1 - Nur an/aus",
+        "2": "2 - Mit Strommessung",
+        "3": "3 - Mit Temperatursensor und hartem Ausschalten"
       }
     }
   }
