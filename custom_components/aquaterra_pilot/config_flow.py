@@ -21,7 +21,7 @@ from .const import (
     CONF_TEMP_SENSORS, CONF_TRIGGER_SENSOR, CONF_WATER_TEMP, DOMAIN, HEATER_STAGES,
     LIGHT_STAGES, MODULE_ORDER, MODULES, PUMP_TYPES, TANK_TYPES,
     CONF_LIGHT_BRIGHTNESS, CONF_ADDITIVE_DOSE, CONF_ADDITIVE_INTERVAL, CONF_ADDITIVE_NAME, CONF_ADDITIVES,
-    CONF_FEED_FOOD, CONF_FEED_REMINDER, CONF_FEED_TIME_1, CONF_FEED_TIME_2, CONF_FEED_TIME_3,
+    CONF_FEED_FOODS, CONF_FEED_PLAN, FOOD_SUGGESTIONS, WEEKDAYS, CONF_FEED_REMINDER, CONF_FEED_TIME_1, CONF_FEED_TIME_2, CONF_FEED_TIME_3,
     CONF_FEEDING, CONF_WATER_CHANGES, CONF_WATER_VALUES, CONF_WC_INTERVAL, CONF_WC_PERCENT,
     CONF_WC_REMINDER, CONF_WC_TIME, CONF_WV_INTERVAL, CONF_WV_METHOD, CONF_WV_REMINDER,
     CONF_WV_VALUES, TEST_METHODS, WATER_VALUES,
@@ -354,10 +354,10 @@ class AquaterraPilotConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
     # -------------------------------------------------------------- feeding
     async def async_step_feeding(self, user_input: dict[str, Any] | None = None):
-        """Feeding plan: up to three feeding times a day, what is fed, optional reminder."""
+        """Feeding plan, part 1: up to three feeding times a day and the reminder."""
         if user_input is not None:
-            self._data[CONF_FEEDING] = user_input
-            return await self._next_module_step()
+            self._feeding: dict[str, Any] = dict(user_input)
+            return await self.async_step_feeding_foods()
         return self.async_show_form(
             step_id="feeding",
             data_schema=vol.Schema(
@@ -365,8 +365,58 @@ class AquaterraPilotConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     vol.Required(CONF_FEED_TIME_1, default="09:00:00"): selector.TimeSelector(),
                     vol.Optional(CONF_FEED_TIME_2): selector.TimeSelector(),
                     vol.Optional(CONF_FEED_TIME_3): selector.TimeSelector(),
-                    vol.Optional(CONF_FEED_FOOD): str,
                     vol.Required(CONF_FEED_REMINDER, default=True): bool,
+                }
+            ),
+        )
+
+    async def async_step_feeding_foods(self, user_input: dict[str, Any] | None = None):
+        """Feeding plan, part 2: which foods do you use? Pick suggestions or type your own."""
+        if user_input is not None:
+            foods = list(user_input.get(CONF_FEED_FOODS) or [])
+            self._feeding[CONF_FEED_FOODS] = foods
+            if not foods:
+                self._feeding[CONF_FEED_PLAN] = {}
+                self._data[CONF_FEEDING] = self._feeding
+                return await self._next_module_step()
+            return await self.async_step_feeding_plan()
+        lang = (self.hass.config.language or "en").lower()
+        suggestions = FOOD_SUGGESTIONS["de" if lang.startswith("de") else "en"]
+        return self.async_show_form(
+            step_id="feeding_foods",
+            data_schema=vol.Schema(
+                {
+                    vol.Optional(CONF_FEED_FOODS, default=[]): selector.SelectSelector(
+                        selector.SelectSelectorConfig(
+                            options=suggestions,
+                            multiple=True,
+                            custom_value=True,
+                            mode=selector.SelectSelectorMode.DROPDOWN,
+                        )
+                    )
+                }
+            ),
+        )
+
+    async def async_step_feeding_plan(self, user_input: dict[str, Any] | None = None):
+        """Feeding plan, part 3: the weekly calendar. For every weekday tick what is fed."""
+        foods = self._feeding[CONF_FEED_FOODS]
+        if user_input is not None:
+            self._feeding[CONF_FEED_PLAN] = {d: list(user_input.get(d) or []) for d in WEEKDAYS}
+            self._data[CONF_FEEDING] = self._feeding
+            return await self._next_module_step()
+        return self.async_show_form(
+            step_id="feeding_plan",
+            data_schema=vol.Schema(
+                {
+                    vol.Optional(day, default=[]): selector.SelectSelector(
+                        selector.SelectSelectorConfig(
+                            options=foods,
+                            multiple=True,
+                            mode=selector.SelectSelectorMode.DROPDOWN,
+                        )
+                    )
+                    for day in WEEKDAYS
                 }
             ),
         )

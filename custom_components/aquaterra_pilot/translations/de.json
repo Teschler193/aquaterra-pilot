@@ -128,13 +128,12 @@
         }
       },
       "feeding": {
-        "title": "Futterplan",
-        "description": "Wann füttert du? Bis zu dreimal am Tag. Die Erinnerung geht an die Handys aus dem Schritt Warnungen.",
+        "title": "Futterplan: Zeiten",
+        "description": "Wann füttert du? Bis zu dreimal am Tag. Die Erinnerung geht an die Handys aus dem Schritt Warnungen. In den nächsten Schritten legst du fest, was du füttert und an welchem Tag.",
         "data": {
           "feed_time_1": "Fütterungszeit 1",
           "feed_time_2": "Fütterungszeit 2 (optional)",
           "feed_time_3": "Fütterungszeit 3 (optional)",
-          "feed_food": "Was fütterst du? (optional)",
           "feed_reminder": "Zur Fütterungszeit erinnern"
         }
       },
@@ -166,6 +165,26 @@
           "test_method": "Testart",
           "interval_days": "Alle wie viele Tage messen",
           "reminder": "Erinnern, wenn eine Messung fällig ist"
+        }
+      },
+      "feeding_foods": {
+        "title": "Futterplan: Futtersorten",
+        "description": "Welche Futtersorten nutzt du? Wähle aus der Liste oder tippe eigene ein und drücke Enter. Leer lassen, wenn du keinen Wochenplan willst.",
+        "data": {
+          "foods": "Futtersorten"
+        }
+      },
+      "feeding_plan": {
+        "title": "Futterplan: Woche",
+        "description": "Was füttert du an welchem Tag? Einen Tag leer lassen = Fastentag.",
+        "data": {
+          "mon": "Montag",
+          "tue": "Dienstag",
+          "wed": "Mittwoch",
+          "thu": "Donnerstag",
+          "fri": "Freitag",
+          "sat": "Samstag",
+          "sun": "Sonntag"
         }
       }
     }

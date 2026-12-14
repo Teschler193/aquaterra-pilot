@@ -47,7 +47,7 @@ def _install_fakes():
     helpers = types.ModuleType("homeassistant.helpers")
     sel = types.ModuleType("homeassistant.helpers.selector")
 
-    class Any_:
+    class Any_:  # noqa
         def __init__(self, *a, **k):
             pass
 
@@ -79,12 +79,12 @@ def _load_flow():
 def test_all_modules_chain_to_confirm():
     flow_mod = _load_flow()
     f = flow_mod.AquaterraPilotConfigFlow()
-    f.hass = types.SimpleNamespace(services=types.SimpleNamespace(async_services=lambda: {"notify": {"mobile_app_x": 1}}))
+    f.hass = types.SimpleNamespace(config=types.SimpleNamespace(language="de"), services=types.SimpleNamespace(async_services=lambda: {"notify": {"mobile_app_x": 1}}))
 
     async def run():
         r = await f.async_step_user({"name": "T", "tank_type": "paludarium"})
         assert r["step_id"] == "modules"
-        r = await f.async_step_modules({"modules": ["light", "pumps", "fan", "heater", "mister", "sensors", "feeding", "water_changes", "additives", "water_values"]})
+        r = await f.async_step_modules({"modules": ["light", "pumps", "fan", "heater", "mister", "sensors", "feeding", "feeding_foods", "feeding_plan", "water_changes", "additives", "water_values"]})
         seq = [r["step_id"]]
         answers = {
             "light": {"stage": "1"},
@@ -96,6 +96,8 @@ def test_all_modules_chain_to_confirm():
             "mister": {"entity": "switch.m"},
             "sensors": {},
             "feeding": {"feed_time_1": "09:00:00", "feed_reminder": True},
+            "feeding_foods": {"foods": ["Flocken", "Frostfutter"]},
+            "feeding_plan": {"mon": ["Flocken"], "tue": ["Frostfutter"], "wed": []},
             "water_changes": {"interval_days": 7, "percent": 30, "reminder": True, "reminder_time": "18:00:00"},
             "additives": {"additive_name": "Dünger", "additive_interval_days": 7, "add_another": True},
             "water_values": {"values": ["gh", "kh"], "test_method": "drops", "interval_days": 7, "reminder": True},
@@ -119,10 +121,13 @@ def test_all_modules_chain_to_confirm():
     r, seq = asyncio.run(run())
     assert r["type"] == "menu" and r["step_id"] == "confirm"
     assert seq == ["light", "light_setup", "pumps", "fan", "heater", "heater_setup", "mister", "sensors",
-                   "feeding", "water_changes", "additives", "additives", "water_values", "notifications"]
+                   "feeding", "feeding_foods", "feeding_plan", "water_changes", "additives", "additives", "water_values", "notifications"]
     d = f._data
     assert [a["additive_name"] for a in d["additives"]] == ["Dünger", "Bakterien"]
     assert d["water_values"]["values"] == ["gh", "kh"] and d["feeding"]["feed_time_1"] == "09:00:00"
+    plan = d["feeding"]["plan"]
+    assert d["feeding"]["foods"] == ["Flocken", "Frostfutter"]
+    assert plan["mon"] == ["Flocken"] and plan["tue"] == ["Frostfutter"] and plan["sun"] == []
     summary = f._summary()
     assert "Dünger, Bakterien" in summary
     done = asyncio.run(f.async_step_confirm_create())

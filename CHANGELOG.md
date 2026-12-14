@@ -2,6 +2,9 @@
 
 All notable changes per version. Newest first. Planned work is in the [roadmap](#roadmap) below.
 
+## 0.1.1
+- **Feeding plan as a weekly calendar.** Three steps: feeding times and reminder; the foods you use (pick suggestions or type your own); then for every weekday which foods are fed. An empty day is a fasting day. The reminder logic that uses the plan comes with the tracking part.
+
 ## 0.1.0 - first version that controls things
 **Safety first:** every tank gets a switch **Control** (`switch.<name>_steuerung`). It is **off** after setup and then keeps its last state across restarts. While it is off nothing is switched. Warnings and status sensors work anyway, so you can watch first and switch control on when you trust it. Your existing automations are not touched; do not run both on the same device.
 

@@ -66,7 +66,13 @@ CONF_FEEDING = "feeding"
 CONF_FEED_TIME_1 = "feed_time_1"
 CONF_FEED_TIME_2 = "feed_time_2"
 CONF_FEED_TIME_3 = "feed_time_3"
-CONF_FEED_FOOD = "feed_food"
+CONF_FEED_FOODS = "foods"
+CONF_FEED_PLAN = "plan"
+WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+FOOD_SUGGESTIONS = {
+    "de": ["Flockenfutter", "Granulat", "Frostfutter", "Lebendfutter", "Futtertabletten", "Gem\u00fcse"],
+    "en": ["Flakes", "Granules", "Frozen food", "Live food", "Tablets", "Vegetables"],
+}
 CONF_FEED_REMINDER = "feed_reminder"
 
 CONF_WATER_CHANGES = "water_changes"

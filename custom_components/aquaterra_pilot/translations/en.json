@@ -128,13 +128,12 @@
         }
       },
       "feeding": {
-        "title": "Feeding plan",
-        "description": "When do you feed? Up to three times a day. The reminder reaches the phones chosen in the warnings step.",
+        "title": "Feeding plan: times",
+        "description": "When do you feed? Up to three times a day. The reminder reaches the phones chosen in the warnings step. The next steps ask what you feed and on which day.",
         "data": {
           "feed_time_1": "Feeding time 1",
           "feed_time_2": "Feeding time 2 (optional)",
           "feed_time_3": "Feeding time 3 (optional)",
-          "feed_food": "What do you feed? (optional)",
           "feed_reminder": "Remind me at feeding time"
         }
       },
@@ -166,6 +165,26 @@
           "test_method": "Test method",
           "interval_days": "Measure every how many days",
           "reminder": "Remind me when a measurement is due"
+        }
+      },
+      "feeding_foods": {
+        "title": "Feeding plan: foods",
+        "description": "Which foods do you use? Pick from the list or type your own and press Enter. Leave it empty if you do not want a weekly plan.",
+        "data": {
+          "foods": "Foods"
+        }
+      },
+      "feeding_plan": {
+        "title": "Feeding plan: week",
+        "description": "What do you feed on which day? Leave a day empty for a fasting day.",
+        "data": {
+          "mon": "Monday",
+          "tue": "Tuesday",
+          "wed": "Wednesday",
+          "thu": "Thursday",
+          "fri": "Friday",
+          "sat": "Saturday",
+          "sun": "Sunday"
         }
       }
     }
