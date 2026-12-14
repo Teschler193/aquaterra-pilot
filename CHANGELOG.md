@@ -95,6 +95,11 @@ Nothing below is built yet unless it appears in a version above.
 - Options dialog (change settings without removing the integration).
 - Tracking logic behind the setup steps: feeding reminders, water change log, additives, water values (drop/strip conversion, nicer GH/KH entry).
 - Own dashboard page (sidebar panel) next to the card.
+- **Logbook** (opens from the card): a "Logbuch" button on the card opens a dialog with the entries (feeding, water change with litres, additives, water values) and quick "done" buttons. Stored by the integration itself, served to the card by websocket.
+- Card hint when the "Steuerung" switch is off (it always starts off), so nobody wonders why nothing happens.
+- Water change: confirming it also writes the date into the logbook.
+- Setup self-test before the first start (check all chosen entities exist and answer).
+- Compare all thresholds with the existing Paludarium automations before the control switch is meant to replace them.
 
 **Then**
 - Scenes for aquarium and terrarium; paludarium scene exists.
