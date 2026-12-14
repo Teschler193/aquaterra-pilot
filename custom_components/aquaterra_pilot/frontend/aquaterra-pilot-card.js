@@ -334,15 +334,19 @@ class AquaterraPilotCard extends HTMLElement {
     this._q("th").textContent = `Luft ${this._fmt(hu, 0)} % \u00b7 ${this._fmt(ta)} \u00b0C`;
   }
 
-  // In test mode the buttons must not touch real devices (only the control and test switches themselves work).
+  // In test mode the buttons only change the simulated (virtual) state; real devices are never touched.
   _toggle(key, id) {
     if (!this._hass) return;
     const testOn = this._cfg().test && this._state("test") === "on";
     if (testOn && key !== "control" && key !== "test") {
+      const cur = key === "light" ? (this._state("light") !== undefined ? this._state("light") : this._state("light_socket")) : this._state(key);
+      const st = this._hass.states[id];
+      const now = cur !== undefined ? cur : st ? st.state : "off";
+      this._hass.callService("aquaterra_pilot", "set_virtual", { entity_id: id, state: now === "on" ? "off" : "on" });
       const hint = this._q("hint");
       if (hint) {
         const de = (this._hass.language || "en").startsWith("de");
-        hint.textContent = de ? "Testmodus: Das Ger\u00e4t wurde nicht geschaltet. Zum echten Schalten den Testmodus ausschalten." : "Test mode: the device was not switched. Turn test mode off to switch for real.";
+        hint.textContent = de ? "Testmodus: nur simuliert geschaltet, das echte Ger\u00e4t bleibt unber\u00fchrt." : "Test mode: switched in the simulation only, the real device is untouched.";
       }
       return;
     }
@@ -381,7 +385,12 @@ class AquaterraPilotCard extends HTMLElement {
         b.textContent = names[k];
         if (k === "control" || k === "test") b.className = "ctrl";
         b.addEventListener("click", () => {
-          const id = k === "light" ? c.light || c.light_socket : this._cfg()[k];
+          let id = this._cfg()[k];
+          if (k === "light") {
+            const ls = this._hass.states[c.light]?.state;
+            const testOn = c.test && this._state("test") === "on";
+            id = testOn ? c.light || c.light_socket : c.light && ls && ls !== "unavailable" && ls !== "unknown" ? c.light : c.light_socket || c.light;
+          }
           if (id) this._toggle(k, id);
         });
         box.appendChild(b);
