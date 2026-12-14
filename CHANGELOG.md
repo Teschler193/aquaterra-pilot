@@ -2,6 +2,17 @@
 
 All notable changes per version. Newest first. Planned work is in the [roadmap](#roadmap) below.
 
+## 0.2.2 - big update (everything since 0.1.6)
+Summary of what this release brings compared with 0.1.6:
+- **Test mode** with virtual sensors (on by default; nothing reaches real devices or phones). Services `set_virtual` / `clear_virtual`.
+- **Night mode** for the card (night sky, moon, stars, dimmed scene), option `night: auto | on | off`.
+- **Options dialog**: change one module, the warnings or the module list without losing the rest.
+- **Tracking and logbook**: reminders for feeding (weekly plan), water change (litres), additives, water values; logbook dialog on the card with quick buttons and water value entry.
+- **Control buttons** under the picture (control, test mode, light, pump, air pump, fan, heater, mister, logbook) and hints when the control switch is off or test mode is on.
+- **Never offered to Alexa, Google or Assist** automatically (entity categories).
+- Cleaner scene: staircase shapes and dark rectangle removed. Editor note that empty fields fill automatically. Section asks for full width.
+- README restored (it had been emptied by mistake in 0.1.2) with scene pictures.
+
 ## 0.2.1
 - **Test mode.** Every tank gets a switch **Test mode** (on by default, also after any failed start). While it is on, nothing is sent to real devices or to phones: the controller runs on the real sensor values but only *simulates* its switching (simulated states, a log of what it would do). The card shows a hint, a "Testmodus" button and, in the logbook dialog, the list of what would have been switched.
 - **Virtual sensors.** Services `aquaterra_pilot.set_virtual` (pretend an entity has a state, e.g. water 17 or 28 degrees) and `aquaterra_pilot.clear_virtual`. They only work in test mode, the real entities are never changed. Leaving test mode drops all virtual values.
