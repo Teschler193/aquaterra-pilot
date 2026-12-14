@@ -9,6 +9,24 @@ and assign your own entities. Works with any switchable or measuring sockets, no
 
 **Status:** early development (v0.0.1), skeleton only.
 
+## Dashboard card
+The integration ships the card `aquaterra-pilot-card` and loads it automatically (no resource entry needed).
+Add it to a dashboard as a manual card:
+
+```yaml
+type: custom:aquaterra-pilot-card
+light: light.my_light            # switch or light, on = lamp glows
+pump: switch.my_pump             # optional, off = water stops flowing
+heater: switch.my_heater         # optional, on = heater shimmers
+mister: switch.my_mister         # optional, on = mist
+water_temp: sensor.water_temperature
+air_temp: sensor.air_temperature
+humidity: sensor.air_humidity
+tap_toggle: false                # true = tapping lamp/pump/heater/mister toggles it
+```
+
+The scene is generated from `docs/preview/paludarium.html` with `python3 tools/build_card.py`.
+
 ## Planned heater stages
 1. On/off only
 2. With power measurement (watchdog)
