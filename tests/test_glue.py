@@ -62,7 +62,20 @@ class Finder:
         if n == "homeassistant.helpers.dispatcher":
             module.async_dispatcher_send = lambda hass, sig, *a: hass.sent.append(sig)
             module.async_dispatcher_connect = lambda hass, sig, cb: (lambda: None)
+        if n == "homeassistant.helpers.storage":
+            class Store:
+                def __init__(self, *a, **k):
+                    self.saved = None
+
+                async def async_load(self):
+                    return None
+
+                async def async_save(self, data):
+                    self.saved = data
+
+            module.Store = Store
         if n == "homeassistant.components.websocket_api":
+            module.async_response = lambda f: f
             module.websocket_command = lambda schema: (lambda f: f)
             module.async_register_command = lambda *a: None
         if n == "homeassistant.const":
@@ -154,3 +167,7 @@ def test_glue_imports_and_ticks():
     # card mapping still works
     ce = importlib.import_module("aquaterra_pilot.card_entities")
     assert ce.card_entities(dict(entry.data))["heater"] == "switch.h"
+    # logbook entry written from the card
+    e = asyncio.run(rt.async_log("feeding", "Flocken"))
+    assert e["kind"] == "feeding" and rt.log["entries"][-1]["text"] == "Flocken"
+    assert rt.store.saved is rt.log

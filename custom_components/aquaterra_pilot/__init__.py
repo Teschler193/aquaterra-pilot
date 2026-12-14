@@ -18,6 +18,7 @@ from homeassistant.helpers.typing import ConfigType
 from .card_entities import card_entities
 from .const import DOMAIN
 from .runtime import TankRuntime
+from .tracking import KINDS
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
@@ -30,6 +31,53 @@ CARD_FILE = "aquaterra-pilot-card.js"
 def _version() -> str:
     manifest = Path(__file__).parent / "manifest.json"
     return json.loads(manifest.read_text()).get("version", "0")
+
+
+def _runtime(hass: HomeAssistant, entry_id: str):
+    entry = hass.config_entries.async_get_entry(entry_id)
+    return getattr(entry, "runtime_data", None) if entry and entry.domain == DOMAIN else None
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/logbook", vol.Required("entry_id"): str})
+@callback
+def ws_logbook(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    """Logbook entries (newest first) plus what the logbook form needs to know about this tank."""
+    rt = _runtime(hass, msg["entry_id"])
+    if rt is None:
+        connection.send_error(msg["id"], "not_found", "Unknown tank")
+        return
+    d = dict(rt.entry.data)
+    mods = d.get("modules", [])
+    today = (d.get("feeding") or {}).get("plan") or {}
+    connection.send_result(msg["id"], {
+        "entries": list(reversed(rt.log["entries"]))[:100],
+        "modules": mods,
+        "additives": [a.get("additive_name") for a in d.get("additives") or [] if a.get("additive_name")],
+        "values": (d.get("water_values") or {}).get("values", []),
+        "test_method": (d.get("water_values") or {}).get("test_method"),
+        "volume_l": (d.get("water_changes") or {}).get("volume_l"),
+        "percent": (d.get("water_changes") or {}).get("percent"),
+        "has_plan": bool(today),
+    })
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): f"{DOMAIN}/log_add",
+    vol.Required("entry_id"): str,
+    vol.Required("kind"): vol.In(KINDS),
+    vol.Optional("text"): str,
+    vol.Optional("name"): str,
+    vol.Optional("data"): dict,
+})
+@websocket_api.async_response
+async def ws_log_add(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    """Add a logbook entry from the card (fed, water change, additive, water values, note)."""
+    rt = _runtime(hass, msg["entry_id"])
+    if rt is None:
+        connection.send_error(msg["id"], "not_found", "Unknown tank")
+        return
+    entry = await rt.async_log(msg["kind"], msg.get("text", ""), msg.get("name"), msg.get("data"))
+    connection.send_result(msg["id"], entry)
 
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/tanks"})
@@ -61,6 +109,8 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         [StaticPathConfig(FRONTEND_URL, str(frontend_dir), cache_headers=False)]
     )
     websocket_api.async_register_command(hass, ws_tanks)
+    websocket_api.async_register_command(hass, ws_logbook)
+    websocket_api.async_register_command(hass, ws_log_add)
     version = await hass.async_add_executor_job(_version)
     add_extra_js_url(hass, f"{FRONTEND_URL}/{CARD_FILE}?v={version}")
     return True

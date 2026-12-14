@@ -2,9 +2,13 @@
 
 All notable changes per version. Newest first. Planned work is in the [roadmap](#roadmap) below.
 
-## Unreleased (planned as 0.2.0)
+## 0.2.0
 - **Night mode for the card.** When the sun is down (`sun.sun`), the card shows a night sky with moon and stars and dims the scene; the lamp glow stays bright. Option `night: auto | on | off` (also in the visual editor). Without `sun.sun` it falls back to 21:00-06:00.
 - **Options dialog.** "Configure" on the integration opens the summary of the saved settings: redo just one module (or the warnings), switch modules on or off, or start over, without losing the rest. Saving restarts the tank with the new settings.
+
+- **Tracking and logbook.** Reminders on the phones (the notify services of the setup), each once per day until done: feeding at the set times from the weekly plan (skipped on days without food, or if you logged feeding just before), water change after the interval at the set time with litres, additives per their interval, water value tests per their interval.
+- **Logbook on the card.** A "Logbuch" button opens a dialog: quick buttons for fed, water change (with litres), each additive, entry of the chosen water values (GH/KH in degrees dH, note for drop tests) and free notes; below it the latest entries. Saved by the integration (survives restarts).
+- Card hint when the "Steuerung" switch is off.
 
 ## 0.1.6
 - Removed the brown staircase shapes from the paludarium scene background.
@@ -97,11 +101,8 @@ All notable changes per version. Newest first. Planned work is in the [roadmap](
 Nothing below is built yet unless it appears in a version above.
 
 **Next**
-- Tracking logic behind the setup steps: feeding reminders, water change log, additives, water values (drop/strip conversion, nicer GH/KH entry).
+- Strip test conversion for water values (colour levels to values).
 - Own dashboard page (sidebar panel) next to the card.
-- **Logbook** (opens from the card): a "Logbuch" button on the card opens a dialog with the entries (feeding, water change with litres, additives, water values) and quick "done" buttons. Stored by the integration itself, served to the card by websocket.
-- Card hint when the "Steuerung" switch is off (it always starts off), so nobody wonders why nothing happens.
-- Water change: confirming it also writes the date into the logbook.
 - Setup self-test before the first start (check all chosen entities exist and answer).
 - Compare all thresholds with the existing Paludarium automations before the control switch is meant to replace them.
 

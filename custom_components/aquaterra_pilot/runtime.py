@@ -10,12 +10,14 @@ from typing import Any
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import Context, Event, HomeAssistant, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_send
+from homeassistant.helpers.storage import Store
 from homeassistant.helpers.event import async_track_state_change_event, async_track_time_interval
 from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN
 from .controller import TankController
 from .light_control import Obs
+from .tracking import Tracker, add_entry
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -72,8 +74,17 @@ class TankRuntime:
         self._lock = asyncio.Lock()
         self._unsubs: list = []
         self._controlled = set(self.controller.controlled_entities())
+        self.store = Store(hass, 1, f"{DOMAIN}.{entry.entry_id}")
+        self.log: dict[str, Any] = {"entries": [], "sent": {}, "started": None}
+        self.tracker = Tracker(dict(entry.data), entry.title, hass.config.language)
 
     async def async_start(self) -> None:
+        saved = await self.store.async_load()
+        if isinstance(saved, dict):
+            self.log.update(saved)
+        if not self.log.get("started"):
+            self.log["started"] = dt_util.now().isoformat()
+            await self.store.async_save(self.log)
         watched = self.controller.watched_entities()
         if watched:
             self._unsubs.append(async_track_state_change_event(self.hass, watched, self._state_changed))
@@ -115,4 +126,35 @@ class TankRuntime:
                 await self.controller.tick(dt_util.now())
             except Exception:
                 _LOGGER.exception("Aquaterra Pilot tick failed")
+            try:
+                await self._track()
+            except Exception:
+                _LOGGER.exception("Aquaterra Pilot tracking failed")
             async_dispatcher_send(self.hass, signal(self.entry.entry_id))
+
+    async def _track(self) -> None:
+        """Send due feeding / water change / additive / water value reminders, each once per day."""
+        now = dt_util.now()
+        started = dt_util.parse_datetime(self.log["started"]) or now
+        sent: dict[str, str] = self.log["sent"]
+        changed = False
+        for r in self.tracker.due(now, self.log["entries"], started):
+            if r.id in sent:
+                continue
+            sent[r.id] = now.isoformat()
+            changed = True
+            for svc in self.controller.notify_services:
+                await self.io.notify(svc, self.tracker.title(r.kind), r.text)
+        old = [k for k, v in sent.items() if (dt_util.parse_datetime(v) or now) < now - timedelta(days=3)]
+        for k in old:
+            del sent[k]
+            changed = True
+        if changed:
+            await self.store.async_save(self.log)
+
+    async def async_log(self, kind: str, text: str = "", name: str | None = None, data: dict | None = None) -> dict:
+        """Write one logbook entry (from the card)."""
+        entry = add_entry(self.log["entries"], kind, dt_util.now(), text, name, data)
+        await self.store.async_save(self.log)
+        async_dispatcher_send(self.hass, signal(self.entry.entry_id))
+        return entry

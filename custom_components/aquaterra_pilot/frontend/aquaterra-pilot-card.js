@@ -40,6 +40,18 @@ ha-card{overflow:hidden}
 .ctl button{border:0;border-radius:999px;padding:9px 16px;background:var(--secondary-background-color,#333);color:var(--primary-text-color,#eee);font:inherit;cursor:pointer}
 .ctl button[aria-pressed=true]{background:var(--primary-color,#f4a);color:var(--text-primary-color,#222);font-weight:700}
 .ctl button.ctrl{outline:2px solid var(--primary-color,#f4a)}
+.hint{padding:0 14px 12px;font-size:13px;opacity:.75}
+.hint:empty{display:none}
+.lbmask{position:absolute;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:5}
+.lb{width:min(560px,94%);max-height:90%;overflow:auto;background:var(--card-background-color,#222);color:var(--primary-text-color,#eee);border-radius:12px;padding:14px}
+.lb h3{margin:0 0 8px;display:flex;justify-content:space-between;align-items:center}
+.lb .row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.lb button{border:0;border-radius:999px;padding:8px 14px;background:var(--secondary-background-color,#333);color:inherit;font:inherit;cursor:pointer}
+.lb input{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--divider-color,#555);background:transparent;color:inherit;width:90px}
+.lb input.txt{width:100%;box-sizing:border-box}
+.lb ul{list-style:none;margin:8px 0 0;padding:0}
+.lb li{padding:6px 0;border-top:1px solid var(--divider-color,#444);font-size:14px}
+.lb li small{opacity:.7;display:block}
 `;
 const SVG = `<svg id="scene" viewBox="0 0 960 600" role="img" aria-label="Paludarium mit Bogenlampe, Pumpe, Heizung und Nebler">
 <defs>
@@ -203,6 +215,7 @@ class AquaterraPilotCard extends HTMLElement {
       const tank = (want && tanks.find((t) => t.name === want || t.entry_id === want)) || tanks[0];
       this._auto = tank ? tank.entities : {};
       this._autoTank = !!tank;
+      this._entryId = tank ? tank.entry_id : null;
       if (this.shadowRoot) this._render();
     } catch (e) {
       window.__aquaterraTanks = undefined;
@@ -215,7 +228,7 @@ class AquaterraPilotCard extends HTMLElement {
     this.style.display = "block";
     if (!this.shadowRoot) {
       this.attachShadow({ mode: "open" });
-      this.shadowRoot.innerHTML = `<style>${CSS}</style><ha-card>${SVG}<div class="ctl" id="ctl"></div></ha-card>`;
+      this.shadowRoot.innerHTML = `<style>${CSS}</style><ha-card>${SVG}<div class="ctl" id="ctl"></div><div class="hint" id="hint"></div></ha-card>`;
       this._bindTaps();
     }
   }
@@ -327,7 +340,7 @@ class AquaterraPilotCard extends HTMLElement {
       ? { control: "Steuerung", light: "Licht", pump: "Pumpe", air_pump: "Luftpumpe", fan: "L\u00fcfter", heater: "Heizung", mister: "Nebler" }
       : { control: "Automation", light: "Light", pump: "Pump", air_pump: "Air pump", fan: "Fan", heater: "Heater", mister: "Mister" };
     const keys = ["control", "light", "pump", "air_pump", "fan", "heater", "mister"].filter((k) => c[k] || (k === "light" && c.light_socket));
-    const sig = keys.join(",") + this._config.show_controls;
+    const sig = keys.join(",") + this._config.show_controls + (this._entryId || "");
     if (this._ctlSig !== sig) {
       this._ctlSig = sig;
       box.textContent = "";
@@ -343,12 +356,131 @@ class AquaterraPilotCard extends HTMLElement {
         });
         box.appendChild(b);
       }
+      if (this._entryId && this._config.show_controls !== false) {
+        const lb = document.createElement("button");
+        lb.dataset.k = "logbook";
+        lb.textContent = de ? "Logbuch" : "Logbook";
+        lb.addEventListener("click", () => this._openLog());
+        box.appendChild(lb);
+        box.style.display = "";
+      }
+    }
+    const hint = this._q("hint");
+    if (hint) {
+      const cs = this._state("control");
+      hint.textContent = c.control && cs === "off" && this._config.show_controls !== false
+        ? (de ? "Die Automatik (Steuerung) ist aus \u2013 es wird nichts automatisch geschaltet." : "Automation is off \u2013 nothing is switched automatically.")
+        : "";
     }
     for (const b of box.querySelectorAll("button")) {
       const k = b.dataset.k;
+      if (k === "logbook") continue;
       const st = k === "light" ? (this._state("light") !== undefined ? this._state("light") : this._state("light_socket")) : this._state(k);
       b.setAttribute("aria-pressed", ON(st) ? "true" : "false");
     }
+  }
+
+  async _openLog() {
+    if (!this._entryId || !this._hass) return;
+    let mask = this._q("lbmask");
+    if (!mask) {
+      mask = document.createElement("div");
+      mask.className = "lbmask";
+      mask.id = "lbmask";
+      mask.addEventListener("click", (e) => {
+        if (e.target === mask) mask.remove();
+      });
+      this.shadowRoot.querySelector("ha-card").appendChild(mask);
+    }
+    await this._logLoad();
+  }
+
+  async _logLoad() {
+    const mask = this._q("lbmask");
+    if (!mask) return;
+    const de = (this._hass?.language || "en").startsWith("de");
+    let info;
+    try {
+      info = await this._hass.callWS({ type: "aquaterra_pilot/logbook", entry_id: this._entryId });
+    } catch (e) {
+      info = { entries: [], modules: [], additives: [], values: [] };
+    }
+    const T = de
+      ? { title: "Logbuch", fed: "Gef\u00fcttert", wc: "Wasserwechsel", add: "Zusatz", wv: "Wasserwerte", save: "Speichern", note: "Notiz", noteph: "Notiz schreiben \u2026", empty: "Noch keine Eintr\u00e4ge.", drops: "Bei Tropfentests: 1 Tropfen = 1 \u00b0dH (\u00fcbliche Sets).", unit: { gh: "\u00b0dH", kh: "\u00b0dH" } }
+      : { title: "Logbook", fed: "Fed", wc: "Water change", add: "Additive", wv: "Water values", save: "Save", note: "Note", noteph: "Write a note \u2026", empty: "No entries yet.", drops: "Drop tests: 1 drop = 1 \u00b0dH (usual kits).", unit: { gh: "\u00b0dH", kh: "\u00b0dH" } };
+    const kinds = { feeding: T.fed, water_change: T.wc, additive: T.add, water_values: T.wv, note: T.note };
+    const mods = info.modules || [];
+    const el = (tag, props = {}, kids = []) => {
+      const n = document.createElement(tag);
+      Object.assign(n, props);
+      for (const k of kids) n.append(k);
+      return n;
+    };
+    const add = async (kind, extra = {}) => {
+      try {
+        await this._hass.callWS({ type: "aquaterra_pilot/log_add", entry_id: this._entryId, kind, ...extra });
+      } finally {
+        await this._logLoad();
+      }
+    };
+    const panel = el("div", { className: "lb" });
+    const close = el("button", { textContent: "\u2715" });
+    close.addEventListener("click", () => mask.remove());
+    panel.append(el("h3", {}, [el("span", { textContent: T.title }), close]));
+    const row = el("div", { className: "row" });
+    const btn = (label, fn) => {
+      const b = el("button", { textContent: label });
+      b.addEventListener("click", fn);
+      row.append(b);
+    };
+    if (mods.includes("feeding")) btn(T.fed, () => add("feeding"));
+    if (mods.includes("water_changes")) {
+      const l = info.volume_l && info.percent ? Math.round((info.volume_l * info.percent) / 100) : null;
+      btn(T.wc + (l ? ` (${l} l)` : ""), () => add("water_change", l ? { text: `${l} l` } : {}));
+    }
+    for (const a of info.additives || []) btn(`${T.add}: ${a}`, () => add("additive", { name: a }));
+    panel.append(row);
+    if (mods.includes("water_values") && (info.values || []).length) {
+      const vrow = el("div", { className: "row" });
+      const inputs = {};
+      for (const v of info.values) {
+        const inp = el("input", { type: "number", step: "any", placeholder: v.toUpperCase() + (T.unit[v] ? " " + T.unit[v] : "") });
+        inputs[v] = inp;
+        vrow.append(inp);
+      }
+      const sv = el("button", { textContent: T.wv + " " + T.save.toLowerCase() });
+      sv.addEventListener("click", () => {
+        const data = {};
+        for (const [k, i] of Object.entries(inputs)) if (i.value !== "") data[k] = parseFloat(i.value);
+        if (Object.keys(data).length) add("water_values", { data });
+      });
+      vrow.append(sv);
+      panel.append(vrow);
+      if (info.test_method === "drops" || info.test_method === "both") panel.append(el("small", { textContent: T.drops }));
+    }
+    const note = el("input", { className: "txt", type: "text", placeholder: T.noteph });
+    note.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && note.value.trim()) add("note", { text: note.value.trim() });
+    });
+    panel.append(el("div", { className: "row" }, [note]));
+    const ul = el("ul");
+    const fmt = (iso) => {
+      try {
+        return new Date(iso).toLocaleString(this._hass?.language || "de", { dateStyle: "short", timeStyle: "short" });
+      } catch (e) {
+        return iso;
+      }
+    };
+    for (const e of info.entries || []) {
+      let text = e.name ? `${kinds[e.kind] || e.kind}: ${e.name}` : kinds[e.kind] || e.kind;
+      if (e.text) text += ` \u2013 ${e.text}`;
+      if (e.data) text += ` \u2013 ${Object.entries(e.data).map(([k, v]) => `${k.toUpperCase()} ${v}`).join(" \u00b7 ")}`;
+      ul.append(el("li", {}, [document.createTextNode(text), el("small", { textContent: fmt(e.ts) })]));
+    }
+    if (!(info.entries || []).length) ul.append(el("li", { textContent: T.empty }));
+    panel.append(ul);
+    mask.textContent = "";
+    mask.append(panel);
   }
 
   _bindTaps() {
