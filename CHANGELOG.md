@@ -2,6 +2,9 @@
 
 All notable changes per version. Newest first. Planned work is in the [roadmap](#roadmap) below.
 
+## 0.1.4
+- **Card editor explains itself.** A note at the top says nothing has to be filled in: empty fields are taken from the tank setup automatically, fields only override. It also lists the entities it found.
+
 ## 0.1.3
 - **Readable setup summary** with real names (light type, pump types, weekly feeding plan, litres per water change, water values) in German or English instead of raw field names.
 - Fixed a stray `\n\n` that showed up as text under the summary.

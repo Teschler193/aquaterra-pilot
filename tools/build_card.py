@@ -201,9 +201,46 @@ class AquaterraPilotEditor extends HTMLElement {
   set hass(hass) {
     this._hass = hass;
     if (this._form) this._form.hass = hass;
+    this._loadAuto();
+  }
+
+  async _loadAuto() {
+    if (this._autoRequested || !this._hass?.callWS) return;
+    this._autoRequested = true;
+    try {
+      window.__aquaterraTanks = window.__aquaterraTanks || this._hass.callWS({ type: "aquaterra_pilot/tanks" });
+      const tanks = await window.__aquaterraTanks;
+      const want = this._config?.tank;
+      const tank = (want && tanks.find((t) => t.name === want || t.entry_id === want)) || tanks[0];
+      this._auto = tank ? tank.entities : null;
+    } catch (e) {
+      window.__aquaterraTanks = undefined;
+      this._auto = null;
+    }
+    this._note();
+  }
+
+  _note() {
+    if (!this._alert) return;
+    const de = (this._hass?.language || "en").startsWith("de");
+    const lab = LABELS[de ? "de" : "en"];
+    const auto = this._auto || {};
+    const keys = Object.keys(auto).filter((k) => lab[k] && k !== "light_socket");
+    const head = de
+      ? "Du musst hier nichts ausf\u00fcllen. Leere Felder werden automatisch aus der Einrichtung deines Beckens \u00fcbernommen. F\u00fclle ein Feld nur aus, wenn du etwas anderes anzeigen willst."
+      : "You do not have to fill in anything. Empty fields are taken from your tank setup automatically. Fill a field only to show something else.";
+    const list = keys.length ? keys.map((k) => `${lab[k]}: ${auto[k]}`).join(" \u00b7 ") : (de ? "Noch kein Becken eingerichtet." : "No tank set up yet.");
+    this._alert.textContent = `${head}\n${list}`;
+    this._alert.style.whiteSpace = "pre-line";
   }
 
   _draw() {
+    if (!this._alert) {
+      this._alert = document.createElement("ha-alert");
+      this._alert.setAttribute("alert-type", "info");
+      this.appendChild(this._alert);
+      this._note();
+    }
     if (!this._form) {
       const form = document.createElement("ha-form");
       form.computeLabel = (item) => {
