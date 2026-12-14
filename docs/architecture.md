@@ -25,6 +25,16 @@ unlocks optional features depending on what is available (e.g. power sensor -> w
 | Additives | - | product list, dose, log |
 | Water values | - | test type (drops or strips) with internal conversion to mg/l, dH, pH ... |
 
+### Light stages
+The light is the most device-dependent module, so it works in stages. The user picks the stage per tank.
+1. **Switch only** (smart socket or any on/off lamp): on/off by schedule (on time, off time). Nothing else is offered.
+2. **Dimmable light** (brightness only): schedule plus brightness and a sunrise/sunset ramp by dimming.
+3. **Colour / white light** (e.g. RGB, RGBW, tunable white): schedule, ramp, fixed colour mix for the day (e.g. plant light), colour ramp at sunrise/sunset.
+4. **Segmented light** (e.g. WLED with several segments): additionally the sunrise/sunset wave over the segments.
+
+Optional on every stage: socket lead/lag, reachability check and self-heal (needs a controller entity), overheat cut-off (needs an air temperature sensor).
+Only stage 1 is required to work; the richer stages are never the default.
+
 ### Heater stages
 1. **On/off only** - hysteresis only if a temperature sensor exists; otherwise a plain switch.
 2. **With power measurement** - detects "heater switched on but draws no power" (defect, tripped thermostat).
