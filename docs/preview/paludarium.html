@@ -2,15 +2,15 @@
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Aquaterra Pilot Vorschau</title>
 <style>
-:root{--bg:#2a2347;--card:#3a3160;--ink:#f4f0ff;--mut:#b9b0dd;--acc:#ffd84a}
+:root{--bg:#142d40;--card:#23516f;--ink:#f4e9d8;--mut:#9fc0d6;--acc:#ef6a5a}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,sans-serif;padding:16px}
 h1{font-size:18px;margin:0 0 4px}p{margin:0 0 12px;color:var(--mut)}
 .wrap{max-width:860px;margin:auto}
-svg{width:100%;height:auto;display:block;border-radius:18px;background:#4a3d7a}
+svg{width:100%;height:auto;display:block;border-radius:6px;background:#1d4a6b}
 .ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .ctl button{border:0;border-radius:999px;padding:9px 16px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
-.ctl button[aria-pressed=true]{background:var(--acc);color:#2a2347;font-weight:600}
+.ctl button[aria-pressed=true]{background:var(--acc);color:#1a1630;font-weight:700}
 .flow{stroke-dasharray:10 12;animation:flow 1s linear infinite}
 .flow.rev{animation-direction:reverse}
 .off .flow{animation:none;opacity:.35}
@@ -28,73 +28,102 @@ svg{width:100%;height:auto;display:block;border-radius:18px;background:#4a3d7a}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style></head><body><div class="wrap">
 <h1>Aquaterra Pilot – Vorschau Paludarium</h1>
-<p>Erster Entwurf im Cartoon-Stil. Schalter unten zeigen, wie sich das Bild mit dem Zustand ändert.</p>
+<p>Entwurf 2 im Anime-Stil (flache Farben, harte Schatten, dunkle Konturen). Schalter unten zeigen, wie sich das Bild mit dem Zustand ändert.</p>
 <svg id="s" viewBox="0 0 800 560" role="img" aria-label="Paludarium mit Licht, Pumpe, Heizung und Nebler">
 <defs>
- <linearGradient id="bgg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a4a94"/><stop offset="1" stop-color="#3b2f6b"/></linearGradient>
- <linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fa8ff"/><stop offset="1" stop-color="#2a56c8"/></linearGradient>
- <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3a0" stop-opacity=".75"/><stop offset="1" stop-color="#fff3a0" stop-opacity="0"/></linearGradient>
- <radialGradient id="glow"><stop offset="0" stop-color="#fff59a" stop-opacity=".9"/><stop offset="1" stop-color="#fff59a" stop-opacity="0"/></radialGradient>
- <clipPath id="tank"><rect x="170" y="190" width="460" height="250" rx="10"/></clipPath>
+ <clipPath id="tank"><rect x="170" y="190" width="460" height="250" rx="8"/></clipPath>
+ <symbol id="leaf" overflow="visible"><path d="M0 0C15-12 15-40 0-58C-15-40-15-12 0 0Z" fill="#4aa874" stroke="#1a1630" stroke-width="2.5" stroke-linejoin="round"/><path d="M0 0C-15-12-15-40 0-58Z" fill="#2c7556"/><path d="M0 -4V-46" stroke="#1a1630" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".7"/><path d="M6 -40q3 -6 2 -12" stroke="#a6e8a0" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
 </defs>
-<rect width="800" height="560" fill="url(#bgg)"/>
-<g fill="#fff" opacity=".5"><circle cx="60" cy="60" r="2"/><circle cx="730" cy="90" r="2.5"/><circle cx="120" cy="140" r="1.5"/><circle cx="690" cy="40" r="1.5"/><circle cx="400" cy="30" r="2"/></g>
+<rect width="800" height="560" fill="#1d4a6b"/>
+<path d="M0 420 L800 330 V560 H0z" fill="#17394f"/>
+<path d="M0 60 L320 0 H0z" fill="#255d82"/>
+<g fill="#f4e9d8" opacity=".55"><path d="M70 70l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/><path d="M720 110l1.6 5 5 1.6-5 1.6-1.6 5-1.6-5-5-1.6 5-1.6z"/><path d="M640 50l1.2 4 4 1.2-4 1.2-1.2 4-1.2-4-4-1.2 4-1.2z"/></g>
 
 <!-- Schrank -->
-<path d="M150 450 h500 v70 q0 20 -20 20 h-460 q-20 0 -20 -20z" fill="#b97b57" stroke="#5a3a28" stroke-width="5" stroke-linejoin="round"/>
-<path d="M165 462 h470" stroke="#d9a07c" stroke-width="4" stroke-linecap="round"/>
+<path d="M150 450 h500 v72 q0 18 -18 18 h-464 q-18 0 -18 -18z" fill="#c98a64" stroke="#1a1630" stroke-width="5" stroke-linejoin="round"/>
+<path d="M150 500 h500 v22 q0 18 -18 18 h-464 q-18 0 -18 -18z" fill="#a8694a"/>
+<path d="M150 450 h500 v72 q0 18 -18 18 h-464 q-18 0 -18 -18z" fill="none" stroke="#1a1630" stroke-width="5" stroke-linejoin="round"/>
+<path d="M170 462 h300" stroke="#f0c39c" stroke-width="4" stroke-linecap="round"/>
+<path d="M420 468 l40 0 l-12 60 l-40 0z" fill="#ef6a5a" opacity=".0"/>
 <!-- Filter -->
-<g id="filter"><rect x="300" y="470" width="86" height="62" rx="8" fill="#5b4636" stroke="#2c1d14" stroke-width="5"/>
-<rect x="312" y="484" width="62" height="10" rx="4" fill="#8a6a52"/><rect x="312" y="500" width="62" height="10" rx="4" fill="#8a6a52"/>
-<text x="343" y="524" text-anchor="middle" font-size="12" fill="#f4e6d8" font-weight="700">Filter</text></g>
+<g><rect x="300" y="470" width="86" height="64" rx="7" fill="#5e3d2e" stroke="#1a1630" stroke-width="5"/>
+<path d="M303 506 h80 v25 a4 4 0 0 1 -4 4 h-72 a4 4 0 0 1 -4 -4z" fill="#3f2a20"/>
+<rect x="312" y="482" width="62" height="9" rx="3" fill="#9a7358"/><rect x="312" y="496" width="62" height="9" rx="3" fill="#9a7358"/>
+<text x="343" y="523" text-anchor="middle" font-size="12" fill="#f4e9d8" font-weight="700">Filter</text></g>
 
 <!-- Rohre -->
 <g id="pipes" fill="none" stroke-linecap="round" stroke-linejoin="round">
-<path d="M610 214 v-8 q40 -4 40 40 v230 q0 30 -30 30 h-232 q-25 0 -25 -25 v-18" stroke="#fff" stroke-width="7" opacity=".9"/>
-<path d="M330 470 v-14 q0 -10 -12 -10 h-130 q-30 0 -30 -30 v-170 q0 -30 30 -30 h6" stroke="#fff" stroke-width="7" opacity=".9"/>
-<g class="flow" stroke="#6ec3ff" stroke-width="3"><path d="M610 214 v-8 q40 -4 40 40 v230 q0 30 -30 30 h-232 q-25 0 -25 -25 v-18"/></g>
-<g class="flow" stroke="#6ec3ff" stroke-width="3"><path d="M330 470 v-14 q0 -10 -12 -10 h-130 q-30 0 -30 -30 v-170 q0 -30 30 -30 h6"/></g></g>
+ <g stroke="#1a1630" stroke-width="13"><path d="M610 214 v-8 q40 -4 40 40 v230 q0 30 -30 30 h-232 q-25 0 -25 -25 v-18"/><path d="M330 470 v-14 q0 -10 -12 -10 h-130 q-30 0 -30 -30 v-170 q0 -30 30 -30 h6"/></g>
+ <g stroke="#f4e9d8" stroke-width="7"><path d="M610 214 v-8 q40 -4 40 40 v230 q0 30 -30 30 h-232 q-25 0 -25 -25 v-18"/><path d="M330 470 v-14 q0 -10 -12 -10 h-130 q-30 0 -30 -30 v-170 q0 -30 30 -30 h6"/></g>
+ <g class="flow" stroke="#3f9fd0" stroke-width="3.5"><path d="M610 214 v-8 q40 -4 40 40 v230 q0 30 -30 30 h-232 q-25 0 -25 -25 v-18"/></g>
+ <g class="flow" stroke="#3f9fd0" stroke-width="3.5"><path d="M330 470 v-14 q0 -10 -12 -10 h-130 q-30 0 -30 -30 v-170 q0 -30 30 -30 h6"/></g>
+</g>
 
 <!-- Licht -->
-<g id="lampbeam" opacity="1"><path d="M190 198 L610 198 L690 440 L110 440z" fill="url(#beam)" clip-path="url(#tank)" opacity=".5"/></g>
-<path id="lamp" d="M170 180 Q400 105 630 180" fill="none" stroke="#c9a400" stroke-width="22" stroke-linecap="round"/>
-<path id="lampy" d="M170 178 Q400 103 630 178" fill="none" stroke="#ffe55a" stroke-width="16" stroke-linecap="round"/>
-<path d="M200 170 Q400 108 600 170" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".6"/>
-<ellipse id="lampglow" cx="400" cy="150" rx="260" ry="60" fill="url(#glow)"/>
+<g id="lampbeam"><path d="M200 198 L600 198 L690 440 L110 440z" fill="#ffcf8a" opacity=".3" clip-path="url(#tank)"/><path d="M270 198 L530 198 L590 440 L210 440z" fill="#ffe3b0" opacity=".28" clip-path="url(#tank)"/></g>
+<path d="M170 182 Q400 108 630 182" fill="none" stroke="#1a1630" stroke-width="26" stroke-linecap="round"/>
+<path id="lampy" d="M170 182 Q400 108 630 182" fill="none" stroke="#f4e3c9" stroke-width="17" stroke-linecap="round"/>
+<path d="M170 188 Q400 114 630 188" fill="none" stroke="#e0b48a" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+<path d="M230 168 Q330 138 420 136" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".9"/>
+<g id="lampglow"><ellipse cx="400" cy="150" rx="250" ry="52" fill="#ffb86b" opacity=".3"/><ellipse cx="400" cy="152" rx="170" ry="34" fill="#ffd9a0" opacity=".4"/></g>
 
 <!-- Becken -->
-<rect x="170" y="190" width="460" height="250" rx="10" fill="#b9e6ff" opacity=".25"/>
+<rect x="170" y="190" width="460" height="250" rx="8" fill="#9fd0e0" opacity=".18"/>
 <g clip-path="url(#tank)">
- <rect x="170" y="250" width="460" height="190" fill="url(#water)"/>
- <path d="M170 252 q30 -10 60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0" fill="none" stroke="#c9ecff" stroke-width="4" opacity=".8"/>
- <!-- Land/Insel -->
- <path d="M170 330 q80 -90 190 -70 q70 12 90 60 q30 40 70 40 h110 v80 h-460z" fill="#8b6a46" stroke="#4a3622" stroke-width="4"/>
- <path d="M170 330 q80 -90 190 -70 q70 12 90 60 q30 40 70 40" fill="none" stroke="#6fcf5a" stroke-width="9" stroke-linecap="round"/>
- <rect x="170" y="400" width="460" height="40" fill="#caa86a" opacity=".55"/>
+ <rect x="170" y="252" width="460" height="190" fill="#2f7ea6"/>
+ <rect x="170" y="330" width="460" height="112" fill="#276a92"/>
+ <rect x="170" y="390" width="460" height="52" fill="#1f5579"/>
+ <path d="M170 254 q28 -9 57 0 t57 0 t57 0 t57 0 t57 0 t57 0 t57 0 t57 0" fill="none" stroke="#bfe6f2" stroke-width="4" stroke-linecap="round"/>
+ <path d="M170 262 h460" stroke="#1a1630" stroke-width="2" opacity=".25"/>
+ <!-- Boden -->
+ <path d="M170 410 q120 -12 230 -4 t230 -6 v42 h-460z" fill="#c9a06c"/>
+ <path d="M170 424 q120 -8 230 -2 t230 -4 v24 h-460z" fill="#a97f52"/>
+ <path d="M170 410 q120 -12 230 -4 t230 -6" fill="none" stroke="#1a1630" stroke-width="3.5"/>
+ <g transform="translate(0 46)">
+ <!-- Insel -->
+ <path d="M170 336 q70 -96 190 -74 q74 14 94 62 q26 36 66 38 h110 v76 h-460z" fill="#8a5e43" stroke="#1a1630" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M300 410 q40 -70 120 -76 q40 40 76 40 h134 v36z" fill="#5e3d2e"/>
+ <path d="M170 336 q70 -96 190 -74 q74 14 94 62 q26 36 66 38" fill="none" stroke="#1a1630" stroke-width="13" stroke-linecap="round"/>
+ <path d="M170 336 q70 -96 190 -74 q74 14 94 62 q26 36 66 38" fill="none" stroke="#6bb56a" stroke-width="8" stroke-linecap="round"/>
+ <path d="M190 322 q50 -60 130 -62" fill="none" stroke="#b6e58a" stroke-width="3" stroke-linecap="round"/>
+ <path d="M236 372 q14 -10 28 -2 M330 384 q16 -8 30 0" stroke="#1a1630" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".5"/>
  <!-- Pflanzen Land -->
- <g class="sway"><path d="M230 296 q-14 -50 4 -86" fill="none" stroke="#26a24a" stroke-width="10" stroke-linecap="round"/><path d="M232 260 q-26 -14 -34 -38" fill="none" stroke="#3fd070" stroke-width="8" stroke-linecap="round"/></g>
- <g class="sway" style="animation-delay:-1s"><path d="M300 276 q10 -48 -4 -76" fill="none" stroke="#26a24a" stroke-width="10" stroke-linecap="round"/><path d="M298 240 q26 -10 36 -34" fill="none" stroke="#3fd070" stroke-width="8" stroke-linecap="round"/></g>
+ <g class="sway"><g transform="translate(232 300)"><use href="#leaf" transform="rotate(-18) scale(1.5)"/><use href="#leaf" transform="rotate(14) scale(1.7)"/><use href="#leaf" transform="rotate(-52) scale(1.1)"/></g></g>
+ <g class="sway" style="animation-delay:-1.2s"><g transform="translate(300 274)"><use href="#leaf" transform="rotate(8) scale(1.6)"/><use href="#leaf" transform="rotate(42) scale(1.2)"/><use href="#leaf" transform="rotate(-24) scale(1.3)"/></g></g>
+ <g class="sway" style="animation-delay:-2.4s"><g transform="translate(372 266)"><use href="#leaf" transform="rotate(-10) scale(1.2)"/><use href="#leaf" transform="rotate(30) scale(1)"/></g></g>
+ </g>
  <!-- Pflanzen Wasser -->
- <g class="sway" style="animation-delay:-2s"><path d="M470 436 q-26 -50 -4 -100" fill="none" stroke="#1f9a45" stroke-width="10" stroke-linecap="round"/></g>
- <g class="sway" style="animation-delay:-.5s"><path d="M510 436 q22 -40 4 -90" fill="none" stroke="#26b24f" stroke-width="10" stroke-linecap="round"/></g>
- <g class="sway" style="animation-delay:-3s"><path d="M560 436 q-18 -50 2 -110" fill="none" stroke="#1f9a45" stroke-width="10" stroke-linecap="round"/></g>
+ <g class="sway" style="animation-delay:-2s"><g transform="translate(476 428)"><use href="#leaf" transform="rotate(-8) scale(1.7)"/><use href="#leaf" transform="rotate(20) scale(1.35)"/></g></g>
+ <g class="sway" style="animation-delay:-.6s"><g transform="translate(520 428)"><use href="#leaf" transform="rotate(6) scale(1.6)"/><use href="#leaf" transform="rotate(-24) scale(1.7)"/></g></g>
+ <g class="sway" style="animation-delay:-3s"><g transform="translate(566 428)"><use href="#leaf" transform="rotate(-4) scale(1.8)"/><use href="#leaf" transform="rotate(26) scale(1.6)"/></g></g>
  <!-- Fische -->
- <g class="fish"><g transform="translate(230 355)"><path d="M0 0 q16 -16 36 -2 l14 -9 v22 l-14 -9 q-20 14 -36 -2z" fill="#ff6b6b" stroke="#8a1f2b" stroke-width="3" stroke-linejoin="round"/><circle cx="9" cy="-4" r="4.5" fill="#fff"/><circle cx="10" cy="-4" r="2.4" fill="#2a1a40"/><circle cx="9" cy="-5" r=".9" fill="#fff"/></g></g>
- <g class="fish2"><g transform="translate(300 400)"><path d="M0 0 q14 -13 30 -2 l12 -8 v18 l-12 -8 q-16 12 -30 0z" fill="#ffb347" stroke="#8a4a10" stroke-width="3" stroke-linejoin="round"/><circle cx="8" cy="-4" r="4" fill="#fff"/><circle cx="9" cy="-4" r="2.1" fill="#2a1a40"/><circle cx="8" cy="-5" r=".8" fill="#fff"/></g></g>
+ <g class="fish"><g transform="translate(220 360)">
+  <path d="M0 0 q18 -20 40 -4 l16 -11 v28 l-16 -11 q-22 18 -40 -2z" fill="#ef6a5a" stroke="#1a1630" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M2 2 q18 14 38 -4 l16 11 v-6 l-16 -8 q-22 18 -38 7z" fill="#c8483f"/>
+  <path d="M16 -14 q8 -8 18 -4" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".8"/>
+  <ellipse cx="11" cy="-5" rx="6.5" ry="7" fill="#fff" stroke="#1a1630" stroke-width="2"/><ellipse cx="12" cy="-4" rx="4.2" ry="5.2" fill="#a2402e"/><ellipse cx="12.4" cy="-4" rx="2.2" ry="3" fill="#1a1630"/><circle cx="10.6" cy="-6.4" r="1.5" fill="#fff"/><circle cx="13.4" cy="-1.8" r=".8" fill="#fff"/>
+  <path d="M4 -11 q7 -4 14 0" stroke="#1a1630" stroke-width="2.4" fill="none" stroke-linecap="round"/></g></g>
+ <g class="fish2"><g transform="translate(300 398)">
+  <path d="M0 0 q15 -16 33 -3 l13 -9 v23 l-13 -9 q-18 15 -33 -2z" fill="#f2b04f" stroke="#1a1630" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M2 1 q15 11 31 -3 l13 9 v-5 l-13 -7 q-18 14 -31 6z" fill="#cf8a2f"/>
+  <ellipse cx="9" cy="-4" rx="5.6" ry="6" fill="#fff" stroke="#1a1630" stroke-width="2"/><ellipse cx="10" cy="-3.4" rx="3.6" ry="4.4" fill="#a2402e"/><ellipse cx="10.3" cy="-3.4" rx="1.9" ry="2.6" fill="#1a1630"/><circle cx="8.8" cy="-5.4" r="1.3" fill="#fff"/>
+  <path d="M3 -10 q6 -3 12 0" stroke="#1a1630" stroke-width="2.2" fill="none" stroke-linecap="round"/></g></g>
  <!-- Blasen -->
- <g fill="#e6f6ff" opacity=".0"><circle class="bub" cx="205" cy="420" r="4" style="opacity:.7"/><circle class="bub" cx="215" cy="430" r="3" style="animation-delay:-1.5s"/><circle class="bub" cx="198" cy="425" r="2.5" style="animation-delay:-3s"/></g>
+ <g fill="none" stroke="#d8f0f8" stroke-width="2"><circle class="bub" cx="205" cy="420" r="4"/><circle class="bub" cx="216" cy="430" r="3" style="animation-delay:-1.5s"/><circle class="bub" cx="198" cy="425" r="2.5" style="animation-delay:-3s"/></g>
  <!-- Heizstab -->
- <g id="heater"><rect x="596" y="300" width="14" height="120" rx="7" fill="#444" stroke="#1d1d1d" stroke-width="3"/><rect id="heat" x="599" y="306" width="8" height="108" rx="4" fill="#ff7a3c"/></g>
+ <g><rect x="596" y="300" width="15" height="122" rx="7" fill="#2a2740" stroke="#1a1630" stroke-width="3"/><rect id="heat" x="599" y="306" width="9" height="110" rx="4" fill="#ef6a5a"/><rect x="600" y="310" width="3" height="60" rx="1.5" fill="#ffd0c0" opacity=".8"/></g>
 </g>
-<rect x="170" y="190" width="460" height="250" rx="10" fill="none" stroke="#1b1538" stroke-width="7"/>
-<path d="M186 205 v60" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+<!-- Glas -->
+<rect x="170" y="190" width="460" height="250" rx="8" fill="none" stroke="#1a1630" stroke-width="8"/>
+<path d="M196 204 L232 204 L196 300z" fill="#fff" opacity=".22"/><path d="M244 204 L254 204 L214 300 L204 300z" fill="#fff" opacity=".18"/>
+<path d="M560 204 L586 204 L548 290 L528 290z" fill="#fff" opacity=".14"/>
 
 <!-- Nebler -->
-<g id="fogs"><g class="fog"><ellipse cx="320" cy="230" rx="34" ry="12" fill="#e9f6ff" opacity=".8"/><ellipse cx="360" cy="215" rx="28" ry="10" fill="#e9f6ff" opacity=".7"/><ellipse cx="300" cy="205" rx="22" ry="8" fill="#e9f6ff" opacity=".6"/></g></g>
+<g id="fogs"><g class="fog"><ellipse cx="320" cy="232" rx="34" ry="12" fill="#e9f3f6" stroke="#1a1630" stroke-width="2.5" opacity=".95"/><ellipse cx="362" cy="216" rx="28" ry="10" fill="#e9f3f6" stroke="#1a1630" stroke-width="2.5" opacity=".9"/><ellipse cx="302" cy="206" rx="22" ry="8" fill="#e9f3f6" stroke="#1a1630" stroke-width="2.5" opacity=".85"/></g></g>
 
 <!-- Beschriftung -->
-<g font-size="14" fill="#f4f0ff" font-weight="600"><text x="400" y="104" text-anchor="middle">Licht</text><text x="20" y="215">Wasser Zulauf</text><text x="660" y="215">Wasser Ablauf</text></g>
-<g id="readout" font-size="13" font-weight="700"><rect x="20" y="28" width="150" height="62" rx="12" fill="#2a2347" opacity=".8"/><text x="32" y="52" fill="#9fdcff" id="tw">Wasser 23,8 °C</text><text x="32" y="74" fill="#c9f2b0" id="th">Luft 83 % · 21,5 °C</text></g>
+<g font-size="14" fill="#f4e9d8" font-weight="700"><text x="400" y="100" text-anchor="middle">Licht</text><text x="20" y="215">Wasser Zulauf</text><text x="660" y="215">Wasser Ablauf</text></g>
+<g font-size="13" font-weight="700"><rect x="20" y="28" width="158" height="62" rx="8" fill="#142d40" stroke="#1a1630" stroke-width="3"/><path d="M20 70 h158 v12 a8 8 0 0 1 -8 8 h-142 a8 8 0 0 1 -8 -8z" fill="#0f2231"/><text x="32" y="52" fill="#8fd0ee">Wasser 23,8 °C</text><text x="32" y="76" fill="#f4b49a">Luft 83 % · 21,5 °C</text></g>
 </svg>
 <div class="ctl" id="ctl">
  <button data-k="lamp" aria-pressed="true">Licht</button>
@@ -108,7 +137,7 @@ const st={lamp:true,pump:true,heat:true,fog:false};
 function render(){
  const g=id=>document.getElementById(id);
  g('lampglow').style.opacity=st.lamp?1:0;g('lampbeam').style.opacity=st.lamp?1:0;
- g('lampy').setAttribute('stroke',st.lamp?'#ffe55a':'#8a7f4a');
+ g('lampy').setAttribute('stroke',st.lamp?'#f4e3c9':'#6b6a78');
  g('heat').style.opacity=st.heat?1:.15;
  g('fogs').style.opacity=st.fog?1:0;
  g('pipes').classList.toggle('off',!st.pump);
