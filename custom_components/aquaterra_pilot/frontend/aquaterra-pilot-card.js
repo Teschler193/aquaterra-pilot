@@ -97,9 +97,6 @@ const SVG = `<svg id="scene" viewBox="0 0 960 600" role="img" aria-label="Paluda
 <!-- Becken-Innenleben -->
 <rect x="100" y="228" width="760" height="212" rx="4" fill="#ffe6c4" opacity=".22"/>
 <g clip-path="url(#tank)">
- <!-- R\u00fcckwand -->
- <rect x="480" y="228" width="170" height="100" fill="#2a1f2a"/>
- <path d="M480 228 h170 v100z" fill="#3a2c38" opacity=".7"/>
  <!-- Wasser -->
  <rect x="100" y="318" width="760" height="124" fill="url(#wat)"/>
  <path d="M100 320 q30 -8 60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0" fill="none" stroke="#ffe9cf" stroke-width="3.5" stroke-linecap="round" opacity=".85"/>

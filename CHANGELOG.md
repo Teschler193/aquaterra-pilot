@@ -3,6 +3,7 @@
 All notable changes per version. Newest first. Planned work is in the [roadmap](#roadmap) below.
 
 ## 0.2.0
+- Removed the dark rectangle in the back wall of the scene; scene pictures for the README (day, night). README restored and brought up to date (it had been emptied by mistake in 0.1.2).
 - **Night mode for the card.** When the sun is down (`sun.sun`), the card shows a night sky with moon and stars and dims the scene; the lamp glow stays bright. Option `night: auto | on | off` (also in the visual editor). Without `sun.sun` it falls back to 21:00-06:00.
 - **Options dialog.** "Configure" on the integration opens the summary of the saved settings: redo just one module (or the warnings), switch modules on or off, or start over, without losing the rest. Saving restarts the tank with the new settings.
 
