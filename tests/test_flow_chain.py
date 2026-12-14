@@ -43,7 +43,11 @@ def _install_fakes():
         def async_create_entry(self, **kw):
             return {"type": "create_entry", **kw}
 
+    class OptionsFlow(ConfigFlow):
+        pass
+
     ce.ConfigFlow = ConfigFlow
+    ce.OptionsFlow = OptionsFlow
     helpers = types.ModuleType("homeassistant.helpers")
     sel = types.ModuleType("homeassistant.helpers.selector")
 
@@ -140,3 +144,37 @@ def test_redo_additives_restarts_list():
     f._data = {"name": "T", "modules": ["additives"], "additives": [{"additive_name": "x"}], "notifications": {}}
     r = asyncio.run(f.async_step_confirm_redo({"module": "additives"}))
     assert r["step_id"] == "additives" and f._additives == []
+
+
+def test_options_flow_keeps_settings_and_saves():
+    flow_mod = _load_flow()
+    saved = {}
+    entry = types.SimpleNamespace(
+        data={"name": "T", "tank_type": "paludarium", "modules": ["fan", "mister"], "fan": {"entity": "switch.f"}, "mister": {"entity": "switch.m"}, "notifications": {}}
+    )
+    f = flow_mod.AquaterraPilotOptionsFlow()
+    f.config_entry = entry
+    f.hass = types.SimpleNamespace(
+        config=types.SimpleNamespace(language="de"),
+        config_entries=types.SimpleNamespace(async_update_entry=lambda e, data: saved.update(data)),
+    )
+
+    async def run():
+        r = await f.async_step_init()
+        assert r["type"] == "menu"
+        r = await f.async_step_confirm_redo({"module": "fan"})  # change only the fan
+        assert r["step_id"] == "fan"
+        r = await f.async_step_fan({"entity": "switch.f2"})
+        assert r["type"] == "menu"
+        return await f.async_step_confirm_create()
+
+    done = asyncio.run(run())
+    assert done["type"] == "create_entry"
+    assert saved["fan"]["entity"] == "switch.f2" and saved["mister"]["entity"] == "switch.m" and saved["name"] == "T"
+    # switching a module off removes its settings
+    f2 = flow_mod.AquaterraPilotOptionsFlow()
+    f2.config_entry = entry
+    f2.hass = f.hass
+    asyncio.run(f2.async_step_init())
+    r = asyncio.run(f2.async_step_modules({"modules": ["mister"]}))
+    assert "fan" not in f2._data and r["type"] == "menu"

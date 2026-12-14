@@ -58,7 +58,7 @@ class AquaterraPilotCard extends HTMLElement {
   }
 
   setConfig(config) {
-    this._config = { tap_toggle: false, show_controls: true, ...config };
+    this._config = { tap_toggle: false, show_controls: true, night: "auto", ...config };
     this.style.display = "block";
     if (!this.shadowRoot) {
       this.attachShadow({ mode: "open" });
@@ -151,6 +151,12 @@ class AquaterraPilotCard extends HTMLElement {
     this._q("fanunit").classList.toggle("off", !fan);
 
     this._controls();
+    const nightOpt = this._config.night || "auto";
+    const sunState = this._hass?.states?.["sun.sun"]?.state;
+    const h = new Date().getHours();
+    const night = nightOpt === "on" || (nightOpt === "auto" && (sunState ? sunState === "below_horizon" : h >= 21 || h < 6));
+    this._q("nightsky").style.opacity = night ? 1 : 0;
+    this._q("nightdim").style.opacity = night ? 0.5 : 0;
 
     const tw = this._num("water_temp");
     const ta = this._num("air_temp");
@@ -208,8 +214,8 @@ class AquaterraPilotCard extends HTMLElement {
 }
 
 const LABELS = {
-  de: { light: "Licht", pump: "Wasser-/Filterpumpe", air_pump: "Luftpumpe", fan: "L\u00fcfter", heater: "Heizung", mister: "Nebler", water_temp: "Wassertemperatur", air_temp: "Lufttemperatur", humidity: "Luftfeuchtigkeit", tap_toggle: "Antippen schaltet Lampe, Pumpe, Heizung und Nebler", show_controls: "Schaltfl\u00e4chen unter dem Bild anzeigen", control: "Steuerung (Automatik-Schalter)" },
-  en: { light: "Light", pump: "Water / filter pump", air_pump: "Air pump", fan: "Fan", heater: "Heater", mister: "Mister", water_temp: "Water temperature", air_temp: "Air temperature", humidity: "Air humidity", tap_toggle: "Tapping toggles lamp, pump, heater and mister", show_controls: "Show buttons below the picture", control: "Automation switch" },
+  de: { light: "Licht", pump: "Wasser-/Filterpumpe", air_pump: "Luftpumpe", fan: "L\u00fcfter", heater: "Heizung", mister: "Nebler", water_temp: "Wassertemperatur", air_temp: "Lufttemperatur", humidity: "Luftfeuchtigkeit", tap_toggle: "Antippen schaltet Lampe, Pumpe, Heizung und Nebler", show_controls: "Schaltfl\u00e4chen unter dem Bild anzeigen", night: "Nachtmodus (auto = folgt Sonnenstand)", control: "Steuerung (Automatik-Schalter)" },
+  en: { light: "Light", pump: "Water / filter pump", air_pump: "Air pump", fan: "Fan", heater: "Heater", mister: "Mister", water_temp: "Water temperature", air_temp: "Air temperature", humidity: "Air humidity", tap_toggle: "Tapping toggles lamp, pump, heater and mister", show_controls: "Show buttons below the picture", night: "Night mode (auto = follows the sun)", control: "Automation switch" },
 };
 
 const SCHEMA = [
@@ -223,6 +229,7 @@ const SCHEMA = [
   { name: "water_temp", selector: { entity: { domain: "sensor", device_class: "temperature" } } },
   { name: "air_temp", selector: { entity: { domain: "sensor", device_class: "temperature" } } },
   { name: "humidity", selector: { entity: { domain: "sensor", device_class: "humidity" } } },
+  { name: "night", selector: { select: { mode: "dropdown", options: [{ value: "auto", label: "auto" }, { value: "on", label: "an / on" }, { value: "off", label: "aus / off" }] } } },
   { name: "show_controls", selector: { boolean: {} } },
   { name: "tap_toggle", selector: { boolean: {} } },
 ];
@@ -295,7 +302,7 @@ class AquaterraPilotEditor extends HTMLElement {
       this.appendChild(form);
     }
     this._form.schema = SCHEMA;
-    this._form.data = { tap_toggle: false, show_controls: true, ...this._config };
+    this._form.data = { tap_toggle: false, show_controls: true, night: "auto", ...this._config };
     if (this._hass) this._form.hass = this._hass;
   }
 }

@@ -308,5 +308,196 @@
         "name": "Water temperature"
       }
     }
+  },
+  "options": {
+    "step": {
+      "user": {
+        "title": "Virtual tank",
+        "data": {
+          "name": "Name",
+          "tank_type": "Tank type"
+        }
+      },
+      "modules": {
+        "title": "Modules",
+        "description": "Select what your tank has. You can add more later.",
+        "data": {
+          "modules": "Modules"
+        }
+      },
+      "light": {
+        "title": "Light",
+        "description": "What kind of light do you have? The next form only shows what fits.",
+        "data": {
+          "stage": "Light type"
+        }
+      },
+      "light_setup": {
+        "title": "Light setup",
+        "description": "Light type {stage}. A plain on/off light has no sunrise/sunset. Lamps that Home Assistant can dim also get a ramp; the optional socket powers the lamp's controller.",
+        "data": {
+          "entity": "Light",
+          "socket": "Power socket (optional)",
+          "on_time": "Light on",
+          "off_time": "Light off",
+          "ramp_min": "Sunrise/sunset duration",
+          "power_sensor": "Power sensor of the socket (optional)",
+          "brightness_pct": "Brightness during the day"
+        }
+      },
+      "pumps": {
+        "title": "Pump",
+        "description": "Pumps added so far: {count}. Tick the box to add another pump after this one.",
+        "data": {
+          "pump_name": "Name",
+          "pump_type": "What kind of pump?",
+          "pump_entity": "Switch / socket",
+          "pump_power_sensor": "Power sensor (optional, enables the watchdog)",
+          "add_another": "Add another pump"
+        }
+      },
+      "notifications": {
+        "title": "Warnings",
+        "description": "Pick the notify services that should reach your phone(s). Leave empty for no phone messages. Alarms fire only after the delay below.",
+        "data": {
+          "notify_services": "Phones (notify services)",
+          "alarm_delay_min": "Alarm after (minutes)"
+        }
+      },
+      "fan": {
+        "title": "Fan",
+        "description": "The fan can run on a schedule later; optionally it follows a humidity or temperature sensor (on above / off below).",
+        "data": {
+          "entity": "Fan or switch",
+          "power_sensor": "Power sensor (optional)",
+          "trigger_sensor": "Sensor that controls the fan (optional)",
+          "on_above": "Fan on above",
+          "off_below": "Fan off below"
+        }
+      },
+      "heater": {
+        "title": "Heater",
+        "description": "1 = on/off only. 2 = with power measurement. 3 = with temperature sensor and hard cut-off.",
+        "data": {
+          "stage": "Heater type"
+        }
+      },
+      "heater_setup": {
+        "title": "Heater setup",
+        "description": "Heater type {stage}. Stage 2 needs a power sensor (detects a dead or tripped heater). Stage 3 adds temperature sensors; several sensors are averaged. If a sensor fails the heater is switched off and you get an alarm.",
+        "data": {
+          "entity": "Heater socket",
+          "power_sensor": "Power sensor",
+          "min_power_w": "Alarm if it draws less than (W) while on",
+          "temp_sensors": "Temperature sensors (water)",
+          "on_below": "Heater on below",
+          "off_above": "Heater off from",
+          "hard_off_above": "Hard cut-off above",
+          "alarm_below": "Alarm below"
+        }
+      },
+      "mister": {
+        "title": "Mister",
+        "description": "With a humidity sensor the mister follows the day/night windows. Without one you only get on/off. The run-time limit protects against endless misting.",
+        "data": {
+          "entity": "Mister switch",
+          "humidity_sensor": "Humidity sensor (optional)",
+          "day_start": "Day starts at",
+          "night_start": "Night starts at",
+          "day_on_below": "Day: on below",
+          "day_off_above": "Day: off above",
+          "night_on_below": "Night: on below",
+          "night_off_above": "Night: off above",
+          "max_runtime_min": "Maximum run time",
+          "min_pause_min": "Minimum pause"
+        }
+      },
+      "sensors": {
+        "title": "Sensors",
+        "description": "Pick what you have. Several water sensors are averaged.",
+        "data": {
+          "water_temp_sensors": "Water temperature sensor(s)",
+          "air_temp_sensor": "Air temperature sensor",
+          "air_humidity_sensor": "Air humidity sensor"
+        }
+      },
+      "confirm": {
+        "title": "Check your setup",
+        "description": "{summary}\n\nEverything correct? You can also redo a single module or start over.",
+        "menu_options": {
+          "confirm_create": "Looks good, create it",
+          "confirm_redo": "Redo one module",
+          "confirm_restart": "Start over"
+        }
+      },
+      "confirm_redo": {
+        "title": "Redo a module",
+        "description": "Pick the part you want to fill in again. Your other answers stay.",
+        "data": {
+          "module": "Module"
+        }
+      },
+      "feeding": {
+        "title": "Feeding plan: times",
+        "description": "When do you feed? Up to three times a day. The reminder reaches the phones chosen in the warnings step. The next steps ask what you feed and on which day.",
+        "data": {
+          "feed_time_1": "Feeding time 1",
+          "feed_time_2": "Feeding time 2 (optional)",
+          "feed_time_3": "Feeding time 3 (optional)",
+          "feed_reminder": "Remind me at feeding time"
+        }
+      },
+      "water_changes": {
+        "title": "Water changes",
+        "description": "How often and how much water do you change? With the tank volume the reminder tells you how many litres to change.",
+        "data": {
+          "interval_days": "Every how many days",
+          "percent": "Amount of water changed",
+          "reminder": "Remind me when a change is due",
+          "reminder_time": "Reminder time",
+          "volume_l": "Total tank volume (optional, to calculate the litres)"
+        }
+      },
+      "additives": {
+        "title": "Additive",
+        "description": "Additives added so far: {count}. Fertiliser, water conditioner, bacteria and so on. Tick the box to add another one after this.",
+        "data": {
+          "additive_name": "Name",
+          "additive_dose": "Dose (optional, e.g. 5 ml)",
+          "additive_interval_days": "Every how many days",
+          "add_another": "Add another additive"
+        }
+      },
+      "water_values": {
+        "title": "Water values",
+        "description": "Which values do you measure, and with what? Drop and strip results are converted internally, so you can enter either.",
+        "data": {
+          "values": "Values to track",
+          "test_method": "Test method",
+          "interval_days": "Measure every how many days",
+          "reminder": "Remind me when a measurement is due"
+        }
+      },
+      "feeding_foods": {
+        "title": "Feeding plan: foods",
+        "description": "Which foods do you use? Pick from the list or type your own and press Enter. Leave it empty if you do not want a weekly plan.",
+        "data": {
+          "foods": "Foods"
+        }
+      },
+      "feeding_plan": {
+        "title": "Feeding plan: week",
+        "description": "What do you feed on which day? Leave a day empty for a fasting day.",
+        "data": {
+          "mon": "Monday",
+          "tue": "Tuesday",
+          "wed": "Wednesday",
+          "thu": "Thursday",
+          "fri": "Friday",
+          "sat": "Saturday",
+          "sun": "Sunday"
+        }
+      }
+    }
   }
 }

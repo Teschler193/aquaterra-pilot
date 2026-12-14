@@ -19,6 +19,10 @@ const CSS = `svg{width:100%;height:auto;display:block;border-radius:6px;backgrou
 .sway{transform-origin:bottom center;transform-box:fill-box;animation:sway 4s ease-in-out infinite alternate}
 @keyframes sway{to{transform:rotate(4deg)}}
 #lampglow,#lampbeam,#heat,#fogs{transition:opacity .6s}
+#nightsky,#nightdim{transition:opacity 2s}
+.twk{animation:twk 3s ease-in-out infinite alternate}
+.t2{animation-duration:4.4s;animation-delay:-1.5s}
+@keyframes twk{from{opacity:.35}to{opacity:1}}
 @keyframes arise{0%{transform:translateY(0);opacity:0}12%{opacity:.95}100%{transform:translateY(-100px);opacity:0}}
 .abub{animation:arise 2.2s ease-in infinite;opacity:0}
 .off .abub{animation:none;opacity:0}
@@ -52,7 +56,12 @@ const SVG = `<svg id="scene" viewBox="0 0 960 600" role="img" aria-label="Paluda
 <!-- Wand + Bokeh -->
 <rect width="960" height="600" fill="url(#wall)"/>
 <g filter="url(#blur)"><circle cx="90" cy="90" r="46" fill="#fff2c8" opacity=".75"/><circle cx="210" cy="160" r="30" fill="#ffd27a" opacity=".7"/><circle cx="60" cy="300" r="38" fill="#ff9a5a" opacity=".6"/><circle cx="330" cy="40" r="34" fill="#fff0b8" opacity=".6"/><circle cx="640" cy="40" r="40" fill="#ffd9a0" opacity=".6"/><circle cx="900" cy="330" r="44" fill="#ff8f5a" opacity=".55"/></g>
-<!-- Holztreppe rechts -->
+<!-- Nacht: Himmel, Mond, Sterne (nur im Nachtmodus sichtbar) -->
+<defs><linearGradient id="nightgrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1233"/><stop offset=".6" stop-color="#24285c"/><stop offset="1" stop-color="#4a3a63"/></linearGradient></defs>
+<g id="nightsky" opacity="0"><rect width="960" height="600" fill="url(#nightgrad)"/>
+<g fill="#fff6d8"><circle class="twk" cx="610" cy="40" r="2"/><circle class="twk" cx="690" cy="110" r="1.6"/><circle class="twk t2" cx="760" cy="60" r="2.2"/><circle class="twk" cx="540" cy="150" r="1.4"/><circle class="twk t2" cx="900" cy="150" r="1.8"/><circle class="twk" cx="470" cy="60" r="1.5"/><circle class="twk t2" cx="920" cy="40" r="1.4"/><circle class="twk" cx="380" cy="130" r="1.3"/><circle class="twk t2" cx="250" cy="40" r="1.6"/><circle class="twk" cx="40" cy="180" r="1.5"/></g>
+<g filter="url(#blur)"><circle cx="830" cy="86" r="52" fill="#cfd8ff" opacity=".35"/></g>
+<circle cx="830" cy="86" r="28" fill="#fff4d2" stroke="#2a1620" stroke-width="3"/><circle cx="840" cy="78" r="28" fill="#0f1438" opacity=".0"/><path d="M818 76a7 7 0 1 0 0 .1zM842 100a5 5 0 1 0 0 .1z" fill="#e6d6a8"/></g>
 
 <!-- Schrank -->
 <path d="M80 448 h800 v110 q0 18 -18 18 h-764 q-18 0 -18 -18z" fill="#d89466" stroke="#2a1620" stroke-width="5" stroke-linejoin="round"/>
@@ -153,6 +162,7 @@ const SVG = `<svg id="scene" viewBox="0 0 960 600" role="img" aria-label="Paluda
 <!-- Glasdeckel -->
 <path d="M84 222 L876 222 L860 232 L100 232z" fill="#ffe9cf" opacity=".5" stroke="#2a1620" stroke-width="3" stroke-linejoin="round"/>
 
+<rect id="nightdim" width="960" height="600" fill="#101a45" opacity="0" style="mix-blend-mode:multiply;pointer-events:none"/>
 <!-- Bogen-Lampe -->
 <g id="lampglow"><path d="M140 214 C140 92 240 80 440 72 C640 68 800 102 820 214" fill="none" stroke="#ffd27a" stroke-width="34" opacity=".5" filter="url(#blur2)"/></g>
 <g id="lampbeam"><path d="M150 232 L790 232 L860 440 L90 440z" fill="#ffd9a0" opacity=".14" clip-path="url(#tank)"/><path d="M230 232 L700 232 L760 440 L170 440z" fill="#fff0cf" opacity=".12" clip-path="url(#tank)"/></g>
@@ -201,7 +211,7 @@ class AquaterraPilotCard extends HTMLElement {
   }
 
   setConfig(config) {
-    this._config = { tap_toggle: false, show_controls: true, ...config };
+    this._config = { tap_toggle: false, show_controls: true, night: "auto", ...config };
     this.style.display = "block";
     if (!this.shadowRoot) {
       this.attachShadow({ mode: "open" });
@@ -294,6 +304,12 @@ class AquaterraPilotCard extends HTMLElement {
     this._q("fanunit").classList.toggle("off", !fan);
 
     this._controls();
+    const nightOpt = this._config.night || "auto";
+    const sunState = this._hass?.states?.["sun.sun"]?.state;
+    const h = new Date().getHours();
+    const night = nightOpt === "on" || (nightOpt === "auto" && (sunState ? sunState === "below_horizon" : h >= 21 || h < 6));
+    this._q("nightsky").style.opacity = night ? 1 : 0;
+    this._q("nightdim").style.opacity = night ? 0.5 : 0;
 
     const tw = this._num("water_temp");
     const ta = this._num("air_temp");
@@ -351,8 +367,8 @@ class AquaterraPilotCard extends HTMLElement {
 }
 
 const LABELS = {
-  de: { light: "Licht", pump: "Wasser-/Filterpumpe", air_pump: "Luftpumpe", fan: "L\u00fcfter", heater: "Heizung", mister: "Nebler", water_temp: "Wassertemperatur", air_temp: "Lufttemperatur", humidity: "Luftfeuchtigkeit", tap_toggle: "Antippen schaltet Lampe, Pumpe, Heizung und Nebler", show_controls: "Schaltfl\u00e4chen unter dem Bild anzeigen", control: "Steuerung (Automatik-Schalter)" },
-  en: { light: "Light", pump: "Water / filter pump", air_pump: "Air pump", fan: "Fan", heater: "Heater", mister: "Mister", water_temp: "Water temperature", air_temp: "Air temperature", humidity: "Air humidity", tap_toggle: "Tapping toggles lamp, pump, heater and mister", show_controls: "Show buttons below the picture", control: "Automation switch" },
+  de: { light: "Licht", pump: "Wasser-/Filterpumpe", air_pump: "Luftpumpe", fan: "L\u00fcfter", heater: "Heizung", mister: "Nebler", water_temp: "Wassertemperatur", air_temp: "Lufttemperatur", humidity: "Luftfeuchtigkeit", tap_toggle: "Antippen schaltet Lampe, Pumpe, Heizung und Nebler", show_controls: "Schaltfl\u00e4chen unter dem Bild anzeigen", night: "Nachtmodus (auto = folgt Sonnenstand)", control: "Steuerung (Automatik-Schalter)" },
+  en: { light: "Light", pump: "Water / filter pump", air_pump: "Air pump", fan: "Fan", heater: "Heater", mister: "Mister", water_temp: "Water temperature", air_temp: "Air temperature", humidity: "Air humidity", tap_toggle: "Tapping toggles lamp, pump, heater and mister", show_controls: "Show buttons below the picture", night: "Night mode (auto = follows the sun)", control: "Automation switch" },
 };
 
 const SCHEMA = [
@@ -366,6 +382,7 @@ const SCHEMA = [
   { name: "water_temp", selector: { entity: { domain: "sensor", device_class: "temperature" } } },
   { name: "air_temp", selector: { entity: { domain: "sensor", device_class: "temperature" } } },
   { name: "humidity", selector: { entity: { domain: "sensor", device_class: "humidity" } } },
+  { name: "night", selector: { select: { mode: "dropdown", options: [{ value: "auto", label: "auto" }, { value: "on", label: "an / on" }, { value: "off", label: "aus / off" }] } } },
   { name: "show_controls", selector: { boolean: {} } },
   { name: "tap_toggle", selector: { boolean: {} } },
 ];
@@ -438,7 +455,7 @@ class AquaterraPilotEditor extends HTMLElement {
       this.appendChild(form);
     }
     this._form.schema = SCHEMA;
-    this._form.data = { tap_toggle: false, show_controls: true, ...this._config };
+    this._form.data = { tap_toggle: false, show_controls: true, night: "auto", ...this._config };
     if (this._hass) this._form.hass = this._hass;
   }
 }

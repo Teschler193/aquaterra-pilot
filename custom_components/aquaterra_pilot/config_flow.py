@@ -52,10 +52,8 @@ def _power_sensor() -> selector.EntitySelector:
     )
 
 
-class AquaterraPilotConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
-    """Set up one virtual tank."""
-
-    VERSION = 1
+class _SetupSteps:
+    """All questions of the setup. Used by the first setup and by the options dialog."""
 
     def __init__(self) -> None:
         self._data: dict[str, Any] = {}
@@ -79,6 +77,9 @@ class AquaterraPilotConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     async def async_step_modules(self, user_input: dict[str, Any] | None = None):
         if user_input is not None:
             self._data.update(user_input)
+            for mod in MODULE_ORDER:  # a module that was switched off loses its settings
+                if mod not in self._data.get(CONF_MODULES, []):
+                    self._data.pop(mod, None)
             return await self._next_module_step()
         return self.async_show_form(
             step_id="modules",
@@ -504,9 +505,6 @@ class AquaterraPilotConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             description_placeholders={"summary": self._summary()},
         )
 
-    async def async_step_confirm_create(self, user_input: dict[str, Any] | None = None):
-        return self.async_create_entry(title=self._data[CONF_NAME], data=self._data)
-
     async def async_step_confirm_redo(self, user_input: dict[str, Any] | None = None):
         """Pick one module (or the warnings) and answer its questions again."""
         if user_input is not None:
@@ -525,3 +523,34 @@ class AquaterraPilotConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         """Throw everything away and begin again at the first question."""
         self._data = {}
         return await self.async_step_user()
+
+
+class AquaterraPilotConfigFlow(_SetupSteps, config_entries.ConfigFlow, domain=DOMAIN):
+    """Set up one virtual tank."""
+
+    VERSION = 1
+
+    @staticmethod
+    def async_get_options_flow(config_entry):
+        return AquaterraPilotOptionsFlow()
+
+    async def async_step_confirm_create(self, user_input: dict[str, Any] | None = None):
+        return self.async_create_entry(title=self._data[CONF_NAME], data=self._data)
+
+
+class AquaterraPilotOptionsFlow(_SetupSteps, config_entries.OptionsFlow):
+    """Change a tank later: start from the saved settings, redo only what changed."""
+
+    async def async_step_init(self, user_input: dict[str, Any] | None = None):
+        self._data = dict(self.config_entry.data)
+        return await self.async_step_confirm()
+
+    async def async_step_confirm_create(self, user_input: dict[str, Any] | None = None):
+        self.hass.config_entries.async_update_entry(self.config_entry, data=self._data)
+        return self.async_create_entry(title="", data={})
+
+    async def async_step_confirm_restart(self, user_input: dict[str, Any] | None = None):
+        """Keep name and tank type, ask everything else again."""
+        keep = {k: self._data[k] for k in (CONF_NAME, CONF_TANK_TYPE) if k in self._data}
+        self._data = keep
+        return await self.async_step_modules()

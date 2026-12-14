@@ -66,10 +66,16 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     return True
 
 
+async def _reload_on_change(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """The options dialog saved new settings: restart the tank with them."""
+    await hass.config_entries.async_reload(entry.entry_id)
+
+
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up one tank: entities first (the control switch restores its state), then the controller."""
     runtime = TankRuntime(hass, entry)
     entry.runtime_data = runtime
+    entry.async_on_unload(entry.add_update_listener(_reload_on_change))
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     await runtime.async_start()
     return True

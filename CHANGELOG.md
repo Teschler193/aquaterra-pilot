@@ -2,6 +2,10 @@
 
 All notable changes per version. Newest first. Planned work is in the [roadmap](#roadmap) below.
 
+## Unreleased (planned as 0.2.0)
+- **Night mode for the card.** When the sun is down (`sun.sun`), the card shows a night sky with moon and stars and dims the scene; the lamp glow stays bright. Option `night: auto | on | off` (also in the visual editor). Without `sun.sun` it falls back to 21:00-06:00.
+- **Options dialog.** "Configure" on the integration opens the summary of the saved settings: redo just one module (or the warnings), switch modules on or off, or start over, without losing the rest. Saving restarts the tank with the new settings.
+
 ## 0.1.6
 - Removed the brown staircase shapes from the paludarium scene background.
 - **Never offered to voice assistants.** All entities of the integration now carry an entity category (switch: configuration, sensors: diagnostic), so Home Assistant does not expose them to Alexa, Google or Assist automatically.
@@ -93,7 +97,6 @@ All notable changes per version. Newest first. Planned work is in the [roadmap](
 Nothing below is built yet unless it appears in a version above.
 
 **Next**
-- Options dialog (change settings without removing the integration).
 - Tracking logic behind the setup steps: feeding reminders, water change log, additives, water values (drop/strip conversion, nicer GH/KH entry).
 - Own dashboard page (sidebar panel) next to the card.
 - **Logbook** (opens from the card): a "Logbuch" button on the card opens a dialog with the entries (feeding, water change with litres, additives, water values) and quick "done" buttons. Stored by the integration itself, served to the card by websocket.
