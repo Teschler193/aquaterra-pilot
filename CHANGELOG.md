@@ -2,6 +2,10 @@
 
 All notable changes per version. Newest first. Planned work is in the [roadmap](#roadmap) below.
 
+## 0.0.8
+- **Visual editor** for the card and the automatic section: pick light, pump, heater, mister and sensors from entity drop-downs, no YAML needed. German and English labels.
+- README example now clearly marks the entity names as placeholders.
+
 ## 0.0.7
 - The card can now also be added as an **automatic section** (Home Assistant 2026.11+): it appears under *Community sections* in the section picker of a sections dashboard.
 

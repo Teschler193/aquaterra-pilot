@@ -166,6 +166,10 @@ class AquaterraPilotCard extends HTMLElement {
     return { type: "custom:aquaterra-pilot-card" };
   }
 
+  static getConfigElement() {
+    return document.createElement("aquaterra-pilot-editor");
+  }
+
   getCardSize() {
     return 6;
   }
@@ -233,6 +237,59 @@ class AquaterraPilotCard extends HTMLElement {
   }
 }
 
+const LABELS = {
+  de: { light: "Licht", pump: "Pumpe / Filter", heater: "Heizung", mister: "Nebler", water_temp: "Wassertemperatur", air_temp: "Lufttemperatur", humidity: "Luftfeuchtigkeit", tap_toggle: "Antippen schaltet Lampe, Pumpe, Heizung und Nebler" },
+  en: { light: "Light", pump: "Pump / filter", heater: "Heater", mister: "Mister", water_temp: "Water temperature", air_temp: "Air temperature", humidity: "Air humidity", tap_toggle: "Tapping toggles lamp, pump, heater and mister" },
+};
+
+const SCHEMA = [
+  { name: "light", selector: { entity: { domain: ["light", "switch"] } } },
+  { name: "pump", selector: { entity: { domain: ["switch", "light"] } } },
+  { name: "heater", selector: { entity: { domain: ["switch", "climate"] } } },
+  { name: "mister", selector: { entity: { domain: ["switch", "humidifier"] } } },
+  { name: "water_temp", selector: { entity: { domain: "sensor", device_class: "temperature" } } },
+  { name: "air_temp", selector: { entity: { domain: "sensor", device_class: "temperature" } } },
+  { name: "humidity", selector: { entity: { domain: "sensor", device_class: "humidity" } } },
+  { name: "tap_toggle", selector: { boolean: {} } },
+];
+
+// Visual editor, used by the card and by the section strategy.
+class AquaterraPilotEditor extends HTMLElement {
+  setConfig(config) {
+    this._config = config || {};
+    this._draw();
+  }
+
+  set hass(hass) {
+    this._hass = hass;
+    if (this._form) this._form.hass = hass;
+  }
+
+  _draw() {
+    if (!this._form) {
+      const form = document.createElement("ha-form");
+      form.computeLabel = (item) => {
+        const lang = (this._hass?.language || "en").startsWith("de") ? "de" : "en";
+        return LABELS[lang][item.name] || item.name;
+      };
+      form.addEventListener("value-changed", (ev) => {
+        const cfg = { ...this._config, ...ev.detail.value };
+        for (const k of Object.keys(cfg)) {
+          if (cfg[k] === "" || cfg[k] === undefined || cfg[k] === null) delete cfg[k];
+        }
+        this._config = cfg;
+        this.dispatchEvent(new CustomEvent("config-changed", { detail: { config: cfg }, bubbles: true, composed: true }));
+      });
+      this._form = form;
+      this.appendChild(form);
+    }
+    this._form.schema = SCHEMA;
+    this._form.data = { tap_toggle: false, ...this._config };
+    if (this._hass) this._form.hass = this._hass;
+  }
+}
+customElements.define("aquaterra-pilot-editor", AquaterraPilotEditor);
+
 customElements.define("aquaterra-pilot-card", AquaterraPilotCard);
 window.customCards = window.customCards || [];
 window.customCards.push({
@@ -245,6 +302,10 @@ window.customCards.push({
 class AquaterraPilotSectionStrategy extends HTMLElement {
   static getStubConfig() {
     return { type: "custom:aquaterra-pilot" };
+  }
+
+  static getConfigElement() {
+    return document.createElement("aquaterra-pilot-editor");
   }
 
   static async generate(config) {

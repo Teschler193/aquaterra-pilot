@@ -10,7 +10,7 @@
   "iot_class": "calculated",
   "integration_type": "service",
   "requirements": [],
-  "version": "0.0.7",
+  "version": "0.0.8",
   "dependencies": [
     "http",
     "frontend"
