@@ -1,0 +1,10 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Virtuelles Becken",
+        "data": { "name": "Name", "tank_type": "Beckentyp" }
+      }
+    }
+  }
+}

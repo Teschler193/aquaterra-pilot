@@ -1,0 +1,10 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Virtual tank",
+        "data": { "name": "Name", "tank_type": "Tank type" }
+      }
+    }
+  }
+}
