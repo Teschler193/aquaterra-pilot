@@ -3,6 +3,7 @@
 All notable changes per version. Newest first. Planned work is in the [roadmap](#roadmap) below.
 
 ## 0.1.6
+- Removed the brown staircase shapes from the paludarium scene background.
 - **Never offered to voice assistants.** All entities of the integration now carry an entity category (switch: configuration, sensors: diagnostic), so Home Assistant does not expose them to Alexa, Google or Assist automatically.
 - **Control buttons under the picture.** Steuerung (the automation master switch), Licht, Pumpe, Luftpumpe, Lüfter, Heizung and Nebler - only for what was set up, lit when on, tap to switch. Entities come from the setup automatically; the master switch is looked up by the integration. Can be hidden with `show_controls: false` (also in the visual editor).
 
