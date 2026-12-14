@@ -3,7 +3,59 @@
     "step": {
       "user": {
         "title": "Virtual tank",
-        "data": { "name": "Name", "tank_type": "Tank type" }
+        "data": {
+          "name": "Name",
+          "tank_type": "Tank type"
+        }
+      },
+      "modules": {
+        "title": "Modules",
+        "description": "Select what your tank has. You can add more later.",
+        "data": {
+          "modules": "Modules"
+        }
+      },
+      "light": {
+        "title": "Light",
+        "description": "Stage 1 only switches on and off by schedule. Higher stages unlock dimming and colour.",
+        "data": {
+          "stage": "Light type",
+          "entity": "Light or socket",
+          "on_time": "Light on",
+          "off_time": "Light off",
+          "ramp_min": "Sunrise/sunset duration"
+        }
+      }
+    }
+  },
+  "selector": {
+    "tank_type": {
+      "options": {
+        "aquarium": "Aquarium",
+        "paludarium": "Paludarium",
+        "terrarium": "Terrarium"
+      }
+    },
+    "modules": {
+      "options": {
+        "light": "Light",
+        "pumps": "Pumps / filter",
+        "fan": "Fan",
+        "heater": "Heater",
+        "mister": "Mister",
+        "sensors": "Sensors",
+        "feeding": "Feeding plan",
+        "water_changes": "Water changes",
+        "additives": "Additives",
+        "water_values": "Water values"
+      }
+    },
+    "light_stage": {
+      "options": {
+        "1": "1 - On/off only (socket or simple lamp)",
+        "2": "2 - Dimmable",
+        "3": "3 - Colour / white",
+        "4": "4 - Segmented (e.g. WLED)"
       }
     }
   }

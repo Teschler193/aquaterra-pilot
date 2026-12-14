@@ -3,7 +3,59 @@
     "step": {
       "user": {
         "title": "Virtuelles Becken",
-        "data": { "name": "Name", "tank_type": "Beckentyp" }
+        "data": {
+          "name": "Name",
+          "tank_type": "Beckentyp"
+        }
+      },
+      "modules": {
+        "title": "Module",
+        "description": "Wähle, was dein Becken hat. Weitere kannst du später ergänzen.",
+        "data": {
+          "modules": "Module"
+        }
+      },
+      "light": {
+        "title": "Licht",
+        "description": "Stufe 1 schaltet nur nach Zeitplan ein und aus. Höhere Stufen schalten Dimmen und Farbe frei.",
+        "data": {
+          "stage": "Lichtart",
+          "entity": "Licht oder Steckdose",
+          "on_time": "Licht an",
+          "off_time": "Licht aus",
+          "ramp_min": "Dauer Sonnenauf-/untergang"
+        }
+      }
+    }
+  },
+  "selector": {
+    "tank_type": {
+      "options": {
+        "aquarium": "Aquarium",
+        "paludarium": "Paludarium",
+        "terrarium": "Terrarium"
+      }
+    },
+    "modules": {
+      "options": {
+        "light": "Licht",
+        "pumps": "Pumpen / Filter",
+        "fan": "Lüfter",
+        "heater": "Heizung",
+        "mister": "Nebler",
+        "sensors": "Sensoren",
+        "feeding": "Futterplan",
+        "water_changes": "Wasserwechsel",
+        "additives": "Beigaben",
+        "water_values": "Wasserwerte"
+      }
+    },
+    "light_stage": {
+      "options": {
+        "1": "1 - Nur an/aus (Steckdose oder einfache Lampe)",
+        "2": "2 - Dimmbar",
+        "3": "3 - Farbe / Weiß",
+        "4": "4 - Segmentiert (z. B. WLED)"
       }
     }
   }

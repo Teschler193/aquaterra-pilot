@@ -2,6 +2,16 @@
 
 DOMAIN = "aquaterra_pilot"
 
+CONF_NAME = "name"
+CONF_TANK_TYPE = "tank_type"
+CONF_MODULES = "modules"
+CONF_LIGHT = "light"
+CONF_LIGHT_STAGE = "stage"
+CONF_LIGHT_ENTITY = "entity"
+CONF_LIGHT_ON = "on_time"
+CONF_LIGHT_OFF = "off_time"
+CONF_LIGHT_RAMP = "ramp_min"
+
 # Tank types (virtual tank)
 TANK_TYPES = ["aquarium", "paludarium", "terrarium"]
 
@@ -23,4 +33,4 @@ MODULES = [
 HEATER_STAGES = [1, 2, 3]
 
 # Light stages: 1 = switch only, 2 = dimmable, 3 = colour/white, 4 = segmented
-LIGHT_STAGES = [1, 2, 3, 4]
+LIGHT_STAGES = [1, 2, 3, 4]  # stored as strings in the config flow
