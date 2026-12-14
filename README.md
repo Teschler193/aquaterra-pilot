@@ -7,12 +7,12 @@ plus tracking of feeding, water changes, additives and water values.
 You set up a **virtual tank** (aquarium, paludarium or terrarium), pick the modules you have,
 and assign your own entities. Works with any switchable or measuring sockets, no specific brands.
 
-**Status:** early development (v0.0.8). The setup dialog and the dashboard card exist; the control logic (light, heater, pumps, mister) is being built next.
+**Status:** early development (v0.0.9). The setup dialog and the dashboard card exist; the control logic (light, heater, pumps, mister) is being built next.
 See [CHANGELOG.md](CHANGELOG.md) for what each version added and what is planned.
 
 ## Dashboard card
 The integration ships the card `aquaterra-pilot-card` and loads it automatically (no resource entry needed).
-Add it to a dashboard via *Add card -> Aquaterra Pilot*. A **visual editor** lets you pick the entities from drop-down lists, no YAML needed. If you prefer YAML:
+Add it to a dashboard via *Add card -> Aquaterra Pilot*. **No entity input needed:** the card takes light, pump, heater, mister and sensors from the setup of your tank automatically. Anything you fill in by hand overrides the setup. With several tanks add `tank: <name>` (default is the first one). A **visual editor** lets you pick the entities from drop-down lists, no YAML needed. If you prefer YAML:
 
 ```yaml
 # The entity names below are only examples. Replace every one with your own entities.

@@ -2,6 +2,10 @@
 
 All notable changes per version. Newest first. Planned work is in the [roadmap](#roadmap) below.
 
+## 0.0.9
+- The card and the automatic section **take their entities from the setup** (light, pump, heater, mister, water/air temperature, humidity). Nothing has to be entered twice; fields in the editor or YAML only override.
+- A light whose own entity is unavailable (e.g. WLED while its socket is off) falls back to the socket state for the lamp glow.
+
 ## 0.0.8
 - **Visual editor** for the card and the automatic section: pick light, pump, heater, mister and sensors from entity drop-downs, no YAML needed. German and English labels.
 - README example now clearly marks the entity names as placeholders.

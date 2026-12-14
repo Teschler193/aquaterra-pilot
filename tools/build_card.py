@@ -33,6 +33,29 @@ const SVG = `__SVG__`;
 const ON = (s) => s === "on" || s === "heat" || s === "heating" || s === "playing";
 
 class AquaterraPilotCard extends HTMLElement {
+  // Effective config: what was set up in the integration, overridden by anything typed into the card.
+  _cfg() {
+    const explicit = {};
+    for (const [k, v] of Object.entries(this._config || {})) if (v !== "" && v != null) explicit[k] = v;
+    return { ...(this._auto || {}), ...explicit };
+  }
+
+  async _loadAuto() {
+    if (this._autoRequested || !this._hass?.callWS) return;
+    this._autoRequested = true;
+    try {
+      window.__aquaterraTanks = window.__aquaterraTanks || this._hass.callWS({ type: "aquaterra_pilot/tanks" });
+      const tanks = await window.__aquaterraTanks;
+      const want = this._config.tank;
+      const tank = (want && tanks.find((t) => t.name === want || t.entry_id === want)) || tanks[0];
+      this._auto = tank ? tank.entities : {};
+      if (this.shadowRoot) this._render();
+    } catch (e) {
+      window.__aquaterraTanks = undefined;
+      this._auto = {};
+    }
+  }
+
   setConfig(config) {
     this._config = { tap_toggle: false, ...config };
     if (!this.shadowRoot) {
@@ -56,11 +79,12 @@ class AquaterraPilotCard extends HTMLElement {
 
   set hass(hass) {
     this._hass = hass;
+    this._loadAuto();
     if (this.shadowRoot) this._render();
   }
 
   _state(key) {
-    const id = this._config[key];
+    const id = this._cfg()[key];
     if (!id || !this._hass) return undefined;
     const st = this._hass.states[id];
     return st ? st.state : undefined;
@@ -81,9 +105,11 @@ class AquaterraPilotCard extends HTMLElement {
   }
 
   _render() {
-    const c = this._config;
+    const c = this._cfg();
     const configured = (k) => !!c[k];
-    const lamp = ON(this._state("light"));
+    const ls = this._state("light");
+    // a lamp that is unreachable because its own socket is off counts as off, unless the socket itself is on
+    const lamp = ON(ls) || ((ls === undefined || ls === "unavailable" || ls === "unknown") && ON(this._state("light_socket")));
     const pump = configured("pump") ? ON(this._state("pump")) : true;
     const heat = ON(this._state("heater"));
     const fog = ON(this._state("mister"));
@@ -110,8 +136,9 @@ class AquaterraPilotCard extends HTMLElement {
       if (!el) continue;
       el.classList.add("tap");
       el.addEventListener("click", () => {
-        if (!this._config.tap_toggle || !this._config[key]) return;
-        this._hass.callService("homeassistant", "toggle", { entity_id: this._config[key] });
+        const id = this._cfg()[key];
+        if (!this._config.tap_toggle || !id) return;
+        this._hass.callService("homeassistant", "toggle", { entity_id: id });
       });
     }
   }
@@ -123,6 +150,7 @@ const LABELS = {
 };
 
 const SCHEMA = [
+  // all fields are optional: empty = taken from the integration setup
   { name: "light", selector: { entity: { domain: ["light", "switch"] } } },
   { name: "pump", selector: { entity: { domain: ["switch", "light"] } } },
   { name: "heater", selector: { entity: { domain: ["switch", "climate"] } } },
