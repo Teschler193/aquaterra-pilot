@@ -7,7 +7,7 @@ plus tracking of feeding, water changes, additives and water values.
 You set up a **virtual tank** (aquarium, paludarium or terrarium), pick the modules you have,
 and assign your own entities. Works with any switchable or measuring sockets, no specific brands.
 
-**Status:** early development (v0.0.5). The setup dialog and the dashboard card exist; the control logic (light, heater, pumps, mister) is being built next.
+**Status:** early development (v0.0.6). The setup dialog and the dashboard card exist; the control logic (light, heater, pumps, mister) is being built next.
 See [CHANGELOG.md](CHANGELOG.md) for what each version added and what is planned.
 
 ## Dashboard card

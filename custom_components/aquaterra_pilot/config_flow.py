@@ -100,7 +100,7 @@ class AquaterraPilotConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 return await getattr(self, f"async_step_{mod}")()
         if CONF_NOTIFY not in self._data:
             return await self.async_step_notifications()
-        return self.async_create_entry(title=self._data[CONF_NAME], data=self._data)
+        return await self.async_step_confirm()
 
     async def async_step_light(self, user_input: dict[str, Any] | None = None):
         """Light module, part 1: what kind of light is it? Decides which fields come next."""
@@ -343,3 +343,57 @@ class AquaterraPilotConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 }
             ),
         )
+
+    # ------------------------------------------------- summary / go back
+    def _summary(self) -> str:
+        """Readable overview of what was entered, shown before anything is saved."""
+        d = self._data
+        lines = [f"**{d.get(CONF_NAME, '')}** ({d.get(CONF_TANK_TYPE, '')})"]
+        names = {
+            "light": "light", "pumps": "pumps", "fan": "fan",
+            "heater": "heater", "mister": "mister", "sensors": "sensors",
+        }
+        for mod in d.get(CONF_MODULES, []):
+            value = d.get(mod)
+            if mod == "pumps" and isinstance(value, list):
+                detail = ", ".join(f"{p.get(CONF_PUMP_NAME)} ({p.get(CONF_PUMP_TYPE)})" for p in value)
+            elif isinstance(value, dict):
+                detail = ", ".join(
+                    f"{k}: {v}" for k, v in value.items() if v not in (None, "", [])
+                )
+            else:
+                detail = "-"
+            lines.append(f"- {names.get(mod, mod)}: {detail}")
+        notify = d.get(CONF_NOTIFY, {}).get(CONF_NOTIFY_SERVICES) or []
+        lines.append(f"- notifications: {', '.join(notify) if notify else '-'}")
+        return "\n".join(lines)
+
+    async def async_step_confirm(self, user_input: dict[str, Any] | None = None):
+        """Summary with menu: save, redo one module, or start over (HA has no back button)."""
+        return self.async_show_menu(
+            step_id="confirm",
+            menu_options=["confirm_create", "confirm_redo", "confirm_restart"],
+            description_placeholders={"summary": self._summary()},
+        )
+
+    async def async_step_confirm_create(self, user_input: dict[str, Any] | None = None):
+        return self.async_create_entry(title=self._data[CONF_NAME], data=self._data)
+
+    async def async_step_confirm_redo(self, user_input: dict[str, Any] | None = None):
+        """Pick one module (or the warnings) and answer its questions again."""
+        if user_input is not None:
+            self._data.pop(user_input["module"], None)
+            return await self._next_module_step()
+        options = [m for m in MODULE_ORDER if m in self._data.get(CONF_MODULES, [])]
+        options.append(CONF_NOTIFY)
+        return self.async_show_form(
+            step_id="confirm_redo",
+            data_schema=vol.Schema(
+                {vol.Required("module"): _select(options, "redo_module")}
+            ),
+        )
+
+    async def async_step_confirm_restart(self, user_input: dict[str, Any] | None = None):
+        """Throw everything away and begin again at the first question."""
+        self._data = {}
+        return await self.async_step_user()

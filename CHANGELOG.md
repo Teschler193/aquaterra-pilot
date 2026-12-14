@@ -2,6 +2,9 @@
 
 All notable changes per version. Newest first. Planned work is in the [roadmap](#roadmap) below.
 
+## 0.0.6
+- Setup dialog ends with a **summary page**: save, redo a single module, or start over. (Home Assistant dialogs have no back button.)
+
 ## 0.0.5
 - Setup dialog: new steps for **fan**, **heater** (3 stages: on/off, with power measurement, with temperature sensor and hard cut-off), **mister** (day/night humidity windows, run-time limit, minimum pause) and **sensors** (water temperature, several averaged; air temperature; air humidity).
 - Steps run only for the modules that were selected.

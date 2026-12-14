@@ -109,6 +109,22 @@
           "air_temp_sensor": "Air temperature sensor",
           "air_humidity_sensor": "Air humidity sensor"
         }
+      },
+      "confirm": {
+        "title": "Check your setup",
+        "description": "{summary}\\n\\nEverything correct? You can also redo a single module or start over.",
+        "menu_options": {
+          "confirm_create": "Looks good, create it",
+          "confirm_redo": "Redo one module",
+          "confirm_restart": "Start over"
+        }
+      },
+      "confirm_redo": {
+        "title": "Redo a module",
+        "description": "Pick the part you want to fill in again. Your other answers stay.",
+        "data": {
+          "module": "Module"
+        }
       }
     }
   },
@@ -156,6 +172,17 @@
         "1": "1 - On/off only",
         "2": "2 - With power measurement",
         "3": "3 - With temperature sensor and hard cut-off"
+      }
+    },
+    "redo_module": {
+      "options": {
+        "light": "Light",
+        "pumps": "Pumps",
+        "fan": "Fan",
+        "heater": "Heater",
+        "mister": "Mister",
+        "sensors": "Sensors",
+        "notifications": "Warnings / notifications"
       }
     }
   }

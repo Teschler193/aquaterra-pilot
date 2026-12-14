@@ -109,6 +109,22 @@
           "air_temp_sensor": "Lufttemperatur-Sensor",
           "air_humidity_sensor": "Luftfeuchte-Sensor"
         }
+      },
+      "confirm": {
+        "title": "Einrichtung prüfen",
+        "description": "{summary}\\n\\nAlles richtig? Du kannst auch ein einzelnes Modul noch einmal ausfüllen oder von vorn beginnen.",
+        "menu_options": {
+          "confirm_create": "Passt, anlegen",
+          "confirm_redo": "Ein Modul nochmal ausfüllen",
+          "confirm_restart": "Ganz von vorn beginnen"
+        }
+      },
+      "confirm_redo": {
+        "title": "Modul nochmal ausfüllen",
+        "description": "Wähle den Teil, den du neu ausfüllen willst. Die übrigen Antworten bleiben.",
+        "data": {
+          "module": "Modul"
+        }
       }
     }
   },
@@ -156,6 +172,17 @@
         "1": "1 - Nur an/aus",
         "2": "2 - Mit Strommessung",
         "3": "3 - Mit Temperatursensor und hartem Ausschalten"
+      }
+    },
+    "redo_module": {
+      "options": {
+        "light": "Licht",
+        "pumps": "Pumpen",
+        "fan": "Lüfter",
+        "heater": "Heizung",
+        "mister": "Nebler",
+        "sensors": "Sensoren",
+        "notifications": "Warnungen / Benachrichtigungen"
       }
     }
   }
