@@ -2,6 +2,15 @@
 
 All notable changes per version, written for people who use the integration. Newest first. Planned work is in the [roadmap](#roadmap) below.
 
+## 0.3.7
+Light by hand, a calmer card.
+- **Light by hand.** Tap the lamp in the card, press the new button **Toggle light** or call `aquaterra_pilot.light_toggle`. A light that is on goes off and stays off until the next "light on" of the schedule. A light that is off during the light period jumps back to where the schedule is now (for example the right point of the sunrise, with the right colour and brightness). Outside the light period it comes on with the day colour and brightness until the next phase. A socket in front of the lamp is switched on first. This works even while Control is off.
+- **Back to the schedule.** The new button **Light: back to schedule** (and `aquaterra_pilot.light_resume`) ends a hand toggle at once, and also a pause after the light was changed in another app. The card shows a **Light: schedule** button and a hint while the light is switched by hand. The light phase sensor has a new attribute `manual` (`on`, `off`, `hand` or empty).
+- **Tap the scene to switch.** Tapping the lamp, the filter and pipes, the air pump, fan, heater or mister in the card switches it. Turn this off with `tap: false`.
+- **Fewer buttons.** Below the picture the card now shows only **Control**, **Logbook** and, when needed, **Light: schedule**. `buttons: all` brings back a button for every device, `buttons: none` hides them.
+- **Calmer water values.** The water values in the info box use a smaller line. `water_values` (also in the card editor) chooses which values show there; the others stay in the logbook.
+- **After updating:** the card options `tap_toggle` and `show_controls` are replaced by `tap` and `buttons`. `show_controls: false` still hides the buttons; the card editor removes the old options the next time you save. Reload the browser page once if the card still looks the same.
+
 ## 0.3.6
 Delete and correct logbook entries, history of the water values.
 - **Delete logbook entries.** Every entry in the card's Logbook dialog has a delete button. Tap it twice to remove an entry that was logged by mistake (feeding, water change, additive, water values, note). Reminders then count from the entry before.

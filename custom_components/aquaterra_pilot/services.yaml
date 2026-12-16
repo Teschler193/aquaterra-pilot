@@ -39,3 +39,29 @@ feeding_mode:
       required: false
       selector:
         text:
+
+light_toggle:
+  name: Toggle light
+  description: >-
+    Switch the light by hand: on with the day colour and brightness if it is off, off if it is on. A hand "on" lasts
+    until the next phase of the schedule (for example until the sunset begins); a hand "off" lasts until the next
+    "light on". Also works while Control is off.
+  fields:
+    entry_id:
+      name: Tank
+      description: Config entry id (empty = all tanks).
+      required: false
+      selector:
+        text:
+
+light_resume:
+  name: Light back to schedule
+  description: >-
+    End a hand toggle or a pause after the light was changed outside the integration, and follow the schedule again now.
+  fields:
+    entry_id:
+      name: Tank
+      description: Config entry id (empty = all tanks).
+      required: false
+      selector:
+        text:

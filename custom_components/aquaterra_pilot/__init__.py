@@ -23,7 +23,9 @@ from .tracking import KINDS, STRIP_SCALES, VALUE_UNITS, water_history
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
-PLATFORMS = [Platform.SWITCH, Platform.SENSOR, Platform.BINARY_SENSOR, Platform.NUMBER, Platform.TIME]
+PLATFORMS = [
+    Platform.SWITCH, Platform.SENSOR, Platform.BINARY_SENSOR, Platform.NUMBER, Platform.TIME, Platform.BUTTON,
+]
 
 FRONTEND_URL = f"/{DOMAIN}"
 CARD_FILE = "aquaterra-pilot-card.js"
@@ -152,6 +154,9 @@ def ws_tanks(hass: HomeAssistant, connection: websocket_api.ActiveConnection, ms
         control = registry.async_get_entity_id("switch", DOMAIN, f"{entry.entry_id}_control")
         if control:
             entities["control"] = control
+        phase = registry.async_get_entity_id("sensor", DOMAIN, f"{entry.entry_id}_light_phase")
+        if phase:
+            entities["light_phase"] = phase
         for key in (entry.data.get("water_values") or {}).get("values", []):
             eid = registry.async_get_entity_id("sensor", DOMAIN, f"{entry.entry_id}_wv_{key}")
             if eid:
@@ -192,6 +197,17 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
     hass.services.async_register(DOMAIN, "feeding_mode", _feeding_mode, schema=vol.Schema({
         vol.Optional("enabled"): bool, vol.Optional("minutes"): vol.Coerce(float), vol.Optional("entry_id"): str}))
+    def _light_service(method: str):
+        async def _handler(call) -> None:
+            for entry in hass.config_entries.async_entries(DOMAIN):
+                rt = getattr(entry, "runtime_data", None)
+                if rt is not None and call.data.get("entry_id") in (None, entry.entry_id):
+                    await getattr(rt, method)()
+        return _handler
+
+    for name, method in (("light_toggle", "async_toggle_light"), ("light_resume", "async_resume_light")):
+        hass.services.async_register(
+            DOMAIN, name, _light_service(method), schema=vol.Schema({vol.Optional("entry_id"): str}))
     websocket_api.async_register_command(hass, ws_tanks)
     websocket_api.async_register_command(hass, ws_logbook)
     websocket_api.async_register_command(hass, ws_log_add)

@@ -20,7 +20,7 @@ from .alarms import AlarmBook, Timers
 from .fan_logic import decide_fan
 from .heater_logic import decide_heater
 from .light_control import Action, LightControl, Obs, _switch_action
-from .light_logic import evaluate, socket_window
+from .light_logic import DAY, OFF, LightState, evaluate, socket_window
 from .messages import notification
 from .mister_logic import decide_mister
 from .pump_logic import pump_wanted
@@ -71,6 +71,7 @@ class Snapshot:
     alarms: list[str] = field(default_factory=list)
     feeding: bool = False
     overheat: bool = False
+    light_manual: str | None = None  # "on" / "off" = switched by hand, "hand" = changed outside the integration
 
 
 class TankController:
@@ -103,6 +104,9 @@ class TankController:
         self.preview: deque[dict[str, str]] = deque(maxlen=PREVIEW_KEEP)
         self._preview_sig: dict[str, str] = {}
         self.feeding_until: datetime | None = None
+        self.light_manual: str | None = None  # "on" / "off": the light toggle was used, see toggle_light()
+        self._manual_phase: str | None = None
+        self._light_direct = False
 
         self.light_ctl: LightControl | None = None
         light = data.get("light") or {}
@@ -147,6 +151,58 @@ class TankController:
             self.light_ctl.set_day_pct(float(value))
             self.light_cfg = {**self.light_cfg, key: self.light_ctl.day_pct}
             self.data = {**self.data, "light": self.light_cfg}
+
+    def light_is_on(self) -> bool:
+        lc = self.light_ctl
+        if not lc:
+            return False
+        lamp = self.io.get(lc.light)
+        return lamp is not None and lamp.available and lamp.is_on
+
+    def toggle_light(self) -> str | None:
+        """Switch the light by hand: off if it is on. If it is off during the light period, it goes back to what the
+        schedule wants now (for example the right point of the sunrise). Off outside the light period: on with the
+        day colour and brightness.
+
+        A hand "on" lasts until the next phase of the schedule (for example until the sunset begins). A hand "off"
+        lasts until the next "light on" of the schedule. `resume_light()` goes back to the schedule at once.
+        The toggle also works while Control is off, because somebody asked for it."""
+        if not self.light_ctl:
+            return None
+        if self.light_is_on():
+            self.light_manual = "off"
+        elif self.snapshot.light_phase not in (None, OFF):
+            # off by hand during the light period: back to where the schedule is now (mid-sunrise, day, ...)
+            self.resume_light()
+            self._light_direct = True  # asked for by hand: switch it now, even while Control is off
+            return "schedule"
+        else:
+            self.light_manual = "on"
+        self._manual_phase = self.snapshot.light_phase
+        self.light_ctl.paused = False
+        self.light_ctl._last_key = None
+        return self.light_manual
+
+    def resume_light(self) -> None:
+        """Back to the schedule now: ends a hand toggle and a pause after a change outside the integration."""
+        self.light_manual = None
+        self._manual_phase = None
+        if self.light_ctl:
+            self.light_ctl.paused = False
+            self.light_ctl.last_phase = None  # as if a new phase had begun: send the scheduled state again
+            self.light_ctl._last_key = None
+
+    def _manual_over(self, phase: str) -> bool:
+        """Has the schedule moved on far enough to end the hand toggle?"""
+        if self.light_manual == "on":
+            return self._manual_phase is not None and phase != self._manual_phase
+        if self.light_manual == "off":
+            was_lit = self._manual_phase not in (None, OFF)
+            if phase == OFF:
+                self._manual_phase = OFF  # remember the dark period: the next "light on" ends it
+                return False
+            return not was_lit
+        return False
 
     def feeding_active(self, now: datetime) -> bool:
         if self.feeding_until and now >= self.feeding_until:
@@ -292,14 +348,29 @@ class TankController:
                 if lamp is not None and lamp.available:
                     self._lamp_cycled = False
                 restart_min = float(cfg.get("controller_restart_min") or 0)
+                if self.light_manual and self._manual_over(st.phase):
+                    self.resume_light()
                 if restart_min and dead and dead_min >= restart_min and not self._lamp_cycled:
                     self._lamp_cycled = True
                     # socket off now; the next tick switches it on again (about 30 seconds without power)
                     await self._apply([_switch_action(lc.socket, False)])
+                elif self.light_manual:
+                    hand_on = self.light_manual == "on"
+                    forced = LightState(DAY, 1.0) if hand_on else LightState(OFF, 0.0)
+                    acts = lc.step(forced, lamp, sock, True if hand_on else wanted)
+                    # asked for by hand: switched even while Control is off
+                    for a in acts:
+                        await self.io.call(a.domain, a.service, a.data)
+                elif self._light_direct:
+                    self._light_direct = False
+                    for a in lc.step(st, lamp, sock, wanted):
+                        await self.io.call(a.domain, a.service, a.data)
                 else:
                     await self._apply(lc.step(st, lamp, sock, wanted))
                 if self._lamp_cycled:
                     alarms["light_controller_restart"] = {"minutes": int(restart_min)}
+
+            snap.light_manual = self.light_manual or ("hand" if lc.paused else None)
 
         # ---- sensors
         water_ids = _list(s.get("water_temp_sensors")) or _list((d.get("heater") or {}).get("temp_sensors"))

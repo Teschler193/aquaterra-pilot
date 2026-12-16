@@ -78,6 +78,8 @@ Das Lichtmodul arbeitet in Stufen, damit es zu jeder Lampe passt. Den Lichttyp w
 
 **Im laufenden Betrieb:** jedes Becken mit Licht bekommt die Entitäten **Licht an** und **Licht aus** (Zeiten) und für dimmbare Lampen **Tageshelligkeit**. Änderungen im Dashboard oder per Automation gelten sofort. Helfer wie `input_datetime` oder `input_number` für das Licht brauchst du nicht mehr.
 
+**Licht von Hand:** tippe in der Karte auf die Lampe (oder drücke **Licht umschalten**, oder rufe `aquaterra_pilot.light_toggle` auf). Ist das Licht an, geht es aus und bleibt aus bis zum nächsten „Licht an“ des Zeitplans. Ist es in der Lichtzeit aus, springt es dorthin, wo der Zeitplan gerade steht, zum Beispiel an die passende Stelle des Sonnenaufgangs. Außerhalb der Lichtzeit geht es mit Tagesfarbe und Tageshelligkeit an, bis zur nächsten Phase. **Licht: zurück zum Zeitplan** (Knopf, Karte oder `aquaterra_pilot.light_resume`) beendet das sofort, auch nachdem das Licht in einer anderen App geändert wurde. Das geht auch, wenn die Steuerung aus ist, weil du es ausdrücklich willst.
+
 Zusatzhardware wie ein ESP32 ist nicht nötig: Aquaterra Pilot nutzt nur Entitäten, die Home Assistant schon hat.
 
 ## Dashboard-Karte
@@ -85,7 +87,7 @@ Die Integration bringt die Karte `aquaterra-pilot-card` mit und lädt sie selbst
 
 **Keine Entitäten eintragen nötig:** die Karte nimmt Licht, Pumpen, Lüfter, Heizung, Nebler und Sensoren aus der Einrichtung deines Beckens. Was du von Hand einträgst, hat Vorrang. Bei mehreren Becken `tank: <Name>` angeben (sonst das erste). Ein visueller Editor bietet die Entitäten in Auswahllisten an.
 
-Die Szene zeigt nur, was du eingerichtet hast (Filter und Rohre, Luftpumpe mit Blasen, Lüfter, Heizung, Nebler). Unter dem Bild liegen Knöpfe für Steuerung, Licht, Pumpen, Lüfter, Heizung, Nebler und das **Logbuch**. Der Infokasten zeigt Wasser- und Lufttemperatur, Luftfeuchte und die letzten Wasserwerte; ein Tipp auf einen Wert zeigt seinen Verlauf.
+Die Szene zeigt nur, was du eingerichtet hast (Filter und Rohre, Luftpumpe mit Blasen, Lüfter, Heizung, Nebler). **Tippe ein Gerät in der Szene an**, um es zu schalten: die Lampe (siehe „Licht von Hand“ oben), Filter und Rohre, Luftpumpe, Lüfter, Heizung und Nebler. Unter dem Bild liegen die Knöpfe **Steuerung**, **Logbuch** und, solange das Licht von Hand geschaltet ist, **Licht: Zeitplan**. Mit `buttons: all` bekommst du wie früher für jedes Gerät einen Knopf. Der Infokasten zeigt Wasser- und Lufttemperatur, Luftfeuchte und in einer kleineren Zeile die letzten Wasserwerte; ein Tipp auf einen Wert zeigt seinen Verlauf. Mit `water_values` wählst du, welche Werte dort stehen; die übrigen bleiben im Logbuch.
 
 ![Aquaterra-Pilot-Karte bei Nacht](https://raw.githubusercontent.com/Teschler193/aquaterra-pilot/main/docs/img/scene-night.png)
 
@@ -103,8 +105,9 @@ mister: switch.my_mister
 water_temp: sensor.my_water_temperature
 air_temp: sensor.my_air_temperature
 humidity: sensor.my_air_humidity
-tap_toggle: false                # true = Antippen von Lampe/Pumpe/Heizung/Nebler schaltet um
-show_controls: true              # Knöpfe unter dem Bild
+tap: true                        # false = Antippen der Szene schaltet nichts
+buttons: compact                 # compact | all | none (Knöpfe unter dem Bild)
+water_values: [gh, kh, no3]      # Werte im Infokasten (nicht gesetzt = alle)
 night: auto                      # auto | on | off
 ```
 
@@ -141,6 +144,8 @@ Der Knopf **Logbuch** auf der Karte öffnet einen Dialog für Fütterung, Wasser
 |---|---|
 | `aquaterra_pilot.self_test` | Prüft jede Entität der Einrichtung und schreibt das Ergebnis ins Logbuch |
 | `aquaterra_pilot.feeding_mode` | Pausiert die dafür markierten Pumpen (Standard 10 Minuten); sie starten von selbst wieder |
+| `aquaterra_pilot.light_toggle` | Licht von Hand: aus, wenn es an ist; wenn es aus ist, zurück zum Zeitplan (in der Lichtzeit) oder an (außerhalb) |
+| `aquaterra_pilot.light_resume` | Licht sofort wieder nach Zeitplan |
 
 ## Roadmap
 Im Moment geht Zuverlässigkeit vor: Aquaterra Pilot soll ein Becken mindestens so verlässlich steuern wie gut erprobte selbstgebaute Automationen, bevor neue Funktionen kommen. Geplant, ohne feste Reihenfolge:
