@@ -2,6 +2,11 @@
 
 All notable changes per version, written for people who use the integration. Newest first. Planned work is in the [roadmap](#roadmap) below.
 
+## 0.3.10
+All times in one place.
+- **Schedule.** The menu under Configure has a new entry **Schedule (on and off times)**. One form shows every time of the tank: light on and off, sunrise/sunset duration, mister day and night, on and off minutes of pumps with an interval (up to four), feeding times and the water change reminder. Only modules you use appear. Saving works as for the other entries of the menu.
+- **After updating:** nothing to do. The times are the same as before; they are only easier to find.
+
 ## 0.3.9
 Light wave: sunrise and sunset across several lamps or segments.
 - **Light wave.** New optional field **Light wave** in the light setup: several lamps or WLED segments, left to right. Instead of all at once they come on and go off one after another. On/off lamps switch in turn; dimmable lamps get three waves of brightness; colour lamps and segments get three waves of colour (red, warm orange, day colour), each a third of the sunrise, with smooth fades. The sunset runs back from right to left (can be switched off). After a restart in the middle of a sunrise every lamp jumps to its place and fades on.

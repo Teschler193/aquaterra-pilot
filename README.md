@@ -57,7 +57,7 @@ On Home Assistant versions before 2026.11, use HACS instead: three dots → Cust
 
 The step-by-step guide with a table of typical automation values is in [docs/MIGRATION.md](https://github.com/Teschler193/aquaterra-pilot/blob/main/docs/MIGRATION.md).
 
-To change something later, open **Configure** on the integration. You can redo a single module (or the warnings), switch modules on or off, or start over, without losing the rest.
+To change something later, open **Configure** on the integration. You can redo a single module (or the warnings), switch modules on or off, or start over, without losing the rest. **Schedule** in the same menu shows every time of the tank in one form: light on and off, sunrise/sunset duration, mister day and night, pump intervals, feeding times and the water change reminder.
 
 ## Which lamp can do what
 The light module works in stages, so it fits whatever lamp you have. You pick the light type during setup; only what your lamp can do is offered.

@@ -587,8 +587,80 @@ class _SetupSteps:
         """Summary with menu: save, redo one module, or start over (HA has no back button)."""
         return self.async_show_menu(
             step_id="confirm",
-            menu_options=["confirm_create", "confirm_redo", "confirm_restart"],
+            menu_options=["confirm_create", "schedule", "confirm_redo", "confirm_restart"],
             description_placeholders={"summary": self._summary()},
+        )
+
+    # ------------------------------------------------------------ schedule
+    def _schedule_fields(self) -> list[tuple[str, str, str, str, Any]]:
+        """All times and intervals of the tank in one list: (form field, module key, pump index or "", setting, kind)."""
+        d = self._data
+        mods = set(d.get(CONF_MODULES) or [])
+        out: list[tuple[str, str, str, str, Any]] = []
+        if CONF_LIGHT in d and "light" in mods:
+            out += [("light_on", CONF_LIGHT, "", CONF_LIGHT_ON, "time"), ("light_off", CONF_LIGHT, "", CONF_LIGHT_OFF, "time")]
+            if int((d[CONF_LIGHT] or {}).get(CONF_LIGHT_STAGE, 1)) >= 2 or (d[CONF_LIGHT] or {}).get(CONF_WAVE_LIGHTS):
+                out.append(("light_ramp", CONF_LIGHT, "", CONF_LIGHT_RAMP, "ramp"))
+        if CONF_MISTER in d and "mister" in mods:
+            out += [("mister_day", CONF_MISTER, "", CONF_DAY_START, "time"), ("mister_night", CONF_MISTER, "", CONF_NIGHT_START, "time")]
+        n = 0
+        for i, p in enumerate(d.get(CONF_PUMPS) or []):
+            if p.get(CONF_PUMP_MODE) == "interval" and n < 4:
+                n += 1
+                out += [(f"pump{n}_on", CONF_PUMPS, str(i), CONF_PUMP_ON_MIN, "min"),
+                        (f"pump{n}_off", CONF_PUMPS, str(i), CONF_PUMP_OFF_MIN, "min")]
+        if CONF_FEEDING in d and "feeding" in mods:
+            out += [(f"feed_{k}", CONF_FEEDING, "", key, "time")
+                    for k, key in ((1, CONF_FEED_TIME_1), (2, CONF_FEED_TIME_2), (3, CONF_FEED_TIME_3))]
+        if CONF_WATER_CHANGES in d and "water_changes" in mods:
+            out.append(("water_change", CONF_WATER_CHANGES, "", CONF_WC_TIME, "time"))
+        return out
+
+    def _schedule_get(self, module: str, idx: str, key: str) -> Any:
+        if module == CONF_PUMPS:
+            return (self._data.get(CONF_PUMPS) or [])[int(idx)].get(key)
+        return (self._data.get(module) or {}).get(key)
+
+    async def async_step_schedule(self, user_input: dict[str, Any] | None = None):
+        """All on and off times in one place: light, mister day/night, pump intervals, feeding, water change."""
+        fields = self._schedule_fields()
+        if user_input is not None:
+            for field, module, idx, key, kind in fields:
+                value = user_input.get(field)
+                if module == CONF_PUMPS:
+                    pumps = [dict(p) for p in self._data.get(CONF_PUMPS) or []]
+                    if value is not None:
+                        pumps[int(idx)][key] = value
+                    self._data[CONF_PUMPS] = pumps
+                    continue
+                part = dict(self._data.get(module) or {})
+                if value in (None, ""):
+                    if kind == "time" and module == CONF_FEEDING and key != CONF_FEED_TIME_1:
+                        part.pop(key, None)  # the 2nd and 3rd feeding time may be empty
+                else:
+                    part[key] = value
+                self._data[module] = part
+            return await self.async_step_confirm()
+        schema: dict[Any, Any] = {}
+        pump_names = []
+        for field, module, idx, key, kind in fields:
+            cur = self._schedule_get(module, idx, key)
+            if module == CONF_PUMPS and field.endswith("_on"):
+                pump_names.append(f"{field[:-3].replace('pump', '')}: {(self._data[CONF_PUMPS][int(idx)].get(CONF_PUMP_NAME) or '')}")
+            if kind == "time":
+                key_ = vol.Required(field, default=cur) if cur and field not in ("feed_2", "feed_3") else vol.Optional(
+                    field, description={"suggested_value": cur} if cur else None)
+                schema[key_] = selector.TimeSelector()
+            elif kind == "ramp":
+                schema[vol.Required(field, default=cur if cur is not None else 60)] = _num(0, 180, 5, "min")
+            else:
+                schema[vol.Required(field, default=cur if cur is not None else 15)] = _num(1, 1440, 1, "min")
+        if not schema:
+            return await self.async_step_confirm()  # nothing with times set up yet
+        return super().async_show_form(
+            step_id="schedule",
+            data_schema=vol.Schema(schema),
+            description_placeholders={"pumps": ", ".join(pump_names) or "-"},
         )
 
     async def async_step_confirm_redo(self, user_input: dict[str, Any] | None = None):

@@ -151,6 +151,7 @@
         "description": "{summary}\n\nEverything correct? You can also redo a single module or start over.",
         "menu_options": {
           "confirm_create": "Looks good, create it",
+          "schedule": "Schedule (on and off times)",
           "confirm_redo": "Redo one module",
           "confirm_restart": "Start over"
         }
@@ -221,6 +222,29 @@
           "fri": "Friday",
           "sat": "Saturday",
           "sun": "Sunday"
+        }
+      },
+      "schedule": {
+        "title": "Schedule",
+        "description": "All times of your tank in one place. They are saved with the next step. Pumps with an interval: {pumps}",
+        "data": {
+          "light_on": "Light on",
+          "light_off": "Light off",
+          "light_ramp": "Sunrise/sunset duration (minutes)",
+          "mister_day": "Mister: day begins",
+          "mister_night": "Mister: night begins",
+          "pump1_on": "Pump 1: on (minutes)",
+          "pump1_off": "Pump 1: off (minutes)",
+          "pump2_on": "Pump 2: on (minutes)",
+          "pump2_off": "Pump 2: off (minutes)",
+          "pump3_on": "Pump 3: on (minutes)",
+          "pump3_off": "Pump 3: off (minutes)",
+          "pump4_on": "Pump 4: on (minutes)",
+          "pump4_off": "Pump 4: off (minutes)",
+          "feed_1": "Feeding 1",
+          "feed_2": "Feeding 2 (optional)",
+          "feed_3": "Feeding 3 (optional)",
+          "water_change": "Water change reminder at"
         }
       }
     },
@@ -569,6 +593,7 @@
         "description": "{summary}\n\nEverything correct? You can also redo a single module or start over.",
         "menu_options": {
           "confirm_create": "Looks good, create it",
+          "schedule": "Schedule (on and off times)",
           "confirm_redo": "Redo one module",
           "confirm_restart": "Start over"
         }
@@ -639,6 +664,29 @@
           "fri": "Friday",
           "sat": "Saturday",
           "sun": "Sunday"
+        }
+      },
+      "schedule": {
+        "title": "Schedule",
+        "description": "All times of your tank in one place. They are saved with the next step. Pumps with an interval: {pumps}",
+        "data": {
+          "light_on": "Light on",
+          "light_off": "Light off",
+          "light_ramp": "Sunrise/sunset duration (minutes)",
+          "mister_day": "Mister: day begins",
+          "mister_night": "Mister: night begins",
+          "pump1_on": "Pump 1: on (minutes)",
+          "pump1_off": "Pump 1: off (minutes)",
+          "pump2_on": "Pump 2: on (minutes)",
+          "pump2_off": "Pump 2: off (minutes)",
+          "pump3_on": "Pump 3: on (minutes)",
+          "pump3_off": "Pump 3: off (minutes)",
+          "pump4_on": "Pump 4: on (minutes)",
+          "pump4_off": "Pump 4: off (minutes)",
+          "feed_1": "Feeding 1",
+          "feed_2": "Feeding 2 (optional)",
+          "feed_3": "Feeding 3 (optional)",
+          "water_change": "Water change reminder at"
         }
       }
     }

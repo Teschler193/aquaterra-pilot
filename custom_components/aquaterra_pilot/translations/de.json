@@ -151,6 +151,7 @@
         "description": "{summary}\n\nAlles richtig? Du kannst auch ein einzelnes Modul noch einmal ausfüllen oder von vorn beginnen.",
         "menu_options": {
           "confirm_create": "Passt, anlegen",
+          "schedule": "Zeitplan (Ein- und Ausschaltzeiten)",
           "confirm_redo": "Ein Modul nochmal ausfüllen",
           "confirm_restart": "Ganz von vorn beginnen"
         }
@@ -221,6 +222,29 @@
           "fri": "Freitag",
           "sat": "Samstag",
           "sun": "Sonntag"
+        }
+      },
+      "schedule": {
+        "title": "Zeitplan",
+        "description": "Alle Zeiten deines Beckens an einer Stelle. Gespeichert wird erst mit „Passt, anlegen“ bzw. „Speichern“ im nächsten Schritt. Pumpen im Intervall: {pumps}",
+        "data": {
+          "light_on": "Licht an",
+          "light_off": "Licht aus",
+          "light_ramp": "Dauer Sonnenauf-/untergang (Minuten)",
+          "mister_day": "Nebler: Tag beginnt",
+          "mister_night": "Nebler: Nacht beginnt",
+          "pump1_on": "Pumpe 1: an (Minuten)",
+          "pump1_off": "Pumpe 1: aus (Minuten)",
+          "pump2_on": "Pumpe 2: an (Minuten)",
+          "pump2_off": "Pumpe 2: aus (Minuten)",
+          "pump3_on": "Pumpe 3: an (Minuten)",
+          "pump3_off": "Pumpe 3: aus (Minuten)",
+          "pump4_on": "Pumpe 4: an (Minuten)",
+          "pump4_off": "Pumpe 4: aus (Minuten)",
+          "feed_1": "Fütterung 1",
+          "feed_2": "Fütterung 2 (optional)",
+          "feed_3": "Fütterung 3 (optional)",
+          "water_change": "Erinnerung Wasserwechsel um"
         }
       }
     },
@@ -569,6 +593,7 @@
         "description": "{summary}\n\nAlles richtig? Du kannst auch ein einzelnes Modul noch einmal ausfüllen oder von vorn beginnen.",
         "menu_options": {
           "confirm_create": "Passt, anlegen",
+          "schedule": "Zeitplan (Ein- und Ausschaltzeiten)",
           "confirm_redo": "Ein Modul nochmal ausfüllen",
           "confirm_restart": "Ganz von vorn beginnen"
         }
@@ -639,6 +664,29 @@
           "fri": "Freitag",
           "sat": "Samstag",
           "sun": "Sonntag"
+        }
+      },
+      "schedule": {
+        "title": "Zeitplan",
+        "description": "Alle Zeiten deines Beckens an einer Stelle. Gespeichert wird erst mit „Passt, anlegen“ bzw. „Speichern“ im nächsten Schritt. Pumpen im Intervall: {pumps}",
+        "data": {
+          "light_on": "Licht an",
+          "light_off": "Licht aus",
+          "light_ramp": "Dauer Sonnenauf-/untergang (Minuten)",
+          "mister_day": "Nebler: Tag beginnt",
+          "mister_night": "Nebler: Nacht beginnt",
+          "pump1_on": "Pumpe 1: an (Minuten)",
+          "pump1_off": "Pumpe 1: aus (Minuten)",
+          "pump2_on": "Pumpe 2: an (Minuten)",
+          "pump2_off": "Pumpe 2: aus (Minuten)",
+          "pump3_on": "Pumpe 3: an (Minuten)",
+          "pump3_off": "Pumpe 3: aus (Minuten)",
+          "pump4_on": "Pumpe 4: an (Minuten)",
+          "pump4_off": "Pumpe 4: aus (Minuten)",
+          "feed_1": "Fütterung 1",
+          "feed_2": "Fütterung 2 (optional)",
+          "feed_3": "Fütterung 3 (optional)",
+          "water_change": "Erinnerung Wasserwechsel um"
         }
       }
     }

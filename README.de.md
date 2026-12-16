@@ -57,7 +57,7 @@ Bei Home Assistant vor 2026.11 nimmst du HACS: drei Punkte → Custom repositori
 
 Die Schritt-für-Schritt-Anleitung mit einer Tabelle typischer Automationswerte steht in [docs/MIGRATION.md](https://github.com/Teschler193/aquaterra-pilot/blob/main/docs/MIGRATION.md) (Englisch).
 
-Später änderst du alles über **Konfigurieren** an der Integration: ein einzelnes Modul (oder die Warnungen) neu einrichten, Module an- oder abschalten oder neu anfangen, ohne den Rest zu verlieren.
+Später änderst du alles über **Konfigurieren** an der Integration: ein einzelnes Modul (oder die Warnungen) neu einrichten, Module an- oder abschalten oder neu anfangen, ohne den Rest zu verlieren. **Zeitplan** im selben Menü zeigt alle Zeiten des Beckens in einem Formular: Licht an und aus, Dauer von Sonnenauf- und -untergang, Tag und Nacht des Neblers, Pumpen-Intervalle, Fütterungszeiten und die Erinnerung zum Wasserwechsel.
 
 ## Welche Lampe kann was
 Das Lichtmodul arbeitet in Stufen, damit es zu jeder Lampe passt. Den Lichttyp wählst du bei der Einrichtung; angeboten wird nur, was deine Lampe kann.
