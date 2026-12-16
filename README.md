@@ -83,7 +83,7 @@ MIT
 
 ## More in 0.3.0
 
-- **Self-test** (`aquaterra_pilot.self_test`): checks that all entities of the setup exist and answer.
+- **Self-test** (`aquaterra_pilot.self_test`): checks that all entities of the setup exist and answer. It also runs by itself 2 minutes after start and only writes to the logbook when the result changed.
 - **Pump programs and feeding mode**: pumps run always or in an interval cycle; the "Feeding mode" switch pauses them for a few minutes.
 - **More watchdogs**: stale sensors and fan power.
 - **Strip tests** in the logbook (colour field to value, approximate).

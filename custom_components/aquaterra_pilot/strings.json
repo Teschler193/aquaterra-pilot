@@ -193,6 +193,13 @@
           "sun": "Sunday"
         }
       }
+    },
+    "error": {
+      "name_exists": "A tank with this name is already set up. Please choose another name.",
+      "name_empty": "Please enter a name."
+    },
+    "abort": {
+      "already_configured": "A tank with this name is already set up."
     }
   },
   "selector": {

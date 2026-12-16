@@ -47,6 +47,25 @@ def _install_fakes():
         def async_create_entry(self, **kw):
             return {"type": "create_entry", **kw}
 
+        # unique id handling, as in Home Assistant (entries come from `existing`, a list on the test flow)
+        existing: list = []
+        unique_id = None
+
+        def _async_current_entries(self, include_ignore=True):
+            return list(self.existing)
+
+        async def async_set_unique_id(self, uid, raise_on_progress=True):
+            self.unique_id = uid
+
+        def _abort_if_unique_id_configured(self):
+            if any(e.unique_id == self.unique_id for e in self.existing):
+                raise AbortFlow("already_configured")
+
+    class AbortFlow(Exception):
+        pass
+
+    ce.AbortFlow = AbortFlow
+
     class OptionsFlow(ConfigFlow):
         pass
 
@@ -183,3 +202,20 @@ def test_options_flow_keeps_settings_and_saves():
     asyncio.run(f2.async_step_init())
     r = asyncio.run(f2.async_step_modules({"modules": ["mister"]}))
     assert "fan" not in f2._data and r["type"] == "menu"
+
+
+def test_tank_name_is_unique():
+    flow_mod = _load_flow()
+    f = flow_mod.AquaterraPilotConfigFlow()
+    old = types.SimpleNamespace(unique_id=None, title="Paludarium", data={"name": "Paludarium"})  # set up before 0.3.2
+    f.existing = [old]
+    r = asyncio.run(f.async_step_user({"name": "  paludarium ", "tank_type": "paludarium"}))
+    assert r["step_id"] == "user" and r["errors"] == {"name": "name_exists"}
+    r = asyncio.run(f.async_step_user({"name": "   ", "tank_type": "paludarium"}))
+    assert r["errors"] == {"name": "name_empty"}
+    r = asyncio.run(f.async_step_user({"name": "Becken  Zwei", "tank_type": "aquarium"}))
+    assert r["step_id"] == "modules" and f.unique_id == "becken zwei"
+    # a second setup with the same name finished first: this one stops before saving
+    f.existing.append(types.SimpleNamespace(unique_id="becken zwei", title="Becken Zwei", data={"name": "Becken Zwei"}))
+    with pytest.raises(sys.modules["homeassistant.config_entries"].AbortFlow):
+        asyncio.run(f.async_step_confirm_create())

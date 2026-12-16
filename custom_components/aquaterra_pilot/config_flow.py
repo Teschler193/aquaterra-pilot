@@ -31,6 +31,11 @@ from .const import (
 )
 
 
+def tank_unique_id(name: str) -> str:
+    """Unique id of a tank: its name, ignoring case and extra spaces."""
+    return " ".join(str(name).split()).casefold()
+
+
 def _select(options: list[str], key: str) -> selector.SelectSelector:
     return selector.SelectSelector(
         selector.SelectSelectorConfig(
@@ -94,10 +99,18 @@ class _SetupSteps:
             data_schema = self.add_suggested_values_to_schema(data_schema, sug)
         return super().async_show_form(step_id=step_id, data_schema=data_schema, **kwargs)
 
+    async def _name_error(self, user_input: dict[str, Any]) -> str | None:
+        """Reason why this tank name cannot be used, or None. Only the first setup checks it."""
+        return None
+
     async def async_step_user(self, user_input: dict[str, Any] | None = None):
+        errors: dict[str, str] = {}
         if user_input is not None:
-            self._data.update(user_input)
-            return await self.async_step_modules()
+            err = await self._name_error(user_input)
+            if err is None:
+                self._data.update(user_input)
+                return await self.async_step_modules()
+            errors[CONF_NAME] = err
         return self.async_show_form(
             step_id="user",
             data_schema=vol.Schema(
@@ -108,6 +121,7 @@ class _SetupSteps:
                     ),
                 }
             ),
+            errors=errors,
         )
 
     async def async_step_modules(self, user_input: dict[str, Any] | None = None):
@@ -582,7 +596,19 @@ class AquaterraPilotConfigFlow(_SetupSteps, config_entries.ConfigFlow, domain=DO
     def async_get_options_flow(config_entry):
         return AquaterraPilotOptionsFlow()
 
+    async def _name_error(self, user_input: dict[str, Any]) -> str | None:
+        """Each tank name only once: the name is the tank's unique id."""
+        uid = tank_unique_id(user_input[CONF_NAME])
+        if not uid:
+            return "name_empty"
+        for entry in self._async_current_entries(include_ignore=False):
+            if uid in (entry.unique_id, tank_unique_id(entry.data.get(CONF_NAME) or entry.title or "")):
+                return "name_exists"
+        await self.async_set_unique_id(uid)
+        return None
+
     async def async_step_confirm_create(self, user_input: dict[str, Any] | None = None):
+        self._abort_if_unique_id_configured()  # another setup with the same name finished in the meantime
         return self.async_create_entry(title=self._data[CONF_NAME], data=self._data)
 
 

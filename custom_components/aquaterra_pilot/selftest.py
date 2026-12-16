@@ -36,3 +36,8 @@ def text(res: dict[str, list[str]], lang: str) -> str:
 
 def healthy(res: dict[str, list[str]]) -> bool:
     return not res["missing"] and not res["unavailable"]
+
+
+def signature(res: dict[str, list[str]]) -> list[str]:
+    """What makes two results the same: the entities with a problem (the order is fixed by check())."""
+    return [f"missing:{e}" for e in res["missing"]] + [f"unavailable:{e}" for e in res["unavailable"]]

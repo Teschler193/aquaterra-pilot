@@ -193,6 +193,13 @@
           "sun": "Sonntag"
         }
       }
+    },
+    "error": {
+      "name_exists": "Ein Becken mit diesem Namen ist bereits eingerichtet. Bitte wähle einen anderen Namen.",
+      "name_empty": "Bitte gib einen Namen ein."
+    },
+    "abort": {
+      "already_configured": "Ein Becken mit diesem Namen ist bereits eingerichtet."
     }
   },
   "selector": {

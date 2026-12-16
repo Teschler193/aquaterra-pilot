@@ -128,6 +128,7 @@ class TankRuntime:
         self._virt0 = None
         self._last_sim_now = None
         self._calls = 0
+        self._sim_sent: dict[str, str] = {}  # reminders "sent" in test mode: kept apart, never saved
 
     async def async_set_test_mode(self, on: bool) -> None:
         """Test mode on: nothing reaches real devices. Off: virtual values and the test log are dropped."""
@@ -138,6 +139,7 @@ class TankRuntime:
             self.speed = 1.0
             self._seeded = False
             self._last_sim_now = None
+        self._sim_sent.clear()  # test mode reminders never count as sent for the real tank
         await self.tick()
 
     def sim_now(self):
@@ -189,20 +191,29 @@ class TankRuntime:
         await self.tick()
 
     async def _self_test_later(self, _now) -> None:
-        await self.async_self_test()
+        await self.async_self_test(auto=True)
 
-    async def async_self_test(self) -> dict[str, Any]:
-        """Check that every entity of the setup exists and answers; write the result to the logbook."""
+    async def async_self_test(self, auto: bool = False) -> dict[str, Any]:
+        """Check that every entity of the setup exists and answers.
+
+        Asked for by the user: the result always goes to the logbook. The automatic check after a start or reload
+        writes only when the result differs from the last automatic check, so a healthy tank does not fill the logbook.
+        """
         ids = self.controller.watched_entities() + self.controller.controlled_entities()
         res = selftest.check(ids, self.hass.states.get)
         msg = selftest.text(res, self.hass.config.language)
-        await self.async_log("note", msg, None, {"selftest": res})
+        sig = selftest.signature(res)
+        if not auto or self.log.get("selftest") != sig:
+            self.log["selftest"] = sig
+            await self.async_log("note", msg, None, {"selftest": res})
+        notification_id = f"aquaterra_pilot_selftest_{self.entry.entry_id}"
         if not selftest.healthy(res):
             await self.hass.services.async_call(
                 "persistent_notification", "create",
-                {"title": f"Aquaterra Pilot: {self.entry.title}", "message": msg,
-                 "notification_id": f"aquaterra_pilot_selftest_{self.entry.entry_id}"},
+                {"title": f"Aquaterra Pilot: {self.entry.title}", "message": msg, "notification_id": notification_id},
             )
+        else:  # a warning from an earlier check is no longer true
+            await self.hass.services.async_call("persistent_notification", "dismiss", {"notification_id": notification_id})
         return {"ok": selftest.healthy(res), "message": msg, "found": res["ok"], "missing": res["missing"], "unavailable": res["unavailable"]}
 
     @callback
@@ -264,9 +275,14 @@ class TankRuntime:
         self.sim.step(io.get, io.set_virtual, dt)
 
     async def _track(self, now) -> None:
-        """Send due feeding / water change / additive / water value reminders, each once per day."""
+        """Send due feeding / water change / additive / water value reminders, each once per day.
+
+        In test mode the reminders go to the test log only and are remembered apart from the real ones,
+        so a reminder that came due during a test still reaches the phone once test mode is off.
+        """
         started = dt_util.parse_datetime(self.log["started"]) or now
-        sent: dict[str, str] = self.log["sent"]
+        test = self.io.dry_run
+        sent: dict[str, str] = self._sim_sent if test else self.log["sent"]
         changed = False
         for r in self.tracker.due(now, self.log["entries"], started):
             if r.id in sent:
@@ -279,7 +295,7 @@ class TankRuntime:
         for k in old:
             del sent[k]
             changed = True
-        if changed:
+        if changed and not test:
             await self.store.async_save(self.log)
 
     async def async_log(self, kind: str, text: str = "", name: str | None = None, data: dict | None = None) -> dict:
