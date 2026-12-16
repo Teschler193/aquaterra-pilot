@@ -13,7 +13,8 @@ from homeassistant.helpers import selector
 from .summary import build_summary
 from .const import (
     CONF_ADD_ANOTHER, CONF_AIR_ALARM_HIGH, CONF_AIR_ALARM_LOW, CONF_AIR_HUMIDITY, CONF_AIR_TEMP, CONF_HUM_ALARM_LOW,
-    CONF_LIGHT_OVERHEAT, CONF_LIGHT_RESTART, CONF_SOCKET_LAG, CONF_SOCKET_LEAD, CONF_ALARM_DELAY, CONF_STALE_MIN, CONF_ALARM_LOW,
+    CONF_DAY_COLOR_MODE, CONF_DAY_KELVIN, CONF_DAY_RGB, CONF_DAY_WHITE, CONF_LIGHT_OVERHEAT, CONF_LIGHT_RESTART,
+    DAY_COLOR_MODES, CONF_SOCKET_LAG, CONF_SOCKET_LEAD, CONF_ALARM_DELAY, CONF_STALE_MIN, CONF_ALARM_LOW,
     CONF_DAY_OFF_ABOVE, CONF_DAY_ON_BELOW, CONF_DAY_START, CONF_ENTITY, CONF_FAN,
     CONF_HARD_OFF, CONF_HEATER, CONF_HEATER_STAGE, CONF_HUMIDITY_SENSOR, CONF_LIGHT,
     CONF_LIGHT_ENTITY, CONF_LIGHT_OFF, CONF_LIGHT_ON, CONF_LIGHT_POWER, CONF_LIGHT_RAMP,
@@ -219,6 +220,11 @@ class _SetupSteps:
                     mode=selector.NumberSelectorMode.BOX,
                 )
             )
+        if stage >= 3:
+            schema[vol.Optional(CONF_DAY_COLOR_MODE, default=DAY_COLOR_MODES[0])] = _select(DAY_COLOR_MODES, "day_color_mode")
+            schema[vol.Optional(CONF_DAY_KELVIN, default=4500)] = _num(2000, 6500, 100, "K")
+            schema[vol.Optional(CONF_DAY_RGB, default=[255, 255, 255])] = selector.ColorRGBSelector()
+            schema[vol.Optional(CONF_DAY_WHITE, default=0)] = _num(0, 100, 1, "%")
         return self.async_show_form(
             step_id="light_setup",
             data_schema=vol.Schema(schema),

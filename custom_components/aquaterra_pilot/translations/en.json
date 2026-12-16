@@ -36,13 +36,20 @@
           "overheat_above": "Overheat protection: light off above (air)",
           "socket_lead_min": "Socket on before light on",
           "socket_lag_min": "Socket off after light off",
-          "controller_restart_min": "Restart the lamp after"
+          "controller_restart_min": "Restart the lamp after",
+          "day_color_mode": "Day colour",
+          "day_kelvin": "Colour temperature (day)",
+          "day_rgb": "Own colour (day)",
+          "day_white_pct": "White channel (day)"
         },
         "data_description": {
           "overheat_above": "Needs an air temperature sensor (module Sensors). Above this air temperature for 2 minutes the light goes off, 1 °C below it comes back. 0 = off.",
           "socket_lead_min": "Only with a socket. Gives the lamp's controller time to start.",
           "socket_lag_min": "Only with a socket. Lets the lamp finish fading out.",
-          "controller_restart_min": "Only with a socket. If the lamp does not answer for this long although its socket is on, the socket is switched off for about 30 seconds and on again (once per outage). 0 = off."
+          "controller_restart_min": "Only with a socket. If the lamp does not answer for this long although its socket is on, the socket is switched off for about 30 seconds and on again (once per outage). 0 = off.",
+          "day_color_mode": "Colour temperature = a white light; own colour = a mix, for example white with red and blue for plants.",
+          "day_rgb": "Only with own colour.",
+          "day_white_pct": "Only with own colour and lamps with a white channel (RGBW). 0 = no white."
         }
       },
       "pumps": {
@@ -307,6 +314,12 @@
         "always": "Always on",
         "interval": "Interval (on / off in a cycle)"
       }
+    },
+    "day_color_mode": {
+      "options": {
+        "temperature": "Colour temperature",
+        "color": "Own colour"
+      }
     }
   },
   "entity": {
@@ -345,6 +358,19 @@
       },
       "water_temperature": {
         "name": "Water temperature"
+      }
+    },
+    "time": {
+      "light_on": {
+        "name": "Light on"
+      },
+      "light_off": {
+        "name": "Light off"
+      }
+    },
+    "number": {
+      "light_brightness": {
+        "name": "Day brightness"
       }
     }
   },
@@ -385,13 +411,20 @@
           "overheat_above": "Overheat protection: light off above (air)",
           "socket_lead_min": "Socket on before light on",
           "socket_lag_min": "Socket off after light off",
-          "controller_restart_min": "Restart the lamp after"
+          "controller_restart_min": "Restart the lamp after",
+          "day_color_mode": "Day colour",
+          "day_kelvin": "Colour temperature (day)",
+          "day_rgb": "Own colour (day)",
+          "day_white_pct": "White channel (day)"
         },
         "data_description": {
           "overheat_above": "Needs an air temperature sensor (module Sensors). Above this air temperature for 2 minutes the light goes off, 1 °C below it comes back. 0 = off.",
           "socket_lead_min": "Only with a socket. Gives the lamp's controller time to start.",
           "socket_lag_min": "Only with a socket. Lets the lamp finish fading out.",
-          "controller_restart_min": "Only with a socket. If the lamp does not answer for this long although its socket is on, the socket is switched off for about 30 seconds and on again (once per outage). 0 = off."
+          "controller_restart_min": "Only with a socket. If the lamp does not answer for this long although its socket is on, the socket is switched off for about 30 seconds and on again (once per outage). 0 = off.",
+          "day_color_mode": "Colour temperature = a white light; own colour = a mix, for example white with red and blue for plants.",
+          "day_rgb": "Only with own colour.",
+          "day_white_pct": "Only with own colour and lamps with a white channel (RGBW). 0 = no white."
         }
       },
       "pumps": {

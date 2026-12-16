@@ -23,7 +23,7 @@ from .tracking import KINDS, STRIP_SCALES
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
-PLATFORMS = [Platform.SWITCH, Platform.SENSOR, Platform.BINARY_SENSOR]
+PLATFORMS = [Platform.SWITCH, Platform.SENSOR, Platform.BINARY_SENSOR, Platform.NUMBER, Platform.TIME]
 
 FRONTEND_URL = f"/{DOMAIN}"
 CARD_FILE = "aquaterra-pilot-card.js"
@@ -142,7 +142,14 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
 
 async def _reload_on_change(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    """The options dialog saved new settings: restart the tank with them."""
+    """The options dialog saved new settings: restart the tank with them.
+
+    Light on / light off / day brightness changed on the tank's own entities are already applied: no restart.
+    """
+    rt = getattr(entry, "runtime_data", None)
+    if rt is not None and rt.expected_data is not None and dict(entry.data) == rt.expected_data:
+        rt.expected_data = None
+        return
     await hass.config_entries.async_reload(entry.entry_id)
 
 

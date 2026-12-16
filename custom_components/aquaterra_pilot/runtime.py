@@ -81,6 +81,17 @@ class TankRuntime:
         self.log: dict[str, Any] = {"entries": [], "sent": {}, "started": None}
         self.tracker = Tracker(dict(entry.data), entry.title, hass.config.language)
         self.force_control_off = False  # set on the update from a version with test mode, see __init__.py
+        self.expected_data: dict[str, Any] | None = None  # a change written by our own entities: no reload needed
+
+    async def async_set_light_value(self, key: str, value: Any) -> None:
+        """Light on / light off / day brightness changed on the integration's entities: apply now and save it
+        in the setup, so the options dialog shows the same value. Saving does not restart the tank."""
+        self.controller.set_light_value(key, value)
+        new = dict(self.entry.data)
+        new["light"] = dict(self.controller.light_cfg)
+        self.expected_data = new
+        self.hass.config_entries.async_update_entry(self.entry, data=new)
+        await self.tick()
 
     async def async_set_feeding(self, on: bool, minutes: float | None = None) -> None:
         """Feeding mode: pumps marked for it pause for `minutes` (default 10), then continue by themselves."""

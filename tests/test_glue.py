@@ -21,7 +21,7 @@ class Dummy:
 
 
 SUBMODULES = {"dt", "event", "dispatcher", "device_registry", "entity_registry", "entity_platform", "restore_state", "entity",
-              "typing", "config_validation", "websocket_api", "frontend", "http", "sensor", "binary_sensor",
+              "typing", "config_validation", "websocket_api", "frontend", "http", "sensor", "binary_sensor", "number", "time",
               "switch", "util", "helpers", "components"}
 
 
@@ -81,12 +81,14 @@ class Finder:
             module.websocket_command = lambda schema: (lambda f: f)
             module.async_register_command = lambda *a: None
         if n == "homeassistant.const":
-            module.Platform = types.SimpleNamespace(SWITCH="switch", SENSOR="sensor", BINARY_SENSOR="binary_sensor")
+            module.Platform = types.SimpleNamespace(SWITCH="switch", SENSOR="sensor", BINARY_SENSOR="binary_sensor", NUMBER="number", TIME="time")
             module.EntityCategory = types.SimpleNamespace(CONFIG="config", DIAGNOSTIC="diagnostic")
             module.UnitOfTemperature = types.SimpleNamespace(CELSIUS="°C")
         if n == "homeassistant.components.sensor":
             module.SensorDeviceClass = types.SimpleNamespace(ENUM="enum", TEMPERATURE="temperature")
             module.SensorStateClass = types.SimpleNamespace(MEASUREMENT="measurement")
+        if n == "homeassistant.components.number":
+            module.NumberMode = types.SimpleNamespace(SLIDER="slider", BOX="box")
         if n == "homeassistant.components.binary_sensor":
             module.BinarySensorDeviceClass = types.SimpleNamespace(PROBLEM="problem")
 
@@ -345,3 +347,61 @@ def test_automatic_self_test_writes_only_changes():
     assert ("persistent_notification", "dismiss", {"notification_id": "aquaterra_pilot_selftest_e5"}) in hass.calls
     asyncio.run(rt.async_self_test())  # asked for by the user: always written
     assert len(notes()) == 4
+
+
+def test_light_values_from_entities_apply_without_restart():
+    _setup()
+    import importlib.util
+    rt_mod = importlib.import_module("aquaterra_pilot.runtime")
+    tm = importlib.import_module("aquaterra_pilot.time")
+    nm = importlib.import_module("aquaterra_pilot.number")
+    spec = importlib.util.spec_from_file_location(
+        "aquaterra_pilot", ROOT / "aquaterra_pilot" / "__init__.py",
+        submodule_search_locations=[str(ROOT / "aquaterra_pilot")])
+    pkg = importlib.util.module_from_spec(spec)
+    real_vol = sys.modules.get("voluptuous")
+    if real_vol is None or not hasattr(real_vol, "In"):
+        sys.modules["voluptuous"] = _Vol("voluptuous")
+    sys.modules["aquaterra_pilot"] = pkg
+    spec.loader.exec_module(pkg)
+
+    hass = Hass()
+    reloads = []
+    entry = types.SimpleNamespace(
+        entry_id="e7", title="Palu",
+        data={"name": "Palu", "tank_type": "paludarium", "modules": ["light"],
+              "light": {"stage": "3", "entity": "light.l", "on_time": "08:00:00", "off_time": "16:00:00", "brightness_pct": 80},
+              "notifications": {"notify_services": []}},
+    )
+
+    def update_entry(e, data):
+        e.data = data
+        listeners.append(data)
+
+    listeners = []
+
+    async def reload(entry_id):
+        reloads.append(entry_id)
+
+    hass.config_entries = types.SimpleNamespace(async_update_entry=update_entry, async_reload=reload)
+    rt = rt_mod.TankRuntime(hass, entry)
+    entry.runtime_data = rt
+    from datetime import time as dtime
+    on = tm.LightTime.__new__(tm.LightTime)
+    on.runtime, on._field = rt, "on_time"
+    on.async_write_ha_state = lambda: None
+    asyncio.run(on.async_set_value(dtime(9, 30)))
+    assert on.native_value == dtime(9, 30)
+    assert entry.data["light"]["on_time"] == "09:30:00"
+    br = nm.DayBrightness.__new__(nm.DayBrightness)
+    br.runtime = rt
+    br.async_write_ha_state = lambda: None
+    asyncio.run(br.async_set_native_value(55))
+    assert br.native_value == 55 and entry.data["light"]["brightness_pct"] == 55
+    # the update listener sees our own change: no restart
+    asyncio.run(pkg._reload_on_change(hass, entry))
+    assert reloads == []
+    # a change from the options dialog: restart
+    entry.data = {**entry.data, "name": "Palu 2"}
+    asyncio.run(pkg._reload_on_change(hass, entry))
+    assert reloads == ["e7"]

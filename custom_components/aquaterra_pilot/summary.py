@@ -80,6 +80,12 @@ def build_summary(d: dict[str, Any], lang: str) -> str:
         if x.get("socket") and x.get("controller_restart_min"):
             t.append(tr(f"Neustart nach {_num(x['controller_restart_min'])} min ohne Antwort",
                         f"restart after {_num(x['controller_restart_min'])} min without answer"))
+        if stage in ("3", "4") and x.get("day_color_mode") == "color" and x.get("day_rgb"):
+            rgb = "/".join(str(int(v)) for v in x["day_rgb"])
+            w = x.get("day_white_pct") or 0
+            t.append(tr(f"Tagesfarbe RGB {rgb}" + (f" + {_num(w)} % Weiß" if w else ""), f"day colour RGB {rgb}" + (f" + {_num(w)} % white" if w else "")))
+        elif stage in ("3", "4") and x.get("day_kelvin"):
+            t.append(tr(f"Tag {_num(x['day_kelvin'])} K", f"day {_num(x['day_kelvin'])} K"))
         if x.get("overheat_above"):
             t.append(tr(f"aus bei Luft über {_num(x['overheat_above'])} °C", f"off when the air is above {_num(x['overheat_above'])} °C"))
         add("light", "; ".join(t))

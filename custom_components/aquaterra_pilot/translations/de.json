@@ -36,13 +36,20 @@
           "overheat_above": "Überhitzungsschutz: Licht aus über (Luft)",
           "socket_lead_min": "Steckdose an vor Licht an",
           "socket_lag_min": "Steckdose aus nach Licht aus",
-          "controller_restart_min": "Lampe neu starten nach"
+          "controller_restart_min": "Lampe neu starten nach",
+          "day_color_mode": "Tageslichtfarbe",
+          "day_kelvin": "Farbtemperatur (Tag)",
+          "day_rgb": "Eigene Farbe (Tag)",
+          "day_white_pct": "Weißkanal (Tag)"
         },
         "data_description": {
           "overheat_above": "Braucht einen Lufttemperatur-Sensor (Modul Sensoren). Ist die Luft 2 Minuten wärmer, geht das Licht aus; 1 °C darunter geht es wieder an. 0 = aus.",
           "socket_lead_min": "Nur mit Steckdose. Gibt dem Controller der Lampe Zeit zum Starten.",
           "socket_lag_min": "Nur mit Steckdose. Lässt die Lampe zu Ende ausblenden.",
-          "controller_restart_min": "Nur mit Steckdose. Antwortet die Lampe so lange nicht, obwohl ihre Steckdose an ist, wird die Steckdose für etwa 30 Sekunden aus- und wieder eingeschaltet (einmal pro Ausfall). 0 = aus."
+          "controller_restart_min": "Nur mit Steckdose. Antwortet die Lampe so lange nicht, obwohl ihre Steckdose an ist, wird die Steckdose für etwa 30 Sekunden aus- und wieder eingeschaltet (einmal pro Ausfall). 0 = aus.",
+          "day_color_mode": "Farbtemperatur = weißes Licht; eigene Farbe = eine Mischung, zum Beispiel Weiß mit Rot und Blau für Pflanzen.",
+          "day_rgb": "Nur mit eigener Farbe.",
+          "day_white_pct": "Nur mit eigener Farbe und Lampen mit Weißkanal (RGBW). 0 = kein Weiß."
         }
       },
       "pumps": {
@@ -307,6 +314,12 @@
         "always": "Immer an",
         "interval": "Intervall (an / aus im Wechsel)"
       }
+    },
+    "day_color_mode": {
+      "options": {
+        "temperature": "Farbtemperatur",
+        "color": "Eigene Farbe"
+      }
     }
   },
   "entity": {
@@ -345,6 +358,19 @@
       },
       "water_temperature": {
         "name": "Wassertemperatur"
+      }
+    },
+    "time": {
+      "light_on": {
+        "name": "Licht an"
+      },
+      "light_off": {
+        "name": "Licht aus"
+      }
+    },
+    "number": {
+      "light_brightness": {
+        "name": "Tageshelligkeit"
       }
     }
   },
@@ -385,13 +411,20 @@
           "overheat_above": "Überhitzungsschutz: Licht aus über (Luft)",
           "socket_lead_min": "Steckdose an vor Licht an",
           "socket_lag_min": "Steckdose aus nach Licht aus",
-          "controller_restart_min": "Lampe neu starten nach"
+          "controller_restart_min": "Lampe neu starten nach",
+          "day_color_mode": "Tageslichtfarbe",
+          "day_kelvin": "Farbtemperatur (Tag)",
+          "day_rgb": "Eigene Farbe (Tag)",
+          "day_white_pct": "Weißkanal (Tag)"
         },
         "data_description": {
           "overheat_above": "Braucht einen Lufttemperatur-Sensor (Modul Sensoren). Ist die Luft 2 Minuten wärmer, geht das Licht aus; 1 °C darunter geht es wieder an. 0 = aus.",
           "socket_lead_min": "Nur mit Steckdose. Gibt dem Controller der Lampe Zeit zum Starten.",
           "socket_lag_min": "Nur mit Steckdose. Lässt die Lampe zu Ende ausblenden.",
-          "controller_restart_min": "Nur mit Steckdose. Antwortet die Lampe so lange nicht, obwohl ihre Steckdose an ist, wird die Steckdose für etwa 30 Sekunden aus- und wieder eingeschaltet (einmal pro Ausfall). 0 = aus."
+          "controller_restart_min": "Nur mit Steckdose. Antwortet die Lampe so lange nicht, obwohl ihre Steckdose an ist, wird die Steckdose für etwa 30 Sekunden aus- und wieder eingeschaltet (einmal pro Ausfall). 0 = aus.",
+          "day_color_mode": "Farbtemperatur = weißes Licht; eigene Farbe = eine Mischung, zum Beispiel Weiß mit Rot und Blau für Pflanzen.",
+          "day_rgb": "Nur mit eigener Farbe.",
+          "day_white_pct": "Nur mit eigener Farbe und Lampen mit Weißkanal (RGBW). 0 = kein Weiß."
         }
       },
       "pumps": {
