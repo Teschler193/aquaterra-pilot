@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes per version. Newest first. Planned work is in the [roadmap](#roadmap) below.
+All notable changes per version, written for people who use the integration. Newest first. Planned work is in the [roadmap](#roadmap) below.
 
 ## 0.3.0
 Safe to run for real: setup checks, more watchdogs, pump programs.
@@ -11,9 +11,8 @@ Safe to run for real: setup checks, more watchdogs, pump programs.
 - **Pump programs.** Each pump can run always or in an on/off interval cycle (minutes on / minutes off).
 - **Feeding mode.** New switch "Feeding mode" and service `aquaterra_pilot.feeding_mode`: pumps marked for it pause for 10 minutes (or the given time) and start again by themselves. Air pumps are not paused by default.
 - **Strip tests.** In the logbook you pick the colour field of a typical 6-in-1 strip for GH, KH, pH, NO2, NO3; the value is converted (approximate, your pack's colour chart is what counts).
-- **Thresholds compared** with the existing Paludarium automations: see `docs/MIGRATION.md`. Defaults for heater (23.5 / 24.0) and mister (day 60/75, night 75/85) now match them.
-- Card: Light button fix and simulated switching in test mode (see 0.2.3).
-- Tests: 57.
+- **New default thresholds.** Heater on below 23.5 °C / off above 24.0 °C; mister during the day on below 60 % / off above 75 %, at night on below 75 % / off above 85 %. Existing tanks keep their saved values.
+- **Guide for replacing existing automations:** see `docs/MIGRATION.md`.
 
 ## 0.2.3
 - **Simulator in test mode.** The test mode is now a complete simulated tank: lamp, socket, pumps, heater, fan and mister are simulated devices, and the sensors react to them (heater warms the water, the water cools towards room temperature, mister raises the humidity, power sensors show watts when a device is on). It starts from the real values and never touches a real entity. The card shows the simulated values and the simulated time.
@@ -21,7 +20,6 @@ Safe to run for real: setup checks, more watchdogs, pump programs.
 - `set_virtual` now overrides a value inside the simulation (for example water 28 degrees), `clear_virtual` restarts the simulation from the real values.
 - In test mode the card buttons (and tap-to-toggle) no longer switch real devices; they switch the simulated device instead.
 - **Fix: light button on the card.** It targeted the lamp entity even when the lamp was unavailable (nothing happened). Now it falls back to the light's socket when the lamp is unavailable. In test mode the button changes the simulated state.
-- README: note that the project is vibe-coded with AI.
 
 ## 0.2.2 - big update (everything since 0.1.6)
 Summary of what this release brings compared with 0.1.6:
@@ -32,7 +30,7 @@ Summary of what this release brings compared with 0.1.6:
 - **Control buttons** under the picture (control, test mode, light, pump, air pump, fan, heater, mister, logbook) and hints when the control switch is off or test mode is on.
 - **Never offered to Alexa, Google or Assist** automatically (entity categories).
 - Cleaner scene: staircase shapes and dark rectangle removed. Editor note that empty fields fill automatically. Section asks for full width.
-- README restored (it had been emptied by mistake in 0.1.2) with scene pictures.
+- README with pictures of the scene by day and by night.
 - In test mode the card buttons (and tap-to-toggle) no longer switch real devices; only the control and test switches work.
 
 ## 0.2.1
@@ -40,7 +38,7 @@ Summary of what this release brings compared with 0.1.6:
 - **Virtual sensors.** Services `aquaterra_pilot.set_virtual` (pretend an entity has a state, e.g. water 17 or 28 degrees) and `aquaterra_pilot.clear_virtual`. They only work in test mode, the real entities are never changed. Leaving test mode drops all virtual values.
 
 ## 0.2.0
-- Removed the dark rectangle in the back wall of the scene; scene pictures for the README (day, night). README restored and brought up to date (it had been emptied by mistake in 0.1.2).
+- Removed the dark rectangle in the back wall of the scene; scene pictures for the README (day, night).
 - **Night mode for the card.** When the sun is down (`sun.sun`), the card shows a night sky with moon and stars and dims the scene; the lamp glow stays bright. Option `night: auto | on | off` (also in the visual editor). Without `sun.sun` it falls back to 21:00-06:00.
 - **Options dialog.** "Configure" on the integration opens the summary of the saved settings: redo just one module (or the warnings), switch modules on or off, or start over, without losing the rest. Saving restarts the tank with the new settings.
 
@@ -144,4 +142,4 @@ Nothing below is built yet unless it appears in a version above.
 - Light stage 4 (segments, per-segment colours).
 
 **Later**
-- Release tags for Marketplace update notices (formerly HACS), listing in the default Marketplace, more languages.
+- Listing in the default Marketplace (formerly HACS), more languages.
