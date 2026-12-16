@@ -32,7 +32,11 @@
           "off_time": "Licht aus",
           "ramp_min": "Dauer Sonnenauf-/untergang",
           "power_sensor": "Stromsensor der Steckdose (optional)",
-          "brightness_pct": "Helligkeit am Tag"
+          "brightness_pct": "Helligkeit am Tag",
+          "overheat_above": "Überhitzungsschutz: Licht aus über (Luft)"
+        },
+        "data_description": {
+          "overheat_above": "Braucht einen Lufttemperatur-Sensor (Modul Sensoren). Ist die Luft 2 Minuten wärmer, geht das Licht aus; 1 °C darunter geht es wieder an. 0 = aus."
         }
       },
       "pumps": {
@@ -113,7 +117,15 @@
         "data": {
           "water_temp_sensors": "Wassertemperatur-Sensor(en)",
           "air_temp_sensor": "Lufttemperatur-Sensor",
-          "air_humidity_sensor": "Luftfeuchte-Sensor"
+          "air_humidity_sensor": "Luftfeuchte-Sensor",
+          "air_temp_alarm_below": "Warnung: Lufttemperatur unter",
+          "air_temp_alarm_above": "Warnung: Lufttemperatur über",
+          "humidity_alarm_below": "Warnung: Luftfeuchtigkeit unter"
+        },
+        "data_description": {
+          "air_temp_alarm_below": "Braucht den Lufttemperatur-Sensor. 0 = keine Warnung.",
+          "air_temp_alarm_above": "Braucht den Lufttemperatur-Sensor. 0 = keine Warnung.",
+          "humidity_alarm_below": "Braucht den Luftfeuchte-Sensor. 0 = keine Warnung."
         }
       },
       "confirm": {
@@ -296,9 +308,6 @@
       "control": {
         "name": "Steuerung"
       },
-      "test": {
-        "name": "Testmodus"
-      },
       "feeding": {
         "name": "Fütterungsmodus"
       }
@@ -366,7 +375,11 @@
           "off_time": "Licht aus",
           "ramp_min": "Dauer Sonnenauf-/untergang",
           "power_sensor": "Stromsensor der Steckdose (optional)",
-          "brightness_pct": "Helligkeit am Tag"
+          "brightness_pct": "Helligkeit am Tag",
+          "overheat_above": "Überhitzungsschutz: Licht aus über (Luft)"
+        },
+        "data_description": {
+          "overheat_above": "Braucht einen Lufttemperatur-Sensor (Modul Sensoren). Ist die Luft 2 Minuten wärmer, geht das Licht aus; 1 °C darunter geht es wieder an. 0 = aus."
         }
       },
       "pumps": {
@@ -447,7 +460,15 @@
         "data": {
           "water_temp_sensors": "Wassertemperatur-Sensor(en)",
           "air_temp_sensor": "Lufttemperatur-Sensor",
-          "air_humidity_sensor": "Luftfeuchte-Sensor"
+          "air_humidity_sensor": "Luftfeuchte-Sensor",
+          "air_temp_alarm_below": "Warnung: Lufttemperatur unter",
+          "air_temp_alarm_above": "Warnung: Lufttemperatur über",
+          "humidity_alarm_below": "Warnung: Luftfeuchtigkeit unter"
+        },
+        "data_description": {
+          "air_temp_alarm_below": "Braucht den Lufttemperatur-Sensor. 0 = keine Warnung.",
+          "air_temp_alarm_above": "Braucht den Lufttemperatur-Sensor. 0 = keine Warnung.",
+          "humidity_alarm_below": "Braucht den Luftfeuchte-Sensor. 0 = keine Warnung."
         }
       },
       "confirm": {

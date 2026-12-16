@@ -13,6 +13,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, SupportsResponse, callback
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import restore_state
 from homeassistant.helpers.typing import ConfigType
 
 from .card_entities import card_entities
@@ -31,16 +32,6 @@ CARD_FILE = "aquaterra-pilot-card.js"
 def _version() -> str:
     manifest = Path(__file__).parent / "manifest.json"
     return json.loads(manifest.read_text()).get("version", "0")
-
-
-def _test_runtimes(hass: HomeAssistant, entry_id: str | None):
-    """Runtimes that are in test mode (virtual values only ever apply there)."""
-    out = []
-    for entry in hass.config_entries.async_entries(DOMAIN):
-        rt = getattr(entry, "runtime_data", None)
-        if rt is not None and rt.io.dry_run and (entry_id is None or entry.entry_id == entry_id):
-            out.append(rt)
-    return out
 
 
 def _runtime(hass: HomeAssistant, entry_id: str):
@@ -71,8 +62,8 @@ def ws_logbook(hass: HomeAssistant, connection: websocket_api.ActiveConnection, 
         "volume_l": (d.get("water_changes") or {}).get("volume_l"),
         "percent": (d.get("water_changes") or {}).get("percent"),
         "has_plan": bool(today),
-        "test": rt.io.dry_run,
-        "test_log": list(reversed(rt.io.sim_log))[:60] if rt.io.dry_run else [],
+        "preview": not rt.controller.enabled,
+        "preview_log": list(reversed(rt.controller.preview))[:60] if not rt.controller.enabled else [],
     })
 
 
@@ -106,9 +97,6 @@ def ws_tanks(hass: HomeAssistant, connection: websocket_api.ActiveConnection, ms
         control = registry.async_get_entity_id("switch", DOMAIN, f"{entry.entry_id}_control")
         if control:
             entities["control"] = control
-        test = registry.async_get_entity_id("switch", DOMAIN, f"{entry.entry_id}_test")
-        if test:
-            entities["test"] = test
         tanks.append(
             {
                 "entry_id": entry.entry_id,
@@ -126,18 +114,6 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     await hass.http.async_register_static_paths(
         [StaticPathConfig(FRONTEND_URL, str(frontend_dir), cache_headers=False)]
     )
-    async def _set_virtual(call) -> None:
-        for rt in _test_runtimes(hass, call.data.get("entry_id")):
-            await rt.async_set_virtual(call.data["entity_id"], str(call.data["state"]), call.data.get("attributes"))
-
-    async def _clear_virtual(call) -> None:
-        for rt in _test_runtimes(hass, call.data.get("entry_id")):
-            await rt.async_clear_virtual()
-
-    async def _set_speed(call) -> None:
-        for rt in _test_runtimes(hass, call.data.get("entry_id")):
-            await rt.async_set_speed(call.data["speed"])
-
     async def _self_test(call) -> dict:
         out = {}
         for entry in hass.config_entries.async_entries(DOMAIN):
@@ -157,12 +133,6 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
     hass.services.async_register(DOMAIN, "feeding_mode", _feeding_mode, schema=vol.Schema({
         vol.Optional("enabled"): bool, vol.Optional("minutes"): vol.Coerce(float), vol.Optional("entry_id"): str}))
-    hass.services.async_register(DOMAIN, "set_speed", _set_speed, schema=vol.Schema({
-        vol.Required("speed"): vol.Coerce(float), vol.Optional("entry_id"): str}))
-    hass.services.async_register(DOMAIN, "set_virtual", _set_virtual, schema=vol.Schema({
-        vol.Required("entity_id"): str, vol.Required("state"): vol.Coerce(str),
-        vol.Optional("attributes"): dict, vol.Optional("entry_id"): str}))
-    hass.services.async_register(DOMAIN, "clear_virtual", _clear_virtual, schema=vol.Schema({vol.Optional("entry_id"): str}))
     websocket_api.async_register_command(hass, ws_tanks)
     websocket_api.async_register_command(hass, ws_logbook)
     websocket_api.async_register_command(hass, ws_log_add)
@@ -176,10 +146,32 @@ async def _reload_on_change(hass: HomeAssistant, entry: ConfigEntry) -> None:
     await hass.config_entries.async_reload(entry.entry_id)
 
 
+def _remove_test_switch(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """Versions before 0.3.3 had a test mode switch. Remove it; True if it was on (or its state is unknown).
+
+    While test mode was on, nothing was switched even with Control on. So after the update Control starts off
+    in that case, and nothing starts switching real devices by itself.
+    """
+    registry = er.async_get(hass)
+    eid = registry.async_get_entity_id("switch", DOMAIN, f"{entry.entry_id}_test")
+    if not eid:
+        return False
+    was_on = True
+    try:
+        stored = restore_state.async_get(hass).last_states.get(eid)
+        if stored is not None:
+            was_on = stored.state.state != "off"
+    except Exception:  # unknown: stay on the safe side
+        was_on = True
+    registry.async_remove(eid)
+    return was_on
+
+
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up one tank: entities first (the control switch restores its state), then the controller."""
     runtime = TankRuntime(hass, entry)
     entry.runtime_data = runtime
+    runtime.force_control_off = _remove_test_switch(hass, entry)
     entry.async_on_unload(entry.add_update_listener(_reload_on_change))
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     await runtime.async_start()

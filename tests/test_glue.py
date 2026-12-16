@@ -20,7 +20,7 @@ class Dummy:
         return f
 
 
-SUBMODULES = {"dt", "event", "dispatcher", "device_registry", "entity_platform", "restore_state", "entity",
+SUBMODULES = {"dt", "event", "dispatcher", "device_registry", "entity_registry", "entity_platform", "restore_state", "entity",
               "typing", "config_validation", "websocket_api", "frontend", "http", "sensor", "binary_sensor",
               "switch", "util", "helpers", "components"}
 
@@ -91,6 +91,15 @@ class Finder:
             module.BinarySensorDeviceClass = types.SimpleNamespace(PROBLEM="problem")
 
 
+class _Vol(types.ModuleType):
+    """Stand-in for voluptuous: Required, Optional, In, Schema, Coerce ... hand their first argument back."""
+
+    def __getattr__(self, name):
+        if name.startswith("__"):
+            raise AttributeError(name)
+        return lambda *a, **kw: a[0] if a else None
+
+
 def _setup():
     for m in [m for m in sys.modules if m == "homeassistant" or m.startswith("homeassistant.")]:
         del sys.modules[m]  # other tests install smaller fakes
@@ -104,9 +113,7 @@ def _setup():
     try:
         import voluptuous  # noqa: F401
     except ImportError:
-        v = types.ModuleType("voluptuous")
-        v.Required = lambda k, *a, **kw: k
-        sys.modules["voluptuous"] = v
+        sys.modules["voluptuous"] = _Vol("voluptuous")
 
 
 class State:
@@ -148,8 +155,6 @@ def test_glue_imports_and_ticks():
               "notifications": {"notify_services": ["notify.phone"], "alarm_delay_min": 15}},
     )
     rt = rt_mod.TankRuntime(hass, entry)
-    assert rt.io.dry_run  # safe default: test mode until the test switch says otherwise
-    rt.io.dry_run = False
     asyncio.run(rt.async_start())
     # control is off by default: no switching, but the warning goes out
     assert not [c for c in hass.calls if c[0] != "notify"]
@@ -185,58 +190,109 @@ def test_glue_imports_and_ticks():
     assert rt.log["entries"][-1]["kind"] == "note" and "sensor.t" in rt.log["entries"][-1]["text"]
 
 
-def test_test_mode_touches_nothing_real():
+def _heater_entry(eid, delay=15):
+    return types.SimpleNamespace(
+        entry_id=eid, title="Palu",
+        data={"name": "Palu", "tank_type": "paludarium", "modules": ["heater", "sensors"],
+              "heater": {"stage": "3", "entity": "switch.h", "temp_sensors": ["sensor.t"], "on_below": 22, "off_above": 23, "hard_off_above": 26, "alarm_below": 19},
+              "sensors": {"water_temp_sensors": ["sensor.t"]},
+              "notifications": {"notify_services": [], "alarm_delay_min": delay}},
+    )
+
+
+def test_control_off_logs_what_would_be_switched():
     _setup()
     rt_mod = importlib.import_module("aquaterra_pilot.runtime")
     hass = Hass()
     hass._states.update({"sensor.t": State("18.0"), "switch.h": State("off")})
-    entry = types.SimpleNamespace(
-        entry_id="e2", title="Palu",
-        data={"name": "Palu", "tank_type": "paludarium", "modules": ["heater", "sensors"],
-              "heater": {"stage": "3", "entity": "switch.h", "temp_sensors": ["sensor.t"], "on_below": 22, "off_above": 23, "hard_off_above": 26, "alarm_below": 19},
-              "sensors": {"water_temp_sensors": ["sensor.t"]},
-              "notifications": {"notify_services": ["notify.phone"], "alarm_delay_min": 0}},
-    )
-    rt = rt_mod.TankRuntime(hass, entry)  # test mode is the default
+    rt = rt_mod.TankRuntime(hass, _heater_entry("e2"))
     asyncio.run(rt.async_start())
+    asyncio.run(rt.tick())
+    asyncio.run(rt.tick())
+    assert hass.calls == []  # control is off: nothing reaches the heater
+    log = list(rt.controller.preview)
+    assert len(log) == 1 and "turn_on switch.h" in log[0]["text"]  # written once, not on every tick
+    # the old automation switched the heater on and the water gets too warm: the wish changes, that is written too
+    hass._states["switch.h"] = State("on")
+    hass._states["sensor.t"] = State("24.0")
+    asyncio.run(rt.tick())
+    assert "turn_off switch.h" in rt.controller.preview[-1]["text"]
+    # control on: now the heater is really switched
     rt.controller.set_enabled(True)
     asyncio.run(rt.tick())
-    assert hass.calls == []  # no device, no phone
-    assert rt.io.virtual["switch.h"].state == "on"  # the simulated heater was switched on
-    assert any("switch.h" in x["text"] for x in rt.io.sim_log)
-    # a virtual temperature above the limit: simulated heater goes off, real sensor untouched
-    asyncio.run(rt.async_set_virtual("sensor.t", "27.0"))
-    asyncio.run(rt.tick())
-    assert rt.io.virtual["switch.h"].state == "off" and hass._states["sensor.t"].state == "18.0"
-    assert hass.calls == []
-    # leaving test mode forgets everything virtual
-    asyncio.run(rt.async_set_test_mode(False))
-    assert not rt.io.virtual and not rt.io.sim_log
+    assert ("homeassistant", "turn_off", {"entity_id": "switch.h"}) in hass.calls
 
 
-def test_fast_forward_moves_clock_and_sensors():
-    from datetime import timedelta
+async def _restore_only(sw, cs):
+    base = sw.AquaterraEntity.async_added_to_hass
+
+    async def nothing(self):
+        return None
+
+    sw.AquaterraEntity.async_added_to_hass = nothing
+    try:
+        await sw.ControlSwitch.async_added_to_hass(cs)
+    finally:
+        sw.AquaterraEntity.async_added_to_hass = base
+
+
+def test_update_from_test_mode_starts_with_control_off():
     _setup()
-    rt_mod = importlib.import_module("aquaterra_pilot.runtime")
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "aquaterra_pilot", ROOT / "aquaterra_pilot" / "__init__.py",
+        submodule_search_locations=[str(ROOT / "aquaterra_pilot")])
+    pkg = importlib.util.module_from_spec(spec)
+    real_vol = sys.modules.get("voluptuous")
+    if real_vol is None or not hasattr(real_vol, "In"):
+        sys.modules["voluptuous"] = _Vol("voluptuous")
+    sys.modules["aquaterra_pilot"] = pkg
+    spec.loader.exec_module(pkg)  # the real __init__.py, against the stand-in for Home Assistant
+    sw = importlib.import_module("aquaterra_pilot.switch")
+    er = importlib.import_module("homeassistant.helpers.entity_registry")
+    rs = importlib.import_module("homeassistant.helpers.restore_state")
+    removed = []
+
+    class Reg:
+        def __init__(self, ids):
+            self.ids = ids
+
+        def async_get_entity_id(self, domain, platform, unique_id):
+            return self.ids.get(unique_id)
+
+        def async_remove(self, eid):
+            removed.append(eid)
+
+    stored = {}
+    rs.async_get = lambda hass: types.SimpleNamespace(last_states=stored)
     hass = Hass()
-    hass._states.update({"sensor.t": State("18.0"), "switch.h": State("off")})
-    entry = types.SimpleNamespace(
-        entry_id="e3", title="Palu",
-        data={"name": "Palu", "tank_type": "paludarium", "modules": ["heater", "sensors"],
-              "heater": {"stage": "3", "entity": "switch.h", "temp_sensors": ["sensor.t"], "on_below": 22, "off_above": 23, "hard_off_above": 26, "alarm_below": 19},
-              "sensors": {"water_temp_sensors": ["sensor.t"]},
-              "notifications": {"notify_services": [], "alarm_delay_min": 15}},
-    )
-    rt = rt_mod.TankRuntime(hass, entry)
-    asyncio.run(rt.async_start())
-    rt.controller.set_enabled(True)
-    asyncio.run(rt.async_set_speed(3600))
-    t0 = rt.sim_now()
-    rt._real0 -= timedelta(seconds=5)  # five real seconds later = five simulated hours
-    assert (rt.sim_now() - t0).total_seconds() >= 5 * 3600 - 1
-    asyncio.run(rt.tick())
-    assert float(rt.io.virtual["sensor.t"].state) > 18.5  # the simulated heater warmed the simulated water
-    assert hass._states["sensor.t"].state == "18.0" and hass.calls == []
+
+    def control_after_update(test_state, control_state):
+        er.async_get = lambda hass: Reg({"e9_test": "switch.palu_test_mode"})
+        stored.clear()
+        if test_state is not None:
+            stored["switch.palu_test_mode"] = types.SimpleNamespace(state=State(test_state))
+        rt = types.SimpleNamespace(force_control_off=False, controller=types.SimpleNamespace(enabled=None))
+        rt.controller.set_enabled = lambda v: setattr(rt.controller, "enabled", v)
+        rt.force_control_off = pkg._remove_test_switch(hass, types.SimpleNamespace(entry_id="e9"))
+        cs = sw.ControlSwitch.__new__(sw.ControlSwitch)
+        cs.runtime = rt
+
+        async def last():
+            return State(control_state)
+
+        cs.async_get_last_state = last
+        # only the switch's own restore step; the base classes belong to Home Assistant
+        asyncio.run(_restore_only(sw, cs))
+        return rt.controller.enabled
+
+    assert control_after_update("on", "on") is False  # test mode was on: control must not start switching
+    assert control_after_update(None, "on") is False  # unknown: safe side
+    assert control_after_update("off", "on") is True  # test mode was off: control keeps its state
+    assert removed == ["switch.palu_test_mode"] * 3
+    # later starts: no test switch any more, control keeps its state
+    er.async_get = lambda hass: Reg({})
+    assert pkg._remove_test_switch(hass, types.SimpleNamespace(entry_id="e9")) is False
 
 
 def _reminder_entry(eid):
@@ -248,22 +304,15 @@ def _reminder_entry(eid):
     )
 
 
-def test_reminder_due_in_test_mode_still_reaches_phone():
+def test_reminder_goes_out_once():
     _setup()
     rt_mod = importlib.import_module("aquaterra_pilot.runtime")
     hass = Hass()
-    rt = rt_mod.TankRuntime(hass, _reminder_entry("e4"))  # test mode is the default; now is 09:00, feeding at 08:30
+    rt = rt_mod.TankRuntime(hass, _reminder_entry("e4"))  # now is 09:00, feeding at 08:30
     asyncio.run(rt.async_start())
-    assert hass.calls == [] and any("notify.phone" in x["text"] for x in rt.io.sim_log)
-    assert rt.log["sent"] == {}  # the test run does not count for the real tank
-    asyncio.run(rt.async_set_test_mode(False))
-    assert [c for c in hass.calls if c[0] == "notify"]  # same day, real mode: the reminder goes out
+    assert [c for c in hass.calls if c[0] == "notify"]
     n = len(hass.calls)
     asyncio.run(rt.tick())
-    assert len(hass.calls) == n  # and only once
-    # back to test mode and out again: the real reminder is not sent a second time
-    asyncio.run(rt.async_set_test_mode(True))
-    asyncio.run(rt.async_set_test_mode(False))
     assert len(hass.calls) == n
 
 

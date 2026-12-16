@@ -26,7 +26,7 @@ class Obs:
 
     state: str | None
     attrs: dict[str, Any] = field(default_factory=dict)
-    last_seen: Any = None  # datetime of the last report (None = unknown, e.g. simulated)
+    last_seen: Any = None  # datetime of the last report (None = unknown)
 
     @property
     def available(self) -> bool:

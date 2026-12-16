@@ -23,19 +23,24 @@ Look through your old automations and note the values they use. The table shows 
 | Message when two water sensors disagree | built in (2 °C or more) | same delay as above |
 | Phones that get the messages | Warnings: notify services | pick every phone |
 | Light on / off times (often `input_datetime` helpers) | Light: light on / light off | enter the same times |
+| Light off when the air gets too warm | Light: overheat protection | 0 = off |
+| Warning when the air is too cold / too warm | Sensors: air temperature warning below / above | 16 °C / 30 °C |
+| Warning when the humidity stays too low | Sensors: air humidity warning below | 0 = off |
+| Message when a pump or socket is unavailable | built in | after the alarm delay |
 
 ## 2. What Aquaterra Pilot does not do (yet)
 Keep the old automation for these, or accept the gap:
 - Watching other automations (for example a separate sunrise/sunset automation for an LED strip).
 - Polling devices on a schedule (for example asking a power strip for new values every minute). Such automations can stay as they are.
+- Power cycling an LED controller that does not answer, and socket lead/lag, are planned for 0.3.4.
 - Light stage 4 (per-segment colours of LED strips) is planned for 0.4.0.
 
 ## 3. Safe order
-1. Set up the tank in Aquaterra Pilot. **Test mode** is on and **Control** is off, so nothing is switched yet.
-2. Watch the simulation for a while, also with fast forward (`aquaterra_pilot.set_speed`), and compare it with what your old automations do. The logbook dialog on the card lists what Aquaterra Pilot would have switched.
+1. Set up the tank in Aquaterra Pilot. **Control** is off, so nothing is switched yet. Your old automations keep running.
+2. Watch for a few days. The **Logbook** dialog on the card lists what Aquaterra Pilot would have switched, each change once. Compare it with what your old automations do. Warnings already go out while Control is off; leave the phones out under Warnings if you do not want them twice.
 3. Run `aquaterra_pilot.self_test` and fix every entity it reports as missing or unavailable.
 4. Switch your old automations off.
-5. Turn **Test mode** off and **Control** on.
+5. Turn **Control** on.
 6. Watch the logbook and the warnings for the first days.
 
 To go back, turn **Control** off and your old automations on again.

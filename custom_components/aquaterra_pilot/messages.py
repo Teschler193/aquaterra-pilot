@@ -40,6 +40,30 @@ _ALARMS: dict[str, tuple[str, str]] = {
         "L\u00fcfter »{name}« ist an, l\u00e4uft aber nicht (zu wenig Leistung: {power:.1f} W).",
         "Fan \"{name}\" is on but not running (too little power: {power:.1f} W).",
     ),
+    "air_temp_low": (
+        "Lufttemperatur {value:.1f} °C ist unter {limit:.1f} °C.",
+        "Air temperature {value:.1f} °C is below {limit:.1f} °C.",
+    ),
+    "air_temp_high": (
+        "Lufttemperatur {value:.1f} °C ist über {limit:.1f} °C.",
+        "Air temperature {value:.1f} °C is above {limit:.1f} °C.",
+    ),
+    "humidity_low": (
+        "Luftfeuchtigkeit {value:.0f} % ist unter {limit:.0f} % (Nebler oder Wassertank prüfen).",
+        "Air humidity {value:.0f} % is below {limit:.0f} % (check the mister or its water tank).",
+    ),
+    "light_overheat": (
+        "Lufttemperatur {value:.1f} °C ist über {limit:.1f} °C, das Licht wurde ausgeschaltet. Es geht wieder an, wenn es kühler ist.",
+        "Air temperature {value:.1f} °C is above {limit:.1f} °C, the light was switched off. It comes back on when it is cooler.",
+    ),
+    "device_unavailable": (
+        "Gerät »{name}« ist seit {minutes} Minuten nicht erreichbar und kann nicht geschaltet werden.",
+        "Device \"{name}\" has been unavailable for {minutes} minutes and cannot be switched.",
+    ),
+    "pump_unavailable": (
+        "Pumpe »{name}« ist seit {minutes} Minuten nicht erreichbar. Wasserumwälzung und Sauerstoff prüfen!",
+        "Pump \"{name}\" has been unavailable for {minutes} minutes. Check water flow and oxygen!",
+    ),
     "sensor_diff": (
         "Die Wassertemperatursensoren weichen um {diff:.1f} °C voneinander ab.",
         "The water temperature sensors differ by {diff:.1f} °C.",
