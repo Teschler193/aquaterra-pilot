@@ -36,7 +36,7 @@ Look through your old automations and note the values they use. The table shows 
 Keep the old automation for these, or accept the gap:
 - Watching other automations (for example a separate sunrise/sunset automation for an LED strip).
 - Polling devices on a schedule (for example asking a power strip for new values every minute). Such automations can stay as they are.
-- Light stage 4 (per-segment colours of LED strips) is planned for 0.4.0.
+- A sunrise/sunset wave across several lamps or LED segments (light type 4 is handled like type 3 for now). It is planned as an optional light wave, see the roadmap in the README.
 
 ## 3. Safe order
 1. Set up the tank in Aquaterra Pilot. **Control** is off, so nothing is switched yet. Your old automations keep running.

@@ -1,0 +1,163 @@
+# Aquaterra Pilot
+
+[![Release](https://img.shields.io/github/v/release/Teschler193/aquaterra-pilot?include_prereleases&label=release)](https://github.com/Teschler193/aquaterra-pilot/releases) [![Tests](https://github.com/Teschler193/aquaterra-pilot/actions/workflows/tests.yml/badge.svg)](https://github.com/Teschler193/aquaterra-pilot/actions/workflows/tests.yml) [![Validate](https://github.com/Teschler193/aquaterra-pilot/actions/workflows/validate.yml/badge.svg)](https://github.com/Teschler193/aquaterra-pilot/actions/workflows/validate.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Teschler193/aquaterra-pilot/blob/main/LICENSE)
+
+[English](https://github.com/Teschler193/aquaterra-pilot/blob/main/README.md) · **Deutsch**
+
+**Ein Ort in Home Assistant für alles, was dein Aquarium, Paludarium oder Terrarium braucht:** Licht mit Sonnenauf- und -untergang, Pumpen und Filter, Lüfter, Heizung, Nebler, Sensoren, Warnungen aufs Handy und ein Logbuch für Fütterung, Wasserwechsel, Beigaben und Wasserwerte. Mit animierter Dashboard-Karte.
+
+![Aquaterra-Pilot-Karte am Tag](https://raw.githubusercontent.com/Teschler193/aquaterra-pilot/main/docs/img/scene-day.png)
+
+Du legst ein **virtuelles Becken** an, wählst die Module, die du hast, und ordnest deine eigenen Entitäten zu. Jede schaltbare oder messende Steckdose, jede Lampe, die Home Assistant kennt: keine bestimmten Marken, keine Zusatzhardware.
+
+> **Stand: frühe Entwicklung (0.3.x).** Alles hier Beschriebene funktioniert, ist aber junge Software. Nach der Einrichtung ist der Schalter **Steuerung** aus, es wird also nichts geschaltet, bis du ihn einschaltest. Solange er aus ist, zeigt das Logbuch, was die Integration geschaltet *hätte*. So kannst du erst mit deinen bisherigen Automationen vergleichen.
+
+## Inhalt
+- [Funktionen](#funktionen)
+- [Installation](#installation)
+- [Erste Schritte](#erste-schritte)
+- [Welche Lampe kann was](#welche-lampe-kann-was)
+- [Dashboard-Karte](#dashboard-karte)
+- [Steuerung und Warnungen](#steuerung-und-warnungen)
+- [Heizungsstufen](#heizungsstufen)
+- [Logbuch, Erinnerungen und Wasserwerte](#logbuch-erinnerungen-und-wasserwerte)
+- [Aktionen](#aktionen)
+- [Roadmap](#roadmap)
+- [Mit KI gebaut](#mit-ki-gebaut)
+- [Hilfe und Rückmeldungen](#hilfe-und-rückmeldungen)
+
+## Funktionen
+- **Licht:** Ein-/Ausschaltzeiten, Sonnenauf- und -untergang per Dimmen, Farbwelle von Rot nach Weiß, eigene Tagesfarbe (auch RGBW-Pflanzenmischungen), Tageshelligkeit und Zeiten als Entitäten, die du im Dashboard ändern kannst.
+- **Licht-Steckdose:** Steckdose vor dem Licht an und danach aus, automatischer Neustart eines LED-Controllers, der nicht mehr antwortet, Überhitzungsschutz (Licht aus, wenn die Luft zu warm wird).
+- **Pumpen und Filter:** beliebig viele Pumpen, dauerhaft oder im Intervall, Fütterungsmodus zum Pausieren, Leistungsüberwachung mit automatischem Neustart.
+- **Heizung:** drei Stufen vom einfachen Schalter bis zur Temperaturregelung mit harter Abschaltung.
+- **Nebler und Lüfter:** Feuchtefenster für Tag und Nacht, maximale Laufzeit und Pause; Lüfter nach Feuchte oder Temperatur.
+- **Warnungen:** Wasser- und Lufttemperatur, Luftfeuchte, ausgefallene oder stumme Sensoren, Wassersensoren, die sich widersprechen, Geräte, die nicht erreichbar sind oder keinen Strom ziehen. An die gewählten Handys, nach einer einstellbaren Verzögerung.
+- **Logbuch und Erinnerungen:** Futterplan, Wasserwechsel, Beigaben, Wassertests mit Diagramm; Einträge lassen sich löschen und korrigieren.
+- **Selbsttest:** prüft, ob jede Entität der Einrichtung existiert und antwortet.
+- **Dashboard-Karte:** animierte Beckenszene mit Nachtmodus, Knöpfen und Logbuch, richtet sich selbst ein.
+
+## Installation
+Seit Home Assistant 2026.11 ist HACS eingebaut und heißt **Marktplatz** (Einstellungen → Marktplatz).
+
+1. Im Marktplatz **Benutzerdefinierte Repositories** öffnen, **Über Link hinzufügen** wählen und `https://github.com/Teschler193/aquaterra-pilot` eingeben.
+2. **Aquaterra Pilot** installieren und Home Assistant neu starten.
+3. Unter **Einstellungen → Geräte & Dienste → Integration hinzufügen** **Aquaterra Pilot** wählen.
+
+Bei Home Assistant vor 2026.11 nimmst du HACS: drei Punkte → Benutzerdefinierte Repositories → Typ "Integration". Unterstützt ab Version 2024.12.
+
+**Manuell:** den Ordner `custom_components/aquaterra_pilot` in den Ordner `custom_components` deiner Home-Assistant-Konfiguration kopieren und neu starten.
+
+## Erste Schritte
+1. **Integration hinzufügen** und die Fragen zu deinen Modulen beantworten (Licht, Pumpen/Filter, Heizung, Nebler, Lüfter, Sensoren, Futterplan, Wasserwechsel, Beigaben, Wasserwerte). Jedes Formular fragt nur, was zu deinen Geräten passt. Vor dem Speichern siehst du eine lesbare Zusammenfassung.
+2. **Karte hinzufügen:** *Karte hinzufügen → Aquaterra Pilot*. Sie findet dein Becken selbst.
+3. **Selbsttest ausführen** (`aquaterra_pilot.self_test`) und jede gemeldete fehlende oder nicht erreichbare Entität beheben. Er läuft auch von selbst 2 Minuten nach jedem Start.
+4. **Ein paar Tage vergleichen.** Die Steuerung ist aus, deine alten Automationen laufen weiter. Das **Logbuch** der Karte listet, was Aquaterra Pilot geschaltet hätte, jede Änderung einmal.
+5. **Umstellen.** Alte Automationen ausschalten, dann **Steuerung** einschalten. Nie beide dasselbe Gerät schalten lassen.
+
+Die Schritt-für-Schritt-Anleitung mit einer Tabelle typischer Automationswerte steht in [docs/MIGRATION.md](https://github.com/Teschler193/aquaterra-pilot/blob/main/docs/MIGRATION.md) (Englisch).
+
+Später änderst du alles über **Konfigurieren** an der Integration: ein einzelnes Modul (oder die Warnungen) neu einrichten, Module an- oder abschalten oder neu anfangen, ohne den Rest zu verlieren.
+
+## Welche Lampe kann was
+Das Lichtmodul arbeitet in Stufen, damit es zu jeder Lampe passt. Den Lichttyp wählst du bei der Einrichtung; angeboten wird nur, was deine Lampe kann.
+
+| Lichttyp | Beispiel | Was du bekommst |
+|---|---|---|
+| **1 – An/aus** | Smarte Steckdose, beliebiger Schalter | Licht zu festen Zeiten an und aus |
+| **2 – Dimmbar** | Dimmbare LED, jede `light`-Entität mit Helligkeit | Dazu Sonnenauf- und -untergang als Helligkeitsrampe, Tageshelligkeit |
+| **3 – Farbe / Weiß** | RGB, RGBW, Tunable White | Dazu eine Farbwelle bei Sonnenauf- und -untergang (Rot → Orange → Weiß), Tagesfarbe als Farbtemperatur oder eigene Mischung (z. B. Rot und Blau mit Weißkanal für Pflanzen) |
+| **4 – Segmentiert** | WLED mit mehreren Segmenten | Heute wie Stufe 3 für den ganzen Streifen. Eine Welle über die Segmente ist geplant (siehe [Roadmap](#roadmap)) |
+
+**Optionen für jeden Lichttyp:**
+- **Steckdose vor der Lampe** (optional): geht etwas vor dem Licht an (Standard 1 Minute) und etwas danach aus, damit der Controller der Lampe starten und fertig ausblenden kann. Mit Leistungssensor wird die Steckdose mitgemessen.
+- **Neustart einer Lampe, die nicht antwortet:** bleibt die Lampe nicht erreichbar, obwohl ihre Steckdose an ist (Standard 5 Minuten), wird die Steckdose für etwa 30 Sekunden aus- und wieder eingeschaltet, einmal pro Ausfall.
+- **Überhitzungsschutz** (braucht einen Lufttemperatursensor): liegt die Luft 2 Minuten über dem eingestellten Wert, geht das Licht aus, auch wenn es von Hand eingeschaltet wurde, und kommt 1 °C darunter wieder. Standardmäßig aus.
+
+**Mehrere Lampen:** heute hat jedes Becken eine Licht-Entität. Mehrere Lampen fasst du in einer Home-Assistant-Lichtgruppe zusammen und wählst die Gruppe. Lampen oder Segmente, die nacheinander angehen, sind als optionale Lichtwelle geplant.
+
+**Im laufenden Betrieb:** jedes Becken mit Licht bekommt die Entitäten **Licht an** und **Licht aus** (Zeiten) und für dimmbare Lampen **Tageshelligkeit**. Änderungen im Dashboard oder per Automation gelten sofort. Helfer wie `input_datetime` oder `input_number` für das Licht brauchst du nicht mehr.
+
+Zusatzhardware wie ein ESP32 ist nicht nötig: Aquaterra Pilot nutzt nur Entitäten, die Home Assistant schon hat.
+
+## Dashboard-Karte
+Die Integration bringt die Karte `aquaterra-pilot-card` mit und lädt sie selbst (kein Ressourcen-Eintrag nötig). Hinzufügen über *Karte hinzufügen → Aquaterra Pilot*.
+
+**Keine Entitäten eintragen nötig:** die Karte nimmt Licht, Pumpen, Lüfter, Heizung, Nebler und Sensoren aus der Einrichtung deines Beckens. Was du von Hand einträgst, hat Vorrang. Bei mehreren Becken `tank: <Name>` angeben (sonst das erste). Ein visueller Editor bietet die Entitäten in Auswahllisten an.
+
+Die Szene zeigt nur, was du eingerichtet hast (Filter und Rohre, Luftpumpe mit Blasen, Lüfter, Heizung, Nebler). Unter dem Bild liegen Knöpfe für Steuerung, Licht, Pumpen, Lüfter, Heizung, Nebler und das **Logbuch**. Der Infokasten zeigt Wasser- und Lufttemperatur, Luftfeuchte und die letzten Wasserwerte; ein Tipp auf einen Wert zeigt seinen Verlauf.
+
+![Aquaterra-Pilot-Karte bei Nacht](https://raw.githubusercontent.com/Teschler193/aquaterra-pilot/main/docs/img/scene-night.png)
+
+**Nachtmodus:** ist die Sonne unter (`sun.sun`), zeigt die Karte einen Nachthimmel und dunkelt die Szene ab. Mit `night: on` oder `night: off` erzwingst du es.
+
+Optionale Einstellungen (alle Entitätsnamen sind Beispiele, ersetze sie durch deine eigenen):
+
+```yaml
+type: custom:aquaterra-pilot-card
+tank: Mein Becken                # nur bei mehreren Becken nötig
+light: light.my_light            # überschreibt das Licht aus der Einrichtung
+pump: switch.my_pump
+heater: switch.my_heater
+mister: switch.my_mister
+water_temp: sensor.my_water_temperature
+air_temp: sensor.my_air_temperature
+humidity: sensor.my_air_humidity
+tap_toggle: false                # true = Antippen von Lampe/Pumpe/Heizung/Nebler schaltet um
+show_controls: true              # Knöpfe unter dem Bild
+night: auto                      # auto | on | off
+```
+
+Ab Home Assistant 2026.11 wird die Karte auch als automatischer Abschnitt angeboten (*Abschnitt hinzufügen → Automatischer Abschnitt → Community-Abschnitte → Aquaterra Pilot*). Füllt sie dort nicht die ganze Breite, füge sie über *Karte hinzufügen* ein.
+
+## Steuerung und Warnungen
+Jedes Becken hat einen Schalter **Steuerung**. Nach der Einrichtung ist er aus. Warnungen und die Status-Sensoren (Problem, Lichtphase, Heizungszustand, Wassertemperatur) arbeiten auch dann.
+
+Warnungen gehen nach der Alarmverzögerung (Standard 15 Minuten) an die gewählten Handys:
+- Wassertemperatur zu niedrig oder zu hoch, Wassersensoren, die ausfallen, verstummen oder sich widersprechen,
+- Lufttemperatur zu niedrig oder zu hoch, Luftfeuchte zu niedrig (Grenzen im Modul Sensoren, 0 = keine Warnung),
+- eine Pumpe, die Steckdose oder Lampe des Lichts, Heizung, Nebler oder Lüfter, die nicht erreichbar sind und nicht geschaltet werden können,
+- Pumpen, Heizung oder Lüfter, die an sind, aber keinen Strom ziehen, ein Nebler, der die Feuchte nicht erreicht.
+
+Die Entitäten der Integration haben eine Entitätskategorie, damit Home Assistant sie nicht automatisch an Alexa, Google oder Assist gibt.
+
+## Heizungsstufen
+1. **Nur an/aus.** Ein einfacher Schalter; mit Temperatursensor schaltet er nach Ein-/Ausschaltgrenze.
+2. **Mit Leistungsmessung.** Erkennt zusätzlich eine Heizung, die an ist, aber keinen Strom zieht (defekt oder Thermostat ausgelöst).
+3. **Mit Temperatursensor und harter Abschaltung.** Schaltet nach Wassertemperatur (mehrere Sensoren werden gemittelt), hart aus über einer Grenze, Warnungen darunter und darüber. Fällt der Sensor aus, geht die Heizung aus und du bekommst eine Warnung. Der eigene Thermostat der Heizung bleibt die letzte Sicherung.
+
+## Logbuch, Erinnerungen und Wasserwerte
+Der Knopf **Logbuch** auf der Karte öffnet einen Dialog für Fütterung, Wasserwechsel, Beigaben, Wasserwerte und Notizen.
+
+- **Erinnerungen** gehen einmal am Tag an die gewählten Handys, bis erledigt: Fütterung zu den eingestellten Zeiten (Wochenplan), Wasserwechsel nach dem Intervall (mit Litern, wenn das Beckenvolumen bekannt ist), Beigaben und Wassertests nach ihrem Intervall.
+- **Wasserwerte:** GH, KH, pH, Nitrit, Nitrat, Ammonium und mehr, als Zahl oder über die Farbfelder eines typischen Teststreifens (ungefähr; maßgeblich ist die Farbkarte deiner Packung).
+- **Verlauf:** jeder gemessene Wert bekommt einen Sensor (z. B. `sensor.my_tank_gh`). Ein Tipp auf den Wert in der Karte zeigt ein Diagramm aller Tests. Diese Sensoren haben bewusst keine Home-Assistant-Langzeitstatistik, weil die sich nicht nachträglich korrigieren lässt; das Diagramm passt immer zum Logbuch.
+- **Löschen und korrigieren:** jeder Eintrag hat einen Löschknopf (zweimal tippen). Wassertests lassen sich mit dem Stift korrigieren; ein leeres Feld entfernt den Wert.
+- **Temperatur und Luftfeuchte:** ein Tipp im Infokasten öffnet den Home-Assistant-Dialog des Sensors mit seinem Verlauf.
+- **Vergleichsmodus:** solange die Steuerung aus ist, listet das Logbuch zusätzlich, was geschaltet worden wäre.
+
+## Aktionen
+| Aktion | Was sie tut |
+|---|---|
+| `aquaterra_pilot.self_test` | Prüft jede Entität der Einrichtung und schreibt das Ergebnis ins Logbuch |
+| `aquaterra_pilot.feeding_mode` | Pausiert die dafür markierten Pumpen (Standard 10 Minuten); sie starten von selbst wieder |
+
+## Roadmap
+Im Moment geht Zuverlässigkeit vor: Aquaterra Pilot soll ein Becken mindestens so verlässlich steuern wie gut erprobte selbstgebaute Automationen, bevor neue Funktionen kommen. Geplant, ohne feste Reihenfolge:
+
+- **Lichtwelle:** optionaler Sonnenauf- und -untergang, der nacheinander über mehrere Lampen oder WLED-Segmente läuft, für jeden Lichttyp, der das kann (Steckdosen nacheinander an/aus, dimmbare Lampen je mit Rampe, Segmente mit Farben).
+- **Eigene Dashboard-Seite** (Seitenleiste) neben der Karte.
+- **Szenen für Aquarium und Terrarium**; die Paludarium-Szene gibt es schon.
+- **Weitere Sprachen** (heute Englisch und Deutsch) und Aufnahme in den Standard-Marktplatz.
+
+Was jede Version geändert hat, steht im [CHANGELOG](https://github.com/Teschler193/aquaterra-pilot/blob/main/CHANGELOG.md) (Englisch). Ideen und Wünsche gern als [Issue](https://github.com/Teschler193/aquaterra-pilot/issues).
+
+## Mit KI gebaut
+Dieses Projekt ist "vibe-coded": der Maintainer beschreibt, was gebraucht wird, und testet es an einem echten Paludarium; den Code schreibt der KI-Assistent Claude (Anthropic). Jede Änderung läuft vor dem Release durch automatische Tests und die Prüfungen von Home Assistant und Marktplatz. Trotzdem: Steuerung erst aus lassen und das Logbuch mit dem vergleichen, was dein Becken tut.
+
+## Hilfe und Rückmeldungen
+- Fehler gefunden oder einen Wunsch? Öffne ein [Issue](https://github.com/Teschler193/aquaterra-pilot/issues). Bitte ohne persönliche Daten wie echte Entitäts-IDs oder Handynamen.
+- Aufbau: [docs/architecture.md](https://github.com/Teschler193/aquaterra-pilot/blob/main/docs/architecture.md) (Englisch).
+
+## Lizenz
+[MIT](https://github.com/Teschler193/aquaterra-pilot/blob/main/LICENSE)
