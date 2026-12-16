@@ -2,6 +2,11 @@
 
 All notable changes per version, written for people who use the integration. Newest first. Planned work is in the [roadmap](#roadmap) below.
 
+## 0.3.1
+Maintenance release, no new features.
+- **Fixed: feeding mode action description.** The "On" field of `aquaterra_pilot.feeding_mode` was read as a yes/no value instead of a name, so Home Assistant rejected the action's description (fields and help text in the action editor). It now shows correctly.
+- **Checked automatically.** Every change is now checked against the Home Assistant rules (hassfest) and the Marketplace rules before it is released.
+
 ## 0.3.0
 Safe to run for real: setup checks, more watchdogs, pump programs.
 - **Setup self-test.** Checks that every entity of the setup exists and answers. Runs 2 minutes after start and on demand (`aquaterra_pilot.self_test`); the result goes to the logbook, problems also appear as a notification in Home Assistant.
