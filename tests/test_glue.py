@@ -56,6 +56,7 @@ class Finder:
         if n == "homeassistant.util.dt":
             module.now = lambda: datetime(2026, 12, 14, 9, 0, tzinfo=timezone.utc)
             module.utcnow = lambda: datetime(2026, 12, 14, 9, 0, tzinfo=timezone.utc)
+            module.parse_datetime = lambda s: datetime.fromisoformat(s) if s else None
         if n == "homeassistant.helpers.event":
             module.async_track_state_change_event = lambda hass, ids, cb: (lambda: None)
             module.async_track_time_interval = lambda hass, cb, iv: (lambda: None)
@@ -236,3 +237,62 @@ def test_fast_forward_moves_clock_and_sensors():
     asyncio.run(rt.tick())
     assert float(rt.io.virtual["sensor.t"].state) > 18.5  # the simulated heater warmed the simulated water
     assert hass._states["sensor.t"].state == "18.0" and hass.calls == []
+
+
+def _reminder_entry(eid):
+    return types.SimpleNamespace(
+        entry_id=eid, title="Palu",
+        data={"name": "Palu", "tank_type": "paludarium", "modules": ["feeding"],
+              "feeding": {"feed_time_1": "08:30:00", "feed_reminder": True},
+              "notifications": {"notify_services": ["notify.phone"], "alarm_delay_min": 15}},
+    )
+
+
+def test_reminder_due_in_test_mode_still_reaches_phone():
+    _setup()
+    rt_mod = importlib.import_module("aquaterra_pilot.runtime")
+    hass = Hass()
+    rt = rt_mod.TankRuntime(hass, _reminder_entry("e4"))  # test mode is the default; now is 09:00, feeding at 08:30
+    asyncio.run(rt.async_start())
+    assert hass.calls == [] and any("notify.phone" in x["text"] for x in rt.io.sim_log)
+    assert rt.log["sent"] == {}  # the test run does not count for the real tank
+    asyncio.run(rt.async_set_test_mode(False))
+    assert [c for c in hass.calls if c[0] == "notify"]  # same day, real mode: the reminder goes out
+    n = len(hass.calls)
+    asyncio.run(rt.tick())
+    assert len(hass.calls) == n  # and only once
+    # back to test mode and out again: the real reminder is not sent a second time
+    asyncio.run(rt.async_set_test_mode(True))
+    asyncio.run(rt.async_set_test_mode(False))
+    assert len(hass.calls) == n
+
+
+def test_automatic_self_test_writes_only_changes():
+    _setup()
+    rt_mod = importlib.import_module("aquaterra_pilot.runtime")
+    hass = Hass()
+    hass._states.update({"sensor.t": State("18.0"), "switch.h": State("off")})
+    entry = types.SimpleNamespace(
+        entry_id="e5", title="Palu",
+        data={"name": "Palu", "tank_type": "paludarium", "modules": ["heater"],
+              "heater": {"stage": "3", "entity": "switch.h", "temp_sensors": ["sensor.t"], "on_below": 22, "off_above": 23, "hard_off_above": 26, "alarm_below": 19},
+              "notifications": {"notify_services": [], "alarm_delay_min": 15}},
+    )
+    rt = rt_mod.TankRuntime(hass, entry)
+    notes = lambda: [e for e in rt.log["entries"] if e["kind"] == "note"]
+    asyncio.run(rt.async_self_test(auto=True))
+    assert len(notes()) == 1  # first check: written once
+    for _ in range(3):  # restarts / reloads with nothing changed
+        asyncio.run(rt.async_self_test(auto=True))
+    assert len(notes()) == 1
+    hass._states.pop("sensor.t")
+    asyncio.run(rt.async_self_test(auto=True))
+    assert len(notes()) == 2 and "sensor.t" in notes()[-1]["text"]
+    asyncio.run(rt.async_self_test(auto=True))
+    assert len(notes()) == 2
+    hass._states["sensor.t"] = State("18.0")
+    asyncio.run(rt.async_self_test(auto=True))
+    assert len(notes()) == 3  # back to fine: written, warning removed
+    assert ("persistent_notification", "dismiss", {"notification_id": "aquaterra_pilot_selftest_e5"}) in hass.calls
+    asyncio.run(rt.async_self_test())  # asked for by the user: always written
+    assert len(notes()) == 4

@@ -2,6 +2,13 @@
 
 All notable changes per version, written for people who use the integration. Newest first. Planned work is in the [roadmap](#roadmap) below.
 
+## 0.3.2
+Bug fixes, no new features.
+- **Fixed: reminders after test mode.** A feeding, water change, additive or water value reminder that came due while test mode was on counted as sent, so it did not reach your phone that day after switching test mode off. Reminders in test mode now only go to the test log, and the real reminder still goes out.
+- **Fixed: self-test filled the logbook.** The automatic self-test 2 minutes after every start or reload wrote a logbook entry each time. It now writes only when the result changed (a problem appears or goes away). When everything is fine again, the self-test notification in Home Assistant is removed. Running `aquaterra_pilot.self_test` yourself still always writes the result.
+- **Fixed: the same tank could be added twice.** Setup now refuses a name that another tank already uses (case and extra spaces do not matter) and asks for a different one.
+- **After updating:** the first start with 0.3.2 writes one more self-test entry to the logbook. From then on it only writes when something changes.
+
 ## 0.3.1
 Maintenance release, no new features.
 - **Fixed: feeding mode action description.** The "On" field of `aquaterra_pilot.feeding_mode` was read as a yes/no value instead of a name, so Home Assistant rejected the action's description (fields and help text in the action editor). It now shows correctly.
