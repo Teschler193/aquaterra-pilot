@@ -478,12 +478,12 @@ class AquaterraPilotCard extends HTMLElement {
     try {
       info = await this._hass.callWS({ type: "aquaterra_pilot/logbook", entry_id: this._entryId });
     } catch (e) {
-      info = { entries: [], modules: [], additives: [], values: [] };
+      info = { entries: [], modules: [], additives: [], filters: [], values: [] };
     }
     const T = de
-      ? { title: "Logbuch", fed: "Gef\u00fcttert", wc: "Wasserwechsel", add: "Zusatz", wv: "Wasserwerte", save: "Speichern", note: "Notiz", noteph: "Notiz schreiben \u2026", empty: "Noch keine Eintr\u00e4ge.", edit: "Werte korrigieren", del: "Eintrag l\u00f6schen", delq: "L\u00f6schen?", edithint: "Leeres Feld = Wert entfernen. Korrigierte oder gel\u00f6schte Werte verschwinden auch aus dem Verlauf.", hist: "Verlauf", drops: "Bei Tropfentests: 1 Tropfen = 1 \u00b0dH (\u00fcbliche Sets).", unit: { gh: "\u00b0dH", kh: "\u00b0dH" } }
-      : { title: "Logbook", fed: "Fed", wc: "Water change", add: "Additive", wv: "Water values", save: "Save", note: "Note", noteph: "Write a note \u2026", empty: "No entries yet.", edit: "Correct values", del: "Delete entry", delq: "Delete?", edithint: "Empty field = remove the value. Corrected or deleted values also disappear from the history.", hist: "History", drops: "Drop tests: 1 drop = 1 \u00b0dH (usual kits).", unit: { gh: "\u00b0dH", kh: "\u00b0dH" } };
-    const kinds = { feeding: T.fed, water_change: T.wc, additive: T.add, water_values: T.wv, note: T.note };
+      ? { title: "Logbuch", flt: "Filter gereinigt", fed: "Gef\u00fcttert", wc: "Wasserwechsel", add: "Zusatz", wv: "Wasserwerte", save: "Speichern", note: "Notiz", noteph: "Notiz schreiben \u2026", empty: "Noch keine Eintr\u00e4ge.", edit: "Werte korrigieren", del: "Eintrag l\u00f6schen", delq: "L\u00f6schen?", edithint: "Leeres Feld = Wert entfernen. Korrigierte oder gel\u00f6schte Werte verschwinden auch aus dem Verlauf.", hist: "Verlauf", drops: "Bei Tropfentests: 1 Tropfen = 1 \u00b0dH (\u00fcbliche Sets).", unit: { gh: "\u00b0dH", kh: "\u00b0dH" } }
+      : { title: "Logbook", flt: "Filter cleaned", fed: "Fed", wc: "Water change", add: "Additive", wv: "Water values", save: "Save", note: "Note", noteph: "Write a note \u2026", empty: "No entries yet.", edit: "Correct values", del: "Delete entry", delq: "Delete?", edithint: "Empty field = remove the value. Corrected or deleted values also disappear from the history.", hist: "History", drops: "Drop tests: 1 drop = 1 \u00b0dH (usual kits).", unit: { gh: "\u00b0dH", kh: "\u00b0dH" } };
+    const kinds = { feeding: T.fed, water_change: T.wc, additive: T.add, water_values: T.wv, filter: T.flt, note: T.note };
     const mods = info.modules || [];
     const el = (tag, props = {}, kids = []) => {
       const n = document.createElement(tag);
@@ -514,6 +514,7 @@ class AquaterraPilotCard extends HTMLElement {
       btn(T.wc + (l ? ` (${l} l)` : ""), () => add("water_change", l ? { text: `${l} l` } : {}));
     }
     for (const a of info.additives || []) btn(`${T.add}: ${a}`, () => add("additive", { name: a }));
+    for (const f of info.filters || []) btn(`${T.flt}: ${f}`, () => add("filter", { name: f }));
     if (mods.includes("water_values") && (info.values || []).length) btn(`${T.wv}: ${T.hist}`, () => this._openHistory(this._histKey));
     panel.append(row);
     if (info.preview) {

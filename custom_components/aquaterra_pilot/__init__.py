@@ -56,6 +56,7 @@ def ws_logbook(hass: HomeAssistant, connection: websocket_api.ActiveConnection, 
         "entries": list(reversed(rt.log["entries"]))[:100],
         "modules": mods,
         "additives": [a.get("additive_name") for a in d.get("additives") or [] if a.get("additive_name")],
+        "filters": [f.get("filter_name") for f in d.get("filters") or [] if f.get("filter_name")] if "filters" in mods else [],
         "values": (d.get("water_values") or {}).get("values", []),
         "test_method": (d.get("water_values") or {}).get("test_method"),
         "strip_scales": {

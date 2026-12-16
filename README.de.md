@@ -33,7 +33,7 @@ Du legst ein **virtuelles Becken** an, wählst die Module, die du hast, und ordn
 - **Heizung:** drei Stufen vom einfachen Schalter bis zur Temperaturregelung mit harter Abschaltung.
 - **Nebler und Lüfter:** Feuchtefenster für Tag und Nacht, maximale Laufzeit und Pause; Lüfter nach Feuchte oder Temperatur.
 - **Warnungen:** Wasser- und Lufttemperatur, Luftfeuchte, ausgefallene oder stumme Sensoren, Wassersensoren, die sich widersprechen, Geräte, die nicht erreichbar sind oder keinen Strom ziehen. An die gewählten Handys, nach einer einstellbaren Verzögerung.
-- **Logbuch und Erinnerungen:** Futterplan, Wasserwechsel, Beigaben, Wassertests mit Diagramm; Einträge lassen sich löschen und korrigieren.
+- **Logbuch und Erinnerungen:** Futterplan, Wasserwechsel, Beigaben, Filterpflege, Wassertests mit Diagramm; Einträge lassen sich löschen und korrigieren.
 - **Selbsttest:** prüft, ob jede Entität der Einrichtung existiert und antwortet.
 - **Dashboard-Karte:** animierte Beckenszene mit Nachtmodus, Knöpfen und Logbuch, richtet sich selbst ein.
 
@@ -49,7 +49,7 @@ Bei Home Assistant vor 2026.11 nimmst du HACS: drei Punkte → Custom repositori
 **Manuell:** den Ordner `custom_components/aquaterra_pilot` in den Ordner `custom_components` deiner Home-Assistant-Konfiguration kopieren und neu starten.
 
 ## Erste Schritte
-1. **Integration hinzufügen** und die Fragen zu deinen Modulen beantworten (Licht, Pumpen/Filter, Heizung, Nebler, Lüfter, Sensoren, Futterplan, Wasserwechsel, Beigaben, Wasserwerte). Jedes Formular fragt nur, was zu deinen Geräten passt. Vor dem Speichern siehst du eine lesbare Zusammenfassung.
+1. **Integration hinzufügen** und die Fragen zu deinen Modulen beantworten (Licht, Pumpen/Filter, Heizung, Nebler, Lüfter, Sensoren, Futterplan, Wasserwechsel, Beigaben, Wasserwerte, Filterpflege). Jedes Formular fragt nur, was zu deinen Geräten passt. Vor dem Speichern siehst du eine lesbare Zusammenfassung.
 2. **Karte hinzufügen:** *Karte hinzufügen → Aquaterra Pilot*. Sie findet dein Becken selbst.
 3. **Selbsttest ausführen** (`aquaterra_pilot.self_test`) und jede gemeldete fehlende oder nicht erreichbare Entität beheben. Er läuft auch von selbst 2 Minuten nach jedem Start.
 4. **Ein paar Tage vergleichen.** Die Steuerung ist aus, deine alten Automationen laufen weiter. Das **Logbuch** der Karte listet, was Aquaterra Pilot geschaltet hätte, jede Änderung einmal.
@@ -142,6 +142,7 @@ Die Entitäten der Integration haben eine Entitätskategorie, damit Home Assista
 Der Knopf **Logbuch** auf der Karte öffnet einen Dialog für Fütterung, Wasserwechsel, Beigaben, Wasserwerte und Notizen.
 
 - **Erinnerungen** gehen einmal am Tag an die gewählten Handys, bis erledigt: Fütterung zu den eingestellten Zeiten (Wochenplan), Wasserwechsel nach dem Intervall (mit Litern, wenn das Beckenvolumen bekannt ist), Beigaben und Wassertests nach ihrem Intervall.
+- **Filterpflege:** lege jeden Filter mit Namen (zum Beispiel Außenfilter, Bachlauf) und Reinigungsintervall an. Ist einer fällig, kommt eine Erinnerung; **Filter gereinigt: <Name>** im Logbuch-Dialog startet das Intervall neu.
 - **Wasserwerte:** GH, KH, pH, Nitrit, Nitrat, Ammonium und mehr, als Zahl oder über die Farbfelder eines typischen Teststreifens (ungefähr; maßgeblich ist die Farbkarte deiner Packung).
 - **Verlauf:** jeder gemessene Wert bekommt einen Sensor (z. B. `sensor.my_tank_gh`). Ein Tipp auf den Wert in der Karte zeigt ein Diagramm aller Tests. Diese Sensoren haben bewusst keine Home-Assistant-Langzeitstatistik, weil die sich nicht nachträglich korrigieren lässt; das Diagramm passt immer zum Logbuch.
 - **Löschen und korrigieren:** jeder Eintrag hat einen Löschknopf (zweimal tippen). Wassertests lassen sich mit dem Stift korrigieren; ein leeres Feld entfernt den Wert.

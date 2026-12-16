@@ -2,6 +2,11 @@
 
 All notable changes per version, written for people who use the integration. Newest first. Planned work is in the [roadmap](#roadmap) below.
 
+## 0.3.11
+Filter care.
+- **Filter care.** New module: add each filter with a name and a cleaning interval (default 28 days). When one is due, the phones get a reminder at 10:00, once a day until done. The card's Logbook dialog has a button **Filter cleaned: <name>** for each filter; it starts the interval again and shows in the logbook.
+- **After updating:** switch the module on under Configure, Modules.
+
 ## 0.3.10
 All times in one place.
 - **Schedule.** The menu under Configure has a new entry **Schedule (on and off times)**. One form shows every time of the tank: light on and off, sunrise/sunset duration, mister day and night, on and off minutes of pumps with an interval (up to four), feeding times and the water change reminder. Only modules you use appear. Saving works as for the other entries of the menu.

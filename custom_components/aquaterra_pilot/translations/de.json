@@ -246,6 +246,15 @@
           "feed_3": "Fütterung 3 (optional)",
           "water_change": "Erinnerung Wasserwechsel um"
         }
+      },
+      "filters": {
+        "title": "Filter",
+        "description": "Bisher angelegte Filter: {count}. Für jeden Filter kommt eine Erinnerung, wenn er gereinigt werden soll; im Logbuch der Karte trägst du „Filter gereinigt“ ein. Mit dem Häkchen legst du danach noch einen an.",
+        "data": {
+          "filter_name": "Name (z. B. Außenfilter)",
+          "filter_interval_days": "Reinigen alle wie viele Tage",
+          "add_another": "Noch einen Filter hinzufügen"
+        }
       }
     },
     "error": {
@@ -275,7 +284,8 @@
         "feeding": "Futterplan",
         "water_changes": "Wasserwechsel",
         "additives": "Beigaben",
-        "water_values": "Wasserwerte"
+        "water_values": "Wasserwerte",
+        "filters": "Filterpflege"
       }
     },
     "light_stage": {
@@ -314,7 +324,8 @@
         "feeding": "Futterplan",
         "water_changes": "Wasserwechsel",
         "additives": "Zusätze",
-        "water_values": "Wasserwerte"
+        "water_values": "Wasserwerte",
+        "filters": "Filterpflege"
       }
     },
     "water_value": {
@@ -687,6 +698,15 @@
           "feed_2": "Fütterung 2 (optional)",
           "feed_3": "Fütterung 3 (optional)",
           "water_change": "Erinnerung Wasserwechsel um"
+        }
+      },
+      "filters": {
+        "title": "Filter",
+        "description": "Bisher angelegte Filter: {count}. Für jeden Filter kommt eine Erinnerung, wenn er gereinigt werden soll; im Logbuch der Karte trägst du „Filter gereinigt“ ein. Mit dem Häkchen legst du danach noch einen an.",
+        "data": {
+          "filter_name": "Name (z. B. Außenfilter)",
+          "filter_interval_days": "Reinigen alle wie viele Tage",
+          "add_another": "Noch einen Filter hinzufügen"
         }
       }
     }

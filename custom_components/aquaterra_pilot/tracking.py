@@ -15,7 +15,7 @@ FEED_WINDOW_H = 3  # a feeding reminder is only sent within this time after its 
 DEFAULT_REMINDER_TIME = time(18, 0)
 EXTRA_REMINDER_TIME = time(10, 0)
 
-KINDS = ("feeding", "water_change", "additive", "water_values", "note")
+KINDS = ("feeding", "water_change", "additive", "water_values", "filter", "note")
 
 _TEXT = {
     "feeding": ("Fütterungszeit: {foods}.", "Feeding time: {foods}."),
@@ -23,13 +23,16 @@ _TEXT = {
     "additive": ("{name} ist fällig ({dose}).", "{name} is due ({dose})."),
     "additive_plain": ("{name} ist fällig.", "{name} is due."),
     "water_values": ("Wasserwerte messen ({values}).", "Time to test the water values ({values})."),
+    "filter": ("Filter »{name}« reinigen (alle {days} Tage).", "Clean the filter \"{name}\" (every {days} days)."),
 }
 _TITLE = {"feeding": ("{tank}: Füttern", "{tank}: Feeding"),
           "water_change": ("{tank}: Wasserwechsel", "{tank}: Water change"),
           "additive": ("{tank}: Zusatz", "{tank}: Additive"),
-          "water_values": ("{tank}: Wasserwerte", "{tank}: Water values")}
+          "water_values": ("{tank}: Wasserwerte", "{tank}: Water values"),
+          "filter": ("{tank}: Filter", "{tank}: Filter")}
 _KIND_LABEL = {"feeding": ("Gefüttert", "Fed"), "water_change": ("Wasserwechsel", "Water change"),
-               "additive": ("Zusatz", "Additive"), "water_values": ("Wasserwerte", "Water values"), "note": ("Notiz", "Note")}
+               "additive": ("Zusatz", "Additive"), "water_values": ("Wasserwerte", "Water values"),
+               "filter": ("Filter gereinigt", "Filter cleaned"), "note": ("Notiz", "Note")}
 
 
 def _i(lang: str) -> int:
@@ -227,6 +230,17 @@ class Tracker:
                     text = (_TEXT["additive"][L].format(name=name, dose=dose) if dose
                             else _TEXT["additive_plain"][L].format(name=name))
                     out.append(Reminder(f"add:{name}:{day}", "additive", text))
+
+        if "filters" in mods and now >= extra_at:
+            for f in self.data.get("filters") or []:
+                name = f.get("filter_name")
+                if not name:
+                    continue
+                interval = float(f.get("filter_interval_days") or 28)
+                last = last_entry(entries, "filter", name) or started
+                if now >= last + timedelta(days=interval):
+                    text = _TEXT["filter"][L].format(name=name, days=round(interval))
+                    out.append(Reminder(f"filter:{name}:{day}", "filter", text))
 
         wv = self.data.get("water_values") or {}
         if "water_values" in mods and wv.get("reminder") and now >= extra_at:

@@ -14,7 +14,7 @@ from .summary import build_summary
 from .const import (
     CONF_ADD_ANOTHER, CONF_AIR_ALARM_HIGH, CONF_AIR_ALARM_LOW, CONF_AIR_HUMIDITY, CONF_AIR_TEMP, CONF_HUM_ALARM_LOW,
     CONF_DAY_COLOR_MODE, CONF_DAY_KELVIN, CONF_DAY_RGB, CONF_DAY_WHITE, CONF_LIGHT_OVERHEAT, CONF_LIGHT_RESTART,
-    DAY_COLOR_MODES, CONF_SOCKET_LAG, CONF_SOCKET_LEAD, CONF_ALARM_DELAY, CONF_STALE_MIN, CONF_RESTORE_MIN, CONF_WAVE_LIGHTS, CONF_WAVE_REVERSE, CONF_ALARM_LOW,
+    DAY_COLOR_MODES, CONF_SOCKET_LAG, CONF_SOCKET_LEAD, CONF_ALARM_DELAY, CONF_STALE_MIN, CONF_RESTORE_MIN, CONF_WAVE_LIGHTS, CONF_WAVE_REVERSE, CONF_FILTERS, CONF_FILTER_NAME, CONF_FILTER_INTERVAL, CONF_ALARM_LOW,
     CONF_DAY_OFF_ABOVE, CONF_DAY_ON_BELOW, CONF_DAY_START, CONF_ENTITY, CONF_FAN,
     CONF_HARD_OFF, CONF_HEATER, CONF_HEATER_STAGE, CONF_HUMIDITY_SENSOR, CONF_LIGHT,
     CONF_LIGHT_ENTITY, CONF_LIGHT_OFF, CONF_LIGHT_ON, CONF_LIGHT_POWER, CONF_LIGHT_RAMP,
@@ -82,8 +82,10 @@ class _SetupSteps:
             return {}
         if step_id in ("user", "modules"):
             return {k: sv[k] for k in (CONF_NAME, CONF_TANK_TYPE, CONF_MODULES) if k in sv}
-        if step_id in ("pumps", "additives"):
-            key, done = (CONF_PUMPS, self._pumps) if step_id == "pumps" else (CONF_ADDITIVES, self._additives)
+        if step_id in ("pumps", "additives", "filters"):
+            key, done = {"pumps": (CONF_PUMPS, getattr(self, "_pumps", [])),
+                         "additives": (CONF_ADDITIVES, getattr(self, "_additives", [])),
+                         "filters": (CONF_FILTERS, getattr(self, "_filters", []))}[step_id]
             old = sv.get(key) or []
             return dict(old[len(done)]) if len(done) < len(old) else {}
         if step_id == "feeding_foods":
@@ -158,6 +160,8 @@ class _SetupSteps:
                     self._pumps: list[dict[str, Any]] = []
                 if mod == "additives":
                     self._additives: list[dict[str, Any]] = []
+                if mod == "filters":
+                    self._filters: list[dict[str, Any]] = []
                 return await getattr(self, f"async_step_{mod}")()
         if CONF_NOTIFY not in self._data:
             return await self.async_step_notifications()
@@ -549,6 +553,28 @@ class _SetupSteps:
                 }
             ),
             description_placeholders={"count": str(len(self._additives))},
+        )
+
+    # -------------------------------------------------------------- filters
+    async def async_step_filters(self, user_input: dict[str, Any] | None = None):
+        """Filter maintenance: any number of filters, each cleaned every so many days (reminder + logbook)."""
+        if user_input is not None:
+            again = user_input.pop(CONF_ADD_ANOTHER, False)
+            self._filters.append(user_input)
+            if again:
+                return await self.async_step_filters()
+            self._data[CONF_FILTERS] = self._filters
+            return await self._next_module_step()
+        return self.async_show_form(
+            step_id="filters",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(CONF_FILTER_NAME): str,
+                    vol.Required(CONF_FILTER_INTERVAL, default=28): _num(1, 365, 1, "d"),
+                    vol.Required(CONF_ADD_ANOTHER, default=False): bool,
+                }
+            ),
+            description_placeholders={"count": str(len(self._filters))},
         )
 
     # --------------------------------------------------------- water values

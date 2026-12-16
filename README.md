@@ -33,7 +33,7 @@ You set up a **virtual tank**, pick the modules you have and assign your own ent
 - **Heater:** three stages from a plain switch up to temperature control with a hard cut-off.
 - **Mister and fan:** humidity windows for day and night, maximum run time and pause; fan by humidity or temperature.
 - **Warnings:** water and air temperature, humidity, sensors that fail or go silent, water sensors that disagree, devices that are unavailable or draw no power. Sent to the phones you choose, after a delay you set.
-- **Logbook and reminders:** feeding plan, water changes, additives, water value tests with a chart; entries can be deleted and corrected.
+- **Logbook and reminders:** feeding plan, water changes, additives, filter care, water value tests with a chart; entries can be deleted and corrected.
 - **Self-test:** checks that every entity of the setup exists and answers.
 - **Dashboard card:** animated tank scene with night mode, buttons and the logbook, set up automatically.
 
@@ -49,7 +49,7 @@ On Home Assistant versions before 2026.11, use HACS instead: three dots → Cust
 **Manual installation:** copy `custom_components/aquaterra_pilot` into the `custom_components` folder of your Home Assistant configuration and restart.
 
 ## Getting started
-1. **Add the integration** and answer the questions for the modules you have (light, pumps/filter, heater, mister, fan, sensors, feeding plan, water changes, additives, water values). Each form only asks for what fits your devices. A readable summary is shown before anything is saved.
+1. **Add the integration** and answer the questions for the modules you have (light, pumps/filter, heater, mister, fan, sensors, feeding plan, water changes, additives, water values, filter care). Each form only asks for what fits your devices. A readable summary is shown before anything is saved.
 2. **Add the card** to a dashboard: *Add card → Aquaterra Pilot*. It finds your tank by itself.
 3. **Run the self-test** (`aquaterra_pilot.self_test`) and fix any entity it reports as missing or unavailable. It also runs by itself 2 minutes after every start.
 4. **Compare for a few days.** Control is off, your old automations keep running. The card's **Logbook** lists what Aquaterra Pilot would have switched, each change once.
@@ -142,6 +142,7 @@ The entities of the integration carry an entity category, so Home Assistant does
 The **Logbook** button on the card opens a dialog to log feeding, water changes, additives, water values and notes.
 
 - **Reminders** go to the chosen phones once per day until done: feeding at the set times (weekly plan), water change after the interval (with litres when the tank volume is known), additives and water tests per their interval.
+- **Filter care:** name each filter (for example canister filter, stream filter) with a cleaning interval. A reminder comes when one is due; **Filter cleaned: <name>** in the Logbook dialog starts the interval again.
 - **Water values:** GH, KH, pH, nitrite, nitrate, ammonium and more, entered as numbers or from the colour fields of a typical test strip (approximate; the colour chart of your pack is what counts).
 - **History:** each measured value gets a sensor (for example `sensor.my_tank_gh`). Tap a value on the card to see a chart of all tests. These sensors have no Home Assistant long-term statistics on purpose, because those cannot be corrected later; the chart always matches the logbook.
 - **Delete and correct:** every entry has a delete button (tap twice). Water tests can be corrected with the pencil button; an empty field removes that value.
