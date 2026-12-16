@@ -1,6 +1,7 @@
 """Logbook and reminders for feeding, water changes, additives and water values (pure Python)."""
 from __future__ import annotations
 
+import uuid
 from dataclasses import dataclass
 from datetime import datetime, time, timedelta
 from typing import Any
@@ -8,7 +9,8 @@ from typing import Any
 from .const import WEEKDAYS
 from .messages import water_change_text
 
-MAX_ENTRIES = 500
+MAX_ENTRIES = 500  # feeding, water changes, additives, notes, self-test results
+MAX_WATER_VALUES = 1000  # water value tests are kept apart: they are the long-term history of the tank
 FEED_WINDOW_H = 3  # a feeding reminder is only sent within this time after its slot (not after a restart in the evening)
 DEFAULT_REMINDER_TIME = time(18, 0)
 EXTRA_REMINDER_TIME = time(10, 0)
@@ -53,17 +55,100 @@ def _ts(entry: dict) -> datetime | None:
         return None
 
 
+def _new_id() -> str:
+    return uuid.uuid4().hex[:12]
+
+
+def _trim(entries: list[dict]) -> None:
+    """Drop the oldest entries beyond the limits. Water values have their own, larger limit, so many feedings
+    never push the water value history out."""
+    wv = [e for e in entries if e.get("kind") == "water_values"]
+    other = [e for e in entries if e.get("kind") != "water_values"]
+    drop = {id(e) for e in wv[:-MAX_WATER_VALUES]} | {id(e) for e in other[:-MAX_ENTRIES]}
+    if drop:
+        entries[:] = [e for e in entries if id(e) not in drop]
+
+
 def add_entry(entries: list[dict], kind: str, now: datetime, text: str = "", name: str | None = None,
               data: dict | None = None) -> dict:
     """Append a logbook entry (newest last) and keep the list short."""
-    entry: dict[str, Any] = {"ts": now.isoformat(), "kind": kind, "text": text}
+    entry: dict[str, Any] = {"id": _new_id(), "ts": now.isoformat(), "kind": kind, "text": text}
     if name:
         entry["name"] = name
     if data:
         entry["data"] = data
     entries.append(entry)
-    del entries[:-MAX_ENTRIES]
+    _trim(entries)
     return entry
+
+
+def ensure_ids(entries: list[dict]) -> bool:
+    """Give entries from older versions an id, so they can be deleted. True if something changed."""
+    changed = False
+    for e in entries:
+        if not e.get("id"):
+            e["id"] = _new_id()
+            changed = True
+    return changed
+
+
+def find_entry(entries: list[dict], entry_id: str) -> dict | None:
+    return next((e for e in entries if e.get("id") == entry_id), None)
+
+
+def delete_entry(entries: list[dict], entry_id: str) -> dict | None:
+    """Remove one entry (entered by mistake). Returns the removed entry or None."""
+    e = find_entry(entries, entry_id)
+    if e is not None:
+        entries.remove(e)
+    return e
+
+
+def clean_values(data: dict | None) -> dict[str, float]:
+    """Keep only numeric water values; empty fields are left out."""
+    out: dict[str, float] = {}
+    for k, v in (data or {}).items():
+        if v is None or v == "":
+            continue
+        try:
+            f = float(v)
+        except (TypeError, ValueError):
+            continue
+        if f == f and f not in (float("inf"), float("-inf")):
+            out[str(k)] = f
+    return out
+
+
+def update_values(entries: list[dict], entry_id: str, data: dict) -> dict | None:
+    """Correct the values of a water value entry. Time and id stay; a value left empty is removed.
+    No value left = the whole entry is removed. Returns the entry (or None if it is not a water value entry)."""
+    e = find_entry(entries, entry_id)
+    if e is None or e.get("kind") != "water_values":
+        return None
+    vals = clean_values(data)
+    if not vals:
+        entries.remove(e)
+        return e
+    e["data"] = vals
+    return e
+
+
+def water_history(entries: list[dict]) -> list[dict]:
+    """All water value tests, oldest first: [{"id", "ts", "data"}]."""
+    out = [{"id": e.get("id"), "ts": e["ts"], "data": e.get("data") or {}}
+           for e in entries if e.get("kind") == "water_values" and _ts(e)]
+    out.sort(key=lambda x: _ts(x).timestamp())
+    return out
+
+
+def latest_values(entries: list[dict]) -> dict[str, tuple[float, str]]:
+    """Newest value per water value key: {"gh": (8.0, "2026-12-01T18:00:00+01:00"), ...}."""
+    out: dict[str, tuple[float, str]] = {}
+    for e in water_history(entries):
+        for k, v in (e["data"] or {}).items():
+            if isinstance(v, (int, float)):
+                out[k] = (float(v), e["ts"])
+    return out
 
 
 def last_entry(entries: list[dict], kind: str, name: str | None = None) -> datetime | None:
@@ -152,6 +237,12 @@ class Tracker:
                 out.append(Reminder(f"wv:{day}", "water_values", _TEXT["water_values"][L].format(values=vals)))
         return out
 
+
+# Units of the water values (pH has none).
+VALUE_UNITS: dict[str, str | None] = {
+    "gh": "°dH", "kh": "°dH", "ph": None, "no2": "mg/L", "no3": "mg/L", "nh4": "mg/L",
+    "po4": "mg/L", "fe": "mg/L", "co2": "mg/L", "conductivity": "µS/cm",
+}
 
 # GH/KH drop tests: with the usual 1 drop = 1 degree dH kits the count is the value in dH.
 DROPS_TO_DH = 1.0

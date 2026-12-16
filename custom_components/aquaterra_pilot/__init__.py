@@ -19,7 +19,7 @@ from homeassistant.helpers.typing import ConfigType
 from .card_entities import card_entities
 from .const import DOMAIN
 from .runtime import TankRuntime
-from .tracking import KINDS, STRIP_SCALES
+from .tracking import KINDS, STRIP_SCALES, VALUE_UNITS, water_history
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
@@ -86,6 +86,61 @@ async def ws_log_add(hass: HomeAssistant, connection: websocket_api.ActiveConnec
     connection.send_result(msg["id"], entry)
 
 
+@websocket_api.websocket_command({
+    vol.Required("type"): f"{DOMAIN}/log_delete",
+    vol.Required("entry_id"): str,
+    vol.Required("log_id"): str,
+})
+@websocket_api.async_response
+async def ws_log_delete(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    """Delete a logbook entry that was entered by mistake."""
+    rt = _runtime(hass, msg["entry_id"])
+    if rt is None:
+        connection.send_error(msg["id"], "not_found", "Unknown tank")
+        return
+    removed = await rt.async_log_delete(msg["log_id"])
+    if removed is None:
+        connection.send_error(msg["id"], "not_found", "Unknown logbook entry")
+        return
+    connection.send_result(msg["id"], removed)
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): f"{DOMAIN}/log_update",
+    vol.Required("entry_id"): str,
+    vol.Required("log_id"): str,
+    vol.Required("data"): dict,
+})
+@websocket_api.async_response
+async def ws_log_update(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    """Correct the values of a water value test."""
+    rt = _runtime(hass, msg["entry_id"])
+    if rt is None:
+        connection.send_error(msg["id"], "not_found", "Unknown tank")
+        return
+    entry = await rt.async_log_update(msg["log_id"], msg["data"])
+    if entry is None:
+        connection.send_error(msg["id"], "not_found", "Unknown water value entry")
+        return
+    connection.send_result(msg["id"], entry)
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/water_history", vol.Required("entry_id"): str})
+@callback
+def ws_water_history(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    """All water value tests of a tank (oldest first), for the history chart on the card."""
+    rt = _runtime(hass, msg["entry_id"])
+    if rt is None:
+        connection.send_error(msg["id"], "not_found", "Unknown tank")
+        return
+    values = (rt.entry.data.get("water_values") or {}).get("values", [])
+    connection.send_result(msg["id"], {
+        "values": values,
+        "units": {v: VALUE_UNITS.get(v) for v in values},
+        "tests": water_history(rt.log["entries"]),
+    })
+
+
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/tanks"})
 @callback
 def ws_tanks(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
@@ -97,6 +152,10 @@ def ws_tanks(hass: HomeAssistant, connection: websocket_api.ActiveConnection, ms
         control = registry.async_get_entity_id("switch", DOMAIN, f"{entry.entry_id}_control")
         if control:
             entities["control"] = control
+        for key in (entry.data.get("water_values") or {}).get("values", []):
+            eid = registry.async_get_entity_id("sensor", DOMAIN, f"{entry.entry_id}_wv_{key}")
+            if eid:
+                entities[f"wv_{key}"] = eid
         tanks.append(
             {
                 "entry_id": entry.entry_id,
@@ -136,6 +195,9 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     websocket_api.async_register_command(hass, ws_tanks)
     websocket_api.async_register_command(hass, ws_logbook)
     websocket_api.async_register_command(hass, ws_log_add)
+    websocket_api.async_register_command(hass, ws_log_delete)
+    websocket_api.async_register_command(hass, ws_log_update)
+    websocket_api.async_register_command(hass, ws_water_history)
     version = await hass.async_add_executor_job(_version)
     add_extra_js_url(hass, f"{FRONTEND_URL}/{CARD_FILE}?v={version}")
     return True

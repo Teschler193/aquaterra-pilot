@@ -18,7 +18,7 @@ from .const import DOMAIN, FEEDING_MODE_MIN
 from .controller import TankController
 from .light_control import Obs
 from . import selftest
-from .tracking import Tracker, add_entry
+from .tracking import Tracker, add_entry, delete_entry, ensure_ids, update_values
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -105,8 +105,11 @@ class TankRuntime:
         saved = await self.store.async_load()
         if isinstance(saved, dict):
             self.log.update(saved)
+        changed = ensure_ids(self.log["entries"])  # entries from before 0.3.6 had no id
         if not self.log.get("started"):
             self.log["started"] = dt_util.now().isoformat()
+            changed = True
+        if changed:
             await self.store.async_save(self.log)
         watched = self.controller.watched_entities()
         if watched:
@@ -209,3 +212,50 @@ class TankRuntime:
         await self.store.async_save(self.log)
         async_dispatcher_send(self.hass, signal(self.entry.entry_id))
         return entry
+
+    async def async_log_delete(self, entry_id: str) -> dict | None:
+        """Remove a logbook entry that was entered by mistake."""
+        removed = delete_entry(self.log["entries"], entry_id)
+        if removed is None:
+            return None
+        await self._log_changed(removed)
+        return removed
+
+    async def async_log_update(self, entry_id: str, data: dict) -> dict | None:
+        """Correct the values of a water value test (empty values are removed; nothing left = entry removed)."""
+        entry = update_values(self.log["entries"], entry_id, data)
+        if entry is None:
+            return None
+        await self._log_changed(entry)
+        return entry
+
+    async def _log_changed(self, entry: dict) -> None:
+        await self.store.async_save(self.log)
+        async_dispatcher_send(self.hass, signal(self.entry.entry_id))
+        if entry.get("kind") == "water_values":
+            await self._purge_value_history()
+
+    def water_value_entities(self) -> dict[str, str]:
+        """Entity ids of the water value sensors of this tank: {"gh": "sensor.my_tank_gh", ...}."""
+        from homeassistant.helpers import entity_registry as er
+
+        reg = er.async_get(self.hass)
+        out = {}
+        for key in (self.entry.data.get("water_values") or {}).get("values", []):
+            eid = reg.async_get_entity_id("sensor", DOMAIN, f"{self.entry.entry_id}_wv_{key}")
+            if eid:
+                out[key] = eid
+        return out
+
+    async def _purge_value_history(self) -> None:
+        """A water value was corrected or deleted: drop the recorded state history of the water value sensors,
+        so the wrong value no longer shows in Home Assistant's history. The sensors have no long-term statistics
+        (no state class) on purpose; the logbook is the history, and the card draws it."""
+        ids = list(self.water_value_entities().values())
+        if not ids or not self.hass.services.has_service("recorder", "purge_entities"):
+            return
+        try:
+            await self.hass.services.async_call(
+                "recorder", "purge_entities", {"entity_id": ids, "keep_days": 0}, blocking=False)
+        except Exception:
+            _LOGGER.warning("Could not clear the history of the water value sensors", exc_info=True)

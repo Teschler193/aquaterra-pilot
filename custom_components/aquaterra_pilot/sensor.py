@@ -1,4 +1,4 @@
-"""Status sensors: light phase, heater state, mean water temperature."""
+"""Status sensors: light phase, heater state, mean water temperature, last water values."""
 from __future__ import annotations
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
@@ -8,6 +8,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .entity import AquaterraEntity
+from .tracking import VALUE_UNITS, latest_values
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback) -> None:
@@ -21,6 +22,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
     sensors = c.data.get("sensors") or {}
     if sensors.get("water_temp_sensors") or (c.data.get("heater") or {}).get("temp_sensors"):
         entities.append(WaterTempSensor(runtime, "water_temperature"))
+    if "water_values" in c.mods:
+        for key in (c.data.get("water_values") or {}).get("values", []):
+            if key in VALUE_UNITS:
+                entities.append(WaterValueSensor(runtime, f"wv_{key}", key))
     async_add_entities(entities)
 
 
@@ -57,3 +62,32 @@ class WaterTempSensor(AquaterraEntity, SensorEntity):
     @property
     def native_value(self):
         return self.runtime.controller.snapshot.water_temp
+
+
+class WaterValueSensor(AquaterraEntity, SensorEntity):
+    """Last measured water value from the logbook (GH, KH, pH, nitrite, nitrate, ...).
+
+    No state class on purpose: Home Assistant's long-term statistics cannot be corrected afterwards, but a wrong
+    entry must disappear completely when it is deleted in the logbook. The logbook keeps the full history and the
+    card draws it."""
+
+    _attr_entity_category = None
+    _attr_icon = "mdi:test-tube"
+
+    def __init__(self, runtime, key: str, value: str) -> None:
+        super().__init__(runtime, key)
+        self._value = value
+        self._attr_native_unit_of_measurement = VALUE_UNITS.get(value)
+
+    def _latest(self):
+        return latest_values(self.runtime.log["entries"]).get(self._value)
+
+    @property
+    def native_value(self):
+        v = self._latest()
+        return v[0] if v else None
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        v = self._latest()
+        return {"measured_at": v[1]} if v else {}

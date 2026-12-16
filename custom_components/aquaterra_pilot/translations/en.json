@@ -358,6 +358,36 @@
       },
       "water_temperature": {
         "name": "Water temperature"
+      },
+      "wv_gh": {
+        "name": "GH"
+      },
+      "wv_kh": {
+        "name": "KH"
+      },
+      "wv_ph": {
+        "name": "pH"
+      },
+      "wv_no2": {
+        "name": "Nitrite"
+      },
+      "wv_no3": {
+        "name": "Nitrate"
+      },
+      "wv_nh4": {
+        "name": "Ammonium"
+      },
+      "wv_po4": {
+        "name": "Phosphate"
+      },
+      "wv_fe": {
+        "name": "Iron"
+      },
+      "wv_co2": {
+        "name": "CO2"
+      },
+      "wv_conductivity": {
+        "name": "Conductivity"
       }
     },
     "time": {
