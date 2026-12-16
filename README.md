@@ -11,7 +11,7 @@ plus tracking of feeding, water changes, additives and water values.
 You set up a **virtual tank** (aquarium, paludarium or terrarium), pick the modules you have,
 and assign your own entities. Works with any switchable or measuring sockets, no specific brands.
 
-**Status:** early development (v0.3.1). Setup dialog, options dialog, dashboard card with night mode and logbook, control (light, heater, pumps, mister, fan, watchdogs, warnings) and reminders exist. Control is **off by default**, see below.
+**Status:** early development (v0.3.3). Setup dialog, options dialog, dashboard card with night mode and logbook, control (light, heater, pumps, mister, fan, watchdogs, warnings) and reminders exist. Control is **off by default**, see below.
 See [CHANGELOG.md](CHANGELOG.md) for what each version added and what is planned.
 
 ## Setup and changing settings
@@ -49,17 +49,17 @@ The scene is generated from `docs/preview/paludarium.html` with `python3 tools/b
 ## Control and warnings
 Each tank has a switch **Control**. It is off after setup, so nothing is switched until you turn it on. Warnings and the status sensors (Problem, Light phase, Heater state, Water temperature) work while it is off. Do not run old automations and this control on the same device at the same time.
 
+**Comparing with existing automations:** while Control is off, the integration still decides what it would do. The **Logbook** dialog on the card lists what it would have switched (each change once, not every 30 seconds). Let your old automations run, watch the list for a few days, then switch them off and turn Control on. See [docs/MIGRATION.md](docs/MIGRATION.md).
+
+Warnings go to the phones chosen in the setup, after the alarm delay (default 15 minutes):
+- water temperature too low or too high (heater stage 3), sensors that are gone or silent, water sensors that disagree,
+- air temperature too low or too high and air humidity too low (module Sensors, limits set there, 0 = no warning),
+- a pump, the light's socket or lamp, the heater, mister or fan that is unavailable, so it cannot be switched,
+- pumps, heater or fan that are on but draw no power, a mister that does not reach the humidity.
+
+**Overheat protection** (light, needs an air temperature sensor): above the set air temperature for 2 minutes the light goes off, also if it was switched on by hand; it comes back when the air is 1 °C cooler. Off by default (0).
+
 The entities of the integration carry an entity category, so Home Assistant does not offer them to Alexa, Google or Assist automatically.
-
-## Test mode and simulator (safe development)
-Every tank has a switch **Test mode**, **on by default**. While it is on, the tank is a **simulation**: nothing reaches real devices or phones. Lamp, socket, pumps, heater, fan and mister are simulated devices, and the sensors react to them (the heater warms the water, the water cools to room temperature, the mister raises the humidity, power sensors show watts). The simulation starts from the real values. The card shows the simulated values and time; the logbook dialog lists what the controller *would* have switched. The card buttons do not switch real devices in test mode.
-
-Services (test mode only, real entities are never changed):
-- `aquaterra_pilot.set_virtual`: pretend an entity has a value, e.g. `entity_id: sensor.my_water_temperature`, `state: "28"`.
-- `aquaterra_pilot.clear_virtual`: restart the simulation from the real values.
-- `aquaterra_pilot.set_speed`: fast forward, `speed: 60` = a whole day in 24 minutes, `720` = a day in 2 minutes, `1` = real time.
-
-To control the real tank, turn test mode **off** and the Control switch **on**.
 
 ## Tracking and logbook
 Reminders go to the phones chosen in the setup, once per day until done: feeding at the set times (from the weekly plan), water change after the interval (with litres when the tank volume is known), additives and water value tests per their interval. The **Logbook** button on the card opens a dialog to log feeding, water change, additives, water values (GH/KH in degrees dH) and notes.
@@ -70,7 +70,7 @@ Reminders go to the phones chosen in the setup, once per day until done: feeding
 3. With temperature sensor and hard cut-off
 
 ## Made with AI
-This project is vibe-coded: the author (Teschler193) describes what is wanted and tests it on a real tank; the code is written by the AI assistant Claude (Anthropic). Treat it as early software and use the test mode first.
+This project is vibe-coded: the author (Teschler193) describes what is wanted and tests it on a real tank; the code is written by the AI assistant Claude (Anthropic). Treat it as early software: keep Control off at first and compare its logbook with what your tank does.
 
 ## Installation (Marketplace, formerly HACS)
 Since Home Assistant 2026.11 HACS is built in and is called **Marketplace** (German: Marktplatz; Settings -> Marketplace).

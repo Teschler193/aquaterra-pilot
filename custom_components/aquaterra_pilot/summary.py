@@ -74,6 +74,8 @@ def build_summary(d: dict[str, Any], lang: str) -> str:
             t.append(tr(f"Verlauf {_num(x['ramp_min'])} min", f"ramp {_num(x['ramp_min'])} min"))
         if stage != "1" and x.get("brightness_pct") is not None:
             t.append(tr(f"Tag {_num(x['brightness_pct'])} %", f"day {_num(x['brightness_pct'])} %"))
+        if x.get("overheat_above"):
+            t.append(tr(f"aus bei Luft über {_num(x['overheat_above'])} °C", f"off when the air is above {_num(x['overheat_above'])} °C"))
         add("light", "; ".join(t))
     if "pumps" in mods and (x := d.get("pumps")):
         add("pumps", "; ".join(
@@ -110,9 +112,15 @@ def build_summary(d: dict[str, Any], lang: str) -> str:
         if x.get("water_temp_sensors"):
             t.append(tr(f"{len(x['water_temp_sensors'])} Wassertemperatur-Sensor(en)", f"{len(x['water_temp_sensors'])} water temperature sensor(s)"))
         if x.get("air_temp_sensor"):
-            t.append(tr("Lufttemperatur", "air temperature"))
+            lo, hi = x.get("air_temp_alarm_below"), x.get("air_temp_alarm_above")
+            lim = " (" + ", ".join(
+                ([tr(f"Warnung unter {_num(lo)} °C", f"warning below {_num(lo)} °C")] if lo else [])
+                + ([tr(f"über {_num(hi)} °C", f"above {_num(hi)} °C")] if hi else [])
+            ) + ")" if (lo or hi) else ""
+            t.append(tr("Lufttemperatur", "air temperature") + lim)
         if x.get("air_humidity_sensor"):
-            t.append(tr("Luftfeuchtigkeit", "air humidity"))
+            h = x.get("humidity_alarm_below")
+            t.append(tr("Luftfeuchtigkeit", "air humidity") + (tr(f" (Warnung unter {_num(h)} %)", f" (warning below {_num(h)} %)") if h else ""))
         add("sensors", ", ".join(t) or "-")
     if "feeding" in mods and (x := d.get("feeding")):
         times = [_hm(x[k]) for k in ("feed_time_1", "feed_time_2", "feed_time_3") if x.get(k)]

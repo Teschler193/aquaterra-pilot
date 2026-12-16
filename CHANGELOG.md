@@ -2,6 +2,15 @@
 
 All notable changes per version, written for people who use the integration. Newest first. Planned work is in the [roadmap](#roadmap) below.
 
+## 0.3.3
+Test mode removed; new warnings and overheat protection for the light.
+- **Test mode removed.** The switch "Test mode", the simulation and the actions `aquaterra_pilot.set_virtual`, `aquaterra_pilot.clear_virtual` and `aquaterra_pilot.set_speed` are gone. The **Control** switch does the same job: while it is off, nothing is switched.
+- **Compare with your automations.** While Control is off, the Logbook dialog on the card lists what the integration would have switched, each change once. So you can run it next to existing automations and compare before you switch over.
+- **Air warnings.** New limits in the module Sensors: air temperature too low or too high, air humidity too low. A warning goes out after the alarm delay; 0 = no warning.
+- **Overheat protection for the light.** New field in the light setup: above this air temperature for 2 minutes the light goes off (also against a hand switch) and comes back 1 °C below it. Needs an air temperature sensor. Off by default.
+- **Devices that do not answer.** A pump, the light's socket or lamp, the heater, mister or fan that stays unavailable for longer than the alarm delay raises a warning. A lamp behind a socket that is off does not count.
+- **After updating:** the old "Test mode" switch is removed. If test mode was on, Control starts **off**, so nothing starts switching by itself; turn Control on when you are ready. Existing tanks have no air limits and no overheat protection until you set them under Configure (Sensors, Light).
+
 ## 0.3.2
 Bug fixes, no new features.
 - **Fixed: reminders after test mode.** A feeding, water change, additive or water value reminder that came due while test mode was on counted as sent, so it did not reach your phone that day after switching test mode off. Reminders in test mode now only go to the test log, and the real reminder still goes out.
@@ -147,6 +156,14 @@ Summary of what this release brings compared with 0.1.6:
 ## Roadmap
 
 Nothing below is built yet unless it appears in a version above.
+
+**0.3.4 - light socket**
+- LED controller that does not answer although its socket is on: switch the socket off and on again, second warning if that does not help.
+- Socket lead and lag: switch the socket on a little before the light and off a little after it.
+
+**0.3.5 - light settings**
+- Light on, light off and brightness as entities, changeable without the options dialog.
+- Own day colour (mix of white, red and blue for plants) instead of a colour temperature.
 
 **Release 0.4.0 - look and reach** (dashboard, scenes, light)
 - Own dashboard page (sidebar panel) next to the card.

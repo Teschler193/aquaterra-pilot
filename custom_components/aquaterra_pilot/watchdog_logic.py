@@ -42,3 +42,27 @@ def stale_alarms(age_min: dict[str, float | None], limit_min: float) -> dict[str
         for eid, m in age_min.items()
         if sensor_stale(m, limit_min)
     }
+
+
+def limit_breached(value: float | None, limit: Any, below: bool, active: bool, margin: float) -> bool:
+    """A value beyond a warning limit. An active warning only ends `margin` inside the limit (no flapping).
+
+    No value or no limit (None, empty, 0) means no warning.
+    """
+    try:
+        lim = float(limit)
+    except (TypeError, ValueError):
+        return False
+    if value is None or not lim:
+        return False
+    if below:
+        return value < (lim + margin if active else lim)
+    return value > (lim - margin if active else lim)
+
+
+def overheat_active(air: float | None, limit: float, active: bool, hysteresis: float) -> bool:
+    """Air too warm for the light. Once active it stays until the air is `hysteresis` below the limit;
+    a lost air sensor keeps it active (on the safe side)."""
+    if active:
+        return air is None or air >= limit - hysteresis
+    return air is not None and air > limit

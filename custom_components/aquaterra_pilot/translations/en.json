@@ -32,7 +32,11 @@
           "off_time": "Light off",
           "ramp_min": "Sunrise/sunset duration",
           "power_sensor": "Power sensor of the socket (optional)",
-          "brightness_pct": "Brightness during the day"
+          "brightness_pct": "Brightness during the day",
+          "overheat_above": "Overheat protection: light off above (air)"
+        },
+        "data_description": {
+          "overheat_above": "Needs an air temperature sensor (module Sensors). Above this air temperature for 2 minutes the light goes off, 1 °C below it comes back. 0 = off."
         }
       },
       "pumps": {
@@ -109,11 +113,19 @@
       },
       "sensors": {
         "title": "Sensors",
-        "description": "Pick what you have. Several water sensors are averaged.",
+        "description": "Pick what you have. Several water sensors are averaged. The air warnings go out after the alarm delay set under warnings.",
         "data": {
           "water_temp_sensors": "Water temperature sensor(s)",
           "air_temp_sensor": "Air temperature sensor",
-          "air_humidity_sensor": "Air humidity sensor"
+          "air_humidity_sensor": "Air humidity sensor",
+          "air_temp_alarm_below": "Warning: air temperature below",
+          "air_temp_alarm_above": "Warning: air temperature above",
+          "humidity_alarm_below": "Warning: air humidity below"
+        },
+        "data_description": {
+          "air_temp_alarm_below": "Needs the air temperature sensor. 0 = no warning.",
+          "air_temp_alarm_above": "Needs the air temperature sensor. 0 = no warning.",
+          "humidity_alarm_below": "Needs the air humidity sensor. 0 = no warning."
         }
       },
       "confirm": {
@@ -296,9 +308,6 @@
       "control": {
         "name": "Control"
       },
-      "test": {
-        "name": "Test mode"
-      },
       "feeding": {
         "name": "Feeding mode"
       }
@@ -366,7 +375,11 @@
           "off_time": "Light off",
           "ramp_min": "Sunrise/sunset duration",
           "power_sensor": "Power sensor of the socket (optional)",
-          "brightness_pct": "Brightness during the day"
+          "brightness_pct": "Brightness during the day",
+          "overheat_above": "Overheat protection: light off above (air)"
+        },
+        "data_description": {
+          "overheat_above": "Needs an air temperature sensor (module Sensors). Above this air temperature for 2 minutes the light goes off, 1 °C below it comes back. 0 = off."
         }
       },
       "pumps": {
@@ -443,11 +456,19 @@
       },
       "sensors": {
         "title": "Sensors",
-        "description": "Pick what you have. Several water sensors are averaged.",
+        "description": "Pick what you have. Several water sensors are averaged. The air warnings go out after the alarm delay set under warnings.",
         "data": {
           "water_temp_sensors": "Water temperature sensor(s)",
           "air_temp_sensor": "Air temperature sensor",
-          "air_humidity_sensor": "Air humidity sensor"
+          "air_humidity_sensor": "Air humidity sensor",
+          "air_temp_alarm_below": "Warning: air temperature below",
+          "air_temp_alarm_above": "Warning: air temperature above",
+          "humidity_alarm_below": "Warning: air humidity below"
+        },
+        "data_description": {
+          "air_temp_alarm_below": "Needs the air temperature sensor. 0 = no warning.",
+          "air_temp_alarm_above": "Needs the air temperature sensor. 0 = no warning.",
+          "humidity_alarm_below": "Needs the air humidity sensor. 0 = no warning."
         }
       },
       "confirm": {

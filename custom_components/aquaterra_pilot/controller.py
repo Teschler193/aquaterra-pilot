@@ -6,10 +6,12 @@ The Home Assistant glue (runtime.py) supplies an `Io` object with three async/sy
     await notify(service, title, message)
 Everything else is plain Python and covered by tests.
 
-Safety: nothing is switched while `enabled` is False. Warnings are always evaluated.
+Safety: nothing is switched while `enabled` is False. Warnings are always evaluated. While it is off, what would have
+been switched is written to `preview`, so the result can be compared with existing automations.
 """
 from __future__ import annotations
 
+from collections import deque
 from dataclasses import dataclass, field
 from datetime import datetime, time, timedelta
 from typing import Any, Protocol
@@ -17,17 +19,20 @@ from typing import Any, Protocol
 from .alarms import AlarmBook, Timers
 from .fan_logic import decide_fan
 from .heater_logic import decide_heater
-from .light_control import Action, LightControl, Obs
+from .light_control import Action, LightControl, Obs, _switch_action
 from .light_logic import evaluate
 from .messages import notification
 from .mister_logic import decide_mister
 from .pump_logic import pump_wanted
 from .watchdog_logic import (
-    DEFAULT_STALE_MIN, FAN_MIN_POWER_W, SENSOR_DIFF_LIMIT, pump_no_power, sensor_alarms, sensor_difference,
-    stale_alarms,
+    DEFAULT_STALE_MIN, FAN_MIN_POWER_W, SENSOR_DIFF_LIMIT, limit_breached, overheat_active, pump_no_power,
+    sensor_alarms, sensor_difference, stale_alarms,
 )
 
 OVERRIDE_MIN = 30  # hand switching pauses the automatic control of that device
+OVERHEAT_DELAY_MIN = 2  # air above the overheat limit for this long switches the light off
+OVERHEAT_HYSTERESIS = 1.0  # the light comes back once the air is this much below the limit
+PREVIEW_KEEP = 200
 RESTART_OFF_S = 5
 
 
@@ -65,6 +70,7 @@ class Snapshot:
     water_temp: float | None = None
     alarms: list[str] = field(default_factory=list)
     feeding: bool = False
+    overheat: bool = False
 
 
 class TankController:
@@ -91,6 +97,10 @@ class TankController:
         self._mister_off_since: datetime | None = None
         self._mister_runtime_alarm = False
         self._restarted: set[str] = set()
+        self._overheat = False
+        self._now: datetime | None = None
+        self.preview: deque[dict[str, str]] = deque(maxlen=PREVIEW_KEEP)
+        self._preview_sig: dict[str, str] = {}
         self.feeding_until: datetime | None = None
 
         self.light_ctl: LightControl | None = None
@@ -104,8 +114,23 @@ class TankController:
 
     # ------------------------------------------------------------ plumbing
     def set_enabled(self, value: bool) -> None:
+        if not value and self.enabled:
+            self._preview_sig.clear()  # a new comparison run starts
         self.enabled = value
         self.snapshot.enabled = value
+
+    def _record(self, domain: str, service: str, data: dict[str, Any]) -> None:
+        """Control is off: remember what would have been switched (once per change of the wish per device)."""
+        eid = str(data.get("entity_id", ""))
+        sig_keys = {k: v for k, v in data.items() if k not in ("entity_id", "brightness_pct", "transition")}
+        sig = f"{domain}.{service} {sorted(sig_keys.items())}"
+        if self._preview_sig.get(eid) == sig:
+            return
+        self._preview_sig[eid] = sig
+        extra = {k: v for k, v in data.items() if k not in ("entity_id", "transition")}
+        text = f"{domain}.{service} {eid}" + (f" {extra}" if extra else "")
+        ts = (self._now or datetime.now()).isoformat()
+        self.preview.append({"ts": ts, "text": text})
 
     def feeding_active(self, now: datetime) -> bool:
         if self.feeding_until and now >= self.feeding_until:
@@ -159,22 +184,60 @@ class TankController:
         return True
 
     async def _apply(self, actions: list[Action]) -> None:
-        if not self.enabled:
-            return
         for a in actions:
-            await self.io.call(a.domain, a.service, a.data)
+            if self.enabled:
+                await self.io.call(a.domain, a.service, a.data)
+            else:
+                self._record(a.domain, a.service, a.data)
 
     async def _switch(self, entity_id: str, on: bool) -> None:
-        if self.enabled:
-            await self.io.call("homeassistant", "turn_on" if on else "turn_off", {"entity_id": entity_id})
+        await self._apply([_switch_action(entity_id, on)])
+
+    def _device_alarms(self, now: datetime) -> dict[str, dict[str, Any]]:
+        """Switched devices that do not answer (unavailable) for longer than the alarm delay."""
+        d = self.data
+        get = self.io.get
+        devices: list[tuple[str, str, str]] = []  # (alarm kind, entity, name)
+        lc = self.light_ctl
+        if lc:
+            sock = get(lc.socket) if lc.socket else None
+            if lc.socket:
+                devices.append(("device_unavailable", lc.socket, ""))
+            # a lamp behind a socket that is off cannot answer, that is fine
+            if not lc.socket or (sock is not None and sock.is_on):
+                devices.append(("device_unavailable", lc.light, ""))
+        for p in d.get("pumps") or []:
+            if p.get("pump_entity"):
+                devices.append(("pump_unavailable", p["pump_entity"], p.get("pump_name") or ""))
+        for key in ("heater", "mister", "fan"):
+            m = d.get(key) or {}
+            if key in self.mods and m.get("entity"):
+                devices.append(("device_unavailable", m["entity"], m.get("name") or ""))
+        out: dict[str, dict[str, Any]] = {}
+        seen: set[str] = set()
+        for kind, eid, name in devices:
+            if eid in seen:
+                continue
+            seen.add(eid)
+            o = get(eid)
+            gone = o is None or not o.available
+            minutes = self.timers.minutes(f"device:{eid}", gone, now)
+            if gone and minutes >= self.delay:
+                label = name or (o.attrs.get("friendly_name") if o else None) or eid
+                out[f"{kind}:{eid}"] = {"name": label, "minutes": int(minutes)}
+        return out
 
     # ---------------------------------------------------------------- tick
     async def tick(self, now: datetime) -> None:
         alarms: dict[str, dict[str, Any]] = {}
+        self._now = now
         snap = self.snapshot
         snap.enabled = self.enabled
         d = self.data
         get = self.io.get
+        s = d.get("sensors") or {}
+        air_id = s.get("air_temp_sensor")
+        air = _num(get(air_id)) if air_id else None
 
         # ---- light
         if self.light_ctl:
@@ -185,10 +248,24 @@ class TankController:
                 int(cfg.get("ramp_min", 60) or 0) if lc.stage >= 2 else 0,
             )
             snap.light_phase, snap.light_progress = st.phase, st.progress
-            await self._apply(lc.step(st, get(lc.light), get(lc.socket) if lc.socket else None))
+            # overheat protection: the light goes off while the air is too warm, also against a hand override
+            limit = float(cfg.get("overheat_above") or 0)
+            was = self._overheat
+            hot_now = bool(limit) and bool(air_id) and overheat_active(air, limit, was, OVERHEAT_HYSTERESIS)
+            hot_min = self.timers.minutes("overheat", hot_now, now)
+            self._overheat = hot_now and (was or hot_min >= OVERHEAT_DELAY_MIN)
+            snap.overheat = self._overheat
+            if self._overheat:
+                alarms["light_overheat"] = {"value": air if air is not None else limit, "limit": limit}
+                lamp = get(lc.light)
+                if lamp is not None and lamp.available and lamp.is_on:
+                    await self._apply([_switch_action(lc.light, False)])
+            else:
+                if was:
+                    lc.last_phase = None  # back to the schedule, as if a new phase had begun
+                await self._apply(lc.step(st, get(lc.light), get(lc.socket) if lc.socket else None))
 
         # ---- sensors
-        s = d.get("sensors") or {}
         water_ids = _list(s.get("water_temp_sensors")) or _list((d.get("heater") or {}).get("temp_sensors"))
         water_vals = [v for v in (_num(get(i)) for i in water_ids) if v is not None]
         snap.water_temp = round(sum(water_vals) / len(water_vals), 2) if water_vals else None
@@ -208,6 +285,21 @@ class TankController:
         diff = sensor_difference(water_vals)
         if diff is not None and diff >= SENSOR_DIFF_LIMIT:
             alarms["sensor_diff"] = {"diff": diff}
+
+        # ---- limits of the air (land part): only with a sensor and a limit (0 or empty = off)
+        hum_id = s.get("air_humidity_sensor")
+        hum = _num(get(hum_id)) if hum_id else None
+        for key, value, limit, below, margin in (
+            ("air_temp_low", air, s.get("air_temp_alarm_below"), True, 0.5),
+            ("air_temp_high", air, s.get("air_temp_alarm_above"), False, 0.5),
+            ("humidity_low", hum, s.get("humidity_alarm_below"), True, 2.0),
+        ):
+            cond = limit_breached(value, limit, below, key in self.book.active, margin)
+            if self.timers.minutes(key, cond, now) >= self.delay and cond:
+                alarms[key] = {"value": value, "limit": float(limit)}
+
+        # ---- switched devices that do not answer
+        alarms.update(self._device_alarms(now))
 
         # ---- heater
         h = d.get("heater") or {}
