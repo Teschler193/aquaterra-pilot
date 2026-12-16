@@ -73,7 +73,7 @@ feeding_mode:
     Pause the pumps that are marked for it (so the food is not swept away). They start again by themselves.
   fields:
     enabled:
-      name: On
+      name: "On"
       description: true = start feeding mode (default), false = end it now.
       required: false
       default: true

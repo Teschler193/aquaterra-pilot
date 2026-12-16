@@ -34,3 +34,22 @@ Aquaterra Pilot. Write them for those people, not for the maintainer.
 (same sections in German)
 ```
 The CHANGELOG entry carries the English text. Tag names use a lower-case `v` followed by the version from `manifest.json`, e.g. `v0.4.0`.
+
+# Automatic checks
+
+Every push to `main`, every pull request and every `v*` tag runs these GitHub Actions:
+
+| Workflow | Job | What it checks |
+|---|---|---|
+| `tests.yml` | pytest | The test suite (`python -m pytest -q`) on Python 3.13 and 3.14. |
+| `tests.yml` | Version check | `manifest.json` has an `X.Y.Z` version, `hacs.json` exists, `CHANGELOG.md` has a section for that version, and a tag equals `v` + that version. |
+| `validate.yml` | hassfest | Home Assistant's own validator: manifest (keys sorted: `domain`, `name`, then alphabetical), `services.yaml`, translations, config flow, `brand/` images. |
+| `validate.yml` | Marketplace | `hacs/action` (category `integration`): the same checks the Marketplace (formerly HACS) uses. Needs a repository description and topics on GitHub. |
+
+`validate.yml` also runs once a day, so a rule change in Home Assistant or the Marketplace shows up even without new commits.
+
+## Before tagging a release
+1. Raise `version` in `manifest.json` (0.3.x for fixes and small additions; a new minor version only for a planned feature release).
+2. Add the `## X.Y.Z` section to `CHANGELOG.md`.
+3. Wait until all checks are green on `main`.
+4. Create the tag `vX.Y.Z` and a GitHub **release** from it. The Marketplace offers releases, a tag alone is not enough. `hacs.json` must stay in the repository root in every version.

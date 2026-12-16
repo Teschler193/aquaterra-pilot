@@ -1,5 +1,7 @@
 # Aquaterra Pilot
 
+[![Tests](https://github.com/Teschler193/aquaterra-pilot/actions/workflows/tests.yml/badge.svg)](https://github.com/Teschler193/aquaterra-pilot/actions/workflows/tests.yml) [![Validate](https://github.com/Teschler193/aquaterra-pilot/actions/workflows/validate.yml/badge.svg)](https://github.com/Teschler193/aquaterra-pilot/actions/workflows/validate.yml)
+
 ![Aquaterra Pilot card, day](docs/img/scene-day.png)
 
 Home Assistant integration (Marketplace, formerly HACS) that bundles the automations for a tank in one place:
@@ -9,7 +11,7 @@ plus tracking of feeding, water changes, additives and water values.
 You set up a **virtual tank** (aquarium, paludarium or terrarium), pick the modules you have,
 and assign your own entities. Works with any switchable or measuring sockets, no specific brands.
 
-**Status:** early development (v0.3.0). Setup dialog, options dialog, dashboard card with night mode and logbook, control (light, heater, pumps, mister, fan, watchdogs, warnings) and reminders exist. Control is **off by default**, see below.
+**Status:** early development (v0.3.1). Setup dialog, options dialog, dashboard card with night mode and logbook, control (light, heater, pumps, mister, fan, watchdogs, warnings) and reminders exist. Control is **off by default**, see below.
 See [CHANGELOG.md](CHANGELOG.md) for what each version added and what is planned.
 
 ## Setup and changing settings
