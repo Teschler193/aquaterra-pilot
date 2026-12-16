@@ -38,13 +38,13 @@ Du legst ein **virtuelles Becken** an, wählst die Module, die du hast, und ordn
 - **Dashboard-Karte:** animierte Beckenszene mit Nachtmodus, Knöpfen und Logbuch, richtet sich selbst ein.
 
 ## Installation
-Seit Home Assistant 2026.11 ist HACS eingebaut und heißt **Marktplatz** (Einstellungen → Marktplatz).
+Seit Home Assistant 2026.11 ist HACS eingebaut und heißt **Marketplace** (Einstellungen → Marketplace). Der Marketplace ist nur auf Englisch, deshalb stehen die Menünamen hier auf Englisch.
 
-1. Im Marktplatz **Benutzerdefinierte Repositories** öffnen, **Über Link hinzufügen** wählen und `https://github.com/Teschler193/aquaterra-pilot` eingeben.
+1. Im Marketplace **Custom repositories** öffnen, **Add from link** wählen und `https://github.com/Teschler193/aquaterra-pilot` eingeben.
 2. **Aquaterra Pilot** installieren und Home Assistant neu starten.
 3. Unter **Einstellungen → Geräte & Dienste → Integration hinzufügen** **Aquaterra Pilot** wählen.
 
-Bei Home Assistant vor 2026.11 nimmst du HACS: drei Punkte → Benutzerdefinierte Repositories → Typ "Integration". Unterstützt ab Version 2024.12.
+Bei Home Assistant vor 2026.11 nimmst du HACS: drei Punkte → Custom repositories → Typ "Integration". Unterstützt ab Version 2024.12.
 
 **Manuell:** den Ordner `custom_components/aquaterra_pilot` in den Ordner `custom_components` deiner Home-Assistant-Konfiguration kopieren und neu starten.
 
@@ -148,12 +148,12 @@ Im Moment geht Zuverlässigkeit vor: Aquaterra Pilot soll ein Becken mindestens 
 - **Lichtwelle:** optionaler Sonnenauf- und -untergang, der nacheinander über mehrere Lampen oder WLED-Segmente läuft, für jeden Lichttyp, der das kann (Steckdosen nacheinander an/aus, dimmbare Lampen je mit Rampe, Segmente mit Farben).
 - **Eigene Dashboard-Seite** (Seitenleiste) neben der Karte.
 - **Szenen für Aquarium und Terrarium**; die Paludarium-Szene gibt es schon.
-- **Weitere Sprachen** (heute Englisch und Deutsch) und Aufnahme in den Standard-Marktplatz.
+- **Weitere Sprachen** (heute Englisch und Deutsch) und Aufnahme in den Standard-Marketplace.
 
 Was jede Version geändert hat, steht im [CHANGELOG](https://github.com/Teschler193/aquaterra-pilot/blob/main/CHANGELOG.md) (Englisch). Ideen und Wünsche gern als [Issue](https://github.com/Teschler193/aquaterra-pilot/issues).
 
 ## Mit KI gebaut
-Dieses Projekt ist "vibe-coded": der Maintainer beschreibt, was gebraucht wird, und testet es an einem echten Paludarium; den Code schreibt der KI-Assistent Claude (Anthropic). Jede Änderung läuft vor dem Release durch automatische Tests und die Prüfungen von Home Assistant und Marktplatz. Trotzdem: Steuerung erst aus lassen und das Logbuch mit dem vergleichen, was dein Becken tut.
+Dieses Projekt ist "vibe-coded": der Maintainer beschreibt, was gebraucht wird, und testet es an einem echten Paludarium; den Code schreibt der KI-Assistent Claude (Anthropic). Jede Änderung läuft vor dem Release durch automatische Tests und die Prüfungen von Home Assistant und Marketplace. Trotzdem: Steuerung erst aus lassen und das Logbuch mit dem vergleichen, was dein Becken tut.
 
 ## Hilfe und Rückmeldungen
 - Fehler gefunden oder einen Wunsch? Öffne ein [Issue](https://github.com/Teschler193/aquaterra-pilot/issues). Bitte ohne persönliche Daten wie echte Entitäts-IDs oder Handynamen.
