@@ -27,12 +27,13 @@ Look through your old automations and note the values they use. The table shows 
 | Warning when the air is too cold / too warm | Sensors: air temperature warning below / above | 16 °C / 30 °C |
 | Warning when the humidity stays too low | Sensors: air humidity warning below | 0 = off |
 | Message when a pump or socket is unavailable | built in | after the alarm delay |
+| Socket on before / off after the light | Light: socket on before / off after | 1 min / 1 min |
+| LED controller not reachable: socket off and on again | Light: restart the lamp after | 5 min |
 
 ## 2. What Aquaterra Pilot does not do (yet)
 Keep the old automation for these, or accept the gap:
 - Watching other automations (for example a separate sunrise/sunset automation for an LED strip).
 - Polling devices on a schedule (for example asking a power strip for new values every minute). Such automations can stay as they are.
-- Power cycling an LED controller that does not answer, and socket lead/lag, are planned for 0.3.4.
 - Light stage 4 (per-segment colours of LED strips) is planned for 0.4.0.
 
 ## 3. Safe order

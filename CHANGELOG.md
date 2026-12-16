@@ -2,6 +2,12 @@
 
 All notable changes per version, written for people who use the integration. Newest first. Planned work is in the [roadmap](#roadmap) below.
 
+## 0.3.4
+The light's socket: lead and lag, and a restart for a lamp that does not answer.
+- **Socket lead and lag.** For lamps with a socket in front: the socket goes on a set number of minutes before the light and off a set number of minutes after it, so the lamp's controller has time to start and to finish fading out.
+- **Restart a lamp that does not answer.** If the lamp does not answer for a set time although its socket is on during the light period, the socket is switched off for about 30 seconds and on again, once per outage, with a message. If the lamp still does not answer, the warning for unavailable devices follows.
+- **After updating:** existing tanks keep the old behaviour (no lead, no lag, no restart). Set the new fields under Configure, Light. New setups start with 1 minute lead, 1 minute lag and a restart after 5 minutes.
+
 ## 0.3.3
 Test mode removed; new warnings and overheat protection for the light.
 - **Test mode removed.** The switch "Test mode", the simulation and the actions `aquaterra_pilot.set_virtual`, `aquaterra_pilot.clear_virtual` and `aquaterra_pilot.set_speed` are gone. The **Control** switch does the same job: while it is off, nothing is switched.
@@ -156,10 +162,6 @@ Summary of what this release brings compared with 0.1.6:
 ## Roadmap
 
 Nothing below is built yet unless it appears in a version above.
-
-**0.3.4 - light socket**
-- LED controller that does not answer although its socket is on: switch the socket off and on again, second warning if that does not help.
-- Socket lead and lag: switch the socket on a little before the light and off a little after it.
 
 **0.3.5 - light settings**
 - Light on, light off and brightness as entities, changeable without the options dialog.
