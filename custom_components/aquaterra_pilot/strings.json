@@ -402,6 +402,14 @@
       "light_brightness": {
         "name": "Day brightness"
       }
+    },
+    "button": {
+      "light_toggle": {
+        "name": "Toggle light"
+      },
+      "light_resume": {
+        "name": "Light: back to schedule"
+      }
     }
   },
   "options": {

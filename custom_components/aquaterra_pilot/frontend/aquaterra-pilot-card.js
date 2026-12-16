@@ -200,7 +200,7 @@ const SVG = `<svg id="scene" viewBox="0 0 960 600" role="img" aria-label="Paluda
 
 <!-- Beschriftung -->
 <g font-size="14" fill="#2a1620" font-weight="800"></g>
-<g font-size="13" font-weight="700"><rect id="infobox" x="20" y="20" width="160" height="62" rx="8" fill="#2a1620" opacity=".9" stroke="#ffb061" stroke-width="2"/><text id="tw" class="val" x="32" y="44" fill="#9fe0d0"></text><text id="th" x="32" y="68" fill="#ffc890"><tspan id="thh" class="val"></tspan><tspan id="thsep"> \u00b7 </tspan><tspan id="tha" class="val"></tspan></text><text id="twv" x="32" y="92" fill="#c8e6a0"></text></g>
+<g font-size="13" font-weight="700"><rect id="infobox" x="20" y="20" width="160" height="62" rx="8" fill="#2a1620" opacity=".9" stroke="#ffb061" stroke-width="2"/><text id="tw" class="val" x="32" y="44" fill="#9fe0d0"></text><text id="th" x="32" y="68" fill="#ffc890"><tspan id="thh" class="val"></tspan><tspan id="thsep"> \u00b7 </tspan><tspan id="tha" class="val"></tspan></text><text id="twv" x="32" y="86" fill="#c8e6a0" font-size="11" font-weight="500" opacity=".85"></text></g>
 </svg>`;
 
 const WV_LABEL = { gh: "GH", kh: "KH", ph: "pH", no2: "NO\u2082", no3: "NO\u2083", nh4: "NH\u2084", po4: "PO\u2084", fe: "Fe", co2: "CO\u2082", conductivity: "\u00b5S" };
@@ -234,7 +234,7 @@ class AquaterraPilotCard extends HTMLElement {
   }
 
   setConfig(config) {
-    this._config = { tap_toggle: false, show_controls: true, night: "auto", ...config };
+    this._config = { night: "auto", ...config };
     this.style.display = "block";
     if (!this.shadowRoot) {
       this.attachShadow({ mode: "open" });
@@ -347,7 +347,9 @@ class AquaterraPilotCard extends HTMLElement {
   // Water values (GH, KH, pH, ...) from the integration's sensors: third line of the info box.
   _renderWaterValues() {
     const c = this._cfg();
-    const keys = Object.keys(c).filter((k) => k.startsWith("wv_"));
+    // water_values in the card config: which values show here (the rest only in the logbook); not set = all
+    const pick = Array.isArray(this._config.water_values) ? this._config.water_values : null;
+    const keys = Object.keys(c).filter((k) => k.startsWith("wv_") && (!pick || pick.includes(k.slice(3))));
     const line = this._q("twv");
     const box = this._q("infobox");
     if (!line || !box) return;
@@ -378,7 +380,7 @@ class AquaterraPilotCard extends HTMLElement {
       });
     }
     line.style.display = parts.length ? "" : "none";
-    box.setAttribute("height", parts.length ? "86" : "62");
+    box.setAttribute("height", parts.length ? "76" : "62");
     let w = 160;
     for (const id of ["tw", "th", "twv"]) {
       const n = this._q(id);
@@ -398,6 +400,32 @@ class AquaterraPilotCard extends HTMLElement {
     this.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId: id }, bubbles: true, composed: true }));
   }
 
+  // buttons below the scene: compact (default), all, none; show_controls: false from older versions = none
+  _buttons() {
+    const b = this._config.buttons;
+    if (b === "all" || b === "none" || b === "compact") return b;
+    return this._config.show_controls === false ? "none" : "compact";
+  }
+
+  // tapping a device in the scene switches it (default on; tap: false turns it off)
+  _tapOn() {
+    return this._config.tap !== false;
+  }
+
+  // the light comes from the tank's setup (not overridden in the card): the tank switches it
+  _lightByTank() {
+    if (!this._entryId || !this._auto?.light) return false;
+    const own = this._config?.light;
+    return !own || own === this._auto.light;
+  }
+
+  // the light is switched by hand ("on" / "off") or was changed outside the integration ("hand")
+  _lightManual() {
+    const id = this._cfg().light_phase;
+    const st = id && this._hass ? this._hass.states[id] : null;
+    return st?.attributes?.manual || null;
+  }
+
   _toggle(key, id) {
     if (!this._hass) return;
     this._hass.callService("homeassistant", "toggle", { entity_id: id });
@@ -411,12 +439,15 @@ class AquaterraPilotCard extends HTMLElement {
     const names = de
       ? { control: "Steuerung", light: "Licht", pump: "Pumpe", air_pump: "Luftpumpe", fan: "L\u00fcfter", heater: "Heizung", mister: "Nebler" }
       : { control: "Automation", light: "Light", pump: "Pump", air_pump: "Air pump", fan: "Fan", heater: "Heater", mister: "Mister" };
-    const keys = ["control", "light", "pump", "air_pump", "fan", "heater", "mister"].filter((k) => c[k] || (k === "light" && c.light_socket));
-    const sig = keys.join(",") + this._config.show_controls + (this._entryId || "");
+    const mode = this._buttons();
+    const has = (k) => c[k] || (k === "light" && c.light_socket);
+    // compact: the scene is tapped to switch; below it only Control, the way back to the schedule and the logbook
+    const keys = (mode === "all" ? ["control", "light", "pump", "air_pump", "fan", "heater", "mister"] : mode === "compact" ? ["control"] : []).filter(has);
+    const sig = keys.join(",") + mode + (this._entryId || "");
     if (this._ctlSig !== sig) {
       this._ctlSig = sig;
       box.textContent = "";
-      box.style.display = this._config.show_controls === false || !keys.length ? "none" : "";
+      box.style.display = mode === "none" ? "none" : "";
       for (const k of keys) {
         const b = document.createElement("button");
         b.dataset.k = k;
@@ -424,6 +455,11 @@ class AquaterraPilotCard extends HTMLElement {
         if (k === "control") b.className = "ctrl";
         b.addEventListener("click", () => {
           let id = this._cfg()[k];
+          if (k === "light" && this._lightByTank()) {
+            // the tank switches its light itself: day colour, socket first, and back to the schedule later
+            this._hass.callService("aquaterra_pilot", "light_toggle", { entry_id: this._entryId });
+            return;
+          }
           if (k === "light") {
             const ls = this._hass.states[c.light]?.state;
             id = c.light && ls && ls !== "unavailable" && ls !== "unknown" ? c.light : c.light_socket || c.light;
@@ -432,7 +468,16 @@ class AquaterraPilotCard extends HTMLElement {
         });
         box.appendChild(b);
       }
-      if (this._entryId && this._config.show_controls !== false) {
+      if (mode !== "none" && has("light") && this._entryId) {
+        const rb = document.createElement("button");
+        rb.dataset.k = "resume";
+        rb.textContent = de ? "Licht: Zeitplan" : "Light: schedule";
+        rb.title = de ? "Licht wieder nach Zeitplan" : "Light back to the schedule";
+        rb.style.display = "none";
+        rb.addEventListener("click", () => this._hass.callService("aquaterra_pilot", "light_resume", { entry_id: this._entryId }));
+        box.appendChild(rb);
+      }
+      if (this._entryId && mode !== "none") {
         const lb = document.createElement("button");
         lb.dataset.k = "logbook";
         lb.textContent = de ? "Logbuch" : "Logbook";
@@ -441,17 +486,24 @@ class AquaterraPilotCard extends HTMLElement {
         box.style.display = "";
       }
     }
+    const manual = this._lightManual();
     const hint = this._q("hint");
     if (hint) {
       const cs = this._state("control");
-      hint.textContent = this._config.show_controls === false ? ""
+      hint.textContent = mode === "none" ? ""
         : c.control && this._state("control") === "off"
           ? (de ? "Die Steuerung ist aus \u2013 es wird nichts automatisch geschaltet. Das Logbuch zeigt, was sie geschaltet h\u00e4tte." : "Control is off \u2013 nothing is switched automatically. The logbook shows what it would have switched.")
-          : "";
+          : manual
+            ? (de ? "Licht von Hand geschaltet \u2013 \u201eLicht: Zeitplan\u201c folgt wieder dem Zeitplan." : "Light switched by hand \u2013 \u201cLight: schedule\u201d follows the schedule again.")
+            : "";
     }
     for (const b of box.querySelectorAll("button")) {
       const k = b.dataset.k;
       if (k === "logbook") continue;
+      if (k === "resume") {
+        b.style.display = manual ? "" : "none";
+        continue;
+      }
       const st = k === "light" ? (this._state("light") !== undefined ? this._state("light") : this._state("light_socket")) : this._state(k);
       b.setAttribute("aria-pressed", ON(st) ? "true" : "false");
     }
@@ -772,8 +824,18 @@ class AquaterraPilotCard extends HTMLElement {
       if (!el) continue;
       el.classList.add("tap");
       el.addEventListener("click", () => {
-        const id = this._cfg()[key];
-        if (!this._config.tap_toggle || !id) return;
+        if (!this._tapOn()) return;
+        if (key === "light" && this._lightByTank()) {
+          this._hass.callService("aquaterra_pilot", "light_toggle", { entry_id: this._entryId });
+          return;
+        }
+        let id = this._cfg()[key];
+        if (key === "light") {
+          const c = this._cfg();
+          const ls = this._hass?.states[c.light]?.state;
+          id = c.light && ls && ls !== "unavailable" && ls !== "unknown" ? c.light : c.light_socket || c.light;
+        }
+        if (!id) return;
         this._toggle(key, id);
       });
     }
@@ -781,8 +843,8 @@ class AquaterraPilotCard extends HTMLElement {
 }
 
 const LABELS = {
-  de: { light: "Licht", pump: "Wasser-/Filterpumpe", air_pump: "Luftpumpe", fan: "L\u00fcfter", heater: "Heizung", mister: "Nebler", water_temp: "Wassertemperatur", air_temp: "Lufttemperatur", humidity: "Luftfeuchtigkeit", tap_toggle: "Antippen schaltet Lampe, Pumpe, Heizung und Nebler", show_controls: "Schaltfl\u00e4chen unter dem Bild anzeigen", night: "Nachtmodus (auto = folgt Sonnenstand)", control: "Steuerung (Automatik-Schalter)" },
-  en: { light: "Light", pump: "Water / filter pump", air_pump: "Air pump", fan: "Fan", heater: "Heater", mister: "Mister", water_temp: "Water temperature", air_temp: "Air temperature", humidity: "Air humidity", tap_toggle: "Tapping toggles lamp, pump, heater and mister", show_controls: "Show buttons below the picture", night: "Night mode (auto = follows the sun)", control: "Control switch" },
+  de: { light: "Licht", pump: "Wasser-/Filterpumpe", air_pump: "Luftpumpe", fan: "L\u00fcfter", heater: "Heizung", mister: "Nebler", water_temp: "Wassertemperatur", air_temp: "Lufttemperatur", humidity: "Luftfeuchtigkeit", tap: "Antippen in der Szene schaltet Lampe, Pumpe, L\u00fcfter, Heizung und Nebler", buttons: "Kn\u00f6pfe unter dem Bild", water_values: "Wasserwerte im Infokasten (leer = alle)", night: "Nachtmodus (auto = folgt Sonnenstand)", control: "Steuerung (Automatik-Schalter)" },
+  en: { light: "Light", pump: "Water / filter pump", air_pump: "Air pump", fan: "Fan", heater: "Heater", mister: "Mister", water_temp: "Water temperature", air_temp: "Air temperature", humidity: "Air humidity", tap: "Tapping the scene switches lamp, pump, fan, heater and mister", buttons: "Buttons below the picture", water_values: "Water values in the info box (empty = all)", night: "Night mode (auto = follows the sun)", control: "Control switch" },
 };
 
 const SCHEMA = [
@@ -797,8 +859,9 @@ const SCHEMA = [
   { name: "air_temp", selector: { entity: { domain: "sensor", device_class: "temperature" } } },
   { name: "humidity", selector: { entity: { domain: "sensor", device_class: "humidity" } } },
   { name: "night", selector: { select: { mode: "dropdown", options: [{ value: "auto", label: "auto" }, { value: "on", label: "an / on" }, { value: "off", label: "aus / off" }] } } },
-  { name: "show_controls", selector: { boolean: {} } },
-  { name: "tap_toggle", selector: { boolean: {} } },
+  { name: "tap", selector: { boolean: {} } },
+  { name: "buttons", selector: { select: { mode: "dropdown", options: [{ value: "compact", label: "kompakt / compact" }, { value: "all", label: "alle / all" }, { value: "none", label: "keine / none" }] } } },
+  { name: "water_values", selector: { select: { multiple: true, mode: "list", options: Object.entries(WV_LABEL).map(([value, label]) => ({ value, label })) } } },
 ];
 
 // Visual editor, used by the card and by the section strategy.
@@ -859,6 +922,8 @@ class AquaterraPilotEditor extends HTMLElement {
       };
       form.addEventListener("value-changed", (ev) => {
         const cfg = { ...this._config, ...ev.detail.value };
+        delete cfg.tap_toggle; // replaced by tap and buttons in 0.3.7
+        delete cfg.show_controls;
         for (const k of Object.keys(cfg)) {
           if (cfg[k] === "" || cfg[k] === undefined || cfg[k] === null) delete cfg[k];
         }
@@ -869,7 +934,8 @@ class AquaterraPilotEditor extends HTMLElement {
       this.appendChild(form);
     }
     this._form.schema = SCHEMA;
-    this._form.data = { tap_toggle: false, show_controls: true, night: "auto", ...this._config };
+    const { tap_toggle, show_controls, ...rest } = this._config;
+    this._form.data = { tap: true, buttons: this._config.show_controls === false ? "none" : "compact", night: "auto", ...rest };
     if (this._hass) this._form.hass = this._hass;
   }
 }

@@ -81,7 +81,7 @@ class Finder:
             module.websocket_command = lambda schema: (lambda f: f)
             module.async_register_command = lambda *a: None
         if n == "homeassistant.const":
-            module.Platform = types.SimpleNamespace(SWITCH="switch", SENSOR="sensor", BINARY_SENSOR="binary_sensor", NUMBER="number", TIME="time")
+            module.Platform = types.SimpleNamespace(SWITCH="switch", SENSOR="sensor", BINARY_SENSOR="binary_sensor", NUMBER="number", TIME="time", BUTTON="button")
             module.EntityCategory = types.SimpleNamespace(CONFIG="config", DIAGNOSTIC="diagnostic")
             module.UnitOfTemperature = types.SimpleNamespace(CELSIUS="°C")
         if n == "homeassistant.components.sensor":

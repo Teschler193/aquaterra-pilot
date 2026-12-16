@@ -93,6 +93,17 @@ class TankRuntime:
         self.hass.config_entries.async_update_entry(self.entry, data=new)
         await self.tick()
 
+    async def async_toggle_light(self) -> str | None:
+        """Light by hand: on if off, off if on. Lasts until the schedule moves on, or until async_resume_light."""
+        result = self.controller.toggle_light()
+        await self.tick()
+        return result
+
+    async def async_resume_light(self) -> None:
+        """Light back to the schedule now."""
+        self.controller.resume_light()
+        await self.tick()
+
     async def async_set_feeding(self, on: bool, minutes: float | None = None) -> None:
         """Feeding mode: pumps marked for it pause for `minutes` (default 10), then continue by themselves."""
         if on:

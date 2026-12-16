@@ -402,6 +402,14 @@
       "light_brightness": {
         "name": "Tageshelligkeit"
       }
+    },
+    "button": {
+      "light_toggle": {
+        "name": "Licht umschalten"
+      },
+      "light_resume": {
+        "name": "Licht: zurück zum Zeitplan"
+      }
     }
   },
   "options": {
