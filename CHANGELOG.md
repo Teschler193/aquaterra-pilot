@@ -208,11 +208,4 @@ Summary of what this release brings compared with 0.1.6:
 
 ## Roadmap
 
-Nothing below is built yet unless it appears in a version above. Reliability comes first: the integration should run a tank at least as dependably as well-tested hand-made automations before new features follow.
-
-**Planned** (no fixed order)
-- Own dashboard page (sidebar panel) next to the card.
-- Scenes for aquarium and terrarium; the paludarium scene exists.
-
-**Later**
-- Listing in the default Marketplace (formerly HACS), more languages.
+Planned features are [issues with the label roadmap](https://github.com/Teschler193/aquaterra-pilot/issues?q=is%3Aissue+is%3Aopen+label%3Aroadmap), marked with the tank type and a priority. Reliability comes first: the integration should run a tank at least as dependably as well-tested hand-made automations before new features follow.

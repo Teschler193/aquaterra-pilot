@@ -158,11 +158,11 @@ The **Logbook** button on the card opens a dialog to log feeding, water changes,
 | `aquaterra_pilot.light_resume` | Light back to the schedule now |
 
 ## Roadmap
-The current focus is reliability: Aquaterra Pilot should run a tank at least as dependably as well-tested hand-made automations before new features follow. Planned, in no fixed order:
+The current focus is reliability: Aquaterra Pilot should run a tank at least as dependably as well-tested hand-made automations before new features follow. Each planned feature is an [issue with the label roadmap](https://github.com/Teschler193/aquaterra-pilot/issues?q=is%3Aissue+is%3Aopen+label%3Aroadmap), marked with the tank type and a priority (P2 = next, P3 = later). Comments and votes there help to choose what comes first.
 
-- **Own dashboard page** (sidebar panel) next to the card.
-- **Scenes for aquarium and terrarium**; the paludarium scene exists.
-- **More languages** (today English and German) and a listing in the default Marketplace.
+- **Every tank:** [tank type shapes the setup](https://github.com/Teschler193/aquaterra-pilot/issues/11), [light preview in time-lapse](https://github.com/Teschler193/aquaterra-pilot/issues/13), [own dashboard page](https://github.com/Teschler193/aquaterra-pilot/issues/14), [more languages and the default Marketplace](https://github.com/Teschler193/aquaterra-pilot/issues/27).
+- **Aquarium:** [CO2 valve tied to the light](https://github.com/Teschler193/aquaterra-pilot/issues/16), [water level and top-up with leak alarm](https://github.com/Teschler193/aquaterra-pilot/issues/17), [automatic feeder](https://github.com/Teschler193/aquaterra-pilot/issues/18), [moonlight](https://github.com/Teschler193/aquaterra-pilot/issues/19), [aquarium scene](https://github.com/Teschler193/aquaterra-pilot/issues/12).
+- **Terrarium and paludarium with land animals:** [daylight, basking spot and UVB](https://github.com/Teschler193/aquaterra-pilot/issues/20), [UVB lamp hours](https://github.com/Teschler193/aquaterra-pilot/issues/21), [warm and cool side](https://github.com/Teschler193/aquaterra-pilot/issues/22), [night setback](https://github.com/Teschler193/aquaterra-pilot/issues/23), [rain on a schedule](https://github.com/Teschler193/aquaterra-pilot/issues/24), [feeder insects, moults, weight](https://github.com/Teschler193/aquaterra-pilot/issues/25), [winter rest](https://github.com/Teschler193/aquaterra-pilot/issues/26), [several heaters](https://github.com/Teschler193/aquaterra-pilot/issues/15), [terrarium scene](https://github.com/Teschler193/aquaterra-pilot/issues/12).
 
 What each version changed is in the [CHANGELOG](https://github.com/Teschler193/aquaterra-pilot/blob/main/CHANGELOG.md). Ideas and wishes are welcome as [issues](https://github.com/Teschler193/aquaterra-pilot/issues).
 

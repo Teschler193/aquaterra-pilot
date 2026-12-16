@@ -158,11 +158,11 @@ Der Knopf **Logbuch** auf der Karte öffnet einen Dialog für Fütterung, Wasser
 | `aquaterra_pilot.light_resume` | Licht sofort wieder nach Zeitplan |
 
 ## Roadmap
-Im Moment geht Zuverlässigkeit vor: Aquaterra Pilot soll ein Becken mindestens so verlässlich steuern wie gut erprobte selbstgebaute Automationen, bevor neue Funktionen kommen. Geplant, ohne feste Reihenfolge:
+Im Moment geht Zuverlässigkeit vor: Aquaterra Pilot soll ein Becken mindestens so verlässlich steuern wie gut erprobte selbstgebaute Automationen, bevor neue Funktionen kommen. Jede geplante Funktion ist ein [Issue mit dem Label roadmap](https://github.com/Teschler193/aquaterra-pilot/issues?q=is%3Aissue+is%3Aopen+label%3Aroadmap), markiert mit Beckentyp und Priorität (P2 = als Nächstes, P3 = später). Kommentare und Stimmen dort helfen bei der Reihenfolge. Die Issues sind auf Englisch.
 
-- **Eigene Dashboard-Seite** (Seitenleiste) neben der Karte.
-- **Szenen für Aquarium und Terrarium**; die Paludarium-Szene gibt es schon.
-- **Weitere Sprachen** (heute Englisch und Deutsch) und Aufnahme in den Standard-Marketplace.
+- **Jedes Becken:** [Beckentyp steuert die Einrichtung](https://github.com/Teschler193/aquaterra-pilot/issues/11), [Licht-Vorschau im Zeitraffer](https://github.com/Teschler193/aquaterra-pilot/issues/13), [eigene Dashboard-Seite](https://github.com/Teschler193/aquaterra-pilot/issues/14), [weitere Sprachen und Standard-Marketplace](https://github.com/Teschler193/aquaterra-pilot/issues/27).
+- **Aquarium:** [CO₂-Ventil nach Lichtzeiten](https://github.com/Teschler193/aquaterra-pilot/issues/16), [Wasserstand und Nachfüllung mit Leck-Alarm](https://github.com/Teschler193/aquaterra-pilot/issues/17), [Futterautomat](https://github.com/Teschler193/aquaterra-pilot/issues/18), [Mondlicht](https://github.com/Teschler193/aquaterra-pilot/issues/19), [Aquarium-Szene](https://github.com/Teschler193/aquaterra-pilot/issues/12).
+- **Terrarium und Paludarium mit Landtieren:** [Tageslicht, Wärmespot und UVB](https://github.com/Teschler193/aquaterra-pilot/issues/20), [Betriebsstunden der UVB-Lampe](https://github.com/Teschler193/aquaterra-pilot/issues/21), [warme und kühle Seite](https://github.com/Teschler193/aquaterra-pilot/issues/22), [Nachtabsenkung](https://github.com/Teschler193/aquaterra-pilot/issues/23), [Beregnung nach Zeitplan](https://github.com/Teschler193/aquaterra-pilot/issues/24), [Futtertiere, Häutungen, Gewicht](https://github.com/Teschler193/aquaterra-pilot/issues/25), [Winterruhe](https://github.com/Teschler193/aquaterra-pilot/issues/26), [mehrere Heizungen](https://github.com/Teschler193/aquaterra-pilot/issues/15), [Terrarium-Szene](https://github.com/Teschler193/aquaterra-pilot/issues/12).
 
 Was jede Version geändert hat, steht im [CHANGELOG](https://github.com/Teschler193/aquaterra-pilot/blob/main/CHANGELOG.md) (Englisch). Ideen und Wünsche gern als [Issue](https://github.com/Teschler193/aquaterra-pilot/issues).
 
