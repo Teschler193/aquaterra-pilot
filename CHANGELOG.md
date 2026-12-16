@@ -176,12 +176,12 @@ Summary of what this release brings compared with 0.1.6:
 
 ## Roadmap
 
-Nothing below is built yet unless it appears in a version above.
+Nothing below is built yet unless it appears in a version above. Reliability comes first: the integration should run a tank at least as dependably as well-tested hand-made automations before new features follow.
 
-**Release 0.4.0 - look and reach** (dashboard, scenes, light)
+**Planned** (no fixed order)
+- **Light wave:** an optional sunrise and sunset that moves across several lamps or WLED segments one after another, for every light type that can do it (on/off sockets in sequence, dimmable lamps with a ramp each, segments with colours). Light type 4 (segmented) is handled like type 3 until then.
 - Own dashboard page (sidebar panel) next to the card.
 - Scenes for aquarium and terrarium; the paludarium scene exists.
-- Light stage 4 (segments, per-segment colours).
 
 **Later**
 - Listing in the default Marketplace (formerly HACS), more languages.

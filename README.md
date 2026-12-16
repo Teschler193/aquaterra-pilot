@@ -1,100 +1,163 @@
 # Aquaterra Pilot
 
-[![Tests](https://github.com/Teschler193/aquaterra-pilot/actions/workflows/tests.yml/badge.svg)](https://github.com/Teschler193/aquaterra-pilot/actions/workflows/tests.yml) [![Validate](https://github.com/Teschler193/aquaterra-pilot/actions/workflows/validate.yml/badge.svg)](https://github.com/Teschler193/aquaterra-pilot/actions/workflows/validate.yml)
+[![Release](https://img.shields.io/github/v/release/Teschler193/aquaterra-pilot?include_prereleases&label=release)](https://github.com/Teschler193/aquaterra-pilot/releases) [![Tests](https://github.com/Teschler193/aquaterra-pilot/actions/workflows/tests.yml/badge.svg)](https://github.com/Teschler193/aquaterra-pilot/actions/workflows/tests.yml) [![Validate](https://github.com/Teschler193/aquaterra-pilot/actions/workflows/validate.yml/badge.svg)](https://github.com/Teschler193/aquaterra-pilot/actions/workflows/validate.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Teschler193/aquaterra-pilot/blob/main/LICENSE)
 
-![Aquaterra Pilot card, day](docs/img/scene-day.png)
+**English** · [Deutsch](https://github.com/Teschler193/aquaterra-pilot/blob/main/README.de.md)
 
-Home Assistant integration (Marketplace, formerly HACS) that bundles the automations for a tank in one place:
-light (day, sunrise, sunset), pumps/filter, fan, heater, mister and sensors,
-plus tracking of feeding, water changes, additives and water values.
+**One place in Home Assistant for everything your aquarium, paludarium or terrarium needs:** light with sunrise and sunset, pumps and filter, fan, heater, mister, sensors, warnings to your phone, and a logbook for feeding, water changes, additives and water values. Comes with an animated dashboard card.
 
-You set up a **virtual tank** (aquarium, paludarium or terrarium), pick the modules you have,
-and assign your own entities. Works with any switchable or measuring sockets, no specific brands.
+![Aquaterra Pilot card in daylight](https://raw.githubusercontent.com/Teschler193/aquaterra-pilot/main/docs/img/scene-day.png)
 
-**Status:** early development (v0.3.6). Setup dialog, options dialog, dashboard card with night mode and logbook, control (light, heater, pumps, mister, fan, watchdogs, warnings) and reminders exist. Control is **off by default**, see below.
-See [CHANGELOG.md](CHANGELOG.md) for what each version added and what is planned.
+You set up a **virtual tank**, pick the modules you have and assign your own entities. Any switchable or measuring socket, any lamp Home Assistant knows: no specific brands, no extra hardware.
 
-## Setup and changing settings
-Add the integration and answer the questions for the modules you have. A readable summary is shown before anything is saved. Later, open **Configure** on the integration to redo a single module (or the warnings), switch modules on or off, or start over, without losing the rest.
+> **Status: early development (0.3.x).** Everything below works today, but treat it as young software. After setup the **Control** switch is off, so nothing is switched until you turn it on. While it is off, the logbook shows what the integration *would* have switched, so you can compare it with your existing automations first.
+
+## Contents
+- [Features](#features)
+- [Installation](#installation)
+- [Getting started](#getting-started)
+- [Which lamp can do what](#which-lamp-can-do-what)
+- [Dashboard card](#dashboard-card)
+- [Control and warnings](#control-and-warnings)
+- [Heater stages](#heater-stages)
+- [Logbook, reminders and water values](#logbook-reminders-and-water-values)
+- [Actions](#actions)
+- [Roadmap](#roadmap)
+- [Made with AI](#made-with-ai)
+- [Help and feedback](#help-and-feedback)
+
+## Features
+- **Light:** on/off times, sunrise and sunset by dimming, a colour wave from red to white, own day colour (also RGBW plant mixes), day brightness and times as entities you can change on a dashboard.
+- **Light socket:** socket on before and off after the light, automatic restart of a lamp controller that stops answering, overheat protection (light off when the air gets too warm).
+- **Pumps and filter:** any number of pumps, always on or in an interval cycle, feeding mode that pauses them, power watchdog with automatic restart.
+- **Heater:** three stages from a plain switch up to temperature control with a hard cut-off.
+- **Mister and fan:** humidity windows for day and night, maximum run time and pause; fan by humidity or temperature.
+- **Warnings:** water and air temperature, humidity, sensors that fail or go silent, water sensors that disagree, devices that are unavailable or draw no power. Sent to the phones you choose, after a delay you set.
+- **Logbook and reminders:** feeding plan, water changes, additives, water value tests with a chart; entries can be deleted and corrected.
+- **Self-test:** checks that every entity of the setup exists and answers.
+- **Dashboard card:** animated tank scene with night mode, buttons and the logbook, set up automatically.
+
+## Installation
+Since Home Assistant 2026.11, HACS is built in and called **Marketplace** (Settings → Marketplace).
+
+1. In the Marketplace open **Custom repositories**, choose **Add from link** and enter `https://github.com/Teschler193/aquaterra-pilot`.
+2. Install **Aquaterra Pilot** and restart Home Assistant.
+3. Go to **Settings → Devices & services → Add integration** and pick **Aquaterra Pilot**.
+
+On Home Assistant versions before 2026.11, use HACS instead: three dots → Custom repositories → type "Integration". The oldest supported version is 2024.12.
+
+**Manual installation:** copy `custom_components/aquaterra_pilot` into the `custom_components` folder of your Home Assistant configuration and restart.
+
+## Getting started
+1. **Add the integration** and answer the questions for the modules you have (light, pumps/filter, heater, mister, fan, sensors, feeding plan, water changes, additives, water values). Each form only asks for what fits your devices. A readable summary is shown before anything is saved.
+2. **Add the card** to a dashboard: *Add card → Aquaterra Pilot*. It finds your tank by itself.
+3. **Run the self-test** (`aquaterra_pilot.self_test`) and fix any entity it reports as missing or unavailable. It also runs by itself 2 minutes after every start.
+4. **Compare for a few days.** Control is off, your old automations keep running. The card's **Logbook** lists what Aquaterra Pilot would have switched, each change once.
+5. **Switch over.** Turn your old automations off, then turn **Control** on. Never let both switch the same device.
+
+The step-by-step guide with a table of typical automation values is in [docs/MIGRATION.md](https://github.com/Teschler193/aquaterra-pilot/blob/main/docs/MIGRATION.md).
+
+To change something later, open **Configure** on the integration. You can redo a single module (or the warnings), switch modules on or off, or start over, without losing the rest.
+
+## Which lamp can do what
+The light module works in stages, so it fits whatever lamp you have. You pick the light type during setup; only what your lamp can do is offered.
+
+| Light type | Example | What you get |
+|---|---|---|
+| **1 – On/off** | Smart plug, any switch | Light on and off at set times |
+| **2 – Dimmable** | Dimmable LED, any `light` entity with brightness | Plus sunrise and sunset as a brightness ramp, day brightness |
+| **3 – Colour / white** | RGB, RGBW, tunable white | Plus a colour wave at sunrise and sunset (red → orange → white), day colour as colour temperature or an own mix (for example red and blue with the white channel for plants) |
+| **4 – Segmented** | WLED with several segments | Today the same as stage 3 for the whole strip. A wave over the segments is planned (see [Roadmap](#roadmap)) |
+
+**Options for every light type:**
+- **Socket in front of the lamp** (optional): goes on a little before the light (default 1 minute) and off a little after it, so the lamp's controller can start and finish fading out. With a power sensor the socket is measured as well.
+- **Restart a lamp that does not answer:** if the lamp stays unavailable although its socket is on (default 5 minutes), the socket is switched off for about 30 seconds and on again, once per outage.
+- **Overheat protection** (needs an air temperature sensor): above the set air temperature for 2 minutes the light goes off, also if it was switched on by hand, and comes back 1 °C below. Off by default.
+
+**Several lamps:** today each tank has one light entity. To switch several lamps together, combine them in a Home Assistant light group and pick the group. Lamps or segments that come on one after another are planned as an optional light wave.
+
+**While running:** every tank with a light gets the entities **Light on** and **Light off** (times) and, for dimmable lamps, **Day brightness**. Change them on a dashboard or in an automation; the change applies at once. Helpers such as `input_datetime` or `input_number` for the light are no longer needed.
+
+No extra hardware such as an ESP32 is needed: Aquaterra Pilot only uses entities that Home Assistant already has.
 
 ## Dashboard card
-The integration ships the card `aquaterra-pilot-card` and loads it automatically (no resource entry needed).
-Add it to a dashboard via *Add card -> Aquaterra Pilot*. **No entity input needed:** the card takes light, pumps, fan, heater, mister and sensors from the setup of your tank automatically. Anything you fill in by hand overrides the setup. With several tanks add `tank: <name>` (default is the first one). A **visual editor** lets you pick the entities from drop-down lists, no YAML needed.
+The integration ships the card `aquaterra-pilot-card` and loads it automatically (no resource entry needed). Add it via *Add card → Aquaterra Pilot*.
 
-The scene shows only the parts you set up (filter and pipes, air pump with hose and bubbles, fan, heater, mister). Below the picture are buttons for the control switch, light, pump, air pump, fan, heater and mister, and a **Logbook** button.
+**No entity input needed:** the card takes light, pumps, fan, heater, mister and sensors from the setup of your tank. Anything you fill in by hand overrides the setup. With several tanks add `tank: <name>` (default is the first one). A visual editor lets you pick entities from drop-down lists.
 
-![Aquaterra Pilot card, night](docs/img/scene-night.png)
+The scene shows only the parts you set up (filter and pipes, air pump with bubbles, fan, heater, mister). Below the picture are buttons for Control, light, pumps, fan, heater, mister and the **Logbook**. The info box shows water and air temperature, humidity and the latest water values; tap a value to see its history.
+
+![Aquaterra Pilot card at night](https://raw.githubusercontent.com/Teschler193/aquaterra-pilot/main/docs/img/scene-night.png)
 
 **Night mode:** when the sun is down (`sun.sun`) the card shows a night sky and dims the scene. Set `night: on` or `night: off` to force it.
 
+Optional settings (all entity names are examples, replace them with your own):
+
 ```yaml
-# The entity names below are only examples. Replace every one with your own entities.
 type: custom:aquaterra-pilot-card
-light: light.my_light            # CHANGE ME: your own entity, on = lamp glows
-pump: switch.my_pump             # optional, off = water stops flowing
-heater: switch.my_heater         # optional, on = heater shimmers
-mister: switch.my_mister         # optional, on = mist
-water_temp: sensor.water_temperature
-air_temp: sensor.air_temperature
-humidity: sensor.air_humidity
+tank: My tank                    # only needed with several tanks
+light: light.my_light            # overrides the light from the setup
+pump: switch.my_pump
+heater: switch.my_heater
+mister: switch.my_mister
+water_temp: sensor.my_water_temperature
+air_temp: sensor.my_air_temperature
+humidity: sensor.my_air_humidity
 tap_toggle: false                # true = tapping lamp/pump/heater/mister toggles it
 show_controls: true              # buttons below the picture
 night: auto                      # auto | on | off
 ```
 
-On Home Assistant 2026.11 or newer the card is also offered as an automatic section (*Add section -> Automatic section -> Community sections -> Aquaterra Pilot*). If it does not fill the whole width there, add the card with *Add card* instead.
-
-The scene is generated from `docs/preview/paludarium.html` with `python3 tools/build_card.py`.
+On Home Assistant 2026.11 or newer the card is also offered as an automatic section (*Add section → Automatic section → Community sections → Aquaterra Pilot*). If it does not fill the whole width there, add it with *Add card* instead.
 
 ## Control and warnings
-Each tank has a switch **Control**. It is off after setup, so nothing is switched until you turn it on. Warnings and the status sensors (Problem, Light phase, Heater state, Water temperature) work while it is off. Do not run old automations and this control on the same device at the same time.
-
-**Comparing with existing automations:** while Control is off, the integration still decides what it would do. The **Logbook** dialog on the card lists what it would have switched (each change once, not every 30 seconds). Let your old automations run, watch the list for a few days, then switch them off and turn Control on. See [docs/MIGRATION.md](docs/MIGRATION.md).
+Each tank has a switch **Control**. It is off after setup. Warnings and the status sensors (Problem, Light phase, Heater state, Water temperature) work while it is off.
 
 Warnings go to the phones chosen in the setup, after the alarm delay (default 15 minutes):
-- water temperature too low or too high (heater stage 3), sensors that are gone or silent, water sensors that disagree,
-- air temperature too low or too high and air humidity too low (module Sensors, limits set there, 0 = no warning),
-- a pump, the light's socket or lamp, the heater, mister or fan that is unavailable, so it cannot be switched,
+- water temperature too low or too high, water sensors that fail, go silent or disagree,
+- air temperature too low or too high, air humidity too low (limits in the Sensors module, 0 = no warning),
+- a pump, the light's socket or lamp, the heater, mister or fan that is unavailable and cannot be switched,
 - pumps, heater or fan that are on but draw no power, a mister that does not reach the humidity.
-
-**Light settings while running:** every tank with a light gets the entities **Light on** and **Light off** (times) and, for lamps that Home Assistant can dim, **Day brightness**. Change them on a dashboard or in an automation; the change applies at once, without restarting the tank, and the options dialog shows the new values. Helpers such as `input_datetime` for the light times are no longer needed.
-
-**Day colour** (colour lamps, stages 3 and 4): either a colour temperature (default 4500 K) or an own colour, for example a mix of red and blue with the white channel for plants. Lamps with a white channel (RGBW) get it, other colour lamps the plain RGB colour.
-
-**Light socket** (lamps that Home Assistant can dim, with a socket in front): the socket goes on a little before the light (lead, default 1 minute for new setups) and off a little after it (lag). If the lamp does not answer for a while although its socket is on (default 5 minutes), the socket is switched off for about 30 seconds and on again, once per outage; if the lamp still does not answer, the warning for unavailable devices follows. Existing tanks: set it under Configure, Light.
-
-**Overheat protection** (light, needs an air temperature sensor): above the set air temperature for 2 minutes the light goes off, also if it was switched on by hand; it comes back when the air is 1 °C cooler. Off by default (0).
 
 The entities of the integration carry an entity category, so Home Assistant does not offer them to Alexa, Google or Assist automatically.
 
-## Tracking and logbook
-Reminders go to the phones chosen in the setup, once per day until done: feeding at the set times (from the weekly plan), water change after the interval (with litres when the tank volume is known), additives and water value tests per their interval. The **Logbook** button on the card opens a dialog to log feeding, water change, additives, water values (GH/KH in degrees dH) and notes.
-
-- **Delete and correct.** Every entry has a delete button (tap twice). Water value tests can be corrected with the pencil button; an empty field removes that value.
-- **Water value history.** Each measured value gets a sensor (for example `sensor.my_tank_gh`) with the newest value. Tap a value in the card's info box (or **Water values: History** in the logbook) to see a chart of all tests. The history comes from the logbook, so a corrected or deleted value disappears from it at once. These sensors deliberately have no Home Assistant long-term statistics, because those cannot be corrected afterwards; when a value is corrected or deleted, the recorded state history of the water value sensors is cleared.
-- **Temperature and humidity.** Tap the water temperature, air humidity or air temperature in the card's info box to open Home Assistant's own dialog for that sensor with its history. Long-term statistics show there when the sensor has a state class (most temperature and humidity sensors do).
-
 ## Heater stages
-1. On/off only
-2. With power measurement (watchdog)
-3. With temperature sensor and hard cut-off
+1. **On/off only.** A plain switch; with a temperature sensor it switches by on/off thresholds.
+2. **With power measurement.** Also detects a heater that is on but draws no power (defect or tripped thermostat).
+3. **With temperature sensor and hard cut-off.** Switches on the water temperature (several sensors are averaged), hard off above a limit, warnings below and above. If the sensor fails, the heater goes off and you get a warning. The heater's own thermostat stays the last line of defence.
+
+## Logbook, reminders and water values
+The **Logbook** button on the card opens a dialog to log feeding, water changes, additives, water values and notes.
+
+- **Reminders** go to the chosen phones once per day until done: feeding at the set times (weekly plan), water change after the interval (with litres when the tank volume is known), additives and water tests per their interval.
+- **Water values:** GH, KH, pH, nitrite, nitrate, ammonium and more, entered as numbers or from the colour fields of a typical test strip (approximate; the colour chart of your pack is what counts).
+- **History:** each measured value gets a sensor (for example `sensor.my_tank_gh`). Tap a value on the card to see a chart of all tests. These sensors have no Home Assistant long-term statistics on purpose, because those cannot be corrected later; the chart always matches the logbook.
+- **Delete and correct:** every entry has a delete button (tap twice). Water tests can be corrected with the pencil button; an empty field removes that value.
+- **Temperature and humidity:** tap them in the card's info box to open Home Assistant's own dialog with the sensor's history.
+- **Compare mode:** while Control is off, the logbook also lists what would have been switched.
+
+## Actions
+| Action | What it does |
+|---|---|
+| `aquaterra_pilot.self_test` | Checks every entity of the setup and writes the result to the logbook |
+| `aquaterra_pilot.feeding_mode` | Pauses the pumps marked for it (default 10 minutes); they start again by themselves |
+
+## Roadmap
+The current focus is reliability: Aquaterra Pilot should run a tank at least as dependably as well-tested hand-made automations before new features follow. Planned, in no fixed order:
+
+- **Light wave:** an optional sunrise and sunset that moves across several lamps or WLED segments one after another, for every light type that can do it (on/off sockets in sequence, dimmable lamps with a ramp each, segments with colours).
+- **Own dashboard page** (sidebar panel) next to the card.
+- **Scenes for aquarium and terrarium**; the paludarium scene exists.
+- **More languages** (today English and German) and a listing in the default Marketplace.
+
+What each version changed is in the [CHANGELOG](https://github.com/Teschler193/aquaterra-pilot/blob/main/CHANGELOG.md). Ideas and wishes are welcome as [issues](https://github.com/Teschler193/aquaterra-pilot/issues).
 
 ## Made with AI
-This project is vibe-coded: the author (Teschler193) describes what is wanted and tests it on a real tank; the code is written by the AI assistant Claude (Anthropic). Treat it as early software: keep Control off at first and compare its logbook with what your tank does.
+This project is vibe-coded: the maintainer describes what is wanted and tests it on a real paludarium; the code is written by the AI assistant Claude (Anthropic). Every change runs through automatic tests and the Home Assistant and Marketplace checks before release. Still, keep Control off at first and compare the logbook with what your tank does.
 
-## Installation (Marketplace, formerly HACS)
-Since Home Assistant 2026.11 HACS is built in and is called **Marketplace** (German: Marktplatz; Settings -> Marketplace).
-Open **Custom repositories**, choose **Add from link** and enter `https://github.com/Teschler193/aquaterra-pilot`.
-Then install **Aquaterra Pilot** from the Marketplace and restart Home Assistant.
-With older Home Assistant versions use HACS: three dots -> Custom repositories -> type "Integration".
+## Help and feedback
+- Found a bug or have a wish? Open an [issue](https://github.com/Teschler193/aquaterra-pilot/issues). Please leave out personal data such as real entity ids or phone names.
+- How it is built: [docs/architecture.md](https://github.com/Teschler193/aquaterra-pilot/blob/main/docs/architecture.md).
 
 ## License
-MIT
-
-## More in 0.3.0
-
-- **Self-test** (`aquaterra_pilot.self_test`): checks that all entities of the setup exist and answer. It also runs by itself 2 minutes after start and only writes to the logbook when the result changed.
-- **Pump programs and feeding mode**: pumps run always or in an interval cycle; the "Feeding mode" switch pauses them for a few minutes.
-- **More watchdogs**: stale sensors and fan power.
-- **Strip tests** in the logbook (colour field to value, approximate).
-- Replacing existing automations: see [docs/MIGRATION.md](docs/MIGRATION.md).
+[MIT](https://github.com/Teschler193/aquaterra-pilot/blob/main/LICENSE)

@@ -1,5 +1,7 @@
 # Aquaterra Pilot - architecture draft (v0)
 
+> Original design notes from the start of the project. For what the integration does today, see the [README](../README.md) and the [CHANGELOG](../CHANGELOG.md).
+
 Derived from a read-only inventory of an existing paludarium setup (one master blueprint,
 a sunrise/sunset light automation with helper scripts, a temperature comparison automation,
 a polling automation and a water-value input form). Nothing here is brand specific:
