@@ -22,7 +22,9 @@ Look through your old automations and note the values they use. The table shows 
 | Message when a sensor is gone | Warnings: alarm after | 15 minutes |
 | Message when two water sensors disagree | built in (2 °C or more) | same delay as above |
 | Phones that get the messages | Warnings: notify services | pick every phone |
-| Light on / off times (often `input_datetime` helpers) | Light: light on / light off | enter the same times |
+| Light on / off times (often `input_datetime` helpers) | Light: light on / light off, later the entities **Light on** / **Light off** | enter the same times; the helpers are not needed |
+| Day brightness (often an `input_number` helper) | Light: brightness during the day, later the entity **Day brightness** | the same value |
+| Own day colour (RGB/RGBW values in the automation) | Light: day colour = own colour, colour and white channel | e.g. RGB 128/0/128 and 70 % white |
 | Light off when the air gets too warm | Light: overheat protection | 0 = off |
 | Warning when the air is too cold / too warm | Sensors: air temperature warning below / above | 16 °C / 30 °C |
 | Warning when the humidity stays too low | Sensors: air humidity warning below | 0 = off |

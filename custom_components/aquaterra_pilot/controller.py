@@ -111,6 +111,8 @@ class TankController:
                 int(light.get("stage", 1)), light["entity"], light.get("socket"),
                 int(light.get("brightness_pct", 100)),
             )
+            self.light_ctl.set_day_colour(
+                light.get("day_color_mode"), light.get("day_kelvin"), light.get("day_rgb"), light.get("day_white_pct"))
             self.light_cfg = light
 
     # ------------------------------------------------------------ plumbing
@@ -132,6 +134,19 @@ class TankController:
         text = f"{domain}.{service} {eid}" + (f" {extra}" if extra else "")
         ts = (self._now or datetime.now()).isoformat()
         self.preview.append({"ts": ts, "text": text})
+
+    def set_light_value(self, key: str, value: Any) -> None:
+        """Change light on, light off or day brightness while running (from the integration's own entities)."""
+        if not self.light_ctl:
+            return
+        if key in ("on_time", "off_time"):
+            v = value.isoformat() if isinstance(value, time) else str(value)
+            self.light_cfg = {**self.light_cfg, key: v}
+            self.data = {**self.data, "light": self.light_cfg}
+        elif key == "brightness_pct":
+            self.light_ctl.set_day_pct(float(value))
+            self.light_cfg = {**self.light_cfg, key: self.light_ctl.day_pct}
+            self.data = {**self.data, "light": self.light_cfg}
 
     def feeding_active(self, now: datetime) -> bool:
         if self.feeding_until and now >= self.feeding_until:

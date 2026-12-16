@@ -2,6 +2,12 @@
 
 All notable changes per version, written for people who use the integration. Newest first. Planned work is in the [roadmap](#roadmap) below.
 
+## 0.3.5
+Light settings without the options dialog, and an own day colour.
+- **Light on, light off and day brightness as entities.** Each tank with a light gets the time entities "Light on" and "Light off" and, for lamps that Home Assistant can dim, the number entity "Day brightness". Changes apply at once without restarting the tank and are saved in the setup.
+- **Own day colour.** Colour lamps (stages 3 and 4) can use an own day colour instead of a colour temperature: an RGB colour plus an optional white channel for RGBW lamps, for example a plant mix of red, blue and white. The colour temperature for the day can now be set as well (default 4500 K).
+- **After updating:** the new entities appear by themselves. Helpers that held the light times or brightness for old automations are no longer needed. The day colour stays as before until you change it under Configure, Light.
+
 ## 0.3.4
 The light's socket: lead and lag, and a restart for a lamp that does not answer.
 - **Socket lead and lag.** For lamps with a socket in front: the socket goes on a set number of minutes before the light and off a set number of minutes after it, so the lamp's controller has time to start and to finish fading out.
@@ -162,10 +168,6 @@ Summary of what this release brings compared with 0.1.6:
 ## Roadmap
 
 Nothing below is built yet unless it appears in a version above.
-
-**0.3.5 - light settings**
-- Light on, light off and brightness as entities, changeable without the options dialog.
-- Own day colour (mix of white, red and blue for plants) instead of a colour temperature.
 
 **Release 0.4.0 - look and reach** (dashboard, scenes, light)
 - Own dashboard page (sidebar panel) next to the card.

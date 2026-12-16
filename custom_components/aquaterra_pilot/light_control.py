@@ -59,11 +59,38 @@ class LightControl:
         self.light = light_entity
         self.socket = socket_entity
         self.day_pct = max(1, min(100, day_pct))
+        # day colour (stage 3+): a colour temperature, or an own mix (RGB plus optional white channel)
+        self.day_mode = "temperature"
+        self.day_kelvin = DAY_KELVIN
+        self.day_rgb: tuple[int, int, int] = (255, 255, 255)
+        self.day_white_pct = 0
+        self._light_attrs: dict[str, Any] = {}
         self.last_phase: str | None = None
         self.paused = False  # somebody changed the light by hand: leave it alone until the next phase
         self._last_key: tuple | None = None
 
     # ---------------------------------------------------------------- helpers
+    def set_day_colour(self, mode: str | None, kelvin: Any = None, rgb: Any = None, white_pct: Any = None) -> None:
+        self.day_mode = "color" if mode == "color" else "temperature"
+        self.day_kelvin = int(kelvin or DAY_KELVIN)
+        if rgb and len(rgb) >= 3:
+            self.day_rgb = tuple(max(0, min(255, int(v))) for v in list(rgb)[:3])
+        self.day_white_pct = max(0, min(100, int(white_pct or 0)))
+        self._last_key = None  # send the colour again
+
+    def set_day_pct(self, pct: float) -> None:
+        self.day_pct = max(1, min(100, round(pct)))
+
+    def day_colour_data(self, attrs: dict[str, Any] | None = None) -> dict[str, Any]:
+        """What makes the day colour. RGBW lamps get the white channel, others plain RGB."""
+        if self.day_mode != "color":
+            return {"color_temp_kelvin": self.day_kelvin}
+        modes = (attrs or {}).get("supported_color_modes") or []
+        r, g, b = self.day_rgb
+        if "rgbw" in modes:
+            return {"rgbw_color": [r, g, b, round(self.day_white_pct * 2.55)]}
+        return {"rgb_color": [r, g, b]}
+
     def target_pct(self, st: LightState) -> int:
         if st.phase == SUNRISE:
             f = st.progress
@@ -83,7 +110,7 @@ class LightControl:
     def _colour_data(self, key: tuple) -> dict[str, Any]:
         if key[0] == "wave":
             return {"rgb_color": list(WAVE_RGB[key[1]])}
-        return {"color_temp_kelvin": DAY_KELVIN}
+        return self.day_colour_data(self._light_attrs)
 
     # ------------------------------------------------------------------- step
     def step(self, st: LightState, light: Obs | None, socket: Obs | None, socket_wanted: bool | None = None) -> list[Action]:
@@ -96,6 +123,8 @@ class LightControl:
 
         actions: list[Action] = []
         light_ok = light is not None and light.available
+        if light_ok:
+            self._light_attrs = light.attrs
         socket_on = socket is not None and socket.is_on
 
         if socket_wanted is None:

@@ -11,7 +11,7 @@ plus tracking of feeding, water changes, additives and water values.
 You set up a **virtual tank** (aquarium, paludarium or terrarium), pick the modules you have,
 and assign your own entities. Works with any switchable or measuring sockets, no specific brands.
 
-**Status:** early development (v0.3.4). Setup dialog, options dialog, dashboard card with night mode and logbook, control (light, heater, pumps, mister, fan, watchdogs, warnings) and reminders exist. Control is **off by default**, see below.
+**Status:** early development (v0.3.5). Setup dialog, options dialog, dashboard card with night mode and logbook, control (light, heater, pumps, mister, fan, watchdogs, warnings) and reminders exist. Control is **off by default**, see below.
 See [CHANGELOG.md](CHANGELOG.md) for what each version added and what is planned.
 
 ## Setup and changing settings
@@ -56,6 +56,10 @@ Warnings go to the phones chosen in the setup, after the alarm delay (default 15
 - air temperature too low or too high and air humidity too low (module Sensors, limits set there, 0 = no warning),
 - a pump, the light's socket or lamp, the heater, mister or fan that is unavailable, so it cannot be switched,
 - pumps, heater or fan that are on but draw no power, a mister that does not reach the humidity.
+
+**Light settings while running:** every tank with a light gets the entities **Light on** and **Light off** (times) and, for lamps that Home Assistant can dim, **Day brightness**. Change them on a dashboard or in an automation; the change applies at once, without restarting the tank, and the options dialog shows the new values. Helpers such as `input_datetime` for the light times are no longer needed.
+
+**Day colour** (colour lamps, stages 3 and 4): either a colour temperature (default 4500 K) or an own colour, for example a mix of red and blue with the white channel for plants. Lamps with a white channel (RGBW) get it, other colour lamps the plain RGB colour.
 
 **Light socket** (lamps that Home Assistant can dim, with a socket in front): the socket goes on a little before the light (lead, default 1 minute for new setups) and off a little after it (lag). If the lamp does not answer for a while although its socket is on (default 5 minutes), the socket is switched off for about 30 seconds and on again, once per outage; if the lamp still does not answer, the warning for unavailable devices follows. Existing tanks: set it under Configure, Light.
 
