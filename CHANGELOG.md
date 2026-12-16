@@ -2,6 +2,13 @@
 
 All notable changes per version, written for people who use the integration. Newest first. Planned work is in the [roadmap](#roadmap) below.
 
+## 0.3.9
+Light wave: sunrise and sunset across several lamps or segments.
+- **Light wave.** New optional field **Light wave** in the light setup: several lamps or WLED segments, left to right. Instead of all at once they come on and go off one after another. On/off lamps switch in turn; dimmable lamps get three waves of brightness; colour lamps and segments get three waves of colour (red, warm orange, day colour), each a third of the sunrise, with smooth fades. The sunset runs back from right to left (can be switched off). After a restart in the middle of a sunrise every lamp jumps to its place and fades on.
+- **WLED.** Choose the main light as Light and the segments under Light wave. The main light goes on at full brightness, the segments carry colour and brightness. Light type 4 is no longer the same as type 3.
+- **Works with the rest.** Toggle light, back to schedule, overheat protection and the socket handle all lamps of the wave. Changing one of them in another app pauses the light until the next phase, as for the main light.
+- **After updating:** nothing changes until you choose lamps under Configure, Light. On/off lights now also have the field for the sunrise duration; it is only used with a light wave.
+
 ## 0.3.8
 Devices switched off by hand come back on, with a message.
 - **Back on after a set time.** A pump, the heater, fan, mister or the light's socket that somebody switched off by hand (or another app did) comes back on after **Switch a device back on after…** (new field in the module Warnings, default 30 minutes) when the plan wants it on. The phones get a message such as *"Pump" was off for 30 minutes and was switched back on.* No message when it was switched on again by hand, or when Control is off.
@@ -194,7 +201,6 @@ Summary of what this release brings compared with 0.1.6:
 Nothing below is built yet unless it appears in a version above. Reliability comes first: the integration should run a tank at least as dependably as well-tested hand-made automations before new features follow.
 
 **Planned** (no fixed order)
-- **Light wave:** an optional sunrise and sunset that moves across several lamps or WLED segments one after another, for every light type that can do it (on/off sockets in sequence, dimmable lamps with a ramp each, segments with colours). Light type 4 (segmented) is handled like type 3 until then.
 - Own dashboard page (sidebar panel) next to the card.
 - Scenes for aquarium and terrarium; the paludarium scene exists.
 

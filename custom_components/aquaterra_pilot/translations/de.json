@@ -40,7 +40,9 @@
           "day_color_mode": "Tageslichtfarbe",
           "day_kelvin": "Farbtemperatur (Tag)",
           "day_rgb": "Eigene Farbe (Tag)",
-          "day_white_pct": "Weißkanal (Tag)"
+          "day_white_pct": "Weißkanal (Tag)",
+          "wave_lights": "Lichtwelle: Lampen oder Segmente (optional, von links nach rechts)",
+          "wave_reverse_sunset": "Sonnenuntergang läuft zurück (von rechts nach links)"
         },
         "data_description": {
           "overheat_above": "Braucht einen Lufttemperatur-Sensor (Modul Sensoren). Ist die Luft 2 Minuten wärmer, geht das Licht aus; 1 °C darunter geht es wieder an. 0 = aus.",
@@ -49,7 +51,9 @@
           "controller_restart_min": "Nur mit Steckdose. Antwortet die Lampe so lange nicht, obwohl ihre Steckdose an ist, wird die Steckdose für etwa 30 Sekunden aus- und wieder eingeschaltet (einmal pro Ausfall). 0 = aus.",
           "day_color_mode": "Farbtemperatur = weißes Licht; eigene Farbe = eine Mischung, zum Beispiel Weiß mit Rot und Blau für Pflanzen.",
           "day_rgb": "Nur mit eigener Farbe.",
-          "day_white_pct": "Nur mit eigener Farbe und Lampen mit Weißkanal (RGBW). 0 = kein Weiß."
+          "day_white_pct": "Nur mit eigener Farbe und Lampen mit Weißkanal (RGBW). 0 = kein Weiß.",
+          "wave_lights": "Gehen nacheinander an und aus statt alle zugleich. Dimmbar: Helligkeit in drei Wellen; Farbe/Weiß: rot, warm, Tag. Bei WLED: Haupt-Licht oben, die Segmente hier. Mehrere einzelne Lampen: die erste auch oben als Licht wählen. Leer = keine Welle.",
+          "ramp_min": "Bei An/Aus-Licht nur mit Lichtwelle: in dieser Zeit gehen die Lampen nacheinander an bzw. aus."
         }
       },
       "pumps": {
@@ -454,7 +458,9 @@
           "day_color_mode": "Tageslichtfarbe",
           "day_kelvin": "Farbtemperatur (Tag)",
           "day_rgb": "Eigene Farbe (Tag)",
-          "day_white_pct": "Weißkanal (Tag)"
+          "day_white_pct": "Weißkanal (Tag)",
+          "wave_lights": "Lichtwelle: Lampen oder Segmente (optional, von links nach rechts)",
+          "wave_reverse_sunset": "Sonnenuntergang läuft zurück (von rechts nach links)"
         },
         "data_description": {
           "overheat_above": "Braucht einen Lufttemperatur-Sensor (Modul Sensoren). Ist die Luft 2 Minuten wärmer, geht das Licht aus; 1 °C darunter geht es wieder an. 0 = aus.",
@@ -463,7 +469,9 @@
           "controller_restart_min": "Nur mit Steckdose. Antwortet die Lampe so lange nicht, obwohl ihre Steckdose an ist, wird die Steckdose für etwa 30 Sekunden aus- und wieder eingeschaltet (einmal pro Ausfall). 0 = aus.",
           "day_color_mode": "Farbtemperatur = weißes Licht; eigene Farbe = eine Mischung, zum Beispiel Weiß mit Rot und Blau für Pflanzen.",
           "day_rgb": "Nur mit eigener Farbe.",
-          "day_white_pct": "Nur mit eigener Farbe und Lampen mit Weißkanal (RGBW). 0 = kein Weiß."
+          "day_white_pct": "Nur mit eigener Farbe und Lampen mit Weißkanal (RGBW). 0 = kein Weiß.",
+          "wave_lights": "Gehen nacheinander an und aus statt alle zugleich. Dimmbar: Helligkeit in drei Wellen; Farbe/Weiß: rot, warm, Tag. Bei WLED: Haupt-Licht oben, die Segmente hier. Mehrere einzelne Lampen: die erste auch oben als Licht wählen. Leer = keine Welle.",
+          "ramp_min": "Bei An/Aus-Licht nur mit Lichtwelle: in dieser Zeit gehen die Lampen nacheinander an bzw. aus."
         }
       },
       "pumps": {

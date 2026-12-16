@@ -67,14 +67,21 @@ The light module works in stages, so it fits whatever lamp you have. You pick th
 | **1 – On/off** | Smart plug, any switch | Light on and off at set times |
 | **2 – Dimmable** | Dimmable LED, any `light` entity with brightness | Plus sunrise and sunset as a brightness ramp, day brightness |
 | **3 – Colour / white** | RGB, RGBW, tunable white | Plus a colour wave at sunrise and sunset (red → orange → white), day colour as colour temperature or an own mix (for example red and blue with the white channel for plants) |
-| **4 – Segmented** | WLED with several segments | Today the same as stage 3 for the whole strip. A wave over the segments is planned (see [Roadmap](#roadmap)) |
+| **4 – Segmented** | WLED with several segments | Like stage 3, and with a light wave the sunrise runs across the segments in colours |
 
 **Options for every light type:**
 - **Socket in front of the lamp** (optional): goes on a little before the light (default 1 minute) and off a little after it, so the lamp's controller can start and finish fading out. With a power sensor the socket is measured as well.
 - **Restart a lamp that does not answer:** if the lamp stays unavailable although its socket is on (default 5 minutes), the socket is switched off for about 30 seconds and on again, once per outage.
 - **Overheat protection** (needs an air temperature sensor): above the set air temperature for 2 minutes the light goes off, also if it was switched on by hand, and comes back 1 °C below. Off by default.
 
-**Several lamps:** today each tank has one light entity. To switch several lamps together, combine them in a Home Assistant light group and pick the group. Lamps or segments that come on one after another are planned as an optional light wave.
+**Light wave (optional, every light type):** pick several lamps or segments under **Light wave**, in order from left to right. They then come on and go off one after another instead of all at once:
+- **On/off** (type 1): the lamps switch on one after another during the sunrise and off one after another during the sunset (set the duration under "Sunrise/sunset").
+- **Dimmable** (type 2): three waves of brightness run across the lamps (low, half, day brightness).
+- **Colour/white and segmented** (types 3 and 4): three waves of colour run across the lamps or segments: red, then warm orange, then the day colour. Each wave takes a third of the sunrise; the sunset runs back from right to left (switchable).
+
+For WLED, choose the main light as **Light** and the segments under **Light wave**; the main light is switched on at full brightness and the segments carry the colours. For several single lamps, choose the first one as **Light** and all of them under **Light wave**. Without a light wave, several lamps can still be combined in a Home Assistant light group.
+
+Example: a paludarium with a WLED strip of 8 segments behind a smart socket, light type 4, light wave over segments 1 to 8, 60 minutes sunrise and sunset, a plant mix of red, blue and 70 % white as day colour.
 
 **While running:** every tank with a light gets the entities **Light on** and **Light off** (times) and, for dimmable lamps, **Day brightness**. Change them on a dashboard or in an automation; the change applies at once. Helpers such as `input_datetime` or `input_number` for the light are no longer needed.
 
@@ -152,7 +159,6 @@ The **Logbook** button on the card opens a dialog to log feeding, water changes,
 ## Roadmap
 The current focus is reliability: Aquaterra Pilot should run a tank at least as dependably as well-tested hand-made automations before new features follow. Planned, in no fixed order:
 
-- **Light wave:** an optional sunrise and sunset that moves across several lamps or WLED segments one after another, for every light type that can do it (on/off sockets in sequence, dimmable lamps with a ramp each, segments with colours).
 - **Own dashboard page** (sidebar panel) next to the card.
 - **Scenes for aquarium and terrarium**; the paludarium scene exists.
 - **More languages** (today English and German) and a listing in the default Marketplace.

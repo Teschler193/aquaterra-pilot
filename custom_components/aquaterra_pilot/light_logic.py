@@ -62,3 +62,50 @@ def socket_window(now: datetime, on: time, off: time, lead_min: float = 0, lag_m
 def wave_stage(progress: float) -> int:
     """Three-stage wave: 0 = red, 1 = orange, 2 = white (progress 0..1)."""
     return min(int(progress * 3), 2)
+
+
+# ---------------------------------------------------------------- light wave
+# Levels of one lamp or segment in the wave: 0 = off, 1 = red, 2 = orange (warm), 3 = day.
+WAVE_OFF, WAVE_RED, WAVE_WARM, WAVE_DAY = 0, 1, 2, 3
+
+
+def wave_levels(phase: str, progress: float, ramp_s: float, n: int) -> list[tuple[int, float]]:
+    """Where each of `n` lamps (in the order the wave runs) should be: (level, seconds left of its fade).
+
+    The sunrise runs in three waves over the lamps: all go red one after another, then orange, then day; the sunset
+    the other way round. Each wave takes a third of the ramp. Lamp i starts each wave i steps later (a step is
+    1/(n+3) of a wave) and fades over 4 steps, so the last lamp is done exactly at the end of the ramp.
+    """
+    if n <= 0:
+        return []
+    if phase == OFF:
+        return [(WAVE_OFF, 0.0)] * n
+    if phase not in (SUNRISE, SUNSET) or ramp_s <= 0:
+        return [(WAVE_DAY, 0.0)] * n
+    seq = (WAVE_OFF, WAVE_RED, WAVE_WARM, WAVE_DAY) if phase == SUNRISE else (WAVE_DAY, WAVE_WARM, WAVE_RED, WAVE_OFF)
+    stage = ramp_s / 3
+    step = stage / (n + 3)
+    fade = 4 * step
+    elapsed = progress * ramp_s
+    out = []
+    for i in range(n):
+        e = elapsed - i * step
+        if e < 0:
+            out.append((seq[0], 0.0))
+            continue
+        k = min(int(e // stage), 2)
+        out.append((seq[k + 1], max(0.0, k * stage + fade - e)))
+    return out
+
+
+def switch_wave(phase: str, progress: float, n: int) -> list[bool]:
+    """On/off lamps (light type 1): during the sunrise they come on one after another, during the sunset they go
+    off one after another (in the order the wave runs), spread over the whole ramp."""
+    if phase == OFF:
+        return [False] * n
+    if phase not in (SUNRISE, SUNSET):
+        return [True] * n
+    done = int(progress * n + 1e-9)  # lamps whose turn has come
+    if phase == SUNRISE:
+        return [i <= done for i in range(n)]
+    return [i >= done for i in range(n)]

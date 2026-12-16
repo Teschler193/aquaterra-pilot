@@ -67,14 +67,21 @@ Das Lichtmodul arbeitet in Stufen, damit es zu jeder Lampe passt. Den Lichttyp w
 | **1 – An/aus** | Smarte Steckdose, beliebiger Schalter | Licht zu festen Zeiten an und aus |
 | **2 – Dimmbar** | Dimmbare LED, jede `light`-Entität mit Helligkeit | Dazu Sonnenauf- und -untergang als Helligkeitsrampe, Tageshelligkeit |
 | **3 – Farbe / Weiß** | RGB, RGBW, Tunable White | Dazu eine Farbwelle bei Sonnenauf- und -untergang (Rot → Orange → Weiß), Tagesfarbe als Farbtemperatur oder eigene Mischung (z. B. Rot und Blau mit Weißkanal für Pflanzen) |
-| **4 – Segmentiert** | WLED mit mehreren Segmenten | Heute wie Stufe 3 für den ganzen Streifen. Eine Welle über die Segmente ist geplant (siehe [Roadmap](#roadmap)) |
+| **4 – Segmentiert** | WLED mit mehreren Segmenten | Wie Stufe 3, und mit Lichtwelle läuft der Sonnenaufgang in Farben über die Segmente |
 
 **Optionen für jeden Lichttyp:**
 - **Steckdose vor der Lampe** (optional): geht etwas vor dem Licht an (Standard 1 Minute) und etwas danach aus, damit der Controller der Lampe starten und fertig ausblenden kann. Mit Leistungssensor wird die Steckdose mitgemessen.
 - **Neustart einer Lampe, die nicht antwortet:** bleibt die Lampe nicht erreichbar, obwohl ihre Steckdose an ist (Standard 5 Minuten), wird die Steckdose für etwa 30 Sekunden aus- und wieder eingeschaltet, einmal pro Ausfall.
 - **Überhitzungsschutz** (braucht einen Lufttemperatursensor): liegt die Luft 2 Minuten über dem eingestellten Wert, geht das Licht aus, auch wenn es von Hand eingeschaltet wurde, und kommt 1 °C darunter wieder. Standardmäßig aus.
 
-**Mehrere Lampen:** heute hat jedes Becken eine Licht-Entität. Mehrere Lampen fasst du in einer Home-Assistant-Lichtgruppe zusammen und wählst die Gruppe. Lampen oder Segmente, die nacheinander angehen, sind als optionale Lichtwelle geplant.
+**Lichtwelle (optional, für jeden Lichttyp):** wähle unter **Lichtwelle** mehrere Lampen oder Segmente, in der Reihenfolge von links nach rechts. Sie gehen dann nacheinander an und aus statt alle zugleich:
+- **An/aus** (Typ 1): die Lampen gehen beim Sonnenaufgang nacheinander an und beim Sonnenuntergang nacheinander aus (Dauer unter „Dauer Sonnenauf-/untergang“).
+- **Dimmbar** (Typ 2): drei Helligkeitswellen laufen über die Lampen (schwach, halb, Tageshelligkeit).
+- **Farbe/Weiß und segmentiert** (Typ 3 und 4): drei Farbwellen laufen über die Lampen oder Segmente: rot, dann warmes Orange, dann die Tagesfarbe. Jede Welle dauert ein Drittel des Sonnenaufgangs; der Sonnenuntergang läuft von rechts nach links zurück (abschaltbar).
+
+Bei WLED wählst du das Haupt-Licht als **Licht** und die Segmente unter **Lichtwelle**; das Haupt-Licht geht mit voller Helligkeit an, die Segmente tragen die Farben. Bei mehreren einzelnen Lampen wählst du die erste als **Licht** und alle unter **Lichtwelle**. Ohne Lichtwelle lassen sich mehrere Lampen weiterhin in einer Home-Assistant-Lichtgruppe zusammenfassen.
+
+Beispiel: ein Paludarium mit einem WLED-Streifen aus 8 Segmenten hinter einer smarten Steckdose, Lichttyp 4, Lichtwelle über Segment 1 bis 8, 60 Minuten Sonnenauf- und -untergang, als Tagesfarbe eine Pflanzenmischung aus Rot, Blau und 70 % Weiß.
 
 **Im laufenden Betrieb:** jedes Becken mit Licht bekommt die Entitäten **Licht an** und **Licht aus** (Zeiten) und für dimmbare Lampen **Tageshelligkeit**. Änderungen im Dashboard oder per Automation gelten sofort. Helfer wie `input_datetime` oder `input_number` für das Licht brauchst du nicht mehr.
 
@@ -152,7 +159,6 @@ Der Knopf **Logbuch** auf der Karte öffnet einen Dialog für Fütterung, Wasser
 ## Roadmap
 Im Moment geht Zuverlässigkeit vor: Aquaterra Pilot soll ein Becken mindestens so verlässlich steuern wie gut erprobte selbstgebaute Automationen, bevor neue Funktionen kommen. Geplant, ohne feste Reihenfolge:
 
-- **Lichtwelle:** optionaler Sonnenauf- und -untergang, der nacheinander über mehrere Lampen oder WLED-Segmente läuft, für jeden Lichttyp, der das kann (Steckdosen nacheinander an/aus, dimmbare Lampen je mit Rampe, Segmente mit Farben).
 - **Eigene Dashboard-Seite** (Seitenleiste) neben der Karte.
 - **Szenen für Aquarium und Terrarium**; die Paludarium-Szene gibt es schon.
 - **Weitere Sprachen** (heute Englisch und Deutsch) und Aufnahme in den Standard-Marketplace.

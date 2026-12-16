@@ -40,7 +40,9 @@
           "day_color_mode": "Day colour",
           "day_kelvin": "Colour temperature (day)",
           "day_rgb": "Own colour (day)",
-          "day_white_pct": "White channel (day)"
+          "day_white_pct": "White channel (day)",
+          "wave_lights": "Light wave: lamps or segments (optional, left to right)",
+          "wave_reverse_sunset": "Sunset runs back (right to left)"
         },
         "data_description": {
           "overheat_above": "Needs an air temperature sensor (module Sensors). Above this air temperature for 2 minutes the light goes off, 1 °C below it comes back. 0 = off.",
@@ -49,7 +51,9 @@
           "controller_restart_min": "Only with a socket. If the lamp does not answer for this long although its socket is on, the socket is switched off for about 30 seconds and on again (once per outage). 0 = off.",
           "day_color_mode": "Colour temperature = a white light; own colour = a mix, for example white with red and blue for plants.",
           "day_rgb": "Only with own colour.",
-          "day_white_pct": "Only with own colour and lamps with a white channel (RGBW). 0 = no white."
+          "day_white_pct": "Only with own colour and lamps with a white channel (RGBW). 0 = no white.",
+          "wave_lights": "Come on and go off one after another instead of all at once. Dimmable: brightness in three waves; colour/white: red, warm, day. WLED: main light above, the segments here. Several single lamps: choose the first one above as the light as well. Empty = no wave.",
+          "ramp_min": "For on/off lights only with a light wave: the lamps come on or go off one after another in this time."
         }
       },
       "pumps": {
@@ -454,7 +458,9 @@
           "day_color_mode": "Day colour",
           "day_kelvin": "Colour temperature (day)",
           "day_rgb": "Own colour (day)",
-          "day_white_pct": "White channel (day)"
+          "day_white_pct": "White channel (day)",
+          "wave_lights": "Light wave: lamps or segments (optional, left to right)",
+          "wave_reverse_sunset": "Sunset runs back (right to left)"
         },
         "data_description": {
           "overheat_above": "Needs an air temperature sensor (module Sensors). Above this air temperature for 2 minutes the light goes off, 1 °C below it comes back. 0 = off.",
@@ -463,7 +469,9 @@
           "controller_restart_min": "Only with a socket. If the lamp does not answer for this long although its socket is on, the socket is switched off for about 30 seconds and on again (once per outage). 0 = off.",
           "day_color_mode": "Colour temperature = a white light; own colour = a mix, for example white with red and blue for plants.",
           "day_rgb": "Only with own colour.",
-          "day_white_pct": "Only with own colour and lamps with a white channel (RGBW). 0 = no white."
+          "day_white_pct": "Only with own colour and lamps with a white channel (RGBW). 0 = no white.",
+          "wave_lights": "Come on and go off one after another instead of all at once. Dimmable: brightness in three waves; colour/white: red, warm, day. WLED: main light above, the segments here. Several single lamps: choose the first one above as the light as well. Empty = no wave.",
+          "ramp_min": "For on/off lights only with a light wave: the lamps come on or go off one after another in this time."
         }
       },
       "pumps": {

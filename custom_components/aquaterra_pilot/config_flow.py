@@ -14,7 +14,7 @@ from .summary import build_summary
 from .const import (
     CONF_ADD_ANOTHER, CONF_AIR_ALARM_HIGH, CONF_AIR_ALARM_LOW, CONF_AIR_HUMIDITY, CONF_AIR_TEMP, CONF_HUM_ALARM_LOW,
     CONF_DAY_COLOR_MODE, CONF_DAY_KELVIN, CONF_DAY_RGB, CONF_DAY_WHITE, CONF_LIGHT_OVERHEAT, CONF_LIGHT_RESTART,
-    DAY_COLOR_MODES, CONF_SOCKET_LAG, CONF_SOCKET_LEAD, CONF_ALARM_DELAY, CONF_STALE_MIN, CONF_RESTORE_MIN, CONF_ALARM_LOW,
+    DAY_COLOR_MODES, CONF_SOCKET_LAG, CONF_SOCKET_LEAD, CONF_ALARM_DELAY, CONF_STALE_MIN, CONF_RESTORE_MIN, CONF_WAVE_LIGHTS, CONF_WAVE_REVERSE, CONF_ALARM_LOW,
     CONF_DAY_OFF_ABOVE, CONF_DAY_ON_BELOW, CONF_DAY_START, CONF_ENTITY, CONF_FAN,
     CONF_HARD_OFF, CONF_HEATER, CONF_HEATER_STAGE, CONF_HUMIDITY_SENSOR, CONF_LIGHT,
     CONF_LIGHT_ENTITY, CONF_LIGHT_OFF, CONF_LIGHT_ON, CONF_LIGHT_POWER, CONF_LIGHT_RAMP,
@@ -214,12 +214,18 @@ class _SetupSteps:
         schema[vol.Optional(CONF_LIGHT_OVERHEAT, default=0)] = _num(0, 50, 0.5, "°C")
         if stage >= 2:
             schema[vol.Optional(CONF_LIGHT_BRIGHTNESS, default=100)] = _num(1, 100, 1, "%")
-            schema[vol.Optional(CONF_LIGHT_RAMP, default=60)] = selector.NumberSelector(
-                selector.NumberSelectorConfig(
-                    min=0, max=180, step=5, unit_of_measurement="min",
-                    mode=selector.NumberSelectorMode.BOX,
-                )
+        # duration of sunrise/sunset: dimmable lamps, and on/off lamps with a light wave
+        schema[vol.Optional(CONF_LIGHT_RAMP, default=60)] = selector.NumberSelector(
+            selector.NumberSelectorConfig(
+                min=0, max=180, step=5, unit_of_measurement="min",
+                mode=selector.NumberSelectorMode.BOX,
             )
+        )
+        # optional light wave: several lamps or segments, one after another, in this order (left to right)
+        schema[vol.Optional(CONF_WAVE_LIGHTS)] = selector.EntitySelector(
+            selector.EntitySelectorConfig(domain=["switch", "light"] if stage == 1 else ["light"], multiple=True, reorder=True)
+        )
+        schema[vol.Optional(CONF_WAVE_REVERSE, default=True)] = bool
         if stage >= 3:
             schema[vol.Optional(CONF_DAY_COLOR_MODE, default=DAY_COLOR_MODES[0])] = _select(DAY_COLOR_MODES, "day_color_mode")
             schema[vol.Optional(CONF_DAY_KELVIN, default=4500)] = _num(2000, 6500, 100, "K")

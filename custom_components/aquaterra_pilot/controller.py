@@ -120,6 +120,7 @@ class TankController:
             )
             self.light_ctl.set_day_colour(
                 light.get("day_color_mode"), light.get("day_kelvin"), light.get("day_rgb"), light.get("day_white_pct"))
+            self.light_ctl.set_wave(light.get("wave_lights"), light.get("wave_reverse_sunset", True))
             self.light_cfg = light
 
     # ------------------------------------------------------------ plumbing
@@ -231,7 +232,7 @@ class TankController:
             self._hand_off.setdefault(entity_id, now)
         else:
             self._hand_off.pop(entity_id, None)
-        if lc and (entity_id == lc.light or (entity_id == lc.socket and not off)):
+        if lc and (entity_id == lc.light or entity_id in lc.wave or (entity_id == lc.socket and not off)):
             lc.paused = True
             return
         self._override_until[entity_id] = now + timedelta(minutes=self.restore_min)
@@ -240,7 +241,7 @@ class TankController:
         d = self.data
         ids: list[str] = []
         light = d.get("light") or {}
-        ids += [light.get("entity"), light.get("socket"), light.get("power_sensor")]
+        ids += [light.get("entity"), light.get("socket"), light.get("power_sensor")] + _list(light.get("wave_lights"))
         for p in d.get("pumps") or []:
             ids += [p.get("pump_entity"), p.get("pump_power_sensor")]
         for key in ("fan", "heater", "mister"):
@@ -255,7 +256,7 @@ class TankController:
         d = self.data
         ids: list[str] = []
         if self.light_ctl:
-            ids += [self.light_ctl.light, self.light_ctl.socket]
+            ids += [self.light_ctl.light, self.light_ctl.socket] + list(self.light_ctl.wave)
         ids += [p.get("pump_entity") for p in d.get("pumps") or []]
         ids += [(d.get(k) or {}).get("entity") for k in ("fan", "heater", "mister")]
         return [i for i in ids if i]
@@ -354,10 +355,9 @@ class TankController:
         if self.light_ctl:
             lc = self.light_ctl
             cfg = self.light_cfg
-            st = evaluate(
-                now, _t(cfg.get("on_time"), "08:00:00"), _t(cfg.get("off_time"), "16:00:00"),
-                int(cfg.get("ramp_min", 60) or 0) if lc.stage >= 2 else 0,
-            )
+            ramp = int(cfg.get("ramp_min", 60) or 0) if lc.stage >= 2 or lc.wave else 0
+            lc.ramp_s = ramp * 60
+            st = evaluate(now, _t(cfg.get("on_time"), "08:00:00"), _t(cfg.get("off_time"), "16:00:00"), ramp)
             snap.light_phase, snap.light_progress = st.phase, st.progress
             # overheat protection: the light goes off while the air is too warm, also against a hand override
             limit = float(cfg.get("overheat_above") or 0)
@@ -368,9 +368,10 @@ class TankController:
             snap.overheat = self._overheat
             if self._overheat:
                 alarms["light_overheat"] = {"value": air if air is not None else limit, "limit": limit}
-                lamp = get(lc.light)
-                if lamp is not None and lamp.available and lamp.is_on:
-                    await self._apply([_switch_action(lc.light, False)])
+                for eid in [lc.light] + [w for w in lc.wave if w != lc.light]:
+                    lamp = get(eid)
+                    if lamp is not None and lamp.available and lamp.is_on:
+                        await self._apply([_switch_action(eid, False)])
             else:
                 if was:
                     lc.last_phase = None  # back to the schedule, as if a new phase had begun
@@ -394,7 +395,7 @@ class TankController:
                 elif self.light_manual:
                     hand_on = self.light_manual == "on"
                     forced = LightState(DAY, 1.0) if hand_on else LightState(OFF, 0.0)
-                    acts = lc.step(forced, lamp, sock, True if hand_on else wanted)
+                    acts = lc.step(forced, lamp, sock, True if hand_on else wanted, get)
                     # asked for by hand: switched even while Control is off
                     for a in acts:
                         await self.io.call(a.domain, a.service, a.data)
@@ -402,10 +403,10 @@ class TankController:
                     pass  # the socket was switched off by hand: it comes back after the pause, with a message
                 elif self._light_direct:
                     self._light_direct = False
-                    for a in lc.step(st, lamp, sock, wanted):
+                    for a in lc.step(st, lamp, sock, wanted, get):
                         await self.io.call(a.domain, a.service, a.data)
                 else:
-                    await self._apply(lc.step(st, lamp, sock, wanted))
+                    await self._apply(lc.step(st, lamp, sock, wanted, get))
                 if self._lamp_cycled:
                     alarms["light_controller_restart"] = {"minutes": int(restart_min)}
 
