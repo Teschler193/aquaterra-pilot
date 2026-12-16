@@ -73,7 +73,8 @@
         "data": {
           "notify_services": "Phones (notify services)",
           "alarm_delay_min": "Alarm after (minutes)",
-          "stale_min": "Warn if a sensor sends nothing for (minutes, 0 = off)"
+          "stale_min": "Warn if a sensor sends nothing for (minutes, 0 = off)",
+          "restore_min": "Switch a device back on after it was switched off by hand (minutes)"
         }
       },
       "fan": {
@@ -486,7 +487,8 @@
         "data": {
           "notify_services": "Phones (notify services)",
           "alarm_delay_min": "Alarm after (minutes)",
-          "stale_min": "Warn if a sensor sends nothing for (minutes, 0 = off)"
+          "stale_min": "Warn if a sensor sends nothing for (minutes, 0 = off)",
+          "restore_min": "Switch a device back on after it was switched off by hand (minutes)"
         }
       },
       "fan": {

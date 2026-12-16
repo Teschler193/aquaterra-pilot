@@ -73,7 +73,8 @@
         "data": {
           "notify_services": "Handys (notify-Dienste)",
           "alarm_delay_min": "Alarm nach (Minuten)",
-          "stale_min": "Warnung, wenn ein Sensor nichts sendet (Minuten, 0 = aus)"
+          "stale_min": "Warnung, wenn ein Sensor nichts sendet (Minuten, 0 = aus)",
+          "restore_min": "Von Hand ausgeschaltetes Gerät wieder einschalten nach (Minuten)"
         }
       },
       "fan": {
@@ -486,7 +487,8 @@
         "data": {
           "notify_services": "Handys (notify-Dienste)",
           "alarm_delay_min": "Alarm nach (Minuten)",
-          "stale_min": "Warnung, wenn ein Sensor nichts sendet (Minuten, 0 = aus)"
+          "stale_min": "Warnung, wenn ein Sensor nichts sendet (Minuten, 0 = aus)",
+          "restore_min": "Von Hand ausgeschaltetes Gerät wieder einschalten nach (Minuten)"
         }
       },
       "fan": {

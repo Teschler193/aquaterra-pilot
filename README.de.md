@@ -122,6 +122,8 @@ Warnungen gehen nach der Alarmverzögerung (Standard 15 Minuten) an die gewählt
 - eine Pumpe, die Steckdose oder Lampe des Lichts, Heizung, Nebler oder Lüfter, die nicht erreichbar sind und nicht geschaltet werden können,
 - Pumpen, Heizung oder Lüfter, die an sind, aber keinen Strom ziehen, ein Nebler, der die Feuchte nicht erreicht.
 
+**Von Hand geschaltet:** schaltest du (oder eine andere App) eine Pumpe, die Heizung, den Lüfter, den Nebler oder die Steckdose des Lichts, lässt die Integration dieses Gerät eine Weile in Ruhe (**Von Hand ausgeschaltetes Gerät wieder einschalten nach…**, Modul Warnungen, Standard 30 Minuten). Ein ausgeschaltetes Gerät geht danach wieder an, und die Handys bekommen eine Meldung wie *»Pumpe« war 30 Minuten aus und wurde wieder eingeschaltet.* Für einen Wasserwechsel nimm den Fütterungsmodus oder schalte die Steuerung aus. Für die Lampe selbst gilt „Licht von Hand“.
+
 Die Entitäten der Integration haben eine Entitätskategorie, damit Home Assistant sie nicht automatisch an Alexa, Google oder Assist gibt.
 
 ## Heizungsstufen

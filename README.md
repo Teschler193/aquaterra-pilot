@@ -122,6 +122,8 @@ Warnings go to the phones chosen in the setup, after the alarm delay (default 15
 - a pump, the light's socket or lamp, the heater, mister or fan that is unavailable and cannot be switched,
 - pumps, heater or fan that are on but draw no power, a mister that does not reach the humidity.
 
+**Switched by hand:** if you (or another app) switch a pump, the heater, fan, mister or the light's socket, the integration leaves that device alone for a while (**Switch a device back on after…**, module Warnings, default 30 minutes). A device that was switched off then comes back on, and the phones get a message such as *"Pump" was off for 30 minutes and was switched back on.* For a water change, use feeding mode or turn Control off. The lamp itself is different: see "Light by hand".
+
 The entities of the integration carry an entity category, so Home Assistant does not offer them to Alexa, Google or Assist automatically.
 
 ## Heater stages

@@ -29,6 +29,7 @@ CONF_NOTIFY = "notifications"
 CONF_NOTIFY_SERVICES = "notify_services"
 CONF_ALARM_DELAY = "alarm_delay_min"
 CONF_STALE_MIN = "stale_min"
+CONF_RESTORE_MIN = "restore_min"  # a device switched off by hand comes back on after this
 CONF_LIGHT_ON = "on_time"
 CONF_LIGHT_OFF = "off_time"
 CONF_LIGHT_RAMP = "ramp_min"

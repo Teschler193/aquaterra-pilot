@@ -14,7 +14,7 @@ from .summary import build_summary
 from .const import (
     CONF_ADD_ANOTHER, CONF_AIR_ALARM_HIGH, CONF_AIR_ALARM_LOW, CONF_AIR_HUMIDITY, CONF_AIR_TEMP, CONF_HUM_ALARM_LOW,
     CONF_DAY_COLOR_MODE, CONF_DAY_KELVIN, CONF_DAY_RGB, CONF_DAY_WHITE, CONF_LIGHT_OVERHEAT, CONF_LIGHT_RESTART,
-    DAY_COLOR_MODES, CONF_SOCKET_LAG, CONF_SOCKET_LEAD, CONF_ALARM_DELAY, CONF_STALE_MIN, CONF_ALARM_LOW,
+    DAY_COLOR_MODES, CONF_SOCKET_LAG, CONF_SOCKET_LEAD, CONF_ALARM_DELAY, CONF_STALE_MIN, CONF_RESTORE_MIN, CONF_ALARM_LOW,
     CONF_DAY_OFF_ABOVE, CONF_DAY_ON_BELOW, CONF_DAY_START, CONF_ENTITY, CONF_FAN,
     CONF_HARD_OFF, CONF_HEATER, CONF_HEATER_STAGE, CONF_HUMIDITY_SENSOR, CONF_LIGHT,
     CONF_LIGHT_ENTITY, CONF_LIGHT_OFF, CONF_LIGHT_ON, CONF_LIGHT_POWER, CONF_LIGHT_RAMP,
@@ -292,6 +292,12 @@ class _SetupSteps:
                     vol.Required(CONF_STALE_MIN, default=180): selector.NumberSelector(
                         selector.NumberSelectorConfig(
                             min=0, max=1440, step=10, unit_of_measurement="min",
+                            mode=selector.NumberSelectorMode.BOX,
+                        )
+                    ),
+                    vol.Required(CONF_RESTORE_MIN, default=30): selector.NumberSelector(
+                        selector.NumberSelectorConfig(
+                            min=1, max=240, step=1, unit_of_measurement="min",
                             mode=selector.NumberSelectorMode.BOX,
                         )
                     ),

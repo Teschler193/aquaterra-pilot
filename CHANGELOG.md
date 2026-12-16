@@ -2,6 +2,12 @@
 
 All notable changes per version, written for people who use the integration. Newest first. Planned work is in the [roadmap](#roadmap) below.
 
+## 0.3.8
+Devices switched off by hand come back on, with a message.
+- **Back on after a set time.** A pump, the heater, fan, mister or the light's socket that somebody switched off by hand (or another app did) comes back on after **Switch a device back on after…** (new field in the module Warnings, default 30 minutes) when the plan wants it on. The phones get a message such as *"Pump" was off for 30 minutes and was switched back on.* No message when it was switched on again by hand, or when Control is off.
+- **Light socket.** A light socket switched off by hand during the light period no longer pauses the light until the next phase. It comes back on after the same time, with a message, and the lamp follows the schedule again.
+- **After updating:** existing tanks keep 30 minutes. Set your own time under Configure, Warnings.
+
 ## 0.3.7
 Light by hand, a calmer card.
 - **Light by hand.** Tap the lamp in the card, press the new button **Toggle light** or call `aquaterra_pilot.light_toggle`. A light that is on goes off and stays off until the next "light on" of the schedule. A light that is off during the light period jumps back to where the schedule is now (for example the right point of the sunrise, with the right colour and brightness). Outside the light period it comes on with the day colour and brightness until the next phase. A socket in front of the lamp is switched on first. This works even while Control is off.

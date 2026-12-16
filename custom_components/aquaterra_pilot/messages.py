@@ -85,6 +85,13 @@ def _lang(lang: str) -> int:
     return 0 if (lang or "").lower().startswith("de") else 1
 
 
+def restored(name: str, minutes: int, tank: str, lang: str) -> tuple[str, str]:
+    """(title, message): a device switched off by hand was switched back on by the integration."""
+    if _lang(lang) == 0:
+        return f"{tank}: wieder eingeschaltet", f"»{name}« war {minutes} Minuten aus und wurde wieder eingeschaltet."
+    return f"{tank}: switched back on", f"\"{name}\" was off for {minutes} minutes and was switched back on."
+
+
 def alarm_text(key: str, params: dict[str, Any], lang: str) -> str:
     pair = _ALARMS.get(key.split(":")[0])
     if pair is None:
