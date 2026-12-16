@@ -2,6 +2,15 @@
 
 All notable changes per version, written for people who use the integration. Newest first. Planned work is in the [roadmap](#roadmap) below.
 
+## 0.3.6
+Delete and correct logbook entries, history of the water values.
+- **Delete logbook entries.** Every entry in the card's Logbook dialog has a delete button. Tap it twice to remove an entry that was logged by mistake (feeding, water change, additive, water values, note). Reminders then count from the entry before.
+- **Correct water values.** Water value tests have a pencil button: change the values and save. An empty field removes that value; nothing left removes the whole test.
+- **Water value history.** Each measured water value gets a sensor with the newest value (for example `sensor.my_tank_gh`). The card shows the values as a third line in its info box. Tap one to see a chart of all tests; the logbook has a **Water values: History** button as well. Water value tests are kept apart from the logbook limit, so many feedings never push them out.
+- **Tap for history.** Tapping the water temperature, air humidity or air temperature in the card opens Home Assistant's dialog for that sensor with its history and, for sensors with a state class, long-term statistics.
+- **Good to know:** the water value sensors have no Home Assistant long-term statistics on purpose, because those cannot be corrected afterwards. The chart on the card is the long-term view, and it always matches the logbook. When a water value is corrected or deleted, the recorded state history of the water value sensors is cleared (needs the recorder, which is on by default).
+- **After updating:** the new water value sensors appear by themselves. Entries logged before this version can be deleted as well.
+
 ## 0.3.5
 Light settings without the options dialog, and an own day colour.
 - **Light on, light off and day brightness as entities.** Each tank with a light gets the time entities "Light on" and "Light off" and, for lamps that Home Assistant can dim, the number entity "Day brightness". Changes apply at once without restarting the tank and are saved in the setup.

@@ -11,7 +11,7 @@ plus tracking of feeding, water changes, additives and water values.
 You set up a **virtual tank** (aquarium, paludarium or terrarium), pick the modules you have,
 and assign your own entities. Works with any switchable or measuring sockets, no specific brands.
 
-**Status:** early development (v0.3.5). Setup dialog, options dialog, dashboard card with night mode and logbook, control (light, heater, pumps, mister, fan, watchdogs, warnings) and reminders exist. Control is **off by default**, see below.
+**Status:** early development (v0.3.6). Setup dialog, options dialog, dashboard card with night mode and logbook, control (light, heater, pumps, mister, fan, watchdogs, warnings) and reminders exist. Control is **off by default**, see below.
 See [CHANGELOG.md](CHANGELOG.md) for what each version added and what is planned.
 
 ## Setup and changing settings
@@ -69,6 +69,10 @@ The entities of the integration carry an entity category, so Home Assistant does
 
 ## Tracking and logbook
 Reminders go to the phones chosen in the setup, once per day until done: feeding at the set times (from the weekly plan), water change after the interval (with litres when the tank volume is known), additives and water value tests per their interval. The **Logbook** button on the card opens a dialog to log feeding, water change, additives, water values (GH/KH in degrees dH) and notes.
+
+- **Delete and correct.** Every entry has a delete button (tap twice). Water value tests can be corrected with the pencil button; an empty field removes that value.
+- **Water value history.** Each measured value gets a sensor (for example `sensor.my_tank_gh`) with the newest value. Tap a value in the card's info box (or **Water values: History** in the logbook) to see a chart of all tests. The history comes from the logbook, so a corrected or deleted value disappears from it at once. These sensors deliberately have no Home Assistant long-term statistics, because those cannot be corrected afterwards; when a value is corrected or deleted, the recorded state history of the water value sensors is cleared.
+- **Temperature and humidity.** Tap the water temperature, air humidity or air temperature in the card's info box to open Home Assistant's own dialog for that sensor with its history. Long-term statistics show there when the sensor has a state class (most temperature and humidity sensors do).
 
 ## Heater stages
 1. On/off only

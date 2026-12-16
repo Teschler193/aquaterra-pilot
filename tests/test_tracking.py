@@ -63,7 +63,7 @@ def test_additive_and_water_values_reminders_and_log_helpers():
     assert tr.last_entry(entries, "additive", "Dünger") is not None
     for i in range(600):
         tr.add_entry(entries, "note", now, text=str(i))
-    assert len(entries) == tr.MAX_ENTRIES
+    assert len(entries) == tr.MAX_ENTRIES + 1  # the water value test is kept apart from the limit for other entries
     assert tr.drops_to_dh(7) == 7.0
 
 

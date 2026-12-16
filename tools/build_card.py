@@ -12,8 +12,12 @@ src = (root / "docs/preview/paludarium.html").read_text()
 svg = src[src.index('<svg id="s"'):src.index("</svg>") + 6]
 svg = svg.replace('<svg id="s"', '<svg id="scene"', 1)
 svg = svg.replace('<text x="32" y="44" fill="#9fe0d0">Wasser 23,8 °C</text>', '<text id="tw" x="32" y="44" fill="#9fe0d0"></text>')
-svg = svg.replace('<text x="32" y="68" fill="#ffc890">Luft 83 % · 21,5 °C</text>', '<text id="th" x="32" y="68" fill="#ffc890"></text>')
-assert 'id="tw"' in svg and 'id="th"' in svg
+svg = svg.replace('<text x="32" y="68" fill="#ffc890">Luft 83 % · 21,5 °C</text>',
+                  '<text id="th" x="32" y="68" fill="#ffc890"><tspan id="thh" class="val"></tspan><tspan id="thsep"> · </tspan><tspan id="tha" class="val"></tspan></text>'
+                  '<text id="twv" x="32" y="92" fill="#c8e6a0"></text>')
+svg = svg.replace('<rect x="20" y="20" width="160" height="62" rx="8"', '<rect id="infobox" x="20" y="20" width="160" height="62" rx="8"', 1)
+svg = svg.replace('<text id="tw" x="32" y="44"', '<text id="tw" class="val" x="32" y="44"', 1)
+assert 'id="tw"' in svg and 'id="thh"' in svg and 'id="infobox"' in svg
 
 css = src[src.index("<style>") + 7:src.index("</style>")]
 # keep only scene related rules (drop page/body/buttons)
@@ -24,11 +28,13 @@ for rule in re.findall(r"[^{}]+\{[^{}]*\}|@keyframes[^{]+\{(?:[^{}]*\{[^{}]*\})+
         continue
     keep.append(r)
 css = "\n".join(keep)
-css += "\nsvg{width:100%;height:auto;display:block}\nha-card{overflow:hidden}\n.tap{cursor:pointer}\n.ctl{display:flex;flex-wrap:wrap;gap:8px;padding:12px}\n.ctl button{border:0;border-radius:999px;padding:9px 16px;background:var(--secondary-background-color,#333);color:var(--primary-text-color,#eee);font:inherit;cursor:pointer}\n.ctl button[aria-pressed=true]{background:var(--primary-color,#f4a);color:var(--text-primary-color,#222);font-weight:700}\n.ctl button.ctrl{outline:2px solid var(--primary-color,#f4a)}\n.hint{padding:0 14px 12px;font-size:13px;opacity:.75}\n.hint:empty{display:none}\n.lbmask{position:absolute;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:5}\n.lb{width:min(560px,94%);max-height:90%;overflow:auto;background:var(--card-background-color,#222);color:var(--primary-text-color,#eee);border-radius:12px;padding:14px}\n.lb h3{margin:0 0 8px;display:flex;justify-content:space-between;align-items:center}\n.lb .row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}\n.lb button{border:0;border-radius:999px;padding:8px 14px;background:var(--secondary-background-color,#333);color:inherit;font:inherit;cursor:pointer}\n.lb input{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--divider-color,#555);background:transparent;color:inherit;width:90px}\n.lb input.txt{width:100%;box-sizing:border-box}\n.lb ul{list-style:none;margin:8px 0 0;padding:0}\n.lb li{padding:6px 0;border-top:1px solid var(--divider-color,#444);font-size:14px}\n.lb li small{opacity:.7;display:block}\n.lb select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--divider-color,#555);background:transparent;color:inherit;max-width:100%}\n"
+css += "\nsvg{width:100%;height:auto;display:block}\nha-card{overflow:hidden}\n.tap{cursor:pointer}\n.ctl{display:flex;flex-wrap:wrap;gap:8px;padding:12px}\n.ctl button{border:0;border-radius:999px;padding:9px 16px;background:var(--secondary-background-color,#333);color:var(--primary-text-color,#eee);font:inherit;cursor:pointer}\n.ctl button[aria-pressed=true]{background:var(--primary-color,#f4a);color:var(--text-primary-color,#222);font-weight:700}\n.ctl button.ctrl{outline:2px solid var(--primary-color,#f4a)}\n.hint{padding:0 14px 12px;font-size:13px;opacity:.75}\n.hint:empty{display:none}\n.lbmask{position:absolute;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:5}\n.lb{width:min(560px,94%);max-height:90%;overflow:auto;background:var(--card-background-color,#222);color:var(--primary-text-color,#eee);border-radius:12px;padding:14px}\n.lb h3{margin:0 0 8px;display:flex;justify-content:space-between;align-items:center}\n.lb .row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}\n.lb button{border:0;border-radius:999px;padding:8px 14px;background:var(--secondary-background-color,#333);color:inherit;font:inherit;cursor:pointer}\n.lb input{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--divider-color,#555);background:transparent;color:inherit;width:90px}\n.lb input.txt{width:100%;box-sizing:border-box}\n.lb ul{list-style:none;margin:8px 0 0;padding:0}\n.lb li{padding:6px 0;border-top:1px solid var(--divider-color,#444);font-size:14px}\n.lb li small{opacity:.7;display:block}\n.lb select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--divider-color,#555);background:transparent;color:inherit;max-width:100%}\n.val{cursor:pointer}\n.val:hover{text-decoration:underline}\n.lb li{display:flex;gap:8px;align-items:flex-start}\n.lb li .tx{flex:1}\n.lb li .act{display:flex;gap:4px}\n.lb li .act button{padding:4px 10px;font-size:13px}\n.lb li .act button.warn{background:var(--error-color,#c33);color:#fff}\n.lb .chart{width:100%;height:auto;display:block;margin:6px 0;background:none}\n.lb label{display:flex;flex-direction:column;font-size:12px;opacity:.9}\n.lb .chips button[aria-pressed=true]{background:var(--primary-color,#f4a);color:var(--text-primary-color,#222);font-weight:700}\n"
 
 js = r"""/* Aquaterra Pilot card - generated by tools/build_card.py, do not edit by hand. */
 const CSS = `__CSS__`;
 const SVG = `__SVG__`;
+
+const WV_LABEL = { gh: "GH", kh: "KH", ph: "pH", no2: "NO\u2082", no3: "NO\u2083", nh4: "NH\u2084", po4: "PO\u2084", fe: "Fe", co2: "CO\u2082", conductivity: "\u00b5S" };
 
 const ON = (s) => s === "on" || s === "heat" || s === "heating" || s === "playing";
 
@@ -162,8 +168,65 @@ class AquaterraPilotCard extends HTMLElement {
     const tw = this._num("water_temp");
     const ta = this._num("air_temp");
     const hu = this._num("humidity");
-    this._q("tw").textContent = `Wasser ${this._fmt(tw)} °C`;
-    this._q("th").textContent = `Luft ${this._fmt(hu, 0)} % · ${this._fmt(ta)} °C`;
+    const de = (this._hass?.language || "en").startsWith("de");
+    this._q("tw").textContent = `${de ? "Wasser" : "Water"} ${this._fmt(tw)} °C`;
+    this._q("thh").textContent = `${de ? "Luft" : "Air"} ${this._fmt(hu, 0)} %`;
+    this._q("tha").textContent = `${this._fmt(ta)} °C`;
+    this._renderWaterValues();
+  }
+
+  // Water values (GH, KH, pH, ...) from the integration's sensors: third line of the info box.
+  _renderWaterValues() {
+    const c = this._cfg();
+    const keys = Object.keys(c).filter((k) => k.startsWith("wv_"));
+    const line = this._q("twv");
+    const box = this._q("infobox");
+    if (!line || !box) return;
+    const parts = keys.map((k) => {
+      const v = this._num(k);
+      const key = k.slice(3);
+      return [key, `${WV_LABEL[key] || key.toUpperCase()} ${v === null ? "\u2013" : v.toLocaleString(this._hass?.language || "de", { maximumFractionDigits: 2 })}`];
+    });
+    const sig = JSON.stringify(parts);
+    if (sig !== this._wvSig) {
+      this._wvSig = sig;
+      line.textContent = "";
+      const NS = "http://www.w3.org/2000/svg";
+      parts.forEach(([key, text], i) => {
+        if (i) {
+          const sep = document.createElementNS(NS, "tspan");
+          sep.textContent = " \u00b7 ";
+          line.append(sep);
+        }
+        const t = document.createElementNS(NS, "tspan");
+        t.textContent = text;
+        t.setAttribute("class", "val");
+        t.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          this._openHistory(key);
+        });
+        line.append(t);
+      });
+    }
+    line.style.display = parts.length ? "" : "none";
+    box.setAttribute("height", parts.length ? "86" : "62");
+    let w = 160;
+    for (const id of ["tw", "th", "twv"]) {
+      const n = this._q(id);
+      try {
+        if (n && n.style.display !== "none" && n.getComputedTextLength) w = Math.max(w, n.getComputedTextLength() + 26);
+      } catch (e) {
+        /* not rendered yet */
+      }
+    }
+    box.setAttribute("width", String(Math.ceil(w)));
+  }
+
+  // Home Assistant's own dialog for an entity: history and, for sensors with a state class, long-term statistics.
+  _moreInfo(key) {
+    const id = this._cfg()[key];
+    if (!id) return;
+    this.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId: id }, bubbles: true, composed: true }));
   }
 
   _toggle(key, id) {
@@ -227,6 +290,11 @@ class AquaterraPilotCard extends HTMLElement {
 
   async _openLog() {
     if (!this._entryId || !this._hass) return;
+    this._mask();
+    await this._logLoad();
+  }
+
+  _mask() {
     let mask = this._q("lbmask");
     if (!mask) {
       mask = document.createElement("div");
@@ -237,7 +305,117 @@ class AquaterraPilotCard extends HTMLElement {
       });
       this.shadowRoot.querySelector("ha-card").appendChild(mask);
     }
-    await this._logLoad();
+    return mask;
+  }
+
+  async _openHistory(key) {
+    if (!this._entryId || !this._hass) return;
+    this._histKey = key;
+    this._mask();
+    await this._histLoad();
+  }
+
+  // Long-term history of the water values, drawn from the logbook (all tests, corrected values only).
+  async _histLoad() {
+    const mask = this._q("lbmask");
+    if (!mask) return;
+    const lang = this._hass?.language || "de";
+    const de = lang.startsWith("de");
+    let info;
+    try {
+      info = await this._hass.callWS({ type: "aquaterra_pilot/water_history", entry_id: this._entryId });
+    } catch (e) {
+      info = { values: [], units: {}, tests: [] };
+    }
+    const values = info.values || [];
+    const key = values.includes(this._histKey) ? this._histKey : values[0];
+    const unit = (info.units || {})[key] || "";
+    const lab = (k) => WV_LABEL[k] || k.toUpperCase();
+    const el = (tag, props = {}, kids = []) => {
+      const n = document.createElement(tag);
+      Object.assign(n, props);
+      for (const k of kids) n.append(k);
+      return n;
+    };
+    const num = (v) => v.toLocaleString(lang, { maximumFractionDigits: 2 });
+    const day = (iso) => new Date(iso).toLocaleDateString(lang, { dateStyle: "short" });
+    const panel = el("div", { className: "lb" });
+    const close = el("button", { textContent: "\u2715" });
+    close.addEventListener("click", () => mask.remove());
+    panel.append(el("h3", {}, [el("span", { textContent: de ? "Wasserwerte \u2013 Verlauf" : "Water values \u2013 history" }), close]));
+    const chips = el("div", { className: "row chips" });
+    for (const v of values) {
+      const b = el("button", { textContent: lab(v) });
+      b.setAttribute("aria-pressed", v === key ? "true" : "false");
+      b.addEventListener("click", () => {
+        this._histKey = v;
+        this._histLoad();
+      });
+      chips.append(b);
+    }
+    panel.append(chips);
+    const pts = (info.tests || [])
+      .filter((t) => typeof (t.data || {})[key] === "number")
+      .map((t) => ({ t: new Date(t.ts).getTime(), v: t.data[key], ts: t.ts }));
+    if (!pts.length) {
+      panel.append(el("p", { textContent: de ? "Noch keine Messungen f\u00fcr diesen Wert. Eintragen im Logbuch." : "No tests for this value yet. Enter them in the logbook." }));
+    } else {
+      const NS = "http://www.w3.org/2000/svg";
+      const W = 520, H = 200, L = 46, R = 14, TOP = 12, B = 26;
+      const svg = document.createElementNS(NS, "svg");
+      svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+      svg.setAttribute("class", "chart");
+      const mk = (tag, attrs, text) => {
+        const n = document.createElementNS(NS, tag);
+        for (const [a, v] of Object.entries(attrs)) n.setAttribute(a, String(v));
+        if (text !== undefined) n.textContent = text;
+        svg.append(n);
+        return n;
+      };
+      let lo = Math.min(...pts.map((p) => p.v)), hi = Math.max(...pts.map((p) => p.v));
+      if (hi === lo) {
+        lo -= 1;
+        hi += 1;
+      } else {
+        const pad = (hi - lo) * 0.12;
+        lo -= pad;
+        hi += pad;
+      }
+      if (lo < 0 && Math.min(...pts.map((p) => p.v)) >= 0) lo = 0;
+      const t0 = pts[0].t, t1 = pts[pts.length - 1].t;
+      const x = (t) => (t1 === t0 ? (L + W - R) / 2 : L + ((t - t0) / (t1 - t0)) * (W - L - R));
+      const y = (v) => TOP + (1 - (v - lo) / (hi - lo)) * (H - TOP - B);
+      const fg = "currentColor";
+      for (const v of [lo, (lo + hi) / 2, hi]) {
+        mk("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: fg, "stroke-opacity": 0.15 });
+        mk("text", { x: L - 6, y: y(v) + 4, "text-anchor": "end", "font-size": 11, fill: fg, "fill-opacity": 0.7 }, num(Math.round(v * 100) / 100));
+      }
+      mk("text", { x: L, y: H - 6, "font-size": 11, fill: fg, "fill-opacity": 0.7 }, day(pts[0].ts));
+      if (t1 !== t0) mk("text", { x: W - R, y: H - 6, "text-anchor": "end", "font-size": 11, fill: fg, "fill-opacity": 0.7 }, day(pts[pts.length - 1].ts));
+      if (pts.length > 1) mk("polyline", { points: pts.map((p) => `${x(p.t)},${y(p.v)}`).join(" "), fill: "none", stroke: "var(--primary-color,#f4a)", "stroke-width": 2.5, "stroke-linejoin": "round" });
+      for (const p of pts) {
+        const c = mk("circle", { cx: x(p.t), cy: y(p.v), r: 4, fill: "var(--primary-color,#f4a)" });
+        const tt = document.createElementNS(NS, "title");
+        tt.textContent = `${day(p.ts)}: ${num(p.v)} ${unit}`;
+        c.append(tt);
+      }
+      panel.append(svg);
+      const vs = pts.map((p) => p.v);
+      const last = pts[pts.length - 1];
+      panel.append(el("small", { textContent: de
+        ? `Zuletzt ${num(last.v)} ${unit} (${day(last.ts)}) \u00b7 min ${num(Math.min(...vs))} \u00b7 max ${num(Math.max(...vs))} \u00b7 ${pts.length} Messungen`
+        : `Last ${num(last.v)} ${unit} (${day(last.ts)}) \u00b7 min ${num(Math.min(...vs))} \u00b7 max ${num(Math.max(...vs))} \u00b7 ${pts.length} tests` }));
+      const ul = el("ul");
+      for (const p of [...pts].reverse()) ul.append(el("li", { textContent: `${day(p.ts)}: ${lab(key)} ${num(p.v)} ${unit}` }));
+      panel.append(ul);
+    }
+    const row = el("div", { className: "row" });
+    const lb = el("button", { textContent: de ? "Im Logbuch korrigieren" : "Correct in the logbook" });
+    lb.addEventListener("click", () => this._logLoad());
+    row.append(lb);
+    panel.append(row);
+    mask.textContent = "";
+    mask.append(panel);
   }
 
   async _logLoad() {
@@ -251,8 +429,8 @@ class AquaterraPilotCard extends HTMLElement {
       info = { entries: [], modules: [], additives: [], values: [] };
     }
     const T = de
-      ? { title: "Logbuch", fed: "Gef\u00fcttert", wc: "Wasserwechsel", add: "Zusatz", wv: "Wasserwerte", save: "Speichern", note: "Notiz", noteph: "Notiz schreiben \u2026", empty: "Noch keine Eintr\u00e4ge.", drops: "Bei Tropfentests: 1 Tropfen = 1 \u00b0dH (\u00fcbliche Sets).", unit: { gh: "\u00b0dH", kh: "\u00b0dH" } }
-      : { title: "Logbook", fed: "Fed", wc: "Water change", add: "Additive", wv: "Water values", save: "Save", note: "Note", noteph: "Write a note \u2026", empty: "No entries yet.", drops: "Drop tests: 1 drop = 1 \u00b0dH (usual kits).", unit: { gh: "\u00b0dH", kh: "\u00b0dH" } };
+      ? { title: "Logbuch", fed: "Gef\u00fcttert", wc: "Wasserwechsel", add: "Zusatz", wv: "Wasserwerte", save: "Speichern", note: "Notiz", noteph: "Notiz schreiben \u2026", empty: "Noch keine Eintr\u00e4ge.", edit: "Werte korrigieren", del: "Eintrag l\u00f6schen", delq: "L\u00f6schen?", edithint: "Leeres Feld = Wert entfernen. Korrigierte oder gel\u00f6schte Werte verschwinden auch aus dem Verlauf.", hist: "Verlauf", drops: "Bei Tropfentests: 1 Tropfen = 1 \u00b0dH (\u00fcbliche Sets).", unit: { gh: "\u00b0dH", kh: "\u00b0dH" } }
+      : { title: "Logbook", fed: "Fed", wc: "Water change", add: "Additive", wv: "Water values", save: "Save", note: "Note", noteph: "Write a note \u2026", empty: "No entries yet.", edit: "Correct values", del: "Delete entry", delq: "Delete?", edithint: "Empty field = remove the value. Corrected or deleted values also disappear from the history.", hist: "History", drops: "Drop tests: 1 drop = 1 \u00b0dH (usual kits).", unit: { gh: "\u00b0dH", kh: "\u00b0dH" } };
     const kinds = { feeding: T.fed, water_change: T.wc, additive: T.add, water_values: T.wv, note: T.note };
     const mods = info.modules || [];
     const el = (tag, props = {}, kids = []) => {
@@ -284,6 +462,7 @@ class AquaterraPilotCard extends HTMLElement {
       btn(T.wc + (l ? ` (${l} l)` : ""), () => add("water_change", l ? { text: `${l} l` } : {}));
     }
     for (const a of info.additives || []) btn(`${T.add}: ${a}`, () => add("additive", { name: a }));
+    if (mods.includes("water_values") && (info.values || []).length) btn(`${T.wv}: ${T.hist}`, () => this._openHistory(this._histKey));
     panel.append(row);
     if (info.preview) {
       const box = el("div", { className: "row" });
@@ -342,11 +521,67 @@ class AquaterraPilotCard extends HTMLElement {
         return iso;
       }
     };
+    const reload = async (call) => {
+      try {
+        await this._hass.callWS({ entry_id: this._entryId, ...call });
+      } finally {
+        this._lbEdit = null;
+        await this._logLoad();
+      }
+    };
     for (const e of info.entries || []) {
       let text = e.name ? `${kinds[e.kind] || e.kind}: ${e.name}` : kinds[e.kind] || e.kind;
       if (e.text) text += ` \u2013 ${e.text}`;
-      if (e.data) text += ` \u2013 ${Object.entries(e.data).map(([k, v]) => `${k.toUpperCase()} ${v}`).join(" \u00b7 ")}`;
-      ul.append(el("li", {}, [document.createTextNode(text), el("small", { textContent: fmt(e.ts) })]));
+      if (e.data) text += ` \u2013 ${Object.entries(e.data).map(([k, v]) => `${WV_LABEL[k] || k.toUpperCase()} ${v}`).join(" \u00b7 ")}`;
+      const tx = el("div", { className: "tx" }, [document.createTextNode(text), el("small", { textContent: fmt(e.ts) })]);
+      const act = el("div", { className: "act" });
+      if (e.id && e.kind === "water_values") {
+        const ed = el("button", { textContent: "\u270e", title: T.edit });
+        ed.addEventListener("click", () => {
+          this._lbEdit = this._lbEdit === e.id ? null : e.id;
+          this._logLoad();
+        });
+        act.append(ed);
+      }
+      if (e.id) {
+        // two taps: the first one asks, the second one deletes (no browser dialog)
+        const del = el("button", { textContent: "\u2715", title: T.del });
+        del.addEventListener("click", () => {
+          if (del.dataset.armed) return reload({ type: "aquaterra_pilot/log_delete", log_id: e.id });
+          del.dataset.armed = "1";
+          del.textContent = T.delq;
+          del.className = "warn";
+          setTimeout(() => {
+            if (!del.isConnected) return;
+            delete del.dataset.armed;
+            del.textContent = "\u2715";
+            del.className = "";
+          }, 4000);
+        });
+        act.append(del);
+      }
+      if (this._lbEdit === e.id) {
+        // correct the values of this test: an empty field removes that value
+        const form = el("div", { className: "row" });
+        const fields = {};
+        const keys = [...new Set([...(info.values || []), ...Object.keys(e.data || {})])];
+        for (const k of keys) {
+          const lab = (WV_LABEL[k] || k.toUpperCase()) + (T.unit[k] ? " " + T.unit[k] : "");
+          const inp = el("input", { type: "number", step: "any", placeholder: lab, title: lab });
+          if (e.data && e.data[k] !== undefined) inp.value = String(e.data[k]);
+          fields[k] = inp;
+          form.append(el("label", {}, [document.createTextNode(lab), inp]));
+        }
+        const ok = el("button", { textContent: T.save });
+        ok.addEventListener("click", () => {
+          const data = {};
+          for (const [k, i] of Object.entries(fields)) if (i.value !== "") data[k] = parseFloat(i.value);
+          reload({ type: "aquaterra_pilot/log_update", log_id: e.id, data });
+        });
+        form.append(ok);
+        tx.append(form, el("small", { textContent: T.edithint }));
+      }
+      ul.append(el("li", {}, [tx, act]));
     }
     if (!(info.entries || []).length) ul.append(el("li", { textContent: T.empty }));
     panel.append(ul);
@@ -355,6 +590,13 @@ class AquaterraPilotCard extends HTMLElement {
   }
 
   _bindTaps() {
+    for (const [id, key] of [["tw", "water_temp"], ["thh", "humidity"], ["tha", "air_temp"]]) {
+      const n = this._q(id);
+      if (n) n.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        this._moreInfo(key);
+      });
+    }
     const map = { lampy: "light", pipes: "pump", heat: "heater", fogs: "mister", airunit: "air_pump", fanunit: "fan" };
     for (const [id, key] of Object.entries(map)) {
       const el = this._q(id);
