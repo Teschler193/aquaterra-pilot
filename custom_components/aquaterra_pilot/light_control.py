@@ -2,7 +2,7 @@
 
 Light stages: 1 = plain on/off, 2 = dimmable, 3 = colour/white, 4 = segmented (handled like 3).
 A power socket in front of the lamp is switched on before the lamp is addressed and
-off after the lamp itself is off.
+off after the lamp itself is off. With a lead/lag time the socket follows its own, slightly wider window.
 """
 from __future__ import annotations
 
@@ -86,7 +86,7 @@ class LightControl:
         return {"color_temp_kelvin": DAY_KELVIN}
 
     # ------------------------------------------------------------------- step
-    def step(self, st: LightState, light: Obs | None, socket: Obs | None) -> list[Action]:
+    def step(self, st: LightState, light: Obs | None, socket: Obs | None, socket_wanted: bool | None = None) -> list[Action]:
         if st.phase != self.last_phase:
             self.last_phase = st.phase
             self.paused = False
@@ -98,11 +98,15 @@ class LightControl:
         light_ok = light is not None and light.available
         socket_on = socket is not None and socket.is_on
 
+        if socket_wanted is None:
+            socket_wanted = st.phase != OFF
         if st.phase == OFF:
             if light_ok and light.is_on:
                 actions.append(_switch_action(self.light, False))
-            elif self.socket and socket_on:
+            elif self.socket and socket_on and not socket_wanted:
                 actions.append(_switch_action(self.socket, False))
+            elif self.socket and socket is not None and socket.available and not socket_on and socket_wanted:
+                actions.append(_switch_action(self.socket, True))  # lead time: power up the lamp's controller
             return actions
 
         # light should be on

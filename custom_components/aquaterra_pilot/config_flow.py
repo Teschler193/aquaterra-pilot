@@ -13,7 +13,7 @@ from homeassistant.helpers import selector
 from .summary import build_summary
 from .const import (
     CONF_ADD_ANOTHER, CONF_AIR_ALARM_HIGH, CONF_AIR_ALARM_LOW, CONF_AIR_HUMIDITY, CONF_AIR_TEMP, CONF_HUM_ALARM_LOW,
-    CONF_LIGHT_OVERHEAT, CONF_ALARM_DELAY, CONF_STALE_MIN, CONF_ALARM_LOW,
+    CONF_LIGHT_OVERHEAT, CONF_LIGHT_RESTART, CONF_SOCKET_LAG, CONF_SOCKET_LEAD, CONF_ALARM_DELAY, CONF_STALE_MIN, CONF_ALARM_LOW,
     CONF_DAY_OFF_ABOVE, CONF_DAY_ON_BELOW, CONF_DAY_START, CONF_ENTITY, CONF_FAN,
     CONF_HARD_OFF, CONF_HEATER, CONF_HEATER_STAGE, CONF_HUMIDITY_SENSOR, CONF_LIGHT,
     CONF_LIGHT_ENTITY, CONF_LIGHT_OFF, CONF_LIGHT_ON, CONF_LIGHT_POWER, CONF_LIGHT_RAMP,
@@ -202,6 +202,9 @@ class _SetupSteps:
             schema[vol.Optional(CONF_LIGHT_SOCKET)] = selector.EntitySelector(
                 selector.EntitySelectorConfig(domain=["switch"])
             )
+            schema[vol.Optional(CONF_SOCKET_LEAD, default=1)] = _num(0, 30, 1, "min")
+            schema[vol.Optional(CONF_SOCKET_LAG, default=1)] = _num(0, 30, 1, "min")
+            schema[vol.Optional(CONF_LIGHT_RESTART, default=5)] = _num(0, 60, 1, "min")
         schema[vol.Optional(CONF_LIGHT_POWER)] = selector.EntitySelector(
             selector.EntitySelectorConfig(domain=["sensor"], device_class=["power"])
         )

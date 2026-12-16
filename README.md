@@ -11,7 +11,7 @@ plus tracking of feeding, water changes, additives and water values.
 You set up a **virtual tank** (aquarium, paludarium or terrarium), pick the modules you have,
 and assign your own entities. Works with any switchable or measuring sockets, no specific brands.
 
-**Status:** early development (v0.3.3). Setup dialog, options dialog, dashboard card with night mode and logbook, control (light, heater, pumps, mister, fan, watchdogs, warnings) and reminders exist. Control is **off by default**, see below.
+**Status:** early development (v0.3.4). Setup dialog, options dialog, dashboard card with night mode and logbook, control (light, heater, pumps, mister, fan, watchdogs, warnings) and reminders exist. Control is **off by default**, see below.
 See [CHANGELOG.md](CHANGELOG.md) for what each version added and what is planned.
 
 ## Setup and changing settings
@@ -56,6 +56,8 @@ Warnings go to the phones chosen in the setup, after the alarm delay (default 15
 - air temperature too low or too high and air humidity too low (module Sensors, limits set there, 0 = no warning),
 - a pump, the light's socket or lamp, the heater, mister or fan that is unavailable, so it cannot be switched,
 - pumps, heater or fan that are on but draw no power, a mister that does not reach the humidity.
+
+**Light socket** (lamps that Home Assistant can dim, with a socket in front): the socket goes on a little before the light (lead, default 1 minute for new setups) and off a little after it (lag). If the lamp does not answer for a while although its socket is on (default 5 minutes), the socket is switched off for about 30 seconds and on again, once per outage; if the lamp still does not answer, the warning for unavailable devices follows. Existing tanks: set it under Configure, Light.
 
 **Overheat protection** (light, needs an air temperature sensor): above the set air temperature for 2 minutes the light goes off, also if it was switched on by hand; it comes back when the air is 1 °C cooler. Off by default (0).
 

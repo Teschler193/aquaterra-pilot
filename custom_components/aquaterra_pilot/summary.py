@@ -74,6 +74,12 @@ def build_summary(d: dict[str, Any], lang: str) -> str:
             t.append(tr(f"Verlauf {_num(x['ramp_min'])} min", f"ramp {_num(x['ramp_min'])} min"))
         if stage != "1" and x.get("brightness_pct") is not None:
             t.append(tr(f"Tag {_num(x['brightness_pct'])} %", f"day {_num(x['brightness_pct'])} %"))
+        if x.get("socket") and (x.get("socket_lead_min") or x.get("socket_lag_min")):
+            t.append(tr(f"Steckdose {_num(x.get('socket_lead_min') or 0)} min vorher an, {_num(x.get('socket_lag_min') or 0)} min danach aus",
+                        f"socket on {_num(x.get('socket_lead_min') or 0)} min before, off {_num(x.get('socket_lag_min') or 0)} min after"))
+        if x.get("socket") and x.get("controller_restart_min"):
+            t.append(tr(f"Neustart nach {_num(x['controller_restart_min'])} min ohne Antwort",
+                        f"restart after {_num(x['controller_restart_min'])} min without answer"))
         if x.get("overheat_above"):
             t.append(tr(f"aus bei Luft über {_num(x['overheat_above'])} °C", f"off when the air is above {_num(x['overheat_above'])} °C"))
         add("light", "; ".join(t))

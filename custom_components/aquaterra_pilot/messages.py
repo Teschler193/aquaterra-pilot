@@ -56,6 +56,10 @@ _ALARMS: dict[str, tuple[str, str]] = {
         "Lufttemperatur {value:.1f} °C ist über {limit:.1f} °C, das Licht wurde ausgeschaltet. Es geht wieder an, wenn es kühler ist.",
         "Air temperature {value:.1f} °C is above {limit:.1f} °C, the light was switched off. It comes back on when it is cooler.",
     ),
+    "light_controller_restart": (
+        "Die Lampe antwortete {minutes} Minuten nicht, obwohl ihre Steckdose an ist. Die Steckdose wurde kurz aus- und wieder eingeschaltet. Antwortet sie weiter nicht, kommt eine zweite Warnung.",
+        "The lamp did not answer for {minutes} minutes although its socket is on. The socket was switched off and on again. If it still does not answer, a second warning follows.",
+    ),
     "device_unavailable": (
         "Gerät »{name}« ist seit {minutes} Minuten nicht erreichbar und kann nicht geschaltet werden.",
         "Device \"{name}\" has been unavailable for {minutes} minutes and cannot be switched.",

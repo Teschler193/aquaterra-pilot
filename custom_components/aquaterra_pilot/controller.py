@@ -20,7 +20,7 @@ from .alarms import AlarmBook, Timers
 from .fan_logic import decide_fan
 from .heater_logic import decide_heater
 from .light_control import Action, LightControl, Obs, _switch_action
-from .light_logic import evaluate
+from .light_logic import evaluate, socket_window
 from .messages import notification
 from .mister_logic import decide_mister
 from .pump_logic import pump_wanted
@@ -98,6 +98,7 @@ class TankController:
         self._mister_runtime_alarm = False
         self._restarted: set[str] = set()
         self._overheat = False
+        self._lamp_cycled = False  # the lamp's socket was switched off and on for the current outage
         self._now: datetime | None = None
         self.preview: deque[dict[str, str]] = deque(maxlen=PREVIEW_KEEP)
         self._preview_sig: dict[str, str] = {}
@@ -206,6 +207,8 @@ class TankController:
             # a lamp behind a socket that is off cannot answer, that is fine
             if not lc.socket or (sock is not None and sock.is_on):
                 devices.append(("device_unavailable", lc.light, ""))
+            else:
+                self.timers.minutes(f"device:{lc.light}", False, now)
         for p in d.get("pumps") or []:
             if p.get("pump_entity"):
                 devices.append(("pump_unavailable", p["pump_entity"], p.get("pump_name") or ""))
@@ -263,7 +266,25 @@ class TankController:
             else:
                 if was:
                     lc.last_phase = None  # back to the schedule, as if a new phase had begun
-                await self._apply(lc.step(st, get(lc.light), get(lc.socket) if lc.socket else None))
+                on_t, off_t = _t(cfg.get("on_time"), "08:00:00"), _t(cfg.get("off_time"), "16:00:00")
+                wanted = socket_window(
+                    now, on_t, off_t, float(cfg.get("socket_lead_min") or 0), float(cfg.get("socket_lag_min") or 0))
+                lamp = get(lc.light)
+                sock = get(lc.socket) if lc.socket else None
+                # self-heal: the socket is on in its window, but the lamp's controller does not answer
+                dead = bool(lc.socket) and wanted and sock is not None and sock.is_on and (lamp is None or not lamp.available)
+                dead_min = self.timers.minutes("lamp_dead", dead, now)
+                if lamp is not None and lamp.available:
+                    self._lamp_cycled = False
+                restart_min = float(cfg.get("controller_restart_min") or 0)
+                if restart_min and dead and dead_min >= restart_min and not self._lamp_cycled:
+                    self._lamp_cycled = True
+                    # socket off now; the next tick switches it on again (about 30 seconds without power)
+                    await self._apply([_switch_action(lc.socket, False)])
+                else:
+                    await self._apply(lc.step(st, lamp, sock, wanted))
+                if self._lamp_cycled:
+                    alarms["light_controller_restart"] = {"minutes": int(restart_min)}
 
         # ---- sensors
         water_ids = _list(s.get("water_temp_sensors")) or _list((d.get("heater") or {}).get("temp_sensors"))

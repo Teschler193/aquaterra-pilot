@@ -51,6 +51,14 @@ def evaluate(now: datetime, on: time, off: time, ramp_min: int = 60) -> LightSta
     return LightState(DAY, 1.0)
 
 
+def socket_window(now: datetime, on: time, off: time, lead_min: float = 0, lag_min: float = 0) -> bool:
+    """True while the socket in front of the lamp should be on: from `lead_min` before light on
+    until `lag_min` after light off (so the lamp's controller is ready, and can finish its fade)."""
+    start = (_at(now, on) - timedelta(minutes=lead_min or 0)).time()
+    end = (_at(now, off) + timedelta(minutes=lag_min or 0)).time()
+    return evaluate(now, start, end, 0).phase != OFF
+
+
 def wave_stage(progress: float) -> int:
     """Three-stage wave: 0 = red, 1 = orange, 2 = white (progress 0..1)."""
     return min(int(progress * 3), 2)
