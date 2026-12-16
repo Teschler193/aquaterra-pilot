@@ -63,4 +63,4 @@ Only stage 1 is required to work; the richer stages are never the default.
 - Dashboard: one generated view per tank (cards depend on enabled modules).
 - Data model: config entry + options flow per module, entities (sensor/binary_sensor/number/time/switch), services for logging events.
 - Migration: run next to existing automations for several days before switching them off.
-- Before making the repo public: remove all personal entity ids, names and addresses from docs and tests.
+- Docs, tests and release notes never contain personal entity ids, names or addresses (see `docs/RELEASING.md`).
