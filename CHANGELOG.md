@@ -4,7 +4,7 @@ All notable changes per version, written for people who use the integration. New
 
 ## 0.3.13
 Hands off while Control is off.
-- **Changed:** while **Control** is off, tapping the scene in the card (lamp, filter, heater, air pump, fan, mister) and the card's device buttons switch nothing. A short note under the picture says so. This keeps a stray tap on a wall tablet from switching the real tank while you compare. Switch **Control** on to tap again. The Home Assistant buttons and the services `aquaterra_pilot.light_toggle` and `aquaterra_pilot.light_resume` keep working.
+- **Changed:** while **Control** is off, tapping the scene in the card (lamp, filter, heater, air pump, fan, mister) and the card's device buttons switch nothing. A short note under the picture says so. So with Control off, nothing in the tank is switched, not even by a stray tap on a touch screen. Switch **Control** on to tap again. The Home Assistant buttons and the services `aquaterra_pilot.light_toggle` and `aquaterra_pilot.light_resume` keep working.
 
 ## 0.3.12
 Tapping the scene works again.
