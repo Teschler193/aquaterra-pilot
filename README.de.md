@@ -87,6 +87,8 @@ Beispiel: ein Paludarium mit einem WLED-Streifen aus 8 Segmenten hinter einer sm
 
 **Licht von Hand:** tippe in der Karte auf die Lampe (oder drücke **Licht umschalten**, oder rufe `aquaterra_pilot.light_toggle` auf). Ist das Licht an, geht es aus und bleibt aus bis zum nächsten „Licht an“ des Zeitplans. Ist es in der Lichtzeit aus, springt es dorthin, wo der Zeitplan gerade steht, zum Beispiel an die passende Stelle des Sonnenaufgangs. Außerhalb der Lichtzeit geht es mit Tagesfarbe und Tageshelligkeit an, bis zur nächsten Phase. **Licht: zurück zum Zeitplan** (Knopf, Karte oder `aquaterra_pilot.light_resume`) beendet das sofort, auch nachdem das Licht in einer anderen App geändert wurde. Knöpfe und Dienste gehen auch, wenn die Steuerung aus ist, weil du es ausdrücklich willst; das Antippen in der Karte ist dann gesperrt (siehe unten).
 
+**Weißlicht und Pflanzenlicht:** Farblampen (Lichttyp 3 oder 4) mit eigener Tagesfarbe bekommen zwei zusätzliche Lichter, **Weißlicht** (der Weiß-Kanal von RGBW-Lampen) und **Pflanzenlicht** (die Farbkanäle, zum Beispiel Rot und Blau). Beide lassen sich einzeln schalten und dimmen, das Pflanzenlicht auch in eine andere Farbe stellen, im Dashboard, per Automation oder per Sprache, auch bei ausgeschalteter Steuerung. Mit Lichtwelle folgen alle Lampen oder Segmente. Eine Änderung zählt als Schalten von Hand: sie gilt bis zur nächsten Phase des Zeitplans oder bis **Licht: zurück zum Zeitplan**. Während der Zeitplan läuft, zeigen beide Lichter den Anteil an Weiß und Farbe, den die Lampe gerade hat.
+
 Zusatzhardware wie ein ESP32 ist nicht nötig: Aquaterra Pilot nutzt nur Entitäten, die Home Assistant schon hat.
 
 ## Dashboard-Karte

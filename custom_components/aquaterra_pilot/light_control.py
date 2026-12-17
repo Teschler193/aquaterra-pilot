@@ -81,6 +81,9 @@ class LightControl:
         self.wave_reverse_sunset = True
         self.ramp_s = 0.0
         self._wave_sent: dict[str, Any] = {}
+        # white light and plant light switched separately by hand (RGBW lamps): channel mix and brightness
+        self.hand_mix: tuple[int, int, int, int] | None = None
+        self.hand_pct: int | None = None
 
     # ---------------------------------------------------------------- helpers
     def set_day_colour(self, mode: str | None, kelvin: Any = None, rgb: Any = None, white_pct: Any = None) -> None:
@@ -94,8 +97,37 @@ class LightControl:
     def set_day_pct(self, pct: float) -> None:
         self.day_pct = max(1, min(100, round(pct)))
 
+    def set_hand_mix(self, white_pct: float, plant_pct: float, rgb: Any = None) -> None:
+        """White light and plant light by hand: white channel and colour channels with their own brightness.
+
+        The brighter of the two sets the lamp's brightness; the other is scaled down in its channels."""
+        top = max(white_pct, plant_pct)
+        if top <= 0:
+            self.hand_mix = None
+            self.hand_pct = None
+        else:
+            rgb = list(rgb or self.day_rgb)[:3]
+            peak = max(rgb) or 1
+            f = plant_pct / top
+            r, g, b = (max(0, min(255, round(v / peak * 255 * f))) for v in rgb)
+            self.hand_mix = (r, g, b, max(0, min(255, round(255 * white_pct / top))))
+            self.hand_pct = max(1, min(100, round(top)))
+        self._last_key = None
+        self._wave_sent = {}
+
+    def eff_day_pct(self) -> int:
+        return self.hand_pct if self.hand_mix is not None and self.hand_pct else self.day_pct
+
     def day_colour_data(self, attrs: dict[str, Any] | None = None) -> dict[str, Any]:
         """What makes the day colour. RGBW lamps get the white channel, others plain RGB."""
+        if self.hand_mix is not None:
+            modes = (attrs or {}).get("supported_color_modes") or []
+            r, g, b, w = self.hand_mix
+            if "rgbw" in modes:
+                return {"rgbw_color": [r, g, b, w]}
+            if not (r or g or b):
+                return {"color_temp_kelvin": self.day_kelvin}
+            return {"rgb_color": [r, g, b]}
         if self.day_mode != "color":
             return {"color_temp_kelvin": self.day_kelvin}
         modes = (attrs or {}).get("supported_color_modes") or []
@@ -111,7 +143,7 @@ class LightControl:
             f = 1 - st.progress
         else:
             f = 1.0
-        return max(1, round(self.day_pct * f))
+        return max(1, round(self.eff_day_pct() * f))
 
     def _colour_key(self, st: LightState) -> tuple:
         if st.phase == SUNRISE:
@@ -134,7 +166,7 @@ class LightControl:
     def _wave_data(self, level: int, attrs: dict[str, Any]) -> dict[str, Any]:
         """Brightness (and colour for colour lamps) of one wave level."""
         if level == WAVE_DAY:
-            data: dict[str, Any] = {"brightness_pct": self.day_pct}
+            data: dict[str, Any] = {"brightness_pct": self.eff_day_pct()}
             if self.stage >= 3:
                 data.update(self.day_colour_data(attrs))
             return data

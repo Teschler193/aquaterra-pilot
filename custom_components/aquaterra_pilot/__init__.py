@@ -24,7 +24,7 @@ from .tracking import KINDS, STRIP_SCALES, VALUE_UNITS, water_history
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 PLATFORMS = [
-    Platform.SWITCH, Platform.SENSOR, Platform.BINARY_SENSOR, Platform.NUMBER, Platform.TIME, Platform.BUTTON,
+    Platform.SWITCH, Platform.SENSOR, Platform.BINARY_SENSOR, Platform.NUMBER, Platform.TIME, Platform.BUTTON, Platform.LIGHT,
 ]
 
 FRONTEND_URL = f"/{DOMAIN}"

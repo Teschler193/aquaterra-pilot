@@ -450,6 +450,14 @@
       "light_resume": {
         "name": "Licht: zurück zum Zeitplan"
       }
+    },
+    "light": {
+      "white_light": {
+        "name": "Weißlicht"
+      },
+      "plant_light": {
+        "name": "Pflanzenlicht"
+      }
     }
   },
   "options": {

@@ -110,6 +110,7 @@ class TankController:
         self.light_manual: str | None = None  # "on" / "off": the light toggle was used, see toggle_light()
         self._manual_phase: str | None = None
         self._light_direct = False
+        self.channels: dict[str, Any] | None = None  # white light / plant light by hand, see set_channels()
 
         self.light_ctl: LightControl | None = None
         light = data.get("light") or {}
@@ -173,6 +174,8 @@ class TankController:
         The toggle also works while Control is off, because somebody asked for it."""
         if not self.light_ctl:
             return None
+        self.channels = None
+        self.light_ctl.set_hand_mix(0, 0)
         if self.light_is_on():
             self.light_manual = "off"
         elif self.snapshot.light_phase not in (None, OFF):
@@ -187,18 +190,89 @@ class TankController:
         self.light_ctl._last_key = None
         return self.light_manual
 
+    def has_channels(self) -> bool:
+        """White light and plant light as two lights: colour lamps (stage 3+) with an own day mix."""
+        lc = self.light_ctl
+        return bool(lc and lc.stage >= 3 and lc.day_mode == "color")
+
+    def _colour_lamps(self) -> list[str]:
+        lc = self.light_ctl
+        if not lc:
+            return []
+        return [e for e in lc.wave if e != lc.light] + [lc.light] if lc.wave else [lc.light]
+
+    def channel_state(self) -> dict[str, Any]:
+        """White and plant light as they are now: {"white": pct, "plant": pct, "rgb": (r, g, b)}.
+
+        After a hand change the values set by hand; otherwise read from the lamps (the first one that is on)."""
+        lc = self.light_ctl
+        rgb_default = tuple(lc.day_rgb) if lc else (255, 255, 255)
+        if self.light_manual == "mix" and self.channels:
+            return dict(self.channels)
+        if self.light_manual == "off":
+            return {"white": 0, "plant": 0, "rgb": rgb_default}
+        for eid in self._colour_lamps():
+            o = self.io.get(eid)
+            if o is None or not o.available or not o.is_on:
+                continue
+            a = o.attrs
+            bri = (a.get("brightness") if a.get("brightness") is not None else 255) / 255
+            rgbw = a.get("rgbw_color")
+            rgb = a.get("rgb_color")
+            if rgbw and len(rgbw) >= 4:
+                col, w = list(rgbw[:3]), rgbw[3]
+            elif rgb and a.get("color_mode") not in ("color_temp", "white"):
+                col, w = list(rgb[:3]), 0
+            else:
+                col, w = [0, 0, 0], 255  # colour temperature or white mode: all white
+            peak = max(col)
+            if peak == 0 and w == 0:
+                continue  # a master without colour (WLED main switch): look at the segments
+            return {
+                "white": round(w / 255 * bri * 100),
+                "plant": round(peak / 255 * bri * 100),
+                "rgb": tuple(round(v / peak * 255) for v in col) if peak else rgb_default,
+            }
+        return {"white": 0, "plant": 0, "rgb": rgb_default}
+
+    def set_channels(self, white: float | None = None, plant: float | None = None, rgb: Any = None) -> None:
+        """White light or plant light switched by hand. Lasts like a hand toggle: until the next phase of the
+        schedule, or until "back to schedule". Both at 0 = light off by hand."""
+        lc = self.light_ctl
+        if not lc:
+            return
+        cur = self.channel_state()
+        new = {
+            "white": max(0, min(100, round(cur["white"] if white is None else white))),
+            "plant": max(0, min(100, round(cur["plant"] if plant is None else plant))),
+            "rgb": tuple(rgb) if rgb else tuple(cur["rgb"]),
+        }
+        lc.paused = False
+        if not new["white"] and not new["plant"]:
+            self.channels = None
+            lc.set_hand_mix(0, 0)
+            self.light_manual = "off"
+        else:
+            self.channels = new
+            lc.set_hand_mix(new["white"], new["plant"], new["rgb"])
+            self.light_manual = "mix"
+        self._manual_phase = self.snapshot.light_phase
+        lc._last_key = None
+
     def resume_light(self) -> None:
         """Back to the schedule now: ends a hand toggle and a pause after a change outside the integration."""
         self.light_manual = None
         self._manual_phase = None
+        self.channels = None
         if self.light_ctl:
+            self.light_ctl.set_hand_mix(0, 0)
             self.light_ctl.paused = False
             self.light_ctl.last_phase = None  # as if a new phase had begun: send the scheduled state again
             self.light_ctl._last_key = None
 
     def _manual_over(self, phase: str) -> bool:
         """Has the schedule moved on far enough to end the hand toggle?"""
-        if self.light_manual == "on":
+        if self.light_manual in ("on", "mix"):
             return self._manual_phase is not None and phase != self._manual_phase
         if self.light_manual == "off":
             was_lit = self._manual_phase not in (None, OFF)
@@ -393,7 +467,7 @@ class TankController:
                     # socket off now; the next tick switches it on again (about 30 seconds without power)
                     await self._apply([_switch_action(lc.socket, False)])
                 elif self.light_manual:
-                    hand_on = self.light_manual == "on"
+                    hand_on = self.light_manual in ("on", "mix")
                     forced = LightState(DAY, 1.0) if hand_on else LightState(OFF, 0.0)
                     acts = lc.step(forced, lamp, sock, True if hand_on else wanted, get)
                     # asked for by hand: switched even while Control is off
