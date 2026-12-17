@@ -36,6 +36,7 @@ const CSS = `svg{width:100%;height:auto;display:block;border-radius:6px;backgrou
 svg{width:100%;height:auto;display:block}
 ha-card{overflow:hidden}
 .tap{cursor:pointer}
+#nightsky,#nightdim,#lampglow,#lampbeam,#heatwave,#airinside{pointer-events:none}
 .ctl{display:flex;flex-wrap:wrap;gap:8px;padding:12px}
 .ctl button{border:0;border-radius:999px;padding:9px 16px;background:var(--secondary-background-color,#333);color:var(--primary-text-color,#eee);font:inherit;cursor:pointer}
 .ctl button[aria-pressed=true]{background:var(--primary-color,#f4a);color:var(--text-primary-color,#222);font-weight:700}
@@ -91,7 +92,7 @@ const SVG = `<svg id="scene" viewBox="0 0 960 600" role="img" aria-label="Paluda
 <path d="M80 520 h800 v38 q0 18 -18 18 h-764 q-18 0 -18 -18z" fill="#b4714c"/>
 <path d="M80 448 h800 v110 q0 18 -18 18 h-764 q-18 0 -18 -18z" fill="none" stroke="#2a1620" stroke-width="5" stroke-linejoin="round"/>
 <path d="M100 460 h560" stroke="#ffd0a0" stroke-width="4" stroke-linecap="round"/>
-<g id="filterbox"><rect x="400" y="480" width="92" height="70" rx="7" fill="#6a4332" stroke="#2a1620" stroke-width="5"/><path d="M403 520 h86 v27 a4 4 0 0 1 -4 4 h-78 a4 4 0 0 1 -4 -4z" fill="#46291f"/><rect x="412" y="492" width="68" height="9" rx="3" fill="#b88a68"/><rect x="412" y="507" width="68" height="9" rx="3" fill="#b88a68"/><text x="446" y="540" text-anchor="middle" font-size="12" fill="#ffe9cf" font-weight="700">Filter</text></g>
+<g id="filterbox"><rect x="384" y="468" width="124" height="92" fill="#000" fill-opacity="0"/><rect x="400" y="480" width="92" height="70" rx="7" fill="#6a4332" stroke="#2a1620" stroke-width="5"/><path d="M403 520 h86 v27 a4 4 0 0 1 -4 4 h-78 a4 4 0 0 1 -4 -4z" fill="#46291f"/><rect x="412" y="492" width="68" height="9" rx="3" fill="#b88a68"/><rect x="412" y="507" width="68" height="9" rx="3" fill="#b88a68"/><text x="446" y="540" text-anchor="middle" font-size="12" fill="#ffe9cf" font-weight="700">Filter</text></g>
 
 <!-- Rohre -->
 <g id="pipes" fill="none" stroke-linecap="round" stroke-linejoin="round">
@@ -102,7 +103,7 @@ const SVG = `<svg id="scene" viewBox="0 0 960 600" role="img" aria-label="Paluda
 </g>
 
 <!-- Luftpumpe im Schrank mit Schlauch -->
-<g id="airunit"><path d="M600 484 V441" fill="none" stroke="#2a1620" stroke-width="8" stroke-linecap="round"/><path d="M600 484 V441" fill="none" stroke="#ffe9cf" stroke-width="4" stroke-linecap="round"/>
+<g id="airunit"><rect x="548" y="430" width="104" height="104" fill="#000" fill-opacity="0"/><path d="M600 484 V441" fill="none" stroke="#2a1620" stroke-width="8" stroke-linecap="round"/><path d="M600 484 V441" fill="none" stroke="#ffe9cf" stroke-width="4" stroke-linecap="round"/>
  <g class="buzz"><rect x="566" y="484" width="68" height="40" rx="6" fill="#6a4332" stroke="#2a1620" stroke-width="4.5"/><rect x="574" y="494" width="52" height="5" rx="2" fill="#b88a68"/><rect x="574" y="504" width="52" height="5" rx="2" fill="#b88a68"/><rect x="594" y="477" width="12" height="9" rx="2" fill="#46291f" stroke="#2a1620" stroke-width="3"/><circle id="airled" cx="622" cy="516" r="2.6" fill="#7fe8a8"/></g></g>
 
 <!-- Becken-Innenleben -->
@@ -163,10 +164,10 @@ const SVG = `<svg id="scene" viewBox="0 0 960 600" role="img" aria-label="Paluda
   <path d="M2 -9 q5 -3 11 0" stroke="#2a1620" stroke-width="2.1" fill="none" stroke-linecap="round"/></g></g>
  
  <!-- Heizer -->
- <g id="heaterg"><g><rect x="824" y="338" width="11" height="92" rx="5.5" fill="#3a3a44" stroke="#2a1620" stroke-width="3"/><rect x="827" y="344" width="2.6" height="70" rx="1.3" fill="#8a8a98" opacity=".7"/><rect x="820" y="330" width="19" height="12" rx="3" fill="#2a2a32" stroke="#2a1620" stroke-width="3"/><circle id="heat" cx="829.5" cy="336" r="2.6" fill="#ff5a3a"/></g>
+ <g id="heaterg"><rect x="774" y="312" width="100" height="128" fill="#000" fill-opacity="0"/><g><rect x="824" y="338" width="11" height="92" rx="5.5" fill="#3a3a44" stroke="#2a1620" stroke-width="3"/><rect x="827" y="344" width="2.6" height="70" rx="1.3" fill="#8a8a98" opacity=".7"/><rect x="820" y="330" width="19" height="12" rx="3" fill="#2a2a32" stroke="#2a1620" stroke-width="3"/><circle id="heat" cx="829.5" cy="336" r="2.6" fill="#ff5a3a"/></g>
  <g id="heatwave" fill="none" stroke="#ffd9a0" stroke-width="2" stroke-linecap="round"><path class="shim" d="M842 420 q5 -10 0 -20 t0 -20"/><path class="shim" style="animation-delay:-1s" d="M850 424 q5 -10 0 -20 t0 -20"/><path class="shim" style="animation-delay:-2s" d="M818 420 q-5 -10 0 -20 t0 -20"/></g></g>
  <!-- Luefter -->
- <g id="fanunit"><rect x="689" y="236" width="52" height="52" rx="7" fill="#3a3a44" stroke="#2a1620" stroke-width="3.5"/><circle cx="715" cy="262" r="21" fill="#23232a" stroke="#1a0f16" stroke-width="2"/>
+ <g id="fanunit"><rect x="676" y="224" width="78" height="78" fill="#000" fill-opacity="0"/><rect x="689" y="236" width="52" height="52" rx="7" fill="#3a3a44" stroke="#2a1620" stroke-width="3.5"/><circle cx="715" cy="262" r="21" fill="#23232a" stroke="#1a0f16" stroke-width="2"/>
   <g class="spin"><g fill="#9a9aa8" stroke="#2a1620" stroke-width="1.8" stroke-linejoin="round"><path d="M715 262 C708 248 712 240 721 242 C727 246 722 255 715 262z"/><path transform="rotate(90 715 262)" d="M715 262 C708 248 712 240 721 242 C727 246 722 255 715 262z"/><path transform="rotate(180 715 262)" d="M715 262 C708 248 712 240 721 242 C727 246 722 255 715 262z"/><path transform="rotate(270 715 262)" d="M715 262 C708 248 712 240 721 242 C727 246 722 255 715 262z"/></g></g>
   <circle cx="715" cy="262" r="5" fill="#6a6a78" stroke="#2a1620" stroke-width="2"/><g fill="#1a0f16"><circle cx="694" cy="241" r="1.8"/><circle cx="736" cy="241" r="1.8"/><circle cx="694" cy="283" r="1.8"/><circle cx="736" cy="283" r="1.8"/></g></g>
  <!-- Luftschlauch im Becken, Ausstroemer und Blasen -->
@@ -175,12 +176,12 @@ const SVG = `<svg id="scene" viewBox="0 0 960 600" role="img" aria-label="Paluda
   <g fill="none" stroke="#ffe9cf" stroke-width="2"><circle class="abub" cx="598" cy="422" r="3.2"/><circle class="abub" cx="604" cy="422" r="2.4" style="animation-delay:-.7s"/><circle class="abub" cx="600" cy="422" r="3.6" style="animation-delay:-1.4s"/><circle class="abub" cx="596" cy="422" r="2" style="animation-delay:-1.9s"/></g></g>
 </g>
 <!-- Glasrahmen + Glanz -->
-<rect x="100" y="228" width="760" height="212" rx="4" fill="none" stroke="#2a1620" stroke-width="7"/>
-<rect x="100" y="228" width="760" height="212" rx="4" fill="none" stroke="#ffb061" stroke-width="2" opacity=".7" transform="translate(-3 -3)"/>
-<path d="M130 240 L190 240 L130 330z" fill="url(#gl)"/><path d="M205 240 L218 240 L160 330 L147 330z" fill="#fff" opacity=".16"/>
-<path d="M700 240 L760 240 L704 322 L676 322z" fill="#fff" opacity=".12"/>
+<rect pointer-events="none" x="100" y="228" width="760" height="212" rx="4" fill="none" stroke="#2a1620" stroke-width="7"/>
+<rect pointer-events="none" x="100" y="228" width="760" height="212" rx="4" fill="none" stroke="#ffb061" stroke-width="2" opacity=".7" transform="translate(-3 -3)"/>
+<path pointer-events="none" d="M130 240 L190 240 L130 330z" fill="url(#gl)"/><path pointer-events="none" d="M205 240 L218 240 L160 330 L147 330z" fill="#fff" opacity=".16"/>
+<path pointer-events="none" d="M700 240 L760 240 L704 322 L676 322z" fill="#fff" opacity=".12"/>
 <!-- Glasdeckel -->
-<path d="M84 222 L876 222 L860 232 L100 232z" fill="#ffe9cf" opacity=".5" stroke="#2a1620" stroke-width="3" stroke-linejoin="round"/>
+<path pointer-events="none" d="M84 222 L876 222 L860 232 L100 232z" fill="#ffe9cf" opacity=".5" stroke="#2a1620" stroke-width="3" stroke-linejoin="round"/>
 
 <rect id="nightdim" width="960" height="600" fill="#101a45" opacity="0" style="mix-blend-mode:multiply;pointer-events:none"/>
 <!-- Bogen-Lampe -->
@@ -188,7 +189,7 @@ const SVG = `<svg id="scene" viewBox="0 0 960 600" role="img" aria-label="Paluda
 <g id="lampbeam"><path d="M150 232 L790 232 L860 440 L90 440z" fill="#ffd9a0" opacity=".14" clip-path="url(#tank)"/><path d="M230 232 L700 232 L760 440 L170 440z" fill="#fff0cf" opacity=".12" clip-path="url(#tank)"/></g>
 <path d="M140 214 C140 92 240 80 440 72 C640 68 800 102 820 214" fill="none" stroke="#2a1620" stroke-width="20" stroke-linecap="round"/>
 <path d="M140 214 C140 92 240 80 440 72 C640 68 800 102 820 214" fill="none" stroke="#b8683a" stroke-width="13" stroke-linecap="round"/>
-<path id="lampy" d="M144 208 C146 98 244 88 440 80 C636 76 796 108 816 208" fill="none" stroke="#fff3d0" stroke-width="5" stroke-linecap="round"/>
+<path id="lamphit" d="M144 208 C146 98 244 88 440 80 C636 76 796 108 816 208" fill="none" stroke="#000" stroke-opacity="0" stroke-width="70" stroke-linecap="round" pointer-events="stroke"/><path id="lampy" d="M144 208 C146 98 244 88 440 80 C636 76 796 108 816 208" fill="none" stroke="#fff3d0" stroke-width="5" stroke-linecap="round"/>
 <g fill="#b8683a" stroke="#2a1620" stroke-width="3"><rect x="124" y="208" width="34" height="16" rx="3"/><rect x="804" y="208" width="34" height="16" rx="3"/></g>
 
 <!-- Nebler: weicher Dunst \u00fcber Land und Wasser, ohne Konturen -->
@@ -819,8 +820,8 @@ class AquaterraPilotCard extends HTMLElement {
         this._moreInfo(key);
       });
     }
-    const map = { lampy: "light", pipes: "pump", heat: "heater", fogs: "mister", airunit: "air_pump", fanunit: "fan" };
-    for (const [id, key] of Object.entries(map)) {
+    const map = [["lampy", "light"], ["lamphit", "light"], ["pipes", "pump"], ["filterbox", "pump"], ["heaterg", "heater"], ["fogs", "mister"], ["airunit", "air_pump"], ["fanunit", "fan"]];
+    for (const [id, key] of map) {
       const el = this._q(id);
       if (!el) continue;
       el.classList.add("tap");
