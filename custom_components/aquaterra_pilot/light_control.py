@@ -1,6 +1,7 @@
 """Light control: turns the schedule into service calls (pure Python, no Home Assistant imports).
 
-Light stages: 1 = plain on/off, 2 = dimmable, 3 = colour/white, 4 = segmented (handled like 3).
+Light stages: 1 = plain on/off, 2 = dimmable, 3 = colour/white, 4 = segmented. Any stage can have a light wave
+over several lamps or segments (see wave_step).
 A power socket in front of the lamp is switched on before the lamp is addressed and
 off after the lamp itself is off. With a lead/lag time the socket follows its own, slightly wider window.
 """
@@ -9,7 +10,9 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
-from .light_logic import OFF, SUNRISE, SUNSET, LightState, wave_stage
+from .light_logic import (
+    OFF, SUNRISE, SUNSET, WAVE_DAY, WAVE_OFF, WAVE_RED, LightState, switch_wave, wave_levels, wave_stage,
+)
 
 UNAVAILABLE = ("unavailable", "unknown", None)
 
@@ -17,6 +20,11 @@ UNAVAILABLE = ("unavailable", "unknown", None)
 WAVE_RGB = {0: (255, 40, 0), 1: (255, 140, 30), 2: (255, 214, 170)}
 DAY_KELVIN = 4500
 BRIGHTNESS_TOLERANCE = 2  # percent
+# light wave over several lamps or segments: red and warm colours (RGBW adds a little white to the warm one)
+WAVE_SEG_RED = (255, 40, 0)
+WAVE_SEG_WARM = (255, 120, 20)
+WAVE_SEG_WARM_WHITE = 60
+WAVE_RED_PCT = 2
 TICK_TRANSITION_S = 30
 
 
@@ -68,6 +76,11 @@ class LightControl:
         self.last_phase: str | None = None
         self.paused = False  # somebody changed the light by hand: leave it alone until the next phase
         self._last_key: tuple | None = None
+        # optional light wave: lamps or segments in the order the sunrise runs (left to right)
+        self.wave: list[str] = []
+        self.wave_reverse_sunset = True
+        self.ramp_s = 0.0
+        self._wave_sent: dict[str, Any] = {}
 
     # ---------------------------------------------------------------- helpers
     def set_day_colour(self, mode: str | None, kelvin: Any = None, rgb: Any = None, white_pct: Any = None) -> None:
@@ -112,9 +125,113 @@ class LightControl:
             return {"rgb_color": list(WAVE_RGB[key[1]])}
         return self.day_colour_data(self._light_attrs)
 
+    # ------------------------------------------------------------------- wave
+    def set_wave(self, lights: list[str] | None, reverse_sunset: bool = True) -> None:
+        self.wave = [e for e in (lights or []) if e]
+        self.wave_reverse_sunset = bool(reverse_sunset)
+        self._wave_sent = {}
+
+    def _wave_data(self, level: int, attrs: dict[str, Any]) -> dict[str, Any]:
+        """Brightness (and colour for colour lamps) of one wave level."""
+        if level == WAVE_DAY:
+            data: dict[str, Any] = {"brightness_pct": self.day_pct}
+            if self.stage >= 3:
+                data.update(self.day_colour_data(attrs))
+            return data
+        if level == WAVE_RED:
+            data = {"brightness_pct": WAVE_RED_PCT}
+            if self.stage >= 3:
+                data["rgb_color"] = list(WAVE_SEG_RED)
+            return data
+        data = {"brightness_pct": max(1, round(self.day_pct * 0.5))}
+        if self.stage >= 3:
+            modes = attrs.get("supported_color_modes") or []
+            if "rgbw" in modes:
+                data["rgbw_color"] = [*WAVE_SEG_WARM, WAVE_SEG_WARM_WHITE]
+            else:
+                data["rgb_color"] = list(WAVE_SEG_WARM)
+        return data
+
+    def wave_step(self, st: LightState, get: Any) -> list[Action]:
+        """Actions for the lamps or segments of the light wave. `get(entity_id)` returns an Obs."""
+        order = list(self.wave)
+        if st.phase == SUNSET and self.wave_reverse_sunset:
+            order.reverse()
+        actions: list[Action] = []
+        if self.stage == 1:
+            for eid, on in zip(order, switch_wave(st.phase, st.progress, len(order))):
+                o = get(eid)
+                if o is None or not o.available:
+                    continue
+                if o.is_on != on and self._wave_sent.get(eid) != on:
+                    actions.append(_switch_action(eid, on))
+                    self._wave_sent[eid] = on
+                elif o.is_on == on:
+                    self._wave_sent[eid] = on
+            return actions
+        for eid, (level, fade_left) in zip(order, wave_levels(st.phase, st.progress, self.ramp_s, len(order))):
+            o = get(eid)
+            if o is None or not o.available:
+                continue
+            if level == WAVE_OFF:
+                if o.is_on and self._wave_sent.get(eid) != WAVE_OFF:
+                    data: dict[str, Any] = {"entity_id": eid}
+                    if fade_left >= 1:
+                        data["transition"] = round(fade_left)
+                    actions.append(Action("light", "turn_off", data))
+                self._wave_sent[eid] = WAVE_OFF
+                continue
+            if self._wave_sent.get(eid) == level and o.is_on:
+                continue
+            data = {"entity_id": eid, **self._wave_data(level, o.attrs)}
+            if fade_left >= 1:
+                data["transition"] = round(fade_left)
+            actions.append(Action("light", "turn_on", data))
+            self._wave_sent[eid] = level
+        return actions
+
+    def _wave_step_all(self, st: LightState, light: Obs | None, socket: Obs | None, socket_wanted: bool, get: Any) -> list[Action]:
+        """The whole light with a wave: socket, the main light (a master such as WLED's main switch, if it is not one
+        of the wave lamps) and the lamps or segments of the wave."""
+        actions: list[Action] = []
+        master = self.light not in self.wave
+        light_ok = light is not None and light.available
+        socket_on = socket is not None and socket.is_on
+        if st.phase == OFF:
+            if master:
+                if light_ok and light.is_on:
+                    actions.append(_switch_action(self.light, False))
+                lit = light_ok and light.is_on
+            else:
+                actions += self.wave_step(st, get)
+                lit = any((o := get(e)) is not None and o.available and o.is_on for e in self.wave)
+            if not lit and not actions and self.socket:
+                if socket_on and not socket_wanted:
+                    actions.append(_switch_action(self.socket, False))
+                elif socket is not None and socket.available and not socket_on and socket_wanted:
+                    actions.append(_switch_action(self.socket, True))
+            return actions
+        if self.socket and not socket_on:
+            actions.append(_switch_action(self.socket, True))
+        if master:
+            if not light_ok:
+                return actions  # wait until the controller answers
+            actions += self.wave_step(st, get)
+            if not light.is_on:
+                data: dict[str, Any] = {"entity_id": self.light}
+                if self.stage >= 2:
+                    data["brightness_pct"] = 100  # the segments carry the brightness
+                actions.append(Action("light" if self.stage >= 2 else "homeassistant", "turn_on", data))
+            return actions
+        return actions + self.wave_step(st, get)
+
     # ------------------------------------------------------------------- step
-    def step(self, st: LightState, light: Obs | None, socket: Obs | None, socket_wanted: bool | None = None) -> list[Action]:
+    def step(
+        self, st: LightState, light: Obs | None, socket: Obs | None, socket_wanted: bool | None = None, get: Any = None,
+    ) -> list[Action]:
         if st.phase != self.last_phase:
+            if self.last_phase is None:
+                self._wave_sent = {}  # start or back to the schedule: send every lamp of the wave again
             self.last_phase = st.phase
             self.paused = False
             self._last_key = None
@@ -129,6 +246,8 @@ class LightControl:
 
         if socket_wanted is None:
             socket_wanted = st.phase != OFF
+        if self.wave and get is not None:
+            return self._wave_step_all(st, light, socket, socket_wanted, get)
         if st.phase == OFF:
             if light_ok and light.is_on:
                 actions.append(_switch_action(self.light, False))

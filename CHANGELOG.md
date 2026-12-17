@@ -2,6 +2,29 @@
 
 All notable changes per version, written for people who use the integration. Newest first. Planned work is in the [roadmap](#roadmap) below.
 
+## 0.3.11
+Filter care.
+- **Filter care.** New module: add each filter with a name and a cleaning interval (default 28 days). When one is due, the phones get a reminder at 10:00, once a day until done. The card's Logbook dialog has a button **Filter cleaned: <name>** for each filter; it starts the interval again and shows in the logbook.
+- **After updating:** switch the module on under Configure, Modules.
+
+## 0.3.10
+All times in one place.
+- **Schedule.** The menu under Configure has a new entry **Schedule (on and off times)**. One form shows every time of the tank: light on and off, sunrise/sunset duration, mister day and night, on and off minutes of pumps with an interval (up to four), feeding times and the water change reminder. Only modules you use appear. Saving works as for the other entries of the menu.
+- **After updating:** nothing to do. The times are the same as before; they are only easier to find.
+
+## 0.3.9
+Light wave: sunrise and sunset across several lamps or segments.
+- **Light wave.** New optional field **Light wave** in the light setup: several lamps or WLED segments, left to right. Instead of all at once they come on and go off one after another. On/off lamps switch in turn; dimmable lamps get three waves of brightness; colour lamps and segments get three waves of colour (red, warm orange, day colour), each a third of the sunrise, with smooth fades. The sunset runs back from right to left (can be switched off). After a restart in the middle of a sunrise every lamp jumps to its place and fades on.
+- **WLED.** Choose the main light as Light and the segments under Light wave. The main light goes on at full brightness, the segments carry colour and brightness. Light type 4 is no longer the same as type 3.
+- **Works with the rest.** Toggle light, back to schedule, overheat protection and the socket handle all lamps of the wave. Changing one of them in another app pauses the light until the next phase, as for the main light.
+- **After updating:** nothing changes until you choose lamps under Configure, Light. On/off lights now also have the field for the sunrise duration; it is only used with a light wave.
+
+## 0.3.8
+Devices switched off by hand come back on, with a message.
+- **Back on after a set time.** A pump, the heater, fan, mister or the light's socket that somebody switched off by hand (or another app did) comes back on after **Switch a device back on after…** (new field in the module Warnings, default 30 minutes) when the plan wants it on. The phones get a message such as *"Pump" was off for 30 minutes and was switched back on.* No message when it was switched on again by hand, or when Control is off.
+- **Light socket.** A light socket switched off by hand during the light period no longer pauses the light until the next phase. It comes back on after the same time, with a message, and the lamp follows the schedule again.
+- **After updating:** existing tanks keep 30 minutes. Set your own time under Configure, Warnings.
+
 ## 0.3.7
 Light by hand, a calmer card.
 - **Light by hand.** Tap the lamp in the card, press the new button **Toggle light** or call `aquaterra_pilot.light_toggle`. A light that is on goes off and stays off until the next "light on" of the schedule. A light that is off during the light period jumps back to where the schedule is now (for example the right point of the sunrise, with the right colour and brightness). Outside the light period it comes on with the day colour and brightness until the next phase. A socket in front of the lamp is switched on first. This works even while Control is off.
@@ -185,12 +208,4 @@ Summary of what this release brings compared with 0.1.6:
 
 ## Roadmap
 
-Nothing below is built yet unless it appears in a version above. Reliability comes first: the integration should run a tank at least as dependably as well-tested hand-made automations before new features follow.
-
-**Planned** (no fixed order)
-- **Light wave:** an optional sunrise and sunset that moves across several lamps or WLED segments one after another, for every light type that can do it (on/off sockets in sequence, dimmable lamps with a ramp each, segments with colours). Light type 4 (segmented) is handled like type 3 until then.
-- Own dashboard page (sidebar panel) next to the card.
-- Scenes for aquarium and terrarium; the paludarium scene exists.
-
-**Later**
-- Listing in the default Marketplace (formerly HACS), more languages.
+Planned features are [issues with the label roadmap](https://github.com/Teschler193/aquaterra-pilot/issues?q=is%3Aissue+is%3Aopen+label%3Aroadmap), marked with the tank type and a priority. Reliability comes first: the integration should run a tank at least as dependably as well-tested hand-made automations before new features follow.

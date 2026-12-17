@@ -40,7 +40,9 @@
           "day_color_mode": "Tageslichtfarbe",
           "day_kelvin": "Farbtemperatur (Tag)",
           "day_rgb": "Eigene Farbe (Tag)",
-          "day_white_pct": "Weißkanal (Tag)"
+          "day_white_pct": "Weißkanal (Tag)",
+          "wave_lights": "Lichtwelle: Lampen oder Segmente (optional, von links nach rechts)",
+          "wave_reverse_sunset": "Sonnenuntergang läuft zurück (von rechts nach links)"
         },
         "data_description": {
           "overheat_above": "Braucht einen Lufttemperatur-Sensor (Modul Sensoren). Ist die Luft 2 Minuten wärmer, geht das Licht aus; 1 °C darunter geht es wieder an. 0 = aus.",
@@ -49,7 +51,9 @@
           "controller_restart_min": "Nur mit Steckdose. Antwortet die Lampe so lange nicht, obwohl ihre Steckdose an ist, wird die Steckdose für etwa 30 Sekunden aus- und wieder eingeschaltet (einmal pro Ausfall). 0 = aus.",
           "day_color_mode": "Farbtemperatur = weißes Licht; eigene Farbe = eine Mischung, zum Beispiel Weiß mit Rot und Blau für Pflanzen.",
           "day_rgb": "Nur mit eigener Farbe.",
-          "day_white_pct": "Nur mit eigener Farbe und Lampen mit Weißkanal (RGBW). 0 = kein Weiß."
+          "day_white_pct": "Nur mit eigener Farbe und Lampen mit Weißkanal (RGBW). 0 = kein Weiß.",
+          "wave_lights": "Gehen nacheinander an und aus statt alle zugleich. Dimmbar: Helligkeit in drei Wellen; Farbe/Weiß: rot, warm, Tag. Bei WLED: Haupt-Licht oben, die Segmente hier. Mehrere einzelne Lampen: die erste auch oben als Licht wählen. Leer = keine Welle.",
+          "ramp_min": "Bei An/Aus-Licht nur mit Lichtwelle: in dieser Zeit gehen die Lampen nacheinander an bzw. aus."
         }
       },
       "pumps": {
@@ -73,7 +77,8 @@
         "data": {
           "notify_services": "Handys (notify-Dienste)",
           "alarm_delay_min": "Alarm nach (Minuten)",
-          "stale_min": "Warnung, wenn ein Sensor nichts sendet (Minuten, 0 = aus)"
+          "stale_min": "Warnung, wenn ein Sensor nichts sendet (Minuten, 0 = aus)",
+          "restore_min": "Von Hand ausgeschaltetes Gerät wieder einschalten nach (Minuten)"
         }
       },
       "fan": {
@@ -146,6 +151,7 @@
         "description": "{summary}\n\nAlles richtig? Du kannst auch ein einzelnes Modul noch einmal ausfüllen oder von vorn beginnen.",
         "menu_options": {
           "confirm_create": "Passt, anlegen",
+          "schedule": "Zeitplan (Ein- und Ausschaltzeiten)",
           "confirm_redo": "Ein Modul nochmal ausfüllen",
           "confirm_restart": "Ganz von vorn beginnen"
         }
@@ -217,6 +223,38 @@
           "sat": "Samstag",
           "sun": "Sonntag"
         }
+      },
+      "schedule": {
+        "title": "Zeitplan",
+        "description": "Alle Zeiten deines Beckens an einer Stelle. Gespeichert wird erst mit „Passt, anlegen“ bzw. „Speichern“ im nächsten Schritt. Pumpen im Intervall: {pumps}",
+        "data": {
+          "light_on": "Licht an",
+          "light_off": "Licht aus",
+          "light_ramp": "Dauer Sonnenauf-/untergang (Minuten)",
+          "mister_day": "Nebler: Tag beginnt",
+          "mister_night": "Nebler: Nacht beginnt",
+          "pump1_on": "Pumpe 1: an (Minuten)",
+          "pump1_off": "Pumpe 1: aus (Minuten)",
+          "pump2_on": "Pumpe 2: an (Minuten)",
+          "pump2_off": "Pumpe 2: aus (Minuten)",
+          "pump3_on": "Pumpe 3: an (Minuten)",
+          "pump3_off": "Pumpe 3: aus (Minuten)",
+          "pump4_on": "Pumpe 4: an (Minuten)",
+          "pump4_off": "Pumpe 4: aus (Minuten)",
+          "feed_1": "Fütterung 1",
+          "feed_2": "Fütterung 2 (optional)",
+          "feed_3": "Fütterung 3 (optional)",
+          "water_change": "Erinnerung Wasserwechsel um"
+        }
+      },
+      "filters": {
+        "title": "Filter",
+        "description": "Bisher angelegte Filter: {count}. Für jeden Filter kommt eine Erinnerung, wenn er gereinigt werden soll; im Logbuch der Karte trägst du „Filter gereinigt“ ein. Mit dem Häkchen legst du danach noch einen an.",
+        "data": {
+          "filter_name": "Name (z. B. Außenfilter)",
+          "filter_interval_days": "Reinigen alle wie viele Tage",
+          "add_another": "Noch einen Filter hinzufügen"
+        }
       }
     },
     "error": {
@@ -246,7 +284,8 @@
         "feeding": "Futterplan",
         "water_changes": "Wasserwechsel",
         "additives": "Beigaben",
-        "water_values": "Wasserwerte"
+        "water_values": "Wasserwerte",
+        "filters": "Filterpflege"
       }
     },
     "light_stage": {
@@ -285,7 +324,8 @@
         "feeding": "Futterplan",
         "water_changes": "Wasserwechsel",
         "additives": "Zusätze",
-        "water_values": "Wasserwerte"
+        "water_values": "Wasserwerte",
+        "filters": "Filterpflege"
       }
     },
     "water_value": {
@@ -453,7 +493,9 @@
           "day_color_mode": "Tageslichtfarbe",
           "day_kelvin": "Farbtemperatur (Tag)",
           "day_rgb": "Eigene Farbe (Tag)",
-          "day_white_pct": "Weißkanal (Tag)"
+          "day_white_pct": "Weißkanal (Tag)",
+          "wave_lights": "Lichtwelle: Lampen oder Segmente (optional, von links nach rechts)",
+          "wave_reverse_sunset": "Sonnenuntergang läuft zurück (von rechts nach links)"
         },
         "data_description": {
           "overheat_above": "Braucht einen Lufttemperatur-Sensor (Modul Sensoren). Ist die Luft 2 Minuten wärmer, geht das Licht aus; 1 °C darunter geht es wieder an. 0 = aus.",
@@ -462,7 +504,9 @@
           "controller_restart_min": "Nur mit Steckdose. Antwortet die Lampe so lange nicht, obwohl ihre Steckdose an ist, wird die Steckdose für etwa 30 Sekunden aus- und wieder eingeschaltet (einmal pro Ausfall). 0 = aus.",
           "day_color_mode": "Farbtemperatur = weißes Licht; eigene Farbe = eine Mischung, zum Beispiel Weiß mit Rot und Blau für Pflanzen.",
           "day_rgb": "Nur mit eigener Farbe.",
-          "day_white_pct": "Nur mit eigener Farbe und Lampen mit Weißkanal (RGBW). 0 = kein Weiß."
+          "day_white_pct": "Nur mit eigener Farbe und Lampen mit Weißkanal (RGBW). 0 = kein Weiß.",
+          "wave_lights": "Gehen nacheinander an und aus statt alle zugleich. Dimmbar: Helligkeit in drei Wellen; Farbe/Weiß: rot, warm, Tag. Bei WLED: Haupt-Licht oben, die Segmente hier. Mehrere einzelne Lampen: die erste auch oben als Licht wählen. Leer = keine Welle.",
+          "ramp_min": "Bei An/Aus-Licht nur mit Lichtwelle: in dieser Zeit gehen die Lampen nacheinander an bzw. aus."
         }
       },
       "pumps": {
@@ -486,7 +530,8 @@
         "data": {
           "notify_services": "Handys (notify-Dienste)",
           "alarm_delay_min": "Alarm nach (Minuten)",
-          "stale_min": "Warnung, wenn ein Sensor nichts sendet (Minuten, 0 = aus)"
+          "stale_min": "Warnung, wenn ein Sensor nichts sendet (Minuten, 0 = aus)",
+          "restore_min": "Von Hand ausgeschaltetes Gerät wieder einschalten nach (Minuten)"
         }
       },
       "fan": {
@@ -559,6 +604,7 @@
         "description": "{summary}\n\nAlles richtig? Du kannst auch ein einzelnes Modul noch einmal ausfüllen oder von vorn beginnen.",
         "menu_options": {
           "confirm_create": "Passt, anlegen",
+          "schedule": "Zeitplan (Ein- und Ausschaltzeiten)",
           "confirm_redo": "Ein Modul nochmal ausfüllen",
           "confirm_restart": "Ganz von vorn beginnen"
         }
@@ -629,6 +675,38 @@
           "fri": "Freitag",
           "sat": "Samstag",
           "sun": "Sonntag"
+        }
+      },
+      "schedule": {
+        "title": "Zeitplan",
+        "description": "Alle Zeiten deines Beckens an einer Stelle. Gespeichert wird erst mit „Passt, anlegen“ bzw. „Speichern“ im nächsten Schritt. Pumpen im Intervall: {pumps}",
+        "data": {
+          "light_on": "Licht an",
+          "light_off": "Licht aus",
+          "light_ramp": "Dauer Sonnenauf-/untergang (Minuten)",
+          "mister_day": "Nebler: Tag beginnt",
+          "mister_night": "Nebler: Nacht beginnt",
+          "pump1_on": "Pumpe 1: an (Minuten)",
+          "pump1_off": "Pumpe 1: aus (Minuten)",
+          "pump2_on": "Pumpe 2: an (Minuten)",
+          "pump2_off": "Pumpe 2: aus (Minuten)",
+          "pump3_on": "Pumpe 3: an (Minuten)",
+          "pump3_off": "Pumpe 3: aus (Minuten)",
+          "pump4_on": "Pumpe 4: an (Minuten)",
+          "pump4_off": "Pumpe 4: aus (Minuten)",
+          "feed_1": "Fütterung 1",
+          "feed_2": "Fütterung 2 (optional)",
+          "feed_3": "Fütterung 3 (optional)",
+          "water_change": "Erinnerung Wasserwechsel um"
+        }
+      },
+      "filters": {
+        "title": "Filter",
+        "description": "Bisher angelegte Filter: {count}. Für jeden Filter kommt eine Erinnerung, wenn er gereinigt werden soll; im Logbuch der Karte trägst du „Filter gereinigt“ ein. Mit dem Häkchen legst du danach noch einen an.",
+        "data": {
+          "filter_name": "Name (z. B. Außenfilter)",
+          "filter_interval_days": "Reinigen alle wie viele Tage",
+          "add_another": "Noch einen Filter hinzufügen"
         }
       }
     }

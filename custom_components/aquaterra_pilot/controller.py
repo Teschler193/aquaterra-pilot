@@ -21,7 +21,7 @@ from .fan_logic import decide_fan
 from .heater_logic import decide_heater
 from .light_control import Action, LightControl, Obs, _switch_action
 from .light_logic import DAY, OFF, LightState, evaluate, socket_window
-from .messages import notification
+from .messages import notification, restored
 from .mister_logic import decide_mister
 from .pump_logic import pump_wanted
 from .watchdog_logic import (
@@ -29,7 +29,8 @@ from .watchdog_logic import (
     sensor_alarms, sensor_difference, stale_alarms,
 )
 
-OVERRIDE_MIN = 30  # hand switching pauses the automatic control of that device
+OVERRIDE_MIN = 30  # hand switching pauses the automatic control of that device (default of "restore_min")
+RESTORE_NOTE_MIN = 10  # a device switched back on later than this after the pause ended gets no message
 OVERHEAT_DELAY_MIN = 2  # air above the overheat limit for this long switches the light off
 OVERHEAT_HYSTERESIS = 1.0  # the light comes back once the air is this much below the limit
 PREVIEW_KEEP = 200
@@ -87,12 +88,14 @@ class TankController:
         self.delay = float(notify.get("alarm_delay_min", 15))
         self.notify_services = _list(notify.get("notify_services"))
         self.stale_min = float(notify.get("stale_min", DEFAULT_STALE_MIN))
+        self.restore_min = float(notify.get("restore_min") or OVERRIDE_MIN)
 
         mods = set(data.get("modules") or [])
         self.mods = mods
         self.timers = Timers()
         self.book = AlarmBook()
         self._override_until: dict[str, datetime] = {}
+        self._hand_off: dict[str, datetime] = {}  # devices switched off by hand, and since when
         self._heater_latched = False
         self._mister_on_since: datetime | None = None
         self._mister_off_since: datetime | None = None
@@ -117,6 +120,7 @@ class TankController:
             )
             self.light_ctl.set_day_colour(
                 light.get("day_color_mode"), light.get("day_kelvin"), light.get("day_rgb"), light.get("day_white_pct"))
+            self.light_ctl.set_wave(light.get("wave_lights"), light.get("wave_reverse_sunset", True))
             self.light_cfg = light
 
     # ------------------------------------------------------------ plumbing
@@ -217,18 +221,27 @@ class TankController:
         self.feeding_until = None
 
     def note_external(self, entity_id: str, now: datetime) -> None:
-        """Somebody switched a controlled device by hand (or another automation did)."""
+        """Somebody switched a controlled device by hand (or another automation did).
+
+        The device is left alone for `restore_min` minutes; one that was switched off then comes back on with a
+        message. A change to the lamp itself pauses the light until the next phase (or "back to schedule")."""
         lc = self.light_ctl
-        if lc and entity_id in (lc.light, lc.socket):
+        o = self.io.get(entity_id)
+        off = o is not None and o.state == "off"
+        if off:
+            self._hand_off.setdefault(entity_id, now)
+        else:
+            self._hand_off.pop(entity_id, None)
+        if lc and (entity_id == lc.light or entity_id in lc.wave or (entity_id == lc.socket and not off)):
             lc.paused = True
             return
-        self._override_until[entity_id] = now + timedelta(minutes=OVERRIDE_MIN)
+        self._override_until[entity_id] = now + timedelta(minutes=self.restore_min)
 
     def watched_entities(self) -> list[str]:
         d = self.data
         ids: list[str] = []
         light = d.get("light") or {}
-        ids += [light.get("entity"), light.get("socket"), light.get("power_sensor")]
+        ids += [light.get("entity"), light.get("socket"), light.get("power_sensor")] + _list(light.get("wave_lights"))
         for p in d.get("pumps") or []:
             ids += [p.get("pump_entity"), p.get("pump_power_sensor")]
         for key in ("fan", "heater", "mister"):
@@ -243,7 +256,7 @@ class TankController:
         d = self.data
         ids: list[str] = []
         if self.light_ctl:
-            ids += [self.light_ctl.light, self.light_ctl.socket]
+            ids += [self.light_ctl.light, self.light_ctl.socket] + list(self.light_ctl.wave)
         ids += [p.get("pump_entity") for p in d.get("pumps") or []]
         ids += [(d.get(k) or {}).get("entity") for k in ("fan", "heater", "mister")]
         return [i for i in ids if i]
@@ -259,8 +272,33 @@ class TankController:
         for a in actions:
             if self.enabled:
                 await self.io.call(a.domain, a.service, a.data)
+                if a.service == "turn_on":
+                    await self._note_restored(str(a.data.get("entity_id", "")))
             else:
                 self._record(a.domain, a.service, a.data)
+
+    def _device_name(self, entity_id: str) -> str:
+        for p in self.data.get("pumps") or []:
+            if p.get("pump_entity") == entity_id and p.get("pump_name"):
+                return str(p["pump_name"])
+        lc = self.light_ctl
+        if lc and entity_id == lc.socket:
+            return "Licht-Steckdose" if self.lang.startswith("de") else "Light socket"
+        o = self.io.get(entity_id)
+        return str((o.attrs.get("friendly_name") if o else None) or entity_id)
+
+    async def _note_restored(self, entity_id: str) -> None:
+        """The integration switched on a device that somebody had switched off by hand: tell the phones."""
+        since = self._hand_off.pop(entity_id, None)
+        now = self._now or datetime.now()
+        if since is None:
+            return
+        minutes = (now - since).total_seconds() / 60
+        if minutes > self.restore_min + RESTORE_NOTE_MIN:
+            return  # switched on much later by its own rule (humidity, temperature): no "back on" message
+        title, text = restored(self._device_name(entity_id), round(minutes), self.name, self.lang)
+        for svc in self.notify_services:
+            await self.io.notify(svc, title, text)
 
     async def _switch(self, entity_id: str, on: bool) -> None:
         await self._apply([_switch_action(entity_id, on)])
@@ -317,10 +355,9 @@ class TankController:
         if self.light_ctl:
             lc = self.light_ctl
             cfg = self.light_cfg
-            st = evaluate(
-                now, _t(cfg.get("on_time"), "08:00:00"), _t(cfg.get("off_time"), "16:00:00"),
-                int(cfg.get("ramp_min", 60) or 0) if lc.stage >= 2 else 0,
-            )
+            ramp = int(cfg.get("ramp_min", 60) or 0) if lc.stage >= 2 or lc.wave else 0
+            lc.ramp_s = ramp * 60
+            st = evaluate(now, _t(cfg.get("on_time"), "08:00:00"), _t(cfg.get("off_time"), "16:00:00"), ramp)
             snap.light_phase, snap.light_progress = st.phase, st.progress
             # overheat protection: the light goes off while the air is too warm, also against a hand override
             limit = float(cfg.get("overheat_above") or 0)
@@ -331,9 +368,10 @@ class TankController:
             snap.overheat = self._overheat
             if self._overheat:
                 alarms["light_overheat"] = {"value": air if air is not None else limit, "limit": limit}
-                lamp = get(lc.light)
-                if lamp is not None and lamp.available and lamp.is_on:
-                    await self._apply([_switch_action(lc.light, False)])
+                for eid in [lc.light] + [w for w in lc.wave if w != lc.light]:
+                    lamp = get(eid)
+                    if lamp is not None and lamp.available and lamp.is_on:
+                        await self._apply([_switch_action(eid, False)])
             else:
                 if was:
                     lc.last_phase = None  # back to the schedule, as if a new phase had begun
@@ -357,16 +395,18 @@ class TankController:
                 elif self.light_manual:
                     hand_on = self.light_manual == "on"
                     forced = LightState(DAY, 1.0) if hand_on else LightState(OFF, 0.0)
-                    acts = lc.step(forced, lamp, sock, True if hand_on else wanted)
+                    acts = lc.step(forced, lamp, sock, True if hand_on else wanted, get)
                     # asked for by hand: switched even while Control is off
                     for a in acts:
                         await self.io.call(a.domain, a.service, a.data)
+                elif lc.socket and sock is not None and not sock.is_on and not self._free(lc.socket, now):
+                    pass  # the socket was switched off by hand: it comes back after the pause, with a message
                 elif self._light_direct:
                     self._light_direct = False
-                    for a in lc.step(st, lamp, sock, wanted):
+                    for a in lc.step(st, lamp, sock, wanted, get):
                         await self.io.call(a.domain, a.service, a.data)
                 else:
-                    await self._apply(lc.step(st, lamp, sock, wanted))
+                    await self._apply(lc.step(st, lamp, sock, wanted, get))
                 if self._lamp_cycled:
                     alarms["light_controller_restart"] = {"minutes": int(restart_min)}
 

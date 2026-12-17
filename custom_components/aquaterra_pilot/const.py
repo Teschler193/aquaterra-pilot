@@ -29,6 +29,12 @@ CONF_NOTIFY = "notifications"
 CONF_NOTIFY_SERVICES = "notify_services"
 CONF_ALARM_DELAY = "alarm_delay_min"
 CONF_STALE_MIN = "stale_min"
+CONF_WAVE_LIGHTS = "wave_lights"  # optional light wave: lamps or segments, left to right
+CONF_WAVE_REVERSE = "wave_reverse_sunset"
+CONF_FILTERS = "filters"  # filter maintenance: any number of filters, each with an interval
+CONF_FILTER_NAME = "filter_name"
+CONF_FILTER_INTERVAL = "filter_interval_days"
+CONF_RESTORE_MIN = "restore_min"  # a device switched off by hand comes back on after this
 CONF_LIGHT_ON = "on_time"
 CONF_LIGHT_OFF = "off_time"
 CONF_LIGHT_RAMP = "ramp_min"
@@ -49,6 +55,7 @@ MODULES = [
     "water_changes",
     "additives",
     "water_values",
+    "filters",
 ]
 
 # Heater stages: 1 = on/off, 2 = with power measurement, 3 = with temperature sensor and hard cut-off
@@ -65,7 +72,7 @@ CONF_SENSORS = "sensors"
 # order in which module setup steps run
 MODULE_ORDER = [
     "light", "pumps", "fan", "heater", "mister", "sensors",
-    "feeding", "water_changes", "additives", "water_values",
+    "feeding", "water_changes", "additives", "water_values", "filters",
 ]
 
 # Tracking modules

@@ -14,7 +14,7 @@ from .summary import build_summary
 from .const import (
     CONF_ADD_ANOTHER, CONF_AIR_ALARM_HIGH, CONF_AIR_ALARM_LOW, CONF_AIR_HUMIDITY, CONF_AIR_TEMP, CONF_HUM_ALARM_LOW,
     CONF_DAY_COLOR_MODE, CONF_DAY_KELVIN, CONF_DAY_RGB, CONF_DAY_WHITE, CONF_LIGHT_OVERHEAT, CONF_LIGHT_RESTART,
-    DAY_COLOR_MODES, CONF_SOCKET_LAG, CONF_SOCKET_LEAD, CONF_ALARM_DELAY, CONF_STALE_MIN, CONF_ALARM_LOW,
+    DAY_COLOR_MODES, CONF_SOCKET_LAG, CONF_SOCKET_LEAD, CONF_ALARM_DELAY, CONF_STALE_MIN, CONF_RESTORE_MIN, CONF_WAVE_LIGHTS, CONF_WAVE_REVERSE, CONF_FILTERS, CONF_FILTER_NAME, CONF_FILTER_INTERVAL, CONF_ALARM_LOW,
     CONF_DAY_OFF_ABOVE, CONF_DAY_ON_BELOW, CONF_DAY_START, CONF_ENTITY, CONF_FAN,
     CONF_HARD_OFF, CONF_HEATER, CONF_HEATER_STAGE, CONF_HUMIDITY_SENSOR, CONF_LIGHT,
     CONF_LIGHT_ENTITY, CONF_LIGHT_OFF, CONF_LIGHT_ON, CONF_LIGHT_POWER, CONF_LIGHT_RAMP,
@@ -82,8 +82,10 @@ class _SetupSteps:
             return {}
         if step_id in ("user", "modules"):
             return {k: sv[k] for k in (CONF_NAME, CONF_TANK_TYPE, CONF_MODULES) if k in sv}
-        if step_id in ("pumps", "additives"):
-            key, done = (CONF_PUMPS, self._pumps) if step_id == "pumps" else (CONF_ADDITIVES, self._additives)
+        if step_id in ("pumps", "additives", "filters"):
+            key, done = {"pumps": (CONF_PUMPS, getattr(self, "_pumps", [])),
+                         "additives": (CONF_ADDITIVES, getattr(self, "_additives", [])),
+                         "filters": (CONF_FILTERS, getattr(self, "_filters", []))}[step_id]
             old = sv.get(key) or []
             return dict(old[len(done)]) if len(done) < len(old) else {}
         if step_id == "feeding_foods":
@@ -158,6 +160,8 @@ class _SetupSteps:
                     self._pumps: list[dict[str, Any]] = []
                 if mod == "additives":
                     self._additives: list[dict[str, Any]] = []
+                if mod == "filters":
+                    self._filters: list[dict[str, Any]] = []
                 return await getattr(self, f"async_step_{mod}")()
         if CONF_NOTIFY not in self._data:
             return await self.async_step_notifications()
@@ -214,12 +218,18 @@ class _SetupSteps:
         schema[vol.Optional(CONF_LIGHT_OVERHEAT, default=0)] = _num(0, 50, 0.5, "°C")
         if stage >= 2:
             schema[vol.Optional(CONF_LIGHT_BRIGHTNESS, default=100)] = _num(1, 100, 1, "%")
-            schema[vol.Optional(CONF_LIGHT_RAMP, default=60)] = selector.NumberSelector(
-                selector.NumberSelectorConfig(
-                    min=0, max=180, step=5, unit_of_measurement="min",
-                    mode=selector.NumberSelectorMode.BOX,
-                )
+        # duration of sunrise/sunset: dimmable lamps, and on/off lamps with a light wave
+        schema[vol.Optional(CONF_LIGHT_RAMP, default=60)] = selector.NumberSelector(
+            selector.NumberSelectorConfig(
+                min=0, max=180, step=5, unit_of_measurement="min",
+                mode=selector.NumberSelectorMode.BOX,
             )
+        )
+        # optional light wave: several lamps or segments, one after another, in this order (left to right)
+        schema[vol.Optional(CONF_WAVE_LIGHTS)] = selector.EntitySelector(
+            selector.EntitySelectorConfig(domain=["switch", "light"] if stage == 1 else ["light"], multiple=True, reorder=True)
+        )
+        schema[vol.Optional(CONF_WAVE_REVERSE, default=True)] = bool
         if stage >= 3:
             schema[vol.Optional(CONF_DAY_COLOR_MODE, default=DAY_COLOR_MODES[0])] = _select(DAY_COLOR_MODES, "day_color_mode")
             schema[vol.Optional(CONF_DAY_KELVIN, default=4500)] = _num(2000, 6500, 100, "K")
@@ -292,6 +302,12 @@ class _SetupSteps:
                     vol.Required(CONF_STALE_MIN, default=180): selector.NumberSelector(
                         selector.NumberSelectorConfig(
                             min=0, max=1440, step=10, unit_of_measurement="min",
+                            mode=selector.NumberSelectorMode.BOX,
+                        )
+                    ),
+                    vol.Required(CONF_RESTORE_MIN, default=30): selector.NumberSelector(
+                        selector.NumberSelectorConfig(
+                            min=1, max=240, step=1, unit_of_measurement="min",
                             mode=selector.NumberSelectorMode.BOX,
                         )
                     ),
@@ -539,6 +555,28 @@ class _SetupSteps:
             description_placeholders={"count": str(len(self._additives))},
         )
 
+    # -------------------------------------------------------------- filters
+    async def async_step_filters(self, user_input: dict[str, Any] | None = None):
+        """Filter maintenance: any number of filters, each cleaned every so many days (reminder + logbook)."""
+        if user_input is not None:
+            again = user_input.pop(CONF_ADD_ANOTHER, False)
+            self._filters.append(user_input)
+            if again:
+                return await self.async_step_filters()
+            self._data[CONF_FILTERS] = self._filters
+            return await self._next_module_step()
+        return self.async_show_form(
+            step_id="filters",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(CONF_FILTER_NAME): str,
+                    vol.Required(CONF_FILTER_INTERVAL, default=28): _num(1, 365, 1, "d"),
+                    vol.Required(CONF_ADD_ANOTHER, default=False): bool,
+                }
+            ),
+            description_placeholders={"count": str(len(self._filters))},
+        )
+
     # --------------------------------------------------------- water values
     async def async_step_water_values(self, user_input: dict[str, Any] | None = None):
         """Water values: which ones you measure, drop or strip test (converted internally), reminder."""
@@ -575,8 +613,80 @@ class _SetupSteps:
         """Summary with menu: save, redo one module, or start over (HA has no back button)."""
         return self.async_show_menu(
             step_id="confirm",
-            menu_options=["confirm_create", "confirm_redo", "confirm_restart"],
+            menu_options=["confirm_create", "schedule", "confirm_redo", "confirm_restart"],
             description_placeholders={"summary": self._summary()},
+        )
+
+    # ------------------------------------------------------------ schedule
+    def _schedule_fields(self) -> list[tuple[str, str, str, str, Any]]:
+        """All times and intervals of the tank in one list: (form field, module key, pump index or "", setting, kind)."""
+        d = self._data
+        mods = set(d.get(CONF_MODULES) or [])
+        out: list[tuple[str, str, str, str, Any]] = []
+        if CONF_LIGHT in d and "light" in mods:
+            out += [("light_on", CONF_LIGHT, "", CONF_LIGHT_ON, "time"), ("light_off", CONF_LIGHT, "", CONF_LIGHT_OFF, "time")]
+            if int((d[CONF_LIGHT] or {}).get(CONF_LIGHT_STAGE, 1)) >= 2 or (d[CONF_LIGHT] or {}).get(CONF_WAVE_LIGHTS):
+                out.append(("light_ramp", CONF_LIGHT, "", CONF_LIGHT_RAMP, "ramp"))
+        if CONF_MISTER in d and "mister" in mods:
+            out += [("mister_day", CONF_MISTER, "", CONF_DAY_START, "time"), ("mister_night", CONF_MISTER, "", CONF_NIGHT_START, "time")]
+        n = 0
+        for i, p in enumerate(d.get(CONF_PUMPS) or []):
+            if p.get(CONF_PUMP_MODE) == "interval" and n < 4:
+                n += 1
+                out += [(f"pump{n}_on", CONF_PUMPS, str(i), CONF_PUMP_ON_MIN, "min"),
+                        (f"pump{n}_off", CONF_PUMPS, str(i), CONF_PUMP_OFF_MIN, "min")]
+        if CONF_FEEDING in d and "feeding" in mods:
+            out += [(f"feed_{k}", CONF_FEEDING, "", key, "time")
+                    for k, key in ((1, CONF_FEED_TIME_1), (2, CONF_FEED_TIME_2), (3, CONF_FEED_TIME_3))]
+        if CONF_WATER_CHANGES in d and "water_changes" in mods:
+            out.append(("water_change", CONF_WATER_CHANGES, "", CONF_WC_TIME, "time"))
+        return out
+
+    def _schedule_get(self, module: str, idx: str, key: str) -> Any:
+        if module == CONF_PUMPS:
+            return (self._data.get(CONF_PUMPS) or [])[int(idx)].get(key)
+        return (self._data.get(module) or {}).get(key)
+
+    async def async_step_schedule(self, user_input: dict[str, Any] | None = None):
+        """All on and off times in one place: light, mister day/night, pump intervals, feeding, water change."""
+        fields = self._schedule_fields()
+        if user_input is not None:
+            for field, module, idx, key, kind in fields:
+                value = user_input.get(field)
+                if module == CONF_PUMPS:
+                    pumps = [dict(p) for p in self._data.get(CONF_PUMPS) or []]
+                    if value is not None:
+                        pumps[int(idx)][key] = value
+                    self._data[CONF_PUMPS] = pumps
+                    continue
+                part = dict(self._data.get(module) or {})
+                if value in (None, ""):
+                    if kind == "time" and module == CONF_FEEDING and key != CONF_FEED_TIME_1:
+                        part.pop(key, None)  # the 2nd and 3rd feeding time may be empty
+                else:
+                    part[key] = value
+                self._data[module] = part
+            return await self.async_step_confirm()
+        schema: dict[Any, Any] = {}
+        pump_names = []
+        for field, module, idx, key, kind in fields:
+            cur = self._schedule_get(module, idx, key)
+            if module == CONF_PUMPS and field.endswith("_on"):
+                pump_names.append(f"{field[:-3].replace('pump', '')}: {(self._data[CONF_PUMPS][int(idx)].get(CONF_PUMP_NAME) or '')}")
+            if kind == "time":
+                key_ = vol.Required(field, default=cur) if cur and field not in ("feed_2", "feed_3") else vol.Optional(
+                    field, description={"suggested_value": cur} if cur else None)
+                schema[key_] = selector.TimeSelector()
+            elif kind == "ramp":
+                schema[vol.Required(field, default=cur if cur is not None else 60)] = _num(0, 180, 5, "min")
+            else:
+                schema[vol.Required(field, default=cur if cur is not None else 15)] = _num(1, 1440, 1, "min")
+        if not schema:
+            return await self.async_step_confirm()  # nothing with times set up yet
+        return super().async_show_form(
+            step_id="schedule",
+            data_schema=vol.Schema(schema),
+            description_placeholders={"pumps": ", ".join(pump_names) or "-"},
         )
 
     async def async_step_confirm_redo(self, user_input: dict[str, Any] | None = None):

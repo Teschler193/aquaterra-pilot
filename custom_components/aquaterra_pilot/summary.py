@@ -29,7 +29,7 @@ _MODULE = {
     "light": ("Licht", "Light"), "pumps": ("Pumpen", "Pumps"), "fan": ("Lüfter", "Fan"),
     "heater": ("Heizung", "Heater"), "mister": ("Nebler", "Mister"), "sensors": ("Sensoren", "Sensors"),
     "feeding": ("Futterplan", "Feeding plan"), "water_changes": ("Wasserwechsel", "Water changes"),
-    "additives": ("Zusätze", "Additives"), "water_values": ("Wasserwerte", "Water values"),
+    "additives": ("Zusätze", "Additives"), "filters": ("Filterpflege", "Filter care"), "water_values": ("Wasserwerte", "Water values"),
 }
 
 
@@ -159,6 +159,12 @@ def build_summary(d: dict[str, Any], lang: str) -> str:
             f"{a.get('additive_name')}" + (f" {a['additive_dose']}" if a.get("additive_dose") else "")
             + tr(f" alle {_num(a.get('additive_interval_days'))} Tage", f" every {_num(a.get('additive_interval_days'))} days")
             for a in x
+        ))
+    if "filters" in mods and (x := d.get("filters")):
+        add("filters", "; ".join(
+            f"{f.get('filter_name')}"
+            + tr(f" alle {_num(f.get('filter_interval_days'))} Tage", f" every {_num(f.get('filter_interval_days'))} days")
+            for f in x
         ))
     if "water_values" in mods and (x := d.get("water_values")):
         names = ", ".join(_pick(_VALUES.get(v, v), i) for v in x.get("values") or [])
