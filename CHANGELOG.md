@@ -2,6 +2,13 @@
 
 All notable changes per version, written for people who use the integration. Newest first. Planned work is in the [roadmap](#roadmap) below.
 
+## 0.3.14
+Scenes for aquarium and terrarium, and a choice of looks.
+- **New:** the card draws the scene for the tank type: aquarium (water up to the top, LED bar, driftwood, a school of small fish) and terrarium (no water, basking spot with UVB tube, mesh lid, front doors, heat mat, a gecko). Paludarium stays as it was.
+- **New:** options for the look, also in the visual editor: `scene`, `lamp` (arch, LED bar, pendant lights, basking spot + UVB), `fish` (orange, yellow, neon school, angelfish, betta, shrimp, none), `animal` (gecko, frog, none) and `tank_style` (wood, white, black). They only change the picture.
+- **Changed:** in a terrarium without a water sensor the info box shows no water line.
+- **After updating:** reload the browser page (or clear the app cache) so the new card loads.
+
 ## 0.3.13
 Hands off while Control is off.
 - **Changed:** while **Control** is off, tapping the scene in the card (lamp, filter, heater, air pump, fan, mister) and the card's device buttons switch nothing. A short note under the picture says so. So with Control off, nothing in the tank is switched, not even by a stray tap on a touch screen. Switch **Control** on to tap again. The Home Assistant buttons and the services `aquaterra_pilot.light_toggle` and `aquaterra_pilot.light_resume` keep working.

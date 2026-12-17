@@ -100,6 +100,16 @@ Die Szene zeigt nur, was du eingerichtet hast (Filter und Rohre, Luftpumpe mit B
 
 **Nachtmodus:** ist die Sonne unter (`sun.sun`), zeigt die Karte einen Nachthimmel und dunkelt die Szene ab. Mit `night: on` oder `night: off` erzwingst du es.
 
+**Szene und Aussehen:** die Karte zeichnet die Szene, die zum Beckentyp aus der Einrichtung passt: Paludarium (Land und Wasser), Aquarium (Wasser bis oben, LED-Balken, Wurzel) oder Terrarium (kein Wasser, Wärmespot mit UVB-Röhre, Gitterdeckel, Fronttüren, Heizmatte). In einem Terrarium ohne Wassersensor fällt die Wasserzeile im Infokasten weg. Das Aussehen lässt sich im visuellen Editor oder mit diesen Optionen ändern; sie ändern nur das Bild, geschaltet wird nichts:
+- `scene`: `auto` (nach Beckentyp), `paludarium`, `aquarium`, `terrarium`
+- `lamp`: `auto`, `arch` (Bogenlampe), `bar` (LED-Balken), `pendant` (drei Hängeleuchten), `spot` (Wärmespot + UVB-Röhre)
+- `fish`: beliebig aus `orange`, `yellow`, `neon` (kleiner Schwarm), `angel` (Skalar), `betta` (Kampffisch), `shrimp` (Garnelen) oder `none`; nicht gesetzt = Fische passend zur Szene
+- `animal`: `auto`, `none`, `gecko`, `frog` (Terrarium und Landteil im Paludarium; im Terrarium standardmäßig ein Gecko)
+- `tank_style`: `wood`, `white`, `black` (Farbe von Schrank und Rahmen)
+
+![Aquarium-Szene](https://raw.githubusercontent.com/Teschler193/aquaterra-pilot/main/docs/img/scene-aquarium.png)
+![Terrarium-Szene](https://raw.githubusercontent.com/Teschler193/aquaterra-pilot/main/docs/img/scene-terrarium.png)
+
 Optionale Einstellungen (alle Entitätsnamen sind Beispiele, ersetze sie durch deine eigenen):
 
 ```yaml
@@ -116,6 +126,11 @@ tap: true                        # false = Antippen der Szene schaltet nichts
 buttons: compact                 # compact | all | none (Knöpfe unter dem Bild)
 water_values: [gh, kh, no3]      # Werte im Infokasten (nicht gesetzt = alle)
 night: auto                      # auto | on | off
+scene: auto                      # auto | paludarium | aquarium | terrarium
+lamp: auto                       # auto | arch | bar | pendant | spot
+fish: [neon, angel, shrimp]      # orange | yellow | neon | angel | betta | shrimp | none
+animal: auto                     # auto | none | gecko | frog
+tank_style: wood                 # wood | white | black
 ```
 
 Ab Home Assistant 2026.11 wird die Karte auch als automatischer Abschnitt angeboten (*Abschnitt hinzufügen → Automatischer Abschnitt → Community-Abschnitte → Aquaterra Pilot*). Füllt sie dort nicht die ganze Breite, füge sie über *Karte hinzufügen* ein.
@@ -161,8 +176,8 @@ Der Knopf **Logbuch** auf der Karte öffnet einen Dialog für Fütterung, Wasser
 Im Moment geht Zuverlässigkeit vor: Aquaterra Pilot soll ein Becken mindestens so verlässlich steuern wie gut erprobte selbstgebaute Automationen, bevor neue Funktionen kommen. Jede geplante Funktion ist ein [Issue mit dem Label roadmap](https://github.com/Teschler193/aquaterra-pilot/issues?q=is%3Aissue+is%3Aopen+label%3Aroadmap), markiert mit Beckentyp und Priorität (P2 = als Nächstes, P3 = später). Kommentare und Stimmen dort helfen bei der Reihenfolge. Die Issues sind auf Englisch.
 
 - **Jedes Becken:** [Beckentyp steuert die Einrichtung](https://github.com/Teschler193/aquaterra-pilot/issues/11), [Licht-Vorschau im Zeitraffer](https://github.com/Teschler193/aquaterra-pilot/issues/13), [eigene Dashboard-Seite](https://github.com/Teschler193/aquaterra-pilot/issues/14), [weitere Sprachen und Standard-Marketplace](https://github.com/Teschler193/aquaterra-pilot/issues/27).
-- **Aquarium:** [CO₂-Ventil nach Lichtzeiten](https://github.com/Teschler193/aquaterra-pilot/issues/16), [Wasserstand und Nachfüllung mit Leck-Alarm](https://github.com/Teschler193/aquaterra-pilot/issues/17), [Futterautomat](https://github.com/Teschler193/aquaterra-pilot/issues/18), [Mondlicht](https://github.com/Teschler193/aquaterra-pilot/issues/19), [Aquarium-Szene](https://github.com/Teschler193/aquaterra-pilot/issues/12).
-- **Terrarium und Paludarium mit Landtieren:** [Tageslicht, Wärmespot und UVB](https://github.com/Teschler193/aquaterra-pilot/issues/20), [Betriebsstunden der UVB-Lampe](https://github.com/Teschler193/aquaterra-pilot/issues/21), [warme und kühle Seite](https://github.com/Teschler193/aquaterra-pilot/issues/22), [Nachtabsenkung](https://github.com/Teschler193/aquaterra-pilot/issues/23), [Beregnung nach Zeitplan](https://github.com/Teschler193/aquaterra-pilot/issues/24), [Futtertiere, Häutungen, Gewicht](https://github.com/Teschler193/aquaterra-pilot/issues/25), [Winterruhe](https://github.com/Teschler193/aquaterra-pilot/issues/26), [mehrere Heizungen](https://github.com/Teschler193/aquaterra-pilot/issues/15), [Terrarium-Szene](https://github.com/Teschler193/aquaterra-pilot/issues/12).
+- **Aquarium:** [CO₂-Ventil nach Lichtzeiten](https://github.com/Teschler193/aquaterra-pilot/issues/16), [Wasserstand und Nachfüllung mit Leck-Alarm](https://github.com/Teschler193/aquaterra-pilot/issues/17), [Futterautomat](https://github.com/Teschler193/aquaterra-pilot/issues/18), [Mondlicht](https://github.com/Teschler193/aquaterra-pilot/issues/19).
+- **Terrarium und Paludarium mit Landtieren:** [Tageslicht, Wärmespot und UVB](https://github.com/Teschler193/aquaterra-pilot/issues/20), [Betriebsstunden der UVB-Lampe](https://github.com/Teschler193/aquaterra-pilot/issues/21), [warme und kühle Seite](https://github.com/Teschler193/aquaterra-pilot/issues/22), [Nachtabsenkung](https://github.com/Teschler193/aquaterra-pilot/issues/23), [Beregnung nach Zeitplan](https://github.com/Teschler193/aquaterra-pilot/issues/24), [Futtertiere, Häutungen, Gewicht](https://github.com/Teschler193/aquaterra-pilot/issues/25), [Winterruhe](https://github.com/Teschler193/aquaterra-pilot/issues/26), [mehrere Heizungen](https://github.com/Teschler193/aquaterra-pilot/issues/15).
 
 Was jede Version geändert hat, steht im [CHANGELOG](https://github.com/Teschler193/aquaterra-pilot/blob/main/CHANGELOG.md) (Englisch). Ideen und Wünsche gern als [Issue](https://github.com/Teschler193/aquaterra-pilot/issues).
 
