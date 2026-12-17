@@ -63,6 +63,7 @@ ha-card{overflow:hidden}
 .lb li .act button.warn{background:var(--error-color,#c33);color:#fff}
 .lb .chart{width:100%;height:auto;display:block;margin:6px 0;background:none}
 .lb label{display:flex;flex-direction:column;font-size:12px;opacity:.9}
+.hint.flash{opacity:1;color:var(--error-color,#c33);font-weight:700}
 .lb .chips button[aria-pressed=true]{background:var(--primary-color,#f4a);color:var(--text-primary-color,#222);font-weight:700}
 `;
 const SVG = `<svg id="scene" viewBox="0 0 960 600" role="img" aria-label="Paludarium mit Bogenlampe, Pumpe, Heizung und Nebler">
@@ -427,6 +428,24 @@ class AquaterraPilotCard extends HTMLElement {
     return st?.attributes?.manual || null;
   }
 
+  // Control off = hands off: taps in the card switch nothing until Control is on again
+  _locked() {
+    return !!this._cfg().control && this._state("control") === "off";
+  }
+
+  _flashLocked() {
+    const hint = this._q("hint");
+    if (!hint) return;
+    const de = (this._hass?.language || "en").startsWith("de");
+    hint.textContent = de ? "Die Steuerung ist aus \u2013 Antippen ist gesperrt. Erst \u201eSteuerung\u201c einschalten." : "Control is off \u2013 tapping is locked. Switch \u201cControl\u201d on first.";
+    hint.classList.add("flash");
+    clearTimeout(this._flashT);
+    this._flashT = setTimeout(() => {
+      hint.classList.remove("flash");
+      this._controls();
+    }, 2500);
+  }
+
   _toggle(key, id) {
     if (!this._hass) return;
     this._hass.callService("homeassistant", "toggle", { entity_id: id });
@@ -455,6 +474,7 @@ class AquaterraPilotCard extends HTMLElement {
         b.textContent = names[k];
         if (k === "control") b.className = "ctrl";
         b.addEventListener("click", () => {
+          if (k !== "control" && this._locked()) return this._flashLocked();
           let id = this._cfg()[k];
           if (k === "light" && this._lightByTank()) {
             // the tank switches its light itself: day colour, socket first, and back to the schedule later
@@ -475,7 +495,7 @@ class AquaterraPilotCard extends HTMLElement {
         rb.textContent = de ? "Licht: Zeitplan" : "Light: schedule";
         rb.title = de ? "Licht wieder nach Zeitplan" : "Light back to the schedule";
         rb.style.display = "none";
-        rb.addEventListener("click", () => this._hass.callService("aquaterra_pilot", "light_resume", { entry_id: this._entryId }));
+        rb.addEventListener("click", () => (this._locked() ? this._flashLocked() : this._hass.callService("aquaterra_pilot", "light_resume", { entry_id: this._entryId })));
         box.appendChild(rb);
       }
       if (this._entryId && mode !== "none") {
@@ -489,11 +509,11 @@ class AquaterraPilotCard extends HTMLElement {
     }
     const manual = this._lightManual();
     const hint = this._q("hint");
-    if (hint) {
+    if (hint && !hint.classList.contains("flash")) {
       const cs = this._state("control");
       hint.textContent = mode === "none" ? ""
         : c.control && this._state("control") === "off"
-          ? (de ? "Die Steuerung ist aus \u2013 es wird nichts automatisch geschaltet. Das Logbuch zeigt, was sie geschaltet h\u00e4tte." : "Control is off \u2013 nothing is switched automatically. The logbook shows what it would have switched.")
+          ? (de ? "Die Steuerung ist aus \u2013 es wird nichts geschaltet, auch Antippen ist gesperrt. Das Logbuch zeigt, was sie geschaltet h\u00e4tte." : "Control is off \u2013 nothing is switched, tapping is locked too. The logbook shows what it would have switched.")
           : manual
             ? (de ? "Licht von Hand geschaltet \u2013 \u201eLicht: Zeitplan\u201c folgt wieder dem Zeitplan." : "Light switched by hand \u2013 \u201cLight: schedule\u201d follows the schedule again.")
             : "";
@@ -827,6 +847,7 @@ class AquaterraPilotCard extends HTMLElement {
       el.classList.add("tap");
       el.addEventListener("click", () => {
         if (!this._tapOn()) return;
+        if (this._locked()) return this._flashLocked();
         if (key === "light" && this._lightByTank()) {
           this._hass.callService("aquaterra_pilot", "light_toggle", { entry_id: this._entryId });
           return;

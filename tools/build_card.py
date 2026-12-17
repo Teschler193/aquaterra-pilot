@@ -45,7 +45,7 @@ for rule in re.findall(r"[^{}]+\{[^{}]*\}|@keyframes[^{]+\{(?:[^{}]*\{[^{}]*\})+
         continue
     keep.append(r)
 css = "\n".join(keep)
-css += "\nsvg{width:100%;height:auto;display:block}\nha-card{overflow:hidden}\n.tap{cursor:pointer}\n#nightsky,#nightdim,#lampglow,#lampbeam,#heatwave,#airinside{pointer-events:none}\n.ctl{display:flex;flex-wrap:wrap;gap:8px;padding:12px}\n.ctl button{border:0;border-radius:999px;padding:9px 16px;background:var(--secondary-background-color,#333);color:var(--primary-text-color,#eee);font:inherit;cursor:pointer}\n.ctl button[aria-pressed=true]{background:var(--primary-color,#f4a);color:var(--text-primary-color,#222);font-weight:700}\n.ctl button.ctrl{outline:2px solid var(--primary-color,#f4a)}\n.hint{padding:0 14px 12px;font-size:13px;opacity:.75}\n.hint:empty{display:none}\n.lbmask{position:absolute;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:5}\n.lb{width:min(560px,94%);max-height:90%;overflow:auto;background:var(--card-background-color,#222);color:var(--primary-text-color,#eee);border-radius:12px;padding:14px}\n.lb h3{margin:0 0 8px;display:flex;justify-content:space-between;align-items:center}\n.lb .row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}\n.lb button{border:0;border-radius:999px;padding:8px 14px;background:var(--secondary-background-color,#333);color:inherit;font:inherit;cursor:pointer}\n.lb input{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--divider-color,#555);background:transparent;color:inherit;width:90px}\n.lb input.txt{width:100%;box-sizing:border-box}\n.lb ul{list-style:none;margin:8px 0 0;padding:0}\n.lb li{padding:6px 0;border-top:1px solid var(--divider-color,#444);font-size:14px}\n.lb li small{opacity:.7;display:block}\n.lb select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--divider-color,#555);background:transparent;color:inherit;max-width:100%}\n.val{cursor:pointer}\n.val:hover{text-decoration:underline}\n.lb li{display:flex;gap:8px;align-items:flex-start}\n.lb li .tx{flex:1}\n.lb li .act{display:flex;gap:4px}\n.lb li .act button{padding:4px 10px;font-size:13px}\n.lb li .act button.warn{background:var(--error-color,#c33);color:#fff}\n.lb .chart{width:100%;height:auto;display:block;margin:6px 0;background:none}\n.lb label{display:flex;flex-direction:column;font-size:12px;opacity:.9}\n.lb .chips button[aria-pressed=true]{background:var(--primary-color,#f4a);color:var(--text-primary-color,#222);font-weight:700}\n"
+css += "\nsvg{width:100%;height:auto;display:block}\nha-card{overflow:hidden}\n.tap{cursor:pointer}\n#nightsky,#nightdim,#lampglow,#lampbeam,#heatwave,#airinside{pointer-events:none}\n.ctl{display:flex;flex-wrap:wrap;gap:8px;padding:12px}\n.ctl button{border:0;border-radius:999px;padding:9px 16px;background:var(--secondary-background-color,#333);color:var(--primary-text-color,#eee);font:inherit;cursor:pointer}\n.ctl button[aria-pressed=true]{background:var(--primary-color,#f4a);color:var(--text-primary-color,#222);font-weight:700}\n.ctl button.ctrl{outline:2px solid var(--primary-color,#f4a)}\n.hint{padding:0 14px 12px;font-size:13px;opacity:.75}\n.hint:empty{display:none}\n.lbmask{position:absolute;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:5}\n.lb{width:min(560px,94%);max-height:90%;overflow:auto;background:var(--card-background-color,#222);color:var(--primary-text-color,#eee);border-radius:12px;padding:14px}\n.lb h3{margin:0 0 8px;display:flex;justify-content:space-between;align-items:center}\n.lb .row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}\n.lb button{border:0;border-radius:999px;padding:8px 14px;background:var(--secondary-background-color,#333);color:inherit;font:inherit;cursor:pointer}\n.lb input{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--divider-color,#555);background:transparent;color:inherit;width:90px}\n.lb input.txt{width:100%;box-sizing:border-box}\n.lb ul{list-style:none;margin:8px 0 0;padding:0}\n.lb li{padding:6px 0;border-top:1px solid var(--divider-color,#444);font-size:14px}\n.lb li small{opacity:.7;display:block}\n.lb select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--divider-color,#555);background:transparent;color:inherit;max-width:100%}\n.val{cursor:pointer}\n.val:hover{text-decoration:underline}\n.lb li{display:flex;gap:8px;align-items:flex-start}\n.lb li .tx{flex:1}\n.lb li .act{display:flex;gap:4px}\n.lb li .act button{padding:4px 10px;font-size:13px}\n.lb li .act button.warn{background:var(--error-color,#c33);color:#fff}\n.lb .chart{width:100%;height:auto;display:block;margin:6px 0;background:none}\n.lb label{display:flex;flex-direction:column;font-size:12px;opacity:.9}\n.hint.flash{opacity:1;color:var(--error-color,#c33);font-weight:700}\n.lb .chips button[aria-pressed=true]{background:var(--primary-color,#f4a);color:var(--text-primary-color,#222);font-weight:700}\n"
 
 js = r"""/* Aquaterra Pilot card - generated by tools/build_card.py, do not edit by hand. */
 const CSS = `__CSS__`;
@@ -274,6 +274,24 @@ class AquaterraPilotCard extends HTMLElement {
     return st?.attributes?.manual || null;
   }
 
+  // Control off = hands off: taps in the card switch nothing until Control is on again
+  _locked() {
+    return !!this._cfg().control && this._state("control") === "off";
+  }
+
+  _flashLocked() {
+    const hint = this._q("hint");
+    if (!hint) return;
+    const de = (this._hass?.language || "en").startsWith("de");
+    hint.textContent = de ? "Die Steuerung ist aus \u2013 Antippen ist gesperrt. Erst \u201eSteuerung\u201c einschalten." : "Control is off \u2013 tapping is locked. Switch \u201cControl\u201d on first.";
+    hint.classList.add("flash");
+    clearTimeout(this._flashT);
+    this._flashT = setTimeout(() => {
+      hint.classList.remove("flash");
+      this._controls();
+    }, 2500);
+  }
+
   _toggle(key, id) {
     if (!this._hass) return;
     this._hass.callService("homeassistant", "toggle", { entity_id: id });
@@ -302,6 +320,7 @@ class AquaterraPilotCard extends HTMLElement {
         b.textContent = names[k];
         if (k === "control") b.className = "ctrl";
         b.addEventListener("click", () => {
+          if (k !== "control" && this._locked()) return this._flashLocked();
           let id = this._cfg()[k];
           if (k === "light" && this._lightByTank()) {
             // the tank switches its light itself: day colour, socket first, and back to the schedule later
@@ -322,7 +341,7 @@ class AquaterraPilotCard extends HTMLElement {
         rb.textContent = de ? "Licht: Zeitplan" : "Light: schedule";
         rb.title = de ? "Licht wieder nach Zeitplan" : "Light back to the schedule";
         rb.style.display = "none";
-        rb.addEventListener("click", () => this._hass.callService("aquaterra_pilot", "light_resume", { entry_id: this._entryId }));
+        rb.addEventListener("click", () => (this._locked() ? this._flashLocked() : this._hass.callService("aquaterra_pilot", "light_resume", { entry_id: this._entryId })));
         box.appendChild(rb);
       }
       if (this._entryId && mode !== "none") {
@@ -336,11 +355,11 @@ class AquaterraPilotCard extends HTMLElement {
     }
     const manual = this._lightManual();
     const hint = this._q("hint");
-    if (hint) {
+    if (hint && !hint.classList.contains("flash")) {
       const cs = this._state("control");
       hint.textContent = mode === "none" ? ""
         : c.control && this._state("control") === "off"
-          ? (de ? "Die Steuerung ist aus \u2013 es wird nichts automatisch geschaltet. Das Logbuch zeigt, was sie geschaltet h\u00e4tte." : "Control is off \u2013 nothing is switched automatically. The logbook shows what it would have switched.")
+          ? (de ? "Die Steuerung ist aus \u2013 es wird nichts geschaltet, auch Antippen ist gesperrt. Das Logbuch zeigt, was sie geschaltet h\u00e4tte." : "Control is off \u2013 nothing is switched, tapping is locked too. The logbook shows what it would have switched.")
           : manual
             ? (de ? "Licht von Hand geschaltet \u2013 \u201eLicht: Zeitplan\u201c folgt wieder dem Zeitplan." : "Light switched by hand \u2013 \u201cLight: schedule\u201d follows the schedule again.")
             : "";
@@ -674,6 +693,7 @@ class AquaterraPilotCard extends HTMLElement {
       el.classList.add("tap");
       el.addEventListener("click", () => {
         if (!this._tapOn()) return;
+        if (this._locked()) return this._flashLocked();
         if (key === "light" && this._lightByTank()) {
           this._hass.callService("aquaterra_pilot", "light_toggle", { entry_id: this._entryId });
           return;
