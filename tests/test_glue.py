@@ -22,7 +22,7 @@ class Dummy:
 
 SUBMODULES = {"dt", "event", "dispatcher", "device_registry", "entity_registry", "entity_platform", "restore_state", "entity",
               "typing", "config_validation", "websocket_api", "frontend", "http", "sensor", "binary_sensor", "number", "time",
-              "switch", "util", "helpers", "components"}
+              "switch", "light", "util", "helpers", "components"}
 
 
 class Stub(types.ModuleType):
@@ -81,12 +81,16 @@ class Finder:
             module.websocket_command = lambda schema: (lambda f: f)
             module.async_register_command = lambda *a: None
         if n == "homeassistant.const":
-            module.Platform = types.SimpleNamespace(SWITCH="switch", SENSOR="sensor", BINARY_SENSOR="binary_sensor", NUMBER="number", TIME="time", BUTTON="button")
+            module.Platform = types.SimpleNamespace(SWITCH="switch", SENSOR="sensor", BINARY_SENSOR="binary_sensor", NUMBER="number", TIME="time", BUTTON="button", LIGHT="light")
             module.EntityCategory = types.SimpleNamespace(CONFIG="config", DIAGNOSTIC="diagnostic")
             module.UnitOfTemperature = types.SimpleNamespace(CELSIUS="°C")
         if n == "homeassistant.components.sensor":
             module.SensorDeviceClass = types.SimpleNamespace(ENUM="enum", TEMPERATURE="temperature")
             module.SensorStateClass = types.SimpleNamespace(MEASUREMENT="measurement")
+        if n == "homeassistant.components.light":
+            module.ColorMode = types.SimpleNamespace(BRIGHTNESS="brightness", RGB="rgb")
+            module.ATTR_BRIGHTNESS = "brightness"
+            module.ATTR_RGB_COLOR = "rgb_color"
         if n == "homeassistant.components.number":
             module.NumberMode = types.SimpleNamespace(SLIDER="slider", BOX="box")
         if n == "homeassistant.components.binary_sensor":
@@ -405,3 +409,40 @@ def test_light_values_from_entities_apply_without_restart():
     entry.data = {**entry.data, "name": "Palu 2"}
     asyncio.run(pkg._reload_on_change(hass, entry))
     assert reloads == ["e7"]
+
+
+def test_white_and_plant_light_entities():
+    _setup()
+    lm = importlib.import_module("aquaterra_pilot.light")
+    calls = []
+    ctl_state = {"white": 70, "plant": 50, "rgb": (255, 0, 255)}
+
+    class Ctl:
+        def has_channels(self):
+            return True
+
+        def channel_state(self):
+            return dict(ctl_state)
+
+    class Rt:
+        entry = types.SimpleNamespace(entry_id="e9", title="Palu", data={"tank_type": "paludarium"})
+        controller = Ctl()
+
+        async def async_set_channels(self, white=None, plant=None, rgb=None):
+            calls.append((white, plant, rgb))
+            if white is not None:
+                ctl_state["white"] = white
+            if plant is not None:
+                ctl_state["plant"] = plant
+
+    added = []
+    asyncio.run(lm.async_setup_entry(None, types.SimpleNamespace(runtime_data=Rt()), added.extend))
+    white, plant = added
+    assert white.is_on and white.brightness == round(0.7 * 255)
+    assert plant.rgb_color == (255, 0, 255) and white.rgb_color is None
+    asyncio.run(white.async_turn_off())
+    assert calls[-1] == (0, None, None) and not white.is_on
+    asyncio.run(white.async_turn_on())  # back to the brightness it had
+    assert calls[-1] == (70, None, None)
+    asyncio.run(plant.async_turn_on(brightness=255, rgb_color=(255, 0, 64)))
+    assert calls[-1] == (None, 100.0, (255, 0, 64))

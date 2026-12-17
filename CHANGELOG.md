@@ -2,6 +2,12 @@
 
 All notable changes per version, written for people who use the integration. Newest first. Planned work is in the [roadmap](#roadmap) below.
 
+## 0.3.15
+White light and plant light separately.
+- **New:** colour lamps (light type 3 or 4) with an own day colour get two lights: **White light** (the white channel of RGBW lamps) and **Plant light** (the colour channels). Each can be switched and dimmed on its own, the plant light also set to another colour, on dashboards, in automations and by voice. Before, the lamp could only be switched as a whole, always with the full mix of colour and white. With a light wave all lamps or segments follow.
+- **How it behaves:** a change counts as switching by hand and works while Control is off. It lasts until the next phase of the schedule or until **Light: back to schedule**. While the schedule runs, both lights show the share of white and colour the lamp has right now.
+- **After updating:** nothing to set up; the two lights appear by themselves for colour lamps with an own day colour. Lamps with a colour temperature as day colour do not get them.
+
 ## 0.3.14
 Scenes for aquarium and terrarium, and a choice of looks.
 - **New:** the card draws the scene for the tank type: aquarium (water up to the top, LED bar, driftwood, a school of small fish) and terrarium (no water, basking spot with UVB tube, mesh lid, front doors, heat mat, a gecko). Paludarium stays as it was.

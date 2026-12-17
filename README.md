@@ -87,6 +87,8 @@ Example: a paludarium with a WLED strip of 8 segments behind a smart socket, lig
 
 **Light by hand:** tap the lamp in the card (or press **Toggle light**, or call `aquaterra_pilot.light_toggle`). If the light is on, it goes off and stays off until the next "light on" of the schedule. If it is off during the light period, it jumps back to where the schedule is now, for example the right point of the sunrise. Outside the light period it comes on with the day colour and brightness until the next phase. **Light: back to schedule** (button, card or `aquaterra_pilot.light_resume`) ends a hand toggle at once, also after the light was changed in another app. The buttons and services work even while Control is off, because you asked for it; tapping in the card is locked then (see below).
 
+**White light and plant light:** colour lamps (light type 3 or 4) with an own day colour get two extra lights, **White light** (the white channel of RGBW lamps) and **Plant light** (the colour channels, for example red and blue). Each can be switched, dimmed and, for the plant light, given another colour on its own, on a dashboard, in an automation or by voice, also while Control is off. With a light wave all lamps or segments follow. A change counts as switching by hand: it lasts until the next phase of the schedule or until **Light: back to schedule**. While the schedule runs, both lights show the share of white and colour the lamp has right now.
+
 No extra hardware such as an ESP32 is needed: Aquaterra Pilot only uses entities that Home Assistant already has.
 
 ## Dashboard card

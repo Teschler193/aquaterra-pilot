@@ -450,6 +450,14 @@
       "light_resume": {
         "name": "Light: back to schedule"
       }
+    },
+    "light": {
+      "white_light": {
+        "name": "White light"
+      },
+      "plant_light": {
+        "name": "Plant light"
+      }
     }
   },
   "options": {

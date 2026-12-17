@@ -99,6 +99,11 @@ class TankRuntime:
         await self.tick()
         return result
 
+    async def async_set_channels(self, white: float | None = None, plant: float | None = None, rgb=None) -> None:
+        """White light or plant light changed on the integration's own light entities (by hand)."""
+        self.controller.set_channels(white, plant, rgb)
+        await self.tick()
+
     async def async_resume_light(self) -> None:
         """Light back to the schedule now."""
         self.controller.resume_light()
