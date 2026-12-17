@@ -94,7 +94,7 @@ The integration ships the card `aquaterra-pilot-card` and loads it automatically
 
 **No entity input needed:** the card takes light, pumps, fan, heater, mister and sensors from the setup of your tank. Anything you fill in by hand overrides the setup. With several tanks add `tank: <name>` (default is the first one). A visual editor lets you pick entities from drop-down lists.
 
-The scene shows only the parts you set up (filter and pipes, air pump with bubbles, fan, heater, mister). **Tap a device in the scene** to switch it: the lamp (see "Light by hand" above), the filter and pipes, the air pump, fan, heater and mister. Each device has a finger-sized tap area around it, so this also works on wall tablets and phones. Below the picture are the buttons **Control**, **Logbook** and, while the light is switched by hand, **Light: schedule**. With `buttons: all` you get a button for every device as before. The info box shows water and air temperature, humidity and, in a smaller line, the latest water values; tap a value to see its history. `water_values` picks which values show there; the others stay in the logbook.
+The scene shows only the parts you set up (filter and pipes, air pump with bubbles, fan, heater, mister). **Tap a device in the scene** to switch it: the lamp (see "Light by hand" above), the filter and pipes, the air pump, fan, heater and mister. Each device has a finger-sized tap area around it, so this also works on wall tablets and phones. Before the filter pump, heater or air pump is switched off, the card asks once more. Tapping is switching by hand, so it works whether **Control** is on or off. Below the picture are the buttons **Control**, **Logbook** and, while the light is switched by hand, **Light: schedule**. With `buttons: all` you get a button for every device as before. The info box shows water and air temperature, humidity and, in a smaller line, the latest water values; tap a value to see its history. `water_values` picks which values show there; the others stay in the logbook.
 
 ![Aquaterra Pilot card at night](https://raw.githubusercontent.com/Teschler193/aquaterra-pilot/main/docs/img/scene-night.png)
 
@@ -113,6 +113,7 @@ water_temp: sensor.my_water_temperature
 air_temp: sensor.my_air_temperature
 humidity: sensor.my_air_humidity
 tap: true                        # false = tapping the scene does not switch anything
+confirm_off: true                # false = filter pump, heater and air pump switch off without asking
 buttons: compact                 # compact | all | none (buttons below the picture)
 water_values: [gh, kh, no3]      # values in the info box (not set = all)
 night: auto                      # auto | on | off

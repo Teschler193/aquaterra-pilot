@@ -45,7 +45,7 @@ for rule in re.findall(r"[^{}]+\{[^{}]*\}|@keyframes[^{]+\{(?:[^{}]*\{[^{}]*\})+
         continue
     keep.append(r)
 css = "\n".join(keep)
-css += "\nsvg{width:100%;height:auto;display:block}\nha-card{overflow:hidden}\n.tap{cursor:pointer}\n#nightsky,#nightdim,#lampglow,#lampbeam,#heatwave,#airinside{pointer-events:none}\n.ctl{display:flex;flex-wrap:wrap;gap:8px;padding:12px}\n.ctl button{border:0;border-radius:999px;padding:9px 16px;background:var(--secondary-background-color,#333);color:var(--primary-text-color,#eee);font:inherit;cursor:pointer}\n.ctl button[aria-pressed=true]{background:var(--primary-color,#f4a);color:var(--text-primary-color,#222);font-weight:700}\n.ctl button.ctrl{outline:2px solid var(--primary-color,#f4a)}\n.hint{padding:0 14px 12px;font-size:13px;opacity:.75}\n.hint:empty{display:none}\n.lbmask{position:absolute;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:5}\n.lb{width:min(560px,94%);max-height:90%;overflow:auto;background:var(--card-background-color,#222);color:var(--primary-text-color,#eee);border-radius:12px;padding:14px}\n.lb h3{margin:0 0 8px;display:flex;justify-content:space-between;align-items:center}\n.lb .row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}\n.lb button{border:0;border-radius:999px;padding:8px 14px;background:var(--secondary-background-color,#333);color:inherit;font:inherit;cursor:pointer}\n.lb input{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--divider-color,#555);background:transparent;color:inherit;width:90px}\n.lb input.txt{width:100%;box-sizing:border-box}\n.lb ul{list-style:none;margin:8px 0 0;padding:0}\n.lb li{padding:6px 0;border-top:1px solid var(--divider-color,#444);font-size:14px}\n.lb li small{opacity:.7;display:block}\n.lb select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--divider-color,#555);background:transparent;color:inherit;max-width:100%}\n.val{cursor:pointer}\n.val:hover{text-decoration:underline}\n.lb li{display:flex;gap:8px;align-items:flex-start}\n.lb li .tx{flex:1}\n.lb li .act{display:flex;gap:4px}\n.lb li .act button{padding:4px 10px;font-size:13px}\n.lb li .act button.warn{background:var(--error-color,#c33);color:#fff}\n.lb .chart{width:100%;height:auto;display:block;margin:6px 0;background:none}\n.lb label{display:flex;flex-direction:column;font-size:12px;opacity:.9}\n.lb .chips button[aria-pressed=true]{background:var(--primary-color,#f4a);color:var(--text-primary-color,#222);font-weight:700}\n"
+css += "\nsvg{width:100%;height:auto;display:block}\nha-card{overflow:hidden}\n.tap{cursor:pointer}\n#nightsky,#nightdim,#lampglow,#lampbeam,#heatwave,#airinside{pointer-events:none}\n.ctl{display:flex;flex-wrap:wrap;gap:8px;padding:12px}\n.ctl button{border:0;border-radius:999px;padding:9px 16px;background:var(--secondary-background-color,#333);color:var(--primary-text-color,#eee);font:inherit;cursor:pointer}\n.ctl button[aria-pressed=true]{background:var(--primary-color,#f4a);color:var(--text-primary-color,#222);font-weight:700}\n.ctl button.ctrl{outline:2px solid var(--primary-color,#f4a)}\n.hint{padding:0 14px 12px;font-size:13px;opacity:.75}\n.hint:empty{display:none}\n.lbmask{position:absolute;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:5}\n.lb{width:min(560px,94%);max-height:90%;overflow:auto;background:var(--card-background-color,#222);color:var(--primary-text-color,#eee);border-radius:12px;padding:14px}\n.lb h3{margin:0 0 8px;display:flex;justify-content:space-between;align-items:center}\n.lb .row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}\n.lb button{border:0;border-radius:999px;padding:8px 14px;background:var(--secondary-background-color,#333);color:inherit;font:inherit;cursor:pointer}\n.lb input{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--divider-color,#555);background:transparent;color:inherit;width:90px}\n.lb input.txt{width:100%;box-sizing:border-box}\n.lb ul{list-style:none;margin:8px 0 0;padding:0}\n.lb li{padding:6px 0;border-top:1px solid var(--divider-color,#444);font-size:14px}\n.lb li small{opacity:.7;display:block}\n.lb select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--divider-color,#555);background:transparent;color:inherit;max-width:100%}\n.val{cursor:pointer}\n.val:hover{text-decoration:underline}\n.lb li{display:flex;gap:8px;align-items:flex-start}\n.lb li .tx{flex:1}\n.lb li .act{display:flex;gap:4px}\n.lb li .act button{padding:4px 10px;font-size:13px}\n.lb li .act button.warn{background:var(--error-color,#c33);color:#fff}\n.lb .chart{width:100%;height:auto;display:block;margin:6px 0;background:none}\n.lb label{display:flex;flex-direction:column;font-size:12px;opacity:.9}\n.lb button.warn{background:var(--error-color,#c33);color:#fff}\n.lb.confirm{max-width:360px}\n.lb .chips button[aria-pressed=true]{background:var(--primary-color,#f4a);color:var(--text-primary-color,#222);font-weight:700}\n"
 
 js = r"""/* Aquaterra Pilot card - generated by tools/build_card.py, do not edit by hand. */
 const CSS = `__CSS__`;
@@ -276,7 +276,41 @@ class AquaterraPilotCard extends HTMLElement {
 
   _toggle(key, id) {
     if (!this._hass) return;
+    const st = this._hass.states[id]?.state;
+    // life support (filter pump, heater, air pump): ask before switching off, a stray tap must not stop them
+    if (["pump", "heater", "air_pump"].includes(key) && st && !["off", "unavailable", "unknown"].includes(st) && this._config.confirm_off !== false) {
+      this._confirmOff(key, id);
+      return;
+    }
     this._hass.callService("homeassistant", "toggle", { entity_id: id });
+  }
+
+  _confirmOff(key, id) {
+    const de = (this._hass?.language || "en").startsWith("de");
+    const name = (de ? { pump: "die Filterpumpe", heater: "die Heizung", air_pump: "die Luftpumpe" } : { pump: "the filter pump", heater: "the heater", air_pump: "the air pump" })[key];
+    const mask = this._mask();
+    mask.textContent = "";
+    const panel = document.createElement("div");
+    panel.className = "lb confirm";
+    const h = document.createElement("h3");
+    h.textContent = de ? `${name.charAt(0).toUpperCase() + name.slice(1)} ausschalten?` : `Switch off ${name}?`;
+    const p = document.createElement("p");
+    p.textContent = de ? "Sie bleibt aus, bis sie wieder eingeschaltet wird oder der Zeitplan sie einschaltet." : "It stays off until it is switched on again or the schedule switches it on.";
+    const row = document.createElement("div");
+    row.className = "row";
+    const no = document.createElement("button");
+    no.textContent = de ? "Abbrechen" : "Cancel";
+    no.addEventListener("click", () => mask.remove());
+    const yes = document.createElement("button");
+    yes.className = "warn";
+    yes.textContent = de ? "Ausschalten" : "Switch off";
+    yes.addEventListener("click", () => {
+      mask.remove();
+      this._hass.callService("homeassistant", "turn_off", { entity_id: id });
+    });
+    row.append(no, yes);
+    panel.append(h, p, row);
+    mask.append(panel);
   }
 
   _controls() {
@@ -692,8 +726,8 @@ class AquaterraPilotCard extends HTMLElement {
 }
 
 const LABELS = {
-  de: { light: "Licht", pump: "Wasser-/Filterpumpe", air_pump: "Luftpumpe", fan: "L\u00fcfter", heater: "Heizung", mister: "Nebler", water_temp: "Wassertemperatur", air_temp: "Lufttemperatur", humidity: "Luftfeuchtigkeit", tap: "Antippen in der Szene schaltet Lampe, Pumpe, L\u00fcfter, Heizung und Nebler", buttons: "Kn\u00f6pfe unter dem Bild", water_values: "Wasserwerte im Infokasten (leer = alle)", night: "Nachtmodus (auto = folgt Sonnenstand)", control: "Steuerung (Automatik-Schalter)" },
-  en: { light: "Light", pump: "Water / filter pump", air_pump: "Air pump", fan: "Fan", heater: "Heater", mister: "Mister", water_temp: "Water temperature", air_temp: "Air temperature", humidity: "Air humidity", tap: "Tapping the scene switches lamp, pump, fan, heater and mister", buttons: "Buttons below the picture", water_values: "Water values in the info box (empty = all)", night: "Night mode (auto = follows the sun)", control: "Control switch" },
+  de: { light: "Licht", pump: "Wasser-/Filterpumpe", air_pump: "Luftpumpe", fan: "L\u00fcfter", heater: "Heizung", mister: "Nebler", water_temp: "Wassertemperatur", air_temp: "Lufttemperatur", humidity: "Luftfeuchtigkeit", tap: "Antippen in der Szene schaltet Lampe, Pumpe, L\u00fcfter, Heizung und Nebler", confirm_off: "R\u00fcckfrage vor dem Ausschalten von Filterpumpe, Heizung und Luftpumpe", buttons: "Kn\u00f6pfe unter dem Bild", water_values: "Wasserwerte im Infokasten (leer = alle)", night: "Nachtmodus (auto = folgt Sonnenstand)", control: "Steuerung (Automatik-Schalter)" },
+  en: { light: "Light", pump: "Water / filter pump", air_pump: "Air pump", fan: "Fan", heater: "Heater", mister: "Mister", water_temp: "Water temperature", air_temp: "Air temperature", humidity: "Air humidity", tap: "Tapping the scene switches lamp, pump, fan, heater and mister", confirm_off: "Ask before switching off filter pump, heater and air pump", buttons: "Buttons below the picture", water_values: "Water values in the info box (empty = all)", night: "Night mode (auto = follows the sun)", control: "Control switch" },
 };
 
 const SCHEMA = [
@@ -709,6 +743,7 @@ const SCHEMA = [
   { name: "humidity", selector: { entity: { domain: "sensor", device_class: "humidity" } } },
   { name: "night", selector: { select: { mode: "dropdown", options: [{ value: "auto", label: "auto" }, { value: "on", label: "an / on" }, { value: "off", label: "aus / off" }] } } },
   { name: "tap", selector: { boolean: {} } },
+  { name: "confirm_off", selector: { boolean: {} } },
   { name: "buttons", selector: { select: { mode: "dropdown", options: [{ value: "compact", label: "kompakt / compact" }, { value: "all", label: "alle / all" }, { value: "none", label: "keine / none" }] } } },
   { name: "water_values", selector: { select: { multiple: true, mode: "list", options: Object.entries(WV_LABEL).map(([value, label]) => ({ value, label })) } } },
 ];
@@ -784,7 +819,7 @@ class AquaterraPilotEditor extends HTMLElement {
     }
     this._form.schema = SCHEMA;
     const { tap_toggle, show_controls, ...rest } = this._config;
-    this._form.data = { tap: true, buttons: this._config.show_controls === false ? "none" : "compact", night: "auto", ...rest };
+    this._form.data = { tap: true, confirm_off: true, buttons: this._config.show_controls === false ? "none" : "compact", night: "auto", ...rest };
     if (this._hass) this._form.hass = this._hass;
   }
 }

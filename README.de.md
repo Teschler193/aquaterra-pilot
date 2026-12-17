@@ -94,7 +94,7 @@ Die Integration bringt die Karte `aquaterra-pilot-card` mit und lädt sie selbst
 
 **Keine Entitäten eintragen nötig:** die Karte nimmt Licht, Pumpen, Lüfter, Heizung, Nebler und Sensoren aus der Einrichtung deines Beckens. Was du von Hand einträgst, hat Vorrang. Bei mehreren Becken `tank: <Name>` angeben (sonst das erste). Ein visueller Editor bietet die Entitäten in Auswahllisten an.
 
-Die Szene zeigt nur, was du eingerichtet hast (Filter und Rohre, Luftpumpe mit Blasen, Lüfter, Heizung, Nebler). **Tippe ein Gerät in der Szene an**, um es zu schalten: die Lampe (siehe „Licht von Hand“ oben), Filter und Rohre, Luftpumpe, Lüfter, Heizung und Nebler. Um jedes Gerät liegt eine fingergroße Tippfläche, das klappt also auch auf Wand-Tablets und Handys. Unter dem Bild liegen die Knöpfe **Steuerung**, **Logbuch** und, solange das Licht von Hand geschaltet ist, **Licht: Zeitplan**. Mit `buttons: all` bekommst du wie früher für jedes Gerät einen Knopf. Der Infokasten zeigt Wasser- und Lufttemperatur, Luftfeuchte und in einer kleineren Zeile die letzten Wasserwerte; ein Tipp auf einen Wert zeigt seinen Verlauf. Mit `water_values` wählst du, welche Werte dort stehen; die übrigen bleiben im Logbuch.
+Die Szene zeigt nur, was du eingerichtet hast (Filter und Rohre, Luftpumpe mit Blasen, Lüfter, Heizung, Nebler). **Tippe ein Gerät in der Szene an**, um es zu schalten: die Lampe (siehe „Licht von Hand“ oben), Filter und Rohre, Luftpumpe, Lüfter, Heizung und Nebler. Um jedes Gerät liegt eine fingergroße Tippfläche, das klappt also auch auf Wand-Tablets und Handys. Bevor Filterpumpe, Heizung oder Luftpumpe ausgehen, fragt die Karte noch einmal nach. Tippen ist Schalten von Hand und geht deshalb, egal ob die **Steuerung** an oder aus ist. Unter dem Bild liegen die Knöpfe **Steuerung**, **Logbuch** und, solange das Licht von Hand geschaltet ist, **Licht: Zeitplan**. Mit `buttons: all` bekommst du wie früher für jedes Gerät einen Knopf. Der Infokasten zeigt Wasser- und Lufttemperatur, Luftfeuchte und in einer kleineren Zeile die letzten Wasserwerte; ein Tipp auf einen Wert zeigt seinen Verlauf. Mit `water_values` wählst du, welche Werte dort stehen; die übrigen bleiben im Logbuch.
 
 ![Aquaterra-Pilot-Karte bei Nacht](https://raw.githubusercontent.com/Teschler193/aquaterra-pilot/main/docs/img/scene-night.png)
 
@@ -113,6 +113,7 @@ water_temp: sensor.my_water_temperature
 air_temp: sensor.my_air_temperature
 humidity: sensor.my_air_humidity
 tap: true                        # false = Antippen der Szene schaltet nichts
+confirm_off: true                # false = Filterpumpe, Heizung und Luftpumpe gehen ohne Rückfrage aus
 buttons: compact                 # compact | all | none (Knöpfe unter dem Bild)
 water_values: [gh, kh, no3]      # Werte im Infokasten (nicht gesetzt = alle)
 night: auto                      # auto | on | off

@@ -2,6 +2,11 @@
 
 All notable changes per version, written for people who use the integration. Newest first. Planned work is in the [roadmap](#roadmap) below.
 
+## 0.3.13
+Safer tapping.
+- **Changed:** tapping the filter pump, heater or air pump in the card while it runs now asks **Switch off?** first. A stray tap on a wall tablet no longer stops them. Switching on, the light, fan and mister work at once as before. Turn the question off with `confirm_off: false`.
+- **Note:** tapping the scene is switching by hand and works whether **Control** is on or off. Control only switches the automatic part (schedule, alarms, protection) on or off.
+
 ## 0.3.12
 Tapping the scene works again.
 - **Fixed:** tapping the lamp in the card did nothing; only the button switched it. An invisible night-sky layer lay over the scene and caught the taps. The fan was blocked the same way by the glass reflection.
