@@ -3,9 +3,8 @@
 All notable changes per version, written for people who use the integration. Newest first. Planned work is in the [roadmap](#roadmap) below.
 
 ## 0.3.13
-Safer tapping.
-- **Changed:** tapping the filter pump, heater or air pump in the card while it runs now asks **Switch off?** first. A stray tap on a wall tablet no longer stops them. Switching on, the light, fan and mister work at once as before. Turn the question off with `confirm_off: false`.
-- **Note:** tapping the scene is switching by hand and works whether **Control** is on or off. Control only switches the automatic part (schedule, alarms, protection) on or off.
+Hands off while Control is off.
+- **Changed:** while **Control** is off, tapping the scene in the card (lamp, filter, heater, air pump, fan, mister) and the card's device buttons switch nothing. A short note under the picture says so. This keeps a stray tap on a wall tablet from switching the real tank while you compare. Switch **Control** on to tap again. The Home Assistant buttons and the services `aquaterra_pilot.light_toggle` and `aquaterra_pilot.light_resume` keep working.
 
 ## 0.3.12
 Tapping the scene works again.

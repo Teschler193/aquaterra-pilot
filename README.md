@@ -85,7 +85,7 @@ Example: a paludarium with a WLED strip of 8 segments behind a smart socket, lig
 
 **While running:** every tank with a light gets the entities **Light on** and **Light off** (times) and, for dimmable lamps, **Day brightness**. Change them on a dashboard or in an automation; the change applies at once. Helpers such as `input_datetime` or `input_number` for the light are no longer needed.
 
-**Light by hand:** tap the lamp in the card (or press **Toggle light**, or call `aquaterra_pilot.light_toggle`). If the light is on, it goes off and stays off until the next "light on" of the schedule. If it is off during the light period, it jumps back to where the schedule is now, for example the right point of the sunrise. Outside the light period it comes on with the day colour and brightness until the next phase. **Light: back to schedule** (button, card or `aquaterra_pilot.light_resume`) ends a hand toggle at once, also after the light was changed in another app. This works even while Control is off, because you asked for it.
+**Light by hand:** tap the lamp in the card (or press **Toggle light**, or call `aquaterra_pilot.light_toggle`). If the light is on, it goes off and stays off until the next "light on" of the schedule. If it is off during the light period, it jumps back to where the schedule is now, for example the right point of the sunrise. Outside the light period it comes on with the day colour and brightness until the next phase. **Light: back to schedule** (button, card or `aquaterra_pilot.light_resume`) ends a hand toggle at once, also after the light was changed in another app. The buttons and services work even while Control is off, because you asked for it; tapping in the card is locked then (see below).
 
 No extra hardware such as an ESP32 is needed: Aquaterra Pilot only uses entities that Home Assistant already has.
 
@@ -94,7 +94,7 @@ The integration ships the card `aquaterra-pilot-card` and loads it automatically
 
 **No entity input needed:** the card takes light, pumps, fan, heater, mister and sensors from the setup of your tank. Anything you fill in by hand overrides the setup. With several tanks add `tank: <name>` (default is the first one). A visual editor lets you pick entities from drop-down lists.
 
-The scene shows only the parts you set up (filter and pipes, air pump with bubbles, fan, heater, mister). **Tap a device in the scene** to switch it: the lamp (see "Light by hand" above), the filter and pipes, the air pump, fan, heater and mister. Each device has a finger-sized tap area around it, so this also works on wall tablets and phones. Before the filter pump, heater or air pump is switched off, the card asks once more. Tapping is switching by hand, so it works whether **Control** is on or off. Below the picture are the buttons **Control**, **Logbook** and, while the light is switched by hand, **Light: schedule**. With `buttons: all` you get a button for every device as before. The info box shows water and air temperature, humidity and, in a smaller line, the latest water values; tap a value to see its history. `water_values` picks which values show there; the others stay in the logbook.
+The scene shows only the parts you set up (filter and pipes, air pump with bubbles, fan, heater, mister). **Tap a device in the scene** to switch it: the lamp (see "Light by hand" above), the filter and pipes, the air pump, fan, heater and mister. Each device has a finger-sized tap area around it, so this also works on wall tablets and phones. While **Control** is off, tapping the scene and the device buttons of the card switch nothing; a short note says so. Switch Control on first. Below the picture are the buttons **Control**, **Logbook** and, while the light is switched by hand, **Light: schedule**. With `buttons: all` you get a button for every device as before. The info box shows water and air temperature, humidity and, in a smaller line, the latest water values; tap a value to see its history. `water_values` picks which values show there; the others stay in the logbook.
 
 ![Aquaterra Pilot card at night](https://raw.githubusercontent.com/Teschler193/aquaterra-pilot/main/docs/img/scene-night.png)
 
@@ -113,7 +113,6 @@ water_temp: sensor.my_water_temperature
 air_temp: sensor.my_air_temperature
 humidity: sensor.my_air_humidity
 tap: true                        # false = tapping the scene does not switch anything
-confirm_off: true                # false = filter pump, heater and air pump switch off without asking
 buttons: compact                 # compact | all | none (buttons below the picture)
 water_values: [gh, kh, no3]      # values in the info box (not set = all)
 night: auto                      # auto | on | off
