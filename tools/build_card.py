@@ -11,6 +11,14 @@ src = (root / "docs/preview/paludarium.html").read_text()
 
 svg = src[src.index('<svg id="s"'):src.index("</svg>") + 6]
 svg = svg.replace('<svg id="s"', '<svg id="scene"', 1)
+# wider invisible tap areas: the lamp is a thin line, the pump includes the filter box
+_lamp = '<path id="lampy" d="M144 208 C146 98 244 88 440 80 C636 76 796 108 816 208"'
+assert _lamp in svg
+svg = svg.replace(_lamp, '<path id="lamphit" d="M144 208 C146 98 244 88 440 80 C636 76 796 108 816 208" fill="none" stroke="#000" stroke-opacity="0" stroke-width="44" stroke-linecap="round" pointer-events="stroke"/>' + _lamp, 1)
+# glass reflections and lid lie over the fan and the tank: let taps pass through them
+for _d in ('<path d="M130 240 ', '<path d="M205 240 ', '<path d="M700 240 ', '<path d="M84 222 '):
+    assert _d in svg
+    svg = svg.replace(_d, _d.replace('<path ', '<path pointer-events="none" '), 1)
 svg = svg.replace('<text x="32" y="44" fill="#9fe0d0">Wasser 23,8 °C</text>', '<text id="tw" x="32" y="44" fill="#9fe0d0"></text>')
 svg = svg.replace('<text x="32" y="68" fill="#ffc890">Luft 83 % · 21,5 °C</text>',
                   '<text id="th" x="32" y="68" fill="#ffc890"><tspan id="thh" class="val"></tspan><tspan id="thsep"> · </tspan><tspan id="tha" class="val"></tspan></text>'
@@ -28,7 +36,7 @@ for rule in re.findall(r"[^{}]+\{[^{}]*\}|@keyframes[^{]+\{(?:[^{}]*\{[^{}]*\})+
         continue
     keep.append(r)
 css = "\n".join(keep)
-css += "\nsvg{width:100%;height:auto;display:block}\nha-card{overflow:hidden}\n.tap{cursor:pointer}\n.ctl{display:flex;flex-wrap:wrap;gap:8px;padding:12px}\n.ctl button{border:0;border-radius:999px;padding:9px 16px;background:var(--secondary-background-color,#333);color:var(--primary-text-color,#eee);font:inherit;cursor:pointer}\n.ctl button[aria-pressed=true]{background:var(--primary-color,#f4a);color:var(--text-primary-color,#222);font-weight:700}\n.ctl button.ctrl{outline:2px solid var(--primary-color,#f4a)}\n.hint{padding:0 14px 12px;font-size:13px;opacity:.75}\n.hint:empty{display:none}\n.lbmask{position:absolute;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:5}\n.lb{width:min(560px,94%);max-height:90%;overflow:auto;background:var(--card-background-color,#222);color:var(--primary-text-color,#eee);border-radius:12px;padding:14px}\n.lb h3{margin:0 0 8px;display:flex;justify-content:space-between;align-items:center}\n.lb .row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}\n.lb button{border:0;border-radius:999px;padding:8px 14px;background:var(--secondary-background-color,#333);color:inherit;font:inherit;cursor:pointer}\n.lb input{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--divider-color,#555);background:transparent;color:inherit;width:90px}\n.lb input.txt{width:100%;box-sizing:border-box}\n.lb ul{list-style:none;margin:8px 0 0;padding:0}\n.lb li{padding:6px 0;border-top:1px solid var(--divider-color,#444);font-size:14px}\n.lb li small{opacity:.7;display:block}\n.lb select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--divider-color,#555);background:transparent;color:inherit;max-width:100%}\n.val{cursor:pointer}\n.val:hover{text-decoration:underline}\n.lb li{display:flex;gap:8px;align-items:flex-start}\n.lb li .tx{flex:1}\n.lb li .act{display:flex;gap:4px}\n.lb li .act button{padding:4px 10px;font-size:13px}\n.lb li .act button.warn{background:var(--error-color,#c33);color:#fff}\n.lb .chart{width:100%;height:auto;display:block;margin:6px 0;background:none}\n.lb label{display:flex;flex-direction:column;font-size:12px;opacity:.9}\n.lb .chips button[aria-pressed=true]{background:var(--primary-color,#f4a);color:var(--text-primary-color,#222);font-weight:700}\n"
+css += "\nsvg{width:100%;height:auto;display:block}\nha-card{overflow:hidden}\n.tap{cursor:pointer}\n#nightsky,#nightdim,#lampglow,#lampbeam,#heatwave,#airinside{pointer-events:none}\n.ctl{display:flex;flex-wrap:wrap;gap:8px;padding:12px}\n.ctl button{border:0;border-radius:999px;padding:9px 16px;background:var(--secondary-background-color,#333);color:var(--primary-text-color,#eee);font:inherit;cursor:pointer}\n.ctl button[aria-pressed=true]{background:var(--primary-color,#f4a);color:var(--text-primary-color,#222);font-weight:700}\n.ctl button.ctrl{outline:2px solid var(--primary-color,#f4a)}\n.hint{padding:0 14px 12px;font-size:13px;opacity:.75}\n.hint:empty{display:none}\n.lbmask{position:absolute;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:5}\n.lb{width:min(560px,94%);max-height:90%;overflow:auto;background:var(--card-background-color,#222);color:var(--primary-text-color,#eee);border-radius:12px;padding:14px}\n.lb h3{margin:0 0 8px;display:flex;justify-content:space-between;align-items:center}\n.lb .row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}\n.lb button{border:0;border-radius:999px;padding:8px 14px;background:var(--secondary-background-color,#333);color:inherit;font:inherit;cursor:pointer}\n.lb input{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--divider-color,#555);background:transparent;color:inherit;width:90px}\n.lb input.txt{width:100%;box-sizing:border-box}\n.lb ul{list-style:none;margin:8px 0 0;padding:0}\n.lb li{padding:6px 0;border-top:1px solid var(--divider-color,#444);font-size:14px}\n.lb li small{opacity:.7;display:block}\n.lb select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--divider-color,#555);background:transparent;color:inherit;max-width:100%}\n.val{cursor:pointer}\n.val:hover{text-decoration:underline}\n.lb li{display:flex;gap:8px;align-items:flex-start}\n.lb li .tx{flex:1}\n.lb li .act{display:flex;gap:4px}\n.lb li .act button{padding:4px 10px;font-size:13px}\n.lb li .act button.warn{background:var(--error-color,#c33);color:#fff}\n.lb .chart{width:100%;height:auto;display:block;margin:6px 0;background:none}\n.lb label{display:flex;flex-direction:column;font-size:12px;opacity:.9}\n.lb .chips button[aria-pressed=true]{background:var(--primary-color,#f4a);color:var(--text-primary-color,#222);font-weight:700}\n"
 
 js = r"""/* Aquaterra Pilot card - generated by tools/build_card.py, do not edit by hand. */
 const CSS = `__CSS__`;
@@ -650,8 +658,8 @@ class AquaterraPilotCard extends HTMLElement {
         this._moreInfo(key);
       });
     }
-    const map = { lampy: "light", pipes: "pump", heat: "heater", fogs: "mister", airunit: "air_pump", fanunit: "fan" };
-    for (const [id, key] of Object.entries(map)) {
+    const map = [["lampy", "light"], ["lamphit", "light"], ["pipes", "pump"], ["filterbox", "pump"], ["heaterg", "heater"], ["fogs", "mister"], ["airunit", "air_pump"], ["fanunit", "fan"]];
+    for (const [id, key] of map) {
       const el = this._q(id);
       if (!el) continue;
       el.classList.add("tap");

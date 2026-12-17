@@ -36,6 +36,7 @@ const CSS = `svg{width:100%;height:auto;display:block;border-radius:6px;backgrou
 svg{width:100%;height:auto;display:block}
 ha-card{overflow:hidden}
 .tap{cursor:pointer}
+#nightsky,#nightdim,#lampglow,#lampbeam,#heatwave,#airinside{pointer-events:none}
 .ctl{display:flex;flex-wrap:wrap;gap:8px;padding:12px}
 .ctl button{border:0;border-radius:999px;padding:9px 16px;background:var(--secondary-background-color,#333);color:var(--primary-text-color,#eee);font:inherit;cursor:pointer}
 .ctl button[aria-pressed=true]{background:var(--primary-color,#f4a);color:var(--text-primary-color,#222);font-weight:700}
@@ -177,10 +178,10 @@ const SVG = `<svg id="scene" viewBox="0 0 960 600" role="img" aria-label="Paluda
 <!-- Glasrahmen + Glanz -->
 <rect x="100" y="228" width="760" height="212" rx="4" fill="none" stroke="#2a1620" stroke-width="7"/>
 <rect x="100" y="228" width="760" height="212" rx="4" fill="none" stroke="#ffb061" stroke-width="2" opacity=".7" transform="translate(-3 -3)"/>
-<path d="M130 240 L190 240 L130 330z" fill="url(#gl)"/><path d="M205 240 L218 240 L160 330 L147 330z" fill="#fff" opacity=".16"/>
-<path d="M700 240 L760 240 L704 322 L676 322z" fill="#fff" opacity=".12"/>
+<path pointer-events="none" d="M130 240 L190 240 L130 330z" fill="url(#gl)"/><path pointer-events="none" d="M205 240 L218 240 L160 330 L147 330z" fill="#fff" opacity=".16"/>
+<path pointer-events="none" d="M700 240 L760 240 L704 322 L676 322z" fill="#fff" opacity=".12"/>
 <!-- Glasdeckel -->
-<path d="M84 222 L876 222 L860 232 L100 232z" fill="#ffe9cf" opacity=".5" stroke="#2a1620" stroke-width="3" stroke-linejoin="round"/>
+<path pointer-events="none" d="M84 222 L876 222 L860 232 L100 232z" fill="#ffe9cf" opacity=".5" stroke="#2a1620" stroke-width="3" stroke-linejoin="round"/>
 
 <rect id="nightdim" width="960" height="600" fill="#101a45" opacity="0" style="mix-blend-mode:multiply;pointer-events:none"/>
 <!-- Bogen-Lampe -->
@@ -188,7 +189,7 @@ const SVG = `<svg id="scene" viewBox="0 0 960 600" role="img" aria-label="Paluda
 <g id="lampbeam"><path d="M150 232 L790 232 L860 440 L90 440z" fill="#ffd9a0" opacity=".14" clip-path="url(#tank)"/><path d="M230 232 L700 232 L760 440 L170 440z" fill="#fff0cf" opacity=".12" clip-path="url(#tank)"/></g>
 <path d="M140 214 C140 92 240 80 440 72 C640 68 800 102 820 214" fill="none" stroke="#2a1620" stroke-width="20" stroke-linecap="round"/>
 <path d="M140 214 C140 92 240 80 440 72 C640 68 800 102 820 214" fill="none" stroke="#b8683a" stroke-width="13" stroke-linecap="round"/>
-<path id="lampy" d="M144 208 C146 98 244 88 440 80 C636 76 796 108 816 208" fill="none" stroke="#fff3d0" stroke-width="5" stroke-linecap="round"/>
+<path id="lamphit" d="M144 208 C146 98 244 88 440 80 C636 76 796 108 816 208" fill="none" stroke="#000" stroke-opacity="0" stroke-width="44" stroke-linecap="round" pointer-events="stroke"/><path id="lampy" d="M144 208 C146 98 244 88 440 80 C636 76 796 108 816 208" fill="none" stroke="#fff3d0" stroke-width="5" stroke-linecap="round"/>
 <g fill="#b8683a" stroke="#2a1620" stroke-width="3"><rect x="124" y="208" width="34" height="16" rx="3"/><rect x="804" y="208" width="34" height="16" rx="3"/></g>
 
 <!-- Nebler: weicher Dunst \u00fcber Land und Wasser, ohne Konturen -->
@@ -819,8 +820,8 @@ class AquaterraPilotCard extends HTMLElement {
         this._moreInfo(key);
       });
     }
-    const map = { lampy: "light", pipes: "pump", heat: "heater", fogs: "mister", airunit: "air_pump", fanunit: "fan" };
-    for (const [id, key] of Object.entries(map)) {
+    const map = [["lampy", "light"], ["lamphit", "light"], ["pipes", "pump"], ["filterbox", "pump"], ["heaterg", "heater"], ["fogs", "mister"], ["airunit", "air_pump"], ["fanunit", "fan"]];
+    for (const [id, key] of map) {
       const el = this._q(id);
       if (!el) continue;
       el.classList.add("tap");
