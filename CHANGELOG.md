@@ -5,7 +5,7 @@ All notable changes per version, written for people who use the integration. New
 ## 0.3.12
 Tapping the scene works again.
 - **Fixed:** tapping the lamp in the card did nothing; only the button switched it. An invisible night-sky layer lay over the scene and caught the taps. The fan was blocked the same way by the glass reflection.
-- **Changed:** larger tap areas. The whole filter box now switches the pump (before only the thin pipes did), the lamp reacts to taps near the arc, and the whole heater switches the heater instead of only its small light.
+- **Changed:** larger tap areas. The whole filter box now switches the pump (before only the thin pipes did), the lamp reacts to taps near the arc, the whole heater area switches the heater instead of only its small light, and fan and air pump got finger-sized areas too (made for touch panels and tablets).
 - **After updating:** reload the browser page (or clear the app cache) so the new card loads.
 
 ## 0.3.11

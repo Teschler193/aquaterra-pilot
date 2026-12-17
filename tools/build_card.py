@@ -14,7 +14,16 @@ svg = svg.replace('<svg id="s"', '<svg id="scene"', 1)
 # wider invisible tap areas: the lamp is a thin line, the pump includes the filter box
 _lamp = '<path id="lampy" d="M144 208 C146 98 244 88 440 80 C636 76 796 108 816 208"'
 assert _lamp in svg
-svg = svg.replace(_lamp, '<path id="lamphit" d="M144 208 C146 98 244 88 440 80 C636 76 796 108 816 208" fill="none" stroke="#000" stroke-opacity="0" stroke-width="44" stroke-linecap="round" pointer-events="stroke"/>' + _lamp, 1)
+svg = svg.replace(_lamp, '<path id="lamphit" d="M144 208 C146 98 244 88 440 80 C636 76 796 108 816 208" fill="none" stroke="#000" stroke-opacity="0" stroke-width="70" stroke-linecap="round" pointer-events="stroke"/>' + _lamp, 1)
+# finger-sized tap areas (touch panels, tablets): invisible rects inside the device groups
+_HIT = '<rect x="%d" y="%d" width="%d" height="%d" fill="#000" fill-opacity="0"/>'
+for _g, _box in (('<g id="heaterg">', (774, 312, 100, 128)), ('<g id="filterbox">', (384, 468, 124, 92)),
+                 ('<g id="airunit">', (548, 430, 104, 104)), ('<g id="fanunit">', (676, 224, 78, 78))):
+    assert _g in svg
+    svg = svg.replace(_g, _g + _HIT % _box, 1)
+for _d in ('<rect x="100" y="228" width="760" height="212" rx="4" fill="none"',):
+    assert _d in svg
+    svg = svg.replace(_d, _d.replace('<rect ', '<rect pointer-events="none" '))
 # glass reflections and lid lie over the fan and the tank: let taps pass through them
 for _d in ('<path d="M130 240 ', '<path d="M205 240 ', '<path d="M700 240 ', '<path d="M84 222 '):
     assert _d in svg
