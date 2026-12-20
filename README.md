@@ -37,7 +37,7 @@ You set up a **virtual tank**, pick the modules you have and assign your own ent
 - **Logbook and reminders:** feeding plan, water changes, additives, filter care, water value tests with a chart; entries can be deleted and corrected.
 - **Self-test:** checks that every entity of the setup exists and answers.
 - **Dashboard card:** animated tank scene with night mode, buttons and the logbook, set up automatically.
-- **Tank page in the sidebar** *(0.4)*: every tank on its own page with the card, the warnings, the latest logbook entries and the setup in words.
+- **Tank page in the sidebar** *(0.4)*: every tank on its own page with the card, the warnings and the latest logbook entries.
 - **Setup by tank type** *(0.4)*: aquarium, paludarium and terrarium tick the modules that usually fit, leave out the ones that do not and suggest matching starting values.
 - **Light preview in time-lapse** *(0.4)*: the whole light day on the real lamps in one minute.
 - **Moonlight** *(0.4)*: a dim colour at night, on its own lamp or the main lamp.
@@ -178,7 +178,7 @@ All of these are off until you set them up. A tank that does not use them behave
 - **CO2 valve** (module *CO2*): opens the set minutes before light on (default 60) and closes the set minutes before light off (default 60), never at night. It follows the light times, also when you change them on the dashboard. With a pH sensor it also closes below the pH limit (default 6.6) and opens again from 0.2 above it; a pH sensor without a valid reading keeps it closed.
 - **Moonlight** (light setup, optional): a separate lamp or switch, a WLED segment that is not part of the wave, or the main lamp itself when it is dimmable and has no light wave. It shines in its own times (default 20:30 to 23:00) with its own brightness (default 5 %) and colour, only while the day light is off, and goes off with the overheat protection or when the light was switched off by hand.
 - **Light preview in time-lapse:** the button **Preview** on the card, the button entity *Light preview (time-lapse)* or the action `aquaterra_pilot.light_preview` play dark, sunrise with the wave, day, sunset and dark on the real lamps (default 60 seconds, 20 to 600). It also works while Control is off: the lamps are saved first and put back afterwards. **Stop** or **Light: back to schedule** ends it; overheat protection always wins.
-- **Tank page:** *Aquaterra* in the sidebar shows every tank with its card (all buttons), the current warnings, the latest 20 logbook entries (with Control off: what it would have switched) and the setup in words. Several tanks get tabs.
+- **Tank page:** *Aquaterra* in the sidebar shows every tank with its card (all buttons), the current warnings, the latest 20 logbook entries (with Control off: what it would have switched). Several tanks get tabs.
 
 ## Heater stages
 1. **On/off only.** A plain switch; with a temperature sensor it switches by on/off thresholds.

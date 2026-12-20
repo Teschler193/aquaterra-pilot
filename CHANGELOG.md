@@ -2,6 +2,9 @@
 
 All notable changes per version, written for people who use the integration. Newest first. Planned work is in the [roadmap](#roadmap) below.
 
+## 0.4.0b2 (not released yet)
+- **Changed: the tank page is tidier.** The box with the setup in words is gone; the page shows the card, the warnings and the logbook. The setup stays in **Configure**.
+
 ## 0.4.0b1
 Beta of the big 0.4 update: a page per tank, setup by tank type, light preview, moonlight, automatic feeder, water level with leak alarm and CO2. Everything new is off until you set it up; tanks that do not use it behave as before.
 - **New: own page per tank in the sidebar.** *Aquaterra* shows each tank with its card (all buttons), the current warnings, the latest 20 logbook entries (with Control off: what it would have switched) and the setup in words. Several tanks get tabs.

@@ -37,7 +37,7 @@ Du legst ein **virtuelles Becken** an, wählst die Module, die du hast, und ordn
 - **Logbuch und Erinnerungen:** Futterplan, Wasserwechsel, Beigaben, Filterpflege, Wassertests mit Diagramm; Einträge lassen sich löschen und korrigieren.
 - **Selbsttest:** prüft, ob jede Entität der Einrichtung existiert und antwortet.
 - **Dashboard-Karte:** animierte Beckenszene mit Nachtmodus, Knöpfen und Logbuch, richtet sich selbst ein.
-- **Beckenseite in der Seitenleiste** *(0.4)*: jedes Becken auf einer eigenen Seite mit Karte, Warnungen, den neuesten Logbuch-Einträgen und der Einrichtung in Worten.
+- **Beckenseite in der Seitenleiste** *(0.4)*: jedes Becken auf einer eigenen Seite mit Karte, Warnungen und den neuesten Logbuch-Einträgen.
 - **Einrichtung nach Beckentyp** *(0.4)*: Aquarium, Paludarium und Terrarium haken die passenden Module vor, lassen unpassende weg und schlagen passende Startwerte vor.
 - **Licht-Vorschau im Zeitraffer** *(0.4)*: der ganze Lichttag an den echten Lampen in einer Minute.
 - **Mondlicht** *(0.4)*: ein schwaches Licht in der Nacht, an einer eigenen Lampe oder der Hauptlampe.
@@ -178,7 +178,7 @@ Alles davon ist aus, bis du es einrichtest. Ein Becken, das es nicht nutzt, verh
 - **CO2-Ventil** (Modul *CO2*): öffnet die eingestellten Minuten vor Licht an (Standard 60) und schließt die eingestellten Minuten vor Licht aus (Standard 60), nachts nie. Es folgt den Lichtzeiten, auch wenn du sie im Dashboard änderst. Mit pH-Sensor schließt es zusätzlich unter der pH-Grenze (Standard 6,6) und öffnet erst ab 0,2 darüber wieder; ein pH-Sensor ohne gültigen Wert hält es zu.
 - **Mondlicht** (Licht-Einrichtung, optional): eine eigene Lampe oder Steckdose, ein WLED-Segment, das nicht zur Welle gehört, oder die Hauptlampe selbst, wenn sie dimmbar ist und keine Lichtwelle hat. Es leuchtet in eigenen Zeiten (Standard 20:30 bis 23:00) mit eigener Helligkeit (Standard 5 %) und Farbe, nur solange das Tageslicht aus ist, und geht mit dem Überhitzungsschutz aus oder wenn das Licht von Hand ausgeschaltet wurde.
 - **Licht-Vorschau im Zeitraffer:** der Knopf **Vorschau** auf der Karte, die Taste *Licht-Vorschau (Zeitraffer)* oder die Aktion `aquaterra_pilot.light_preview` spielen dunkel, Sonnenaufgang mit Welle, Tag, Sonnenuntergang und dunkel an den echten Lampen ab (Standard 60 Sekunden, 20 bis 600). Das geht auch bei ausgeschalteter Steuerung: Die Lampen werden vorher gesichert und danach zurückgestellt. **Stopp** oder **Licht: Zeitplan** beendet sie; der Überhitzungsschutz gewinnt immer.
-- **Beckenseite:** *Aquaterra* in der Seitenleiste zeigt jedes Becken mit seiner Karte (alle Knöpfe), den aktuellen Warnungen, den neuesten 20 Logbuch-Einträgen (bei ausgeschalteter Steuerung: was sie geschaltet hätte) und der Einrichtung in Worten. Mehrere Becken bekommen Reiter.
+- **Beckenseite:** *Aquaterra* in der Seitenleiste zeigt jedes Becken mit seiner Karte (alle Knöpfe), den aktuellen Warnungen, den neuesten 20 Logbuch-Einträgen (bei ausgeschalteter Steuerung: was sie geschaltet hätte). Mehrere Becken bekommen Reiter.
 
 ## Heizungsstufen
 1. **Nur an/aus.** Ein einfacher Schalter; mit Temperatursensor schaltet er nach Ein-/Ausschaltgrenze.
