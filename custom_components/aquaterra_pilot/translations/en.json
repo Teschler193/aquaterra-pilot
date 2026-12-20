@@ -125,7 +125,13 @@
           "on_below": "Heater on below",
           "off_above": "Heater off from",
           "hard_off_above": "Hard cut-off above",
-          "alarm_below": "Alarm below"
+          "alarm_below": "Alarm below",
+          "night_setback": "Night setback (°C lower, 0 = off)",
+          "setback_from": "Night setback from",
+          "setback_to": "Night setback until"
+        },
+        "data_description": {
+          "night_setback": "In this time, 'on below', 'off from' and 'alarm below' are lower by this much (at most 5 °C). The hard cut-off stays the same. Good for fish and plants that like cooler nights."
         }
       },
       "mister": {
@@ -143,7 +149,14 @@
           "max_runtime_min": "Maximum run time",
           "min_pause_min": "Minimum pause",
           "fixed_times": "Also spray at these times (optional, e.g. 08:00, 12:00, 16:00)",
-          "fixed_run_min": "Spray time at these times"
+          "fixed_run_min": "Spray time at these times",
+          "reservoir_sensor": "Water reservoir sensor (optional)",
+          "reservoir_empty_state": "Float switch: empty when",
+          "reservoir_min": "Level sensor: empty below"
+        },
+        "data_description": {
+          "reservoir_sensor": "A float switch or level sensor in the mister's reservoir. Empty for a minute: warning, the mister switches off and stays off (also at fixed times) until there is water again.",
+          "reservoir_min": "Only for a sensor with a number (for example % or cm). 0 = not used."
         }
       },
       "sensors": {
@@ -314,6 +327,18 @@
           "co2_ph_sensor": "pH sensor (optional)",
           "co2_ph_min": "Close below pH"
         }
+      },
+      "uvb": {
+        "title": "UVB lamp",
+        "description": "Counts the hours the UVB lamp is on and reminds you when it should be replaced: UVB lamps lose most of their UVB long before they stop shining (often after 6 to 12 months). Check the maker's advice. After replacing it press \"UVB lamp replaced\".",
+        "data": {
+          "uvb_entity": "UVB lamp (switch or light)",
+          "uvb_replace_hours": "Replace after (hours on)",
+          "uvb_hours_start": "Hours it has already been on"
+        },
+        "data_description": {
+          "uvb_hours_start": "For a lamp that is not new. Changing this value later sets the counter to it."
+        }
       }
     },
     "error": {
@@ -352,7 +377,8 @@
         "water_values": "Water values",
         "filters": "Filter care",
         "topup": "Water level / top-up",
-        "co2": "CO2"
+        "co2": "CO2",
+        "uvb": "UVB lamp"
       }
     },
     "light_stage": {
@@ -394,7 +420,8 @@
         "water_values": "Water values",
         "filters": "Filter care",
         "topup": "Water level / top-up",
-        "co2": "CO2"
+        "co2": "CO2",
+        "uvb": "UVB lamp"
       }
     },
     "water_value": {
@@ -510,6 +537,9 @@
       },
       "wv_conductivity": {
         "name": "Conductivity"
+      },
+      "uvb_hours": {
+        "name": "UVB lamp hours"
       }
     },
     "time": {
@@ -537,6 +567,9 @@
       },
       "light_preview": {
         "name": "Light preview (time-lapse)"
+      },
+      "uvb_replaced": {
+        "name": "UVB lamp replaced"
       }
     },
     "light": {
@@ -674,7 +707,13 @@
           "on_below": "Heater on below",
           "off_above": "Heater off from",
           "hard_off_above": "Hard cut-off above",
-          "alarm_below": "Alarm below"
+          "alarm_below": "Alarm below",
+          "night_setback": "Night setback (°C lower, 0 = off)",
+          "setback_from": "Night setback from",
+          "setback_to": "Night setback until"
+        },
+        "data_description": {
+          "night_setback": "In this time, 'on below', 'off from' and 'alarm below' are lower by this much (at most 5 °C). The hard cut-off stays the same. Good for fish and plants that like cooler nights."
         }
       },
       "mister": {
@@ -692,7 +731,14 @@
           "max_runtime_min": "Maximum run time",
           "min_pause_min": "Minimum pause",
           "fixed_times": "Also spray at these times (optional, e.g. 08:00, 12:00, 16:00)",
-          "fixed_run_min": "Spray time at these times"
+          "fixed_run_min": "Spray time at these times",
+          "reservoir_sensor": "Water reservoir sensor (optional)",
+          "reservoir_empty_state": "Float switch: empty when",
+          "reservoir_min": "Level sensor: empty below"
+        },
+        "data_description": {
+          "reservoir_sensor": "A float switch or level sensor in the mister's reservoir. Empty for a minute: warning, the mister switches off and stays off (also at fixed times) until there is water again.",
+          "reservoir_min": "Only for a sensor with a number (for example % or cm). 0 = not used."
         }
       },
       "sensors": {
@@ -862,6 +908,18 @@
           "co2_off_time": "Light off",
           "co2_ph_sensor": "pH sensor (optional)",
           "co2_ph_min": "Close below pH"
+        }
+      },
+      "uvb": {
+        "title": "UVB lamp",
+        "description": "Counts the hours the UVB lamp is on and reminds you when it should be replaced: UVB lamps lose most of their UVB long before they stop shining (often after 6 to 12 months). Check the maker's advice. After replacing it press \"UVB lamp replaced\".",
+        "data": {
+          "uvb_entity": "UVB lamp (switch or light)",
+          "uvb_replace_hours": "Replace after (hours on)",
+          "uvb_hours_start": "Hours it has already been on"
+        },
+        "data_description": {
+          "uvb_hours_start": "For a lamp that is not new. Changing this value later sets the counter to it."
         }
       }
     },

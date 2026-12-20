@@ -17,6 +17,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
                             LightPreviewButton(rt, "light_preview")])
     if rt.controller.topup:
         async_add_entities([TopUpResetButton(rt, "topup_reset")])
+    if rt.controller.uvb:
+        async_add_entities([UvbReplacedButton(rt, "uvb_replaced")])
 
 
 class LightToggleButton(AquaterraEntity, ButtonEntity):
@@ -57,3 +59,13 @@ class LightPreviewButton(AquaterraEntity, ButtonEntity):
 
     async def async_press(self) -> None:
         await self.runtime.async_light_preview()
+
+
+class UvbReplacedButton(AquaterraEntity, ButtonEntity):
+    """A new UVB lamp is in: its operating hours start again at 0."""
+
+    _attr_entity_category = EntityCategory.CONFIG
+    _attr_icon = "mdi:sun-wireless-outline"
+
+    async def async_press(self) -> None:
+        await self.runtime.async_reset_uvb()

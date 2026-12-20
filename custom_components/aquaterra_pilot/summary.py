@@ -30,7 +30,7 @@ _MODULE = {
     "heater": ("Heizung", "Heater"), "mister": ("Nebler", "Mister"), "sensors": ("Sensoren", "Sensors"),
     "feeding": ("Futterplan", "Feeding plan"), "water_changes": ("Wasserwechsel", "Water changes"),
     "additives": ("Zusätze", "Additives"), "filters": ("Filterpflege", "Filter care"), "water_values": ("Wasserwerte", "Water values"),
-    "topup": ("Wasserstand", "Water level"), "co2": ("CO2", "CO2"),
+    "topup": ("Wasserstand", "Water level"), "co2": ("CO2", "CO2"), "uvb": ("UVB-Lampe", "UVB lamp"),
 }
 
 
@@ -124,6 +124,9 @@ def build_summary(d: dict[str, Any], lang: str) -> str:
                 f"Notaus {_num(x.get('hard_off_above'))} °C, Alarm unter {_num(x.get('alarm_below'))} °C",
                 f"on below {_num(x.get('on_below'))} °C, off above {_num(x.get('off_above'))} °C, "
                 f"cut-off {_num(x.get('hard_off_above'))} °C, alarm below {_num(x.get('alarm_below'))} °C"))
+            if x.get("night_setback"):
+                t.append(tr(f"nachts {_hm(x.get('setback_from') or '22:00')}-{_hm(x.get('setback_to') or '07:00')} Uhr {_num(x['night_setback'])} °C tiefer",
+                            f"at night {_hm(x.get('setback_from') or '22:00')}-{_hm(x.get('setback_to') or '07:00')} {_num(x['night_setback'])} °C lower"))
         add("heater", "; ".join(t))
     if "mister" in mods and (x := d.get("mister")):
         add("mister", tr(
@@ -134,7 +137,8 @@ def build_summary(d: dict[str, Any], lang: str) -> str:
             f"night {_num(x.get('night_on_below'))}-{_num(x.get('night_off_above'))} %; "
             f"max {_num(x.get('max_runtime_min'))} min, pause {_num(x.get('min_pause_min'))} min")
             + ((tr(f"; zusätzlich um {x['fixed_times']} Uhr je {_num(x.get('fixed_run_min') or 0)} min",
-                    f"; also at {x['fixed_times']} for {_num(x.get('fixed_run_min') or 0)} min each")) if x.get("fixed_times") else ""))
+                    f"; also at {x['fixed_times']} for {_num(x.get('fixed_run_min') or 0)} min each")) if x.get("fixed_times") else "")
+            + (tr(f"; Wasservorrat {x['reservoir_sensor']}", f"; reservoir {x['reservoir_sensor']}") if x.get("reservoir_sensor") else ""))
     if "sensors" in mods and (x := d.get("sensors")):
         t = []
         if x.get("water_temp_sensors"):
@@ -193,6 +197,9 @@ def build_summary(d: dict[str, Any], lang: str) -> str:
         add("water_values", tr(
             f"{names}; {_pick(_METHOD.get(x.get('test_method'), x.get('test_method', '')), i)}; alle {_num(x.get('interval_days'))} Tage",
             f"{names}; {_pick(_METHOD.get(x.get('test_method'), x.get('test_method', '')), i)}; every {_num(x.get('interval_days'))} days"))
+    if "uvb" in mods and (x := d.get("uvb")):
+        add("uvb", tr(f"{x.get('uvb_entity')}, tauschen nach {_num(x.get('uvb_replace_hours') or 3000)} h",
+                      f"{x.get('uvb_entity')}, replace after {_num(x.get('uvb_replace_hours') or 3000)} h"))
     if "topup" in mods and (x := d.get("topup")):
         t = [str(x.get("topup_level_sensor") or "-")]
         if x.get("topup_pump"):

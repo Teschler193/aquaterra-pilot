@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import UnitOfTemperature
+from homeassistant.const import UnitOfTemperature, UnitOfTime
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
@@ -22,6 +22,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
     sensors = c.data.get("sensors") or {}
     if sensors.get("water_temp_sensors") or (c.data.get("heater") or {}).get("temp_sensors"):
         entities.append(WaterTempSensor(runtime, "water_temperature"))
+    if c.uvb:
+        entities.append(UvbHoursSensor(runtime, "uvb_hours"))
     if "water_values" in c.mods:
         for key in (c.data.get("water_values") or {}).get("values", []):
             if key in VALUE_UNITS:
@@ -54,6 +56,10 @@ class HeaterStateSensor(AquaterraEntity, SensorEntity):
     @property
     def native_value(self):
         return self.runtime.controller.snapshot.heater_state
+
+    @property
+    def extra_state_attributes(self):
+        return {"night_setback": self.runtime.controller.snapshot.heater_setback}
 
 
 class WaterTempSensor(AquaterraEntity, SensorEntity):
@@ -94,3 +100,22 @@ class WaterValueSensor(AquaterraEntity, SensorEntity):
     def extra_state_attributes(self) -> dict:
         v = self._latest()
         return {"measured_at": v[1]} if v else {}
+
+
+class UvbHoursSensor(AquaterraEntity, SensorEntity):
+    """Hours the UVB lamp has been on since it was replaced."""
+
+    _attr_device_class = SensorDeviceClass.DURATION
+    _attr_state_class = SensorStateClass.TOTAL_INCREASING
+    _attr_native_unit_of_measurement = UnitOfTime.HOURS
+    _attr_suggested_display_precision = 0
+    _attr_icon = "mdi:sun-clock-outline"
+
+    @property
+    def native_value(self):
+        return self.runtime.controller.snapshot.uvb_hours
+
+    @property
+    def extra_state_attributes(self):
+        uv = self.runtime.controller.data.get("uvb") or {}
+        return {"replace_after_h": float(uv.get("uvb_replace_hours") or 3000)}

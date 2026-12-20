@@ -76,6 +76,8 @@ class Snapshot:
     light_phase: str | None = None
     light_progress: float = 0.0
     heater_state: str | None = None
+    uvb_hours: float = 0.0
+    heater_setback: float = 0.0  # degrees the heater is lowered right now (night setback)
     water_temp: float | None = None
     alarms: list[str] = field(default_factory=list)
     feeding: bool = False
@@ -129,6 +131,12 @@ class TankController:
         self._lp: dict[str, Any] | None = None  # light preview in time-lapse, see start_light_preview()
         self.preview_ended = False  # the runtime restores the lamps after a preview while Control was off
 
+        # UVB lamp: operating hours (kept over restarts) and a replacement reminder
+        uv = data.get("uvb") or {}
+        self.uvb: str | None = uv.get("uvb_entity") if "uvb" in mods else None
+        self.uvb_start = float(uv.get("uvb_hours_start") or 0)
+        self.uvb_hours = self.uvb_start
+        self._uvb_last: datetime | None = None
         self.topup: TopUp | None = None
         tu = data.get("topup") or {}
         if "topup" in mods and tu.get("topup_level_sensor"):
@@ -191,6 +199,8 @@ class TankController:
             "gaps": self.gaps.data,
             "fan_power_seen": self._fan_power_seen,
             "topup": self.topup.export() if self.topup else None,
+            "uvb_hours": round(self.uvb_hours, 3),
+            "uvb_start": self.uvb_start,
         }
 
     def import_state(self, saved: Any) -> None:
@@ -203,6 +213,9 @@ class TankController:
         self._fan_power_seen = bool(saved.get("fan_power_seen"))
         if self.topup:
             self.topup.restore(saved.get("topup"))
+        # the hours carry on, unless the start value in the setup was changed (a lamp with known hours)
+        if self.uvb and saved.get("uvb_start") == self.uvb_start and isinstance(saved.get("uvb_hours"), (int, float)):
+            self.uvb_hours = max(0.0, float(saved["uvb_hours"]))
 
     def _record(self, domain: str, service: str, data: dict[str, Any]) -> None:
         """Control is off: remember what would have been switched (once per change of the wish per device)."""
@@ -366,6 +379,8 @@ class TankController:
         lc = self.light_ctl
         if lc:
             lc.tick_transition_s = None
+            lc.moon_fade_s = MOON_FADE_S
+            lc.moon_idx, lc.moon_active = None, False
         self.resume_light()
 
     def preview_state(self, now: datetime) -> tuple[LightState, float] | None:
@@ -376,6 +391,15 @@ class TankController:
         f = (now - lp["start"]).total_seconds() / lp["seconds"]
         if f >= 1 or f < 0:
             return None
+        if self._preview_has_moon():
+            # 5 % dark, 35 % sunrise, 10 % day, 35 % sunset, 15 % moon (see _preview_tick)
+            if f < 0.05 or f >= 0.85:
+                return LightState(OFF, 0.0), f
+            if f < 0.40:
+                return LightState(SUNRISE, (f - 0.05) / 0.35), f
+            if f < 0.50:
+                return LightState(DAY, 1.0), f
+            return LightState(SUNSET, (f - 0.50) / 0.35), f
         # 5 % dark, 40 % sunrise, 10 % day, 40 % sunset, 5 % dark
         if f < 0.05 or f >= 0.95:
             return LightState(OFF, 0.0), f
@@ -385,6 +409,13 @@ class TankController:
             return LightState(DAY, 1.0), f
         return LightState(SUNSET, (f - 0.55) / 0.4), f
 
+    def _preview_has_moon(self) -> bool:
+        """The preview ends with the moon when moonlight is set up and not switched off."""
+        lc, cfg = self.light_ctl, self.light_cfg if self.light_ctl else {}
+        if not lc or (cfg.get("moon_mode") or "schedule") == "off":
+            return False
+        return bool((cfg.get("moon_wander") and lc.wave) or lc.moon_on_main or self.moon)
+
     async def _preview_tick(self, now: datetime, lamp: Obs | None, sock: Obs | None, get: Any) -> bool:
         lc = self.light_ctl
         ps = self.preview_state(now)
@@ -393,11 +424,32 @@ class TankController:
             return False
         st, f = ps
         self.snapshot.light_phase, self.snapshot.light_progress = st.phase, st.progress
-        lc.ramp_s = self._lp["seconds"] * 0.4  # wave fades fit the shortened sunrise
+        moon = self._preview_has_moon()
+        lc.ramp_s = self._lp["seconds"] * (0.35 if moon else 0.4)  # wave fades fit the shortened sunrise
         lc.tick_transition_s = 1
+        lc.moon_fade_s = 1
         lc.paused = False
+        # the moon at the end: wandering over the wave once, or the moon lamp / the main lamp in moon colour
+        in_moon = moon and f >= 0.85 and f < 0.995
+        lc.moon_idx, lc.moon_active, lc.moon_level = None, False, lc.moon_pct
+        if in_moon:
+            if self.light_cfg.get("moon_wander") and lc.wave:
+                lc.moon_idx = max(0, min(len(lc.wave) - 1, int((f - 0.85) / 0.145 * len(lc.wave))))
+            elif lc.moon_on_main:
+                lc.moon_active = True
         for a in lc.step(st, lamp, sock, True, get):  # asked for by hand: switched even while Control is off
             await self.io.call(a.domain, a.service, a.data)
+        if self.moon and not (self.light_cfg.get("moon_wander") and lc.wave):
+            o = get(self.moon)
+            if o is not None and o.available and o.is_on != in_moon:
+                if in_moon and self.moon.startswith("light."):
+                    data: dict[str, Any] = {"entity_id": self.moon, "brightness_pct": lc.moon_pct, "transition": 1}
+                    if any(m in (o.attrs.get("supported_color_modes") or []) for m in ("rgb", "rgbw", "rgbww", "hs", "xy")):
+                        data["rgb_color"] = list(lc.moon_rgb)
+                    await self.io.call("light", "turn_on", data)
+                else:
+                    a = _switch_action(self.moon, in_moon)
+                    await self.io.call(a.domain, a.service, a.data)
         self.wake_at = now + timedelta(seconds=PREVIEW_STEP_S)
         return True
 
@@ -468,12 +520,14 @@ class TankController:
             ids += [p.get("pump_entity"), p.get("pump_power_sensor")]
         for key in ("fan", "heater", "mister"):
             m = d.get(key) or {}
-            ids += [m.get("entity"), m.get("power_sensor"), m.get("trigger_sensor"), m.get("humidity_sensor")]
+            ids += [m.get("entity"), m.get("power_sensor"), m.get("trigger_sensor"), m.get("humidity_sensor"), m.get("reservoir_sensor")]
             ids += _list(m.get("temp_sensors"))
         s = d.get("sensors") or {}
         ids += _list(s.get("water_temp_sensors")) + [s.get("air_temp_sensor"), s.get("air_humidity_sensor")]
         if "feeding" in self.mods:
             ids.append((d.get("feeding") or {}).get("feeder_entity"))  # checked by the self-test
+        if self.uvb:
+            ids.append(self.uvb)
         if self.topup:
             tu = d.get("topup") or {}
             ids += [tu.get("topup_level_sensor"), tu.get("topup_pump"), tu.get("topup_overflow_sensor")]
@@ -595,6 +649,23 @@ class TankController:
             return 0
         return full if evaluate(now, _t(on, "20:30:00"), _t(off, "23:00:00"), 0).phase != OFF else 0
 
+    @staticmethod
+    def _night_setback(h: dict[str, Any], now: datetime) -> float:
+        """Degrees the heater targets are lowered right now: the setting inside its night window, else 0."""
+        try:
+            sb = float(h.get("night_setback") or 0)
+        except (TypeError, ValueError):
+            return 0.0
+        sb = max(0.0, min(5.0, sb))
+        if not sb:
+            return 0.0
+        a, b = _t(h.get("setback_from"), "22:00:00"), _t(h.get("setback_to"), "07:00:00")
+        m, ma, mb = now.hour * 60 + now.minute, a.hour * 60 + a.minute, b.hour * 60 + b.minute
+        if ma == mb:
+            return 0.0
+        inside = ma <= m < mb if ma < mb else (m >= ma or m < mb)
+        return sb if inside else 0.0
+
     def _moon_index(self, now: datetime, n: int) -> int | None:
         """Which of n wave lamps shows the wandering moon now: from the first (moonrise) to the last (moonset)."""
         cfg = self.light_cfg
@@ -621,7 +692,9 @@ class TankController:
         o = self.io.get(eid)
         if o is None or not o.available:
             return
-        level = self._moon_window(now, phase) if not self._overheat and self._lp is None else 0
+        if self._lp is not None and not self._overheat:
+            return  # the light preview drives the moon lamp
+        level = self._moon_window(now, phase) if not self._overheat else 0
         is_light = eid.startswith("light.")
         if level and self._free(eid, now):
             cur = o.attrs.get("brightness")
@@ -640,6 +713,26 @@ class TankController:
                 await self._apply([Action("light", "turn_off", {"entity_id": eid, "transition": MOON_FADE_S})])
             else:
                 await self._switch(eid, False)
+
+    def reset_uvb(self) -> None:
+        """A new UVB lamp: the hours start again at 0."""
+        self.uvb_hours = 0.0  # uvb_start stays: it only marks a change of the setup value
+        self.state_dirty = True
+
+    def _tick_uvb(self, now: datetime, alarms: dict[str, dict[str, Any]]) -> None:
+        o = self.io.get(self.uvb)
+        last, self._uvb_last = self._uvb_last, now
+        if o is not None and o.available and o.is_on and last is not None:
+            # count at most 5 minutes per tick: a restart or a long gap does not add hours that were not seen
+            add = max(0.0, min(300.0, (now - last).total_seconds())) / 3600
+            before = self.uvb_hours
+            self.uvb_hours += add
+            if int(before * 4) != int(self.uvb_hours * 4):
+                self.state_dirty = True  # saved every quarter of an hour
+        self.snapshot.uvb_hours = round(self.uvb_hours, 1)
+        limit = float((self.data.get("uvb") or {}).get("uvb_replace_hours") or 3000)
+        if self.uvb_hours >= limit:
+            alarms["uvb_replace"] = {"hours": int(self.uvb_hours), "limit": int(limit)}
 
     def reset_topup(self) -> None:
         """Release the top-up after a lock (no rise, overflow, leak), once the cause was checked."""
@@ -907,10 +1000,13 @@ class TankController:
             min_power = float(h.get("min_power_w", 5))
             no_power = self.timers.minutes("heater_power", bool(is_on) and power is not None and power < min_power, now)
             no_sensor = self.timers.minutes("heater_sensor", stage >= 3 and temp is None, now)
+            # night setback only in a terrarium (air/ground heating); water stays constant
+            sb = self._night_setback(h, now) if stage >= 3 and self.data.get("tank_type") == "terrarium" else 0.0
+            snap.heater_setback = sb
             dec = decide_heater(
                 stage, is_on=is_on, temp=temp, power=power,
-                on_below=float(h.get("on_below", 22.0)), off_above=float(h.get("off_above", 23.0)),
-                hard_off=float(h.get("hard_off_above", 26.0)), alarm_below=float(h.get("alarm_below", 19.0)),
+                on_below=float(h.get("on_below", 22.0)) - sb, off_above=float(h.get("off_above", 23.0)) - sb,
+                hard_off=float(h.get("hard_off_above", 26.0)), alarm_below=float(h.get("alarm_below", 19.0)) - sb,
                 min_power=min_power, latched=self._heater_latched,
                 no_sensor_min=no_sensor, no_power_min=no_power, delay_min=self.delay,
             )
@@ -1049,13 +1145,28 @@ class TankController:
                 self._mister_runtime_alarm = False
             if self._mister_runtime_alarm:
                 alarms["mister_runtime"] = {"minutes": int(m.get("max_runtime_min", 10))}
-            if action and (reason in ("runtime", "no_reading", "fixed_end") or self._free(eid, now)):
+            # water reservoir: empty for a minute (not just a wave sloshing) -> warning, mister off and kept off
+            if m.get("reservoir_sensor"):
+                ro = get(m["reservoir_sensor"])
+                low, _full = level_reading(
+                    ro.state if ro else None, bool(ro and ro.available),
+                    low_state=str(m.get("reservoir_empty_state") or "on"),
+                    fill_below=float(m.get("reservoir_min") or 0), full_above=0)
+                if self.timers.minutes("reservoir_empty", bool(low), now) >= 1 and low:
+                    alarms["mister_reservoir_empty"] = {}
+                    self._fixed_on.discard("mister")
+                    action, reason = ("off", "reservoir") if is_on else (None, "reservoir")
+            if action and (reason in ("runtime", "no_reading", "fixed_end", "reservoir") or self._free(eid, now)):
                 await self._switch(eid, action == "on")
                 if action == "off":
                     self._mister_off_since = now
                     self._mister_on_since = None
                 elif self.enabled:
                     self._mister_on_since = now
+
+        # ---- UVB lamp hours
+        if self.uvb:
+            self._tick_uvb(now, alarms)
 
         # ---- water level and top-up
         if self.topup:

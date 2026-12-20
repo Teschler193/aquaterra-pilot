@@ -46,7 +46,7 @@ TANK_TYPES = ["aquarium", "paludarium", "terrarium"]
 # What the tank type shapes in the setup (only new answers: modules or fields already set up always stay)
 # modules that do not fit a tank type are not offered for it
 TANK_HIDDEN_MODULES = {
-    "aquarium": ["mister"],
+    "aquarium": ["mister", "uvb"],
     "paludarium": [],
     "terrarium": ["water_changes", "water_values", "co2"],
 }
@@ -72,6 +72,7 @@ MODULES = [
     "filters",
     "topup",
     "co2",
+    "uvb",
 ]
 
 # Heater stages: 1 = on/off, 2 = with power measurement, 3 = with temperature sensor and hard cut-off
@@ -88,7 +89,7 @@ CONF_SENSORS = "sensors"
 # order in which module setup steps run
 MODULE_ORDER = [
     "light", "pumps", "fan", "heater", "mister", "sensors",
-    "feeding", "water_changes", "additives", "water_values", "filters", "topup", "co2",
+    "feeding", "water_changes", "additives", "water_values", "filters", "topup", "co2", "uvb",
 ]
 
 # Tracking modules
@@ -138,6 +139,17 @@ CONF_ON_BELOW = "on_below"
 CONF_OFF_ABOVE = "off_above"
 CONF_HARD_OFF = "hard_off_above"
 CONF_ALARM_LOW = "alarm_below"
+CONF_RESERVOIR = "reservoir_sensor"  # mister: water reservoir level (float switch or level sensor)
+CONF_RESERVOIR_EMPTY_STATE = "reservoir_empty_state"
+CONF_RESERVOIR_MIN = "reservoir_min"
+CONF_UVB = "uvb"  # UVB lamp: operating hours and a replacement reminder
+CONF_UVB_ENTITY = "uvb_entity"
+CONF_UVB_HOURS = "uvb_replace_hours"
+CONF_UVB_START = "uvb_hours_start"
+CONF_NIGHT_SETBACK = "night_setback"  # heater stage 3: degrees lower at night (0 = off)
+CONF_SETBACK_FROM = "setback_from"
+CONF_SETBACK_TO = "setback_to"
+NIGHT_SETBACK_MAX = 5.0
 
 CONF_HUMIDITY_SENSOR = "humidity_sensor"
 CONF_DAY_START = "day_start"

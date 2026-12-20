@@ -135,7 +135,7 @@ class TankRuntime:
         self._preview_scene = None
         if not c.enabled:
             lc = c.light_ctl
-            ids = [i for i in [lc.light, lc.socket, *lc.wave] if i]
+            ids = [i for i in dict.fromkeys([lc.light, lc.socket, *lc.wave, c.moon]) if i]
             scene_id = f"aquaterra_pilot_preview_{self.entry.entry_id}"
             if not await self.io.call("scene", "create", {"scene_id": scene_id, "snapshot_entities": ids}):
                 _LOGGER.warning("Light preview not started: the lamps could not be saved first")
@@ -284,6 +284,13 @@ class TankRuntime:
             await self.tick()
 
         self._wake = async_call_later(self.hass, delay, _wake)
+
+    async def async_reset_uvb(self) -> None:
+        """A new UVB lamp (button): hours back to 0 and a logbook entry."""
+        self.controller.reset_uvb()
+        add_entry(self.log["entries"], "uvb", dt_util.now())
+        await self.store.async_save(self.log)
+        await self.tick()
 
     async def async_reset_topup(self) -> None:
         """Release the top-up after a lock (button)."""

@@ -84,9 +84,10 @@ class Finder:
             module.Platform = types.SimpleNamespace(SWITCH="switch", SENSOR="sensor", BINARY_SENSOR="binary_sensor", NUMBER="number", TIME="time", BUTTON="button", LIGHT="light")
             module.EntityCategory = types.SimpleNamespace(CONFIG="config", DIAGNOSTIC="diagnostic")
             module.UnitOfTemperature = types.SimpleNamespace(CELSIUS="°C")
+            module.UnitOfTime = types.SimpleNamespace(HOURS="h")
         if n == "homeassistant.components.sensor":
-            module.SensorDeviceClass = types.SimpleNamespace(ENUM="enum", TEMPERATURE="temperature")
-            module.SensorStateClass = types.SimpleNamespace(MEASUREMENT="measurement")
+            module.SensorDeviceClass = types.SimpleNamespace(ENUM="enum", TEMPERATURE="temperature", DURATION="duration")
+            module.SensorStateClass = types.SimpleNamespace(MEASUREMENT="measurement", TOTAL_INCREASING="total_increasing")
         if n == "homeassistant.components.light":
             module.ColorMode = types.SimpleNamespace(BRIGHTNESS="brightness", RGB="rgb")
             module.ATTR_BRIGHTNESS = "brightness"

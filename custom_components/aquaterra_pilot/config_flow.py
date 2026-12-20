@@ -13,6 +13,9 @@ from homeassistant.helpers import selector
 from .fixed_times import format_times, parse_times
 from .summary import build_summary
 from .const import (
+    CONF_UVB, CONF_UVB_ENTITY, CONF_UVB_HOURS, CONF_UVB_START,
+    CONF_RESERVOIR, CONF_RESERVOIR_EMPTY_STATE, CONF_RESERVOIR_MIN,
+    CONF_NIGHT_SETBACK, CONF_SETBACK_FROM, CONF_SETBACK_TO, NIGHT_SETBACK_MAX,
     CONF_ADD_ANOTHER, CONF_AIR_ALARM_HIGH, CONF_AIR_ALARM_LOW, CONF_AIR_HUMIDITY, CONF_AIR_TEMP, CONF_HUM_ALARM_LOW,
     CONF_DAY_COLOR_MODE, CONF_DAY_KELVIN, CONF_DAY_RGB, CONF_DAY_WHITE, CONF_LIGHT_OVERHEAT, CONF_LIGHT_RESTART,
     DAY_COLOR_MODES, CONF_SOCKET_LAG, CONF_SOCKET_LEAD, CONF_ALARM_DELAY, CONF_STALE_MIN, CONF_RESTORE_MIN, CONF_WAVE_LIGHTS, CONF_WAVE_REVERSE, CONF_FIXED_TIMES, CONF_FIXED_RUN, CONF_WATER_ALARM_HIGH, CONF_FILTERS, CONF_FILTER_NAME, CONF_FILTER_INTERVAL, CONF_ALARM_LOW,
@@ -105,7 +108,7 @@ class _SetupSteps:
         "light": CONF_LIGHT, "light_setup": CONF_LIGHT, "fan": CONF_FAN, "heater": CONF_HEATER,
         "heater_setup": CONF_HEATER, "mister": CONF_MISTER, "sensors": CONF_SENSORS,
         "notifications": CONF_NOTIFY, "feeding": CONF_FEEDING, "water_changes": CONF_WATER_CHANGES,
-        "water_values": CONF_WATER_VALUES, "topup": CONF_TOPUP, "co2": CONF_CO2, "modules": None, "user": None,
+        "water_values": CONF_WATER_VALUES, "topup": CONF_TOPUP, "co2": CONF_CO2, "uvb": CONF_UVB, "modules": None, "user": None,
     }
 
     def _suggested(self, step_id: str | None) -> dict[str, Any]:
@@ -422,6 +425,9 @@ class _SetupSteps:
             ),
         )
 
+    def _saved_heater_setback(self) -> bool:
+        return bool(((self._saved or {}).get(CONF_HEATER) or {}).get(CONF_NIGHT_SETBACK))
+
     async def async_step_heater_setup(self, user_input: dict[str, Any] | None = None):
         """Heater, part 2: fields depend on the stage."""
         stage = int(self._heater[CONF_HEATER_STAGE])
@@ -448,6 +454,12 @@ class _SetupSteps:
             schema[vol.Required(CONF_OFF_ABOVE, default=dflt[CONF_OFF_ABOVE])] = _num(5, 40, 0.1, "°C")
             schema[vol.Required(CONF_HARD_OFF, default=dflt[CONF_HARD_OFF])] = _num(5, 45, 0.1, "°C")
             schema[vol.Optional(CONF_ALARM_LOW, default=dflt[CONF_ALARM_LOW])] = _num(0, 40, 0.1, "°C")
+        # night setback: only for terrariums (heating the air/ground); water should stay constant. Kept visible
+        # where it was already set, so it can be switched off again.
+        if stage >= 3 and (self._data.get(CONF_TANK_TYPE) == "terrarium" or self._saved_heater_setback()):
+            schema[vol.Optional(CONF_NIGHT_SETBACK, default=0)] = _num(0, NIGHT_SETBACK_MAX, 0.5, "°C")
+            schema[vol.Optional(CONF_SETBACK_FROM, default="22:00:00")] = selector.TimeSelector()
+            schema[vol.Optional(CONF_SETBACK_TO, default="07:00:00")] = selector.TimeSelector()
         return self.async_show_form(
             step_id="heater_setup",
             data_schema=vol.Schema(schema),
@@ -487,6 +499,12 @@ class _SetupSteps:
                     vol.Required(CONF_MIN_PAUSE, default=10): _num(0, 240, 1, "min"),
                     vol.Optional(CONF_FIXED_TIMES): selector.TextSelector(),
                     vol.Optional(CONF_FIXED_RUN, default=3): _num(1, 60, 1, "min"),
+                    # optional water reservoir: warning and no misting while it is empty
+                    vol.Optional(CONF_RESERVOIR): selector.EntitySelector(
+                        selector.EntitySelectorConfig(domain=["binary_sensor", "sensor", "input_boolean"])
+                    ),
+                    vol.Optional(CONF_RESERVOIR_EMPTY_STATE, default="on"): _select(["on", "off"], "topup_low_state"),
+                    vol.Optional(CONF_RESERVOIR_MIN, default=0): _num(0, 10000, 0.1),
                 }
             ),
         )
@@ -703,6 +721,25 @@ class _SetupSteps:
                     vol.Optional(CONF_TOPUP_LEAK): selector.EntitySelector(
                         selector.EntitySelectorConfig(domain=["binary_sensor"], multiple=True)
                     ),
+                }
+            ),
+        )
+
+    # ------------------------------------------------------------------ UVB
+    async def async_step_uvb(self, user_input: dict[str, Any] | None = None):
+        """UVB lamp: count its hours and remind when it should be replaced (it loses UVB long before it goes dark)."""
+        if user_input is not None:
+            self._data[CONF_UVB] = user_input
+            return await self._next_module_step()
+        return self.async_show_form(
+            step_id="uvb",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(CONF_UVB_ENTITY): selector.EntitySelector(
+                        selector.EntitySelectorConfig(domain=["switch", "light"])
+                    ),
+                    vol.Required(CONF_UVB_HOURS, default=3000): _num(100, 20000, 50, "h"),
+                    vol.Optional(CONF_UVB_START, default=0): _num(0, 20000, 1, "h"),
                 }
             ),
         )
