@@ -107,7 +107,7 @@
       },
       "heater_setup": {
         "title": "Heizung einrichten",
-        "description": "Heizungsart {stage}. Stufe 2 braucht einen Stromsensor (erkennt eine defekte oder ausgelöste Heizung). Stufe 3 ergänzt Temperatursensoren; mehrere Sensoren werden gemittelt. Fällt ein Sensor aus, wird die Heizung ausgeschaltet und du bekommst einen Alarm.",
+        "description": "Heizungsart {stage}. Stufe 2 braucht einen Stromsensor (erkennt eine defekte oder ausgelöste Heizung). Stufe 3 ergänzt Temperatursensoren; mehrere Sensoren werden gemittelt. Fällt ein Sensor aus oder meldet er einen unmöglichen Wert (unter 0 oder über 50 °C), wird er weggelassen: Die Heizung regelt mit den übrigen Sensoren normal weiter und du bekommst eine Warnung. Erst wenn länger als die Alarmverzögerung kein Sensor einen brauchbaren Wert liefert, wird die Heizung ausgeschaltet, mit Alarm.",
         "data": {
           "entity": "Heizungs-Steckdose",
           "power_sensor": "Stromsensor",
@@ -579,7 +579,7 @@
       },
       "heater_setup": {
         "title": "Heizung einrichten",
-        "description": "Heizungsart {stage}. Stufe 2 braucht einen Stromsensor (erkennt eine defekte oder ausgelöste Heizung). Stufe 3 ergänzt Temperatursensoren; mehrere Sensoren werden gemittelt. Fällt ein Sensor aus, wird die Heizung ausgeschaltet und du bekommst einen Alarm.",
+        "description": "Heizungsart {stage}. Stufe 2 braucht einen Stromsensor (erkennt eine defekte oder ausgelöste Heizung). Stufe 3 ergänzt Temperatursensoren; mehrere Sensoren werden gemittelt. Fällt ein Sensor aus oder meldet er einen unmöglichen Wert (unter 0 oder über 50 °C), wird er weggelassen: Die Heizung regelt mit den übrigen Sensoren normal weiter und du bekommst eine Warnung. Erst wenn länger als die Alarmverzögerung kein Sensor einen brauchbaren Wert liefert, wird die Heizung ausgeschaltet, mit Alarm.",
         "data": {
           "entity": "Heizungs-Steckdose",
           "power_sensor": "Stromsensor",
