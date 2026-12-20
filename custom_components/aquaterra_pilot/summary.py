@@ -124,6 +124,9 @@ def build_summary(d: dict[str, Any], lang: str) -> str:
                 f"Notaus {_num(x.get('hard_off_above'))} °C, Alarm unter {_num(x.get('alarm_below'))} °C",
                 f"on below {_num(x.get('on_below'))} °C, off above {_num(x.get('off_above'))} °C, "
                 f"cut-off {_num(x.get('hard_off_above'))} °C, alarm below {_num(x.get('alarm_below'))} °C"))
+            if x.get("night_setback"):
+                t.append(tr(f"nachts {_hm(x.get('setback_from') or '22:00')}-{_hm(x.get('setback_to') or '07:00')} Uhr {_num(x['night_setback'])} °C tiefer",
+                            f"at night {_hm(x.get('setback_from') or '22:00')}-{_hm(x.get('setback_to') or '07:00')} {_num(x['night_setback'])} °C lower"))
         add("heater", "; ".join(t))
     if "mister" in mods and (x := d.get("mister")):
         add("mister", tr(

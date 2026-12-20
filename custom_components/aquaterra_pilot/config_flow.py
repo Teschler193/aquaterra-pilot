@@ -13,6 +13,7 @@ from homeassistant.helpers import selector
 from .fixed_times import format_times, parse_times
 from .summary import build_summary
 from .const import (
+    CONF_NIGHT_SETBACK, CONF_SETBACK_FROM, CONF_SETBACK_TO, NIGHT_SETBACK_MAX,
     CONF_ADD_ANOTHER, CONF_AIR_ALARM_HIGH, CONF_AIR_ALARM_LOW, CONF_AIR_HUMIDITY, CONF_AIR_TEMP, CONF_HUM_ALARM_LOW,
     CONF_DAY_COLOR_MODE, CONF_DAY_KELVIN, CONF_DAY_RGB, CONF_DAY_WHITE, CONF_LIGHT_OVERHEAT, CONF_LIGHT_RESTART,
     DAY_COLOR_MODES, CONF_SOCKET_LAG, CONF_SOCKET_LEAD, CONF_ALARM_DELAY, CONF_STALE_MIN, CONF_RESTORE_MIN, CONF_WAVE_LIGHTS, CONF_WAVE_REVERSE, CONF_FIXED_TIMES, CONF_FIXED_RUN, CONF_WATER_ALARM_HIGH, CONF_FILTERS, CONF_FILTER_NAME, CONF_FILTER_INTERVAL, CONF_ALARM_LOW,
@@ -448,6 +449,10 @@ class _SetupSteps:
             schema[vol.Required(CONF_OFF_ABOVE, default=dflt[CONF_OFF_ABOVE])] = _num(5, 40, 0.1, "°C")
             schema[vol.Required(CONF_HARD_OFF, default=dflt[CONF_HARD_OFF])] = _num(5, 45, 0.1, "°C")
             schema[vol.Optional(CONF_ALARM_LOW, default=dflt[CONF_ALARM_LOW])] = _num(0, 40, 0.1, "°C")
+            # night setback: heater and its low warning a few degrees lower at night (0 = off)
+            schema[vol.Optional(CONF_NIGHT_SETBACK, default=0)] = _num(0, NIGHT_SETBACK_MAX, 0.5, "°C")
+            schema[vol.Optional(CONF_SETBACK_FROM, default="22:00:00")] = selector.TimeSelector()
+            schema[vol.Optional(CONF_SETBACK_TO, default="07:00:00")] = selector.TimeSelector()
         return self.async_show_form(
             step_id="heater_setup",
             data_schema=vol.Schema(schema),

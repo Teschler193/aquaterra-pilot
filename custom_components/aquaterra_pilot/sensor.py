@@ -55,6 +55,10 @@ class HeaterStateSensor(AquaterraEntity, SensorEntity):
     def native_value(self):
         return self.runtime.controller.snapshot.heater_state
 
+    @property
+    def extra_state_attributes(self):
+        return {"night_setback": self.runtime.controller.snapshot.heater_setback}
+
 
 class WaterTempSensor(AquaterraEntity, SensorEntity):
     _attr_device_class = SensorDeviceClass.TEMPERATURE

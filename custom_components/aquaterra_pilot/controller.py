@@ -76,6 +76,7 @@ class Snapshot:
     light_phase: str | None = None
     light_progress: float = 0.0
     heater_state: str | None = None
+    heater_setback: float = 0.0  # degrees the heater is lowered right now (night setback)
     water_temp: float | None = None
     alarms: list[str] = field(default_factory=list)
     feeding: bool = False
@@ -634,6 +635,23 @@ class TankController:
             return 0
         return full if evaluate(now, _t(on, "20:30:00"), _t(off, "23:00:00"), 0).phase != OFF else 0
 
+    @staticmethod
+    def _night_setback(h: dict[str, Any], now: datetime) -> float:
+        """Degrees the heater targets are lowered right now: the setting inside its night window, else 0."""
+        try:
+            sb = float(h.get("night_setback") or 0)
+        except (TypeError, ValueError):
+            return 0.0
+        sb = max(0.0, min(5.0, sb))
+        if not sb:
+            return 0.0
+        a, b = _t(h.get("setback_from"), "22:00:00"), _t(h.get("setback_to"), "07:00:00")
+        m, ma, mb = now.hour * 60 + now.minute, a.hour * 60 + a.minute, b.hour * 60 + b.minute
+        if ma == mb:
+            return 0.0
+        inside = ma <= m < mb if ma < mb else (m >= ma or m < mb)
+        return sb if inside else 0.0
+
     def _moon_index(self, now: datetime, n: int) -> int | None:
         """Which of n wave lamps shows the wandering moon now: from the first (moonrise) to the last (moonset)."""
         cfg = self.light_cfg
@@ -948,10 +966,12 @@ class TankController:
             min_power = float(h.get("min_power_w", 5))
             no_power = self.timers.minutes("heater_power", bool(is_on) and power is not None and power < min_power, now)
             no_sensor = self.timers.minutes("heater_sensor", stage >= 3 and temp is None, now)
+            sb = self._night_setback(h, now) if stage >= 3 else 0.0
+            snap.heater_setback = sb
             dec = decide_heater(
                 stage, is_on=is_on, temp=temp, power=power,
-                on_below=float(h.get("on_below", 22.0)), off_above=float(h.get("off_above", 23.0)),
-                hard_off=float(h.get("hard_off_above", 26.0)), alarm_below=float(h.get("alarm_below", 19.0)),
+                on_below=float(h.get("on_below", 22.0)) - sb, off_above=float(h.get("off_above", 23.0)) - sb,
+                hard_off=float(h.get("hard_off_above", 26.0)), alarm_below=float(h.get("alarm_below", 19.0)) - sb,
                 min_power=min_power, latched=self._heater_latched,
                 no_sensor_min=no_sensor, no_power_min=no_power, delay_min=self.delay,
             )

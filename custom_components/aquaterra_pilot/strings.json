@@ -125,7 +125,13 @@
           "on_below": "Heater on below",
           "off_above": "Heater off from",
           "hard_off_above": "Hard cut-off above",
-          "alarm_below": "Alarm below"
+          "alarm_below": "Alarm below",
+          "night_setback": "Night setback (°C lower, 0 = off)",
+          "setback_from": "Night setback from",
+          "setback_to": "Night setback until"
+        },
+        "data_description": {
+          "night_setback": "In this time, 'on below', 'off from' and 'alarm below' are lower by this much (at most 5 °C). The hard cut-off stays the same. Good for fish and plants that like cooler nights."
         }
       },
       "mister": {
@@ -674,7 +680,13 @@
           "on_below": "Heater on below",
           "off_above": "Heater off from",
           "hard_off_above": "Hard cut-off above",
-          "alarm_below": "Alarm below"
+          "alarm_below": "Alarm below",
+          "night_setback": "Night setback (°C lower, 0 = off)",
+          "setback_from": "Night setback from",
+          "setback_to": "Night setback until"
+        },
+        "data_description": {
+          "night_setback": "In this time, 'on below', 'off from' and 'alarm below' are lower by this much (at most 5 °C). The hard cut-off stays the same. Good for fish and plants that like cooler nights."
         }
       },
       "mister": {

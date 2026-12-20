@@ -138,6 +138,10 @@ CONF_ON_BELOW = "on_below"
 CONF_OFF_ABOVE = "off_above"
 CONF_HARD_OFF = "hard_off_above"
 CONF_ALARM_LOW = "alarm_below"
+CONF_NIGHT_SETBACK = "night_setback"  # heater stage 3: degrees lower at night (0 = off)
+CONF_SETBACK_FROM = "setback_from"
+CONF_SETBACK_TO = "setback_to"
+NIGHT_SETBACK_MAX = 5.0
 
 CONF_HUMIDITY_SENSOR = "humidity_sensor"
 CONF_DAY_START = "day_start"

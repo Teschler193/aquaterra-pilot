@@ -125,7 +125,13 @@
           "on_below": "Heizung an unter",
           "off_above": "Heizung aus ab",
           "hard_off_above": "Hart AUS über",
-          "alarm_below": "Alarm unter"
+          "alarm_below": "Alarm unter",
+          "night_setback": "Nachtabsenkung (°C weniger, 0 = aus)",
+          "setback_from": "Nachtabsenkung ab",
+          "setback_to": "Nachtabsenkung bis"
+        },
+        "data_description": {
+          "night_setback": "In dieser Zeit liegen „an unter“, „aus ab“ und „Alarm unter“ um so viel tiefer (höchstens 5 °C). Hart AUS bleibt gleich. Gut für Fische und Pflanzen, die kühlere Nächte mögen."
         }
       },
       "mister": {
@@ -674,7 +680,13 @@
           "on_below": "Heizung an unter",
           "off_above": "Heizung aus ab",
           "hard_off_above": "Hart AUS über",
-          "alarm_below": "Alarm unter"
+          "alarm_below": "Alarm unter",
+          "night_setback": "Nachtabsenkung (°C weniger, 0 = aus)",
+          "setback_from": "Nachtabsenkung ab",
+          "setback_to": "Nachtabsenkung bis"
+        },
+        "data_description": {
+          "night_setback": "In dieser Zeit liegen „an unter“, „aus ab“ und „Alarm unter“ um so viel tiefer (höchstens 5 °C). Hart AUS bleibt gleich. Gut für Fische und Pflanzen, die kühlere Nächte mögen."
         }
       },
       "mister": {
