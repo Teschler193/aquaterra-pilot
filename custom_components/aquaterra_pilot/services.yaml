@@ -65,3 +65,25 @@ light_resume:
       required: false
       selector:
         text:
+
+light_preview:
+  name: Light preview in time-lapse
+  description: >-
+    Play the whole light day on the real lamps in a few seconds: dark, sunrise with the light wave, day, sunset, dark.
+    Afterwards the light follows the schedule again (Control on) or goes back to how it was (Control off).
+  fields:
+    seconds:
+      name: Length
+      description: How long the whole day takes (20 to 600 seconds, default 60).
+      required: false
+      selector:
+        number:
+          min: 20
+          max: 600
+          unit_of_measurement: s
+    entry_id:
+      name: Tank
+      description: Config entry id (empty = all tanks).
+      required: false
+      selector:
+        text:

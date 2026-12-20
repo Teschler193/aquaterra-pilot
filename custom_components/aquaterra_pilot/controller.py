@@ -21,7 +21,7 @@ from .fan_logic import decide_fan
 from .fixed_times import active_slot, parse_times
 from .heater_logic import decide_heater
 from .light_control import Action, LightControl, Obs, _switch_action
-from .light_logic import DAY, OFF, LightState, evaluate, socket_window
+from .light_logic import DAY, OFF, SUNRISE, SUNSET, LightState, evaluate, socket_window
 from .messages import notification, restored
 from .mister_logic import decide_mister
 from .pump_logic import pump_wanted
@@ -36,6 +36,10 @@ OVERRIDE_MIN = 30  # hand switching pauses the automatic control of that device 
 RESTORE_NOTE_MIN = 10  # a device switched back on later than this after the pause ended gets no message
 OVERHEAT_DELAY_MIN = 2  # air above the overheat limit for this long switches the light off
 OVERHEAT_HYSTERESIS = 1.0  # the light comes back once the air is this much below the limit
+PREVIEW_DEFAULT_S = 60  # light preview in time-lapse: length of the whole day
+PREVIEW_MIN_S = 20
+PREVIEW_MAX_S = 600
+PREVIEW_STEP_S = 1  # the lamps get a new value every second during the preview
 PREVIEW_KEEP = 2000  # what Control would have switched: kept over restarts, see export_state()
 RESTART_OFF_S = 5
 
@@ -119,6 +123,8 @@ class TankController:
         self._manual_phase: str | None = None
         self._light_direct = False
         self.channels: dict[str, Any] | None = None  # white light / plant light by hand, see set_channels()
+        self._lp: dict[str, Any] | None = None  # light preview in time-lapse, see start_light_preview()
+        self.preview_ended = False  # the runtime restores the lamps after a preview while Control was off
 
         self.topup: TopUp | None = None
         tu = data.get("topup") or {}
@@ -142,6 +148,8 @@ class TankController:
     # ------------------------------------------------------------ plumbing
     def set_enabled(self, value: bool) -> None:
         if value != self.enabled:
+            if self._lp is not None:
+                self.stop_light_preview()
             if not value:
                 self._preview_sig.clear()  # a new comparison run starts
             # start clean: no pauses from switching that happened while Control was off (or before it was off)
@@ -225,6 +233,8 @@ class TankController:
         The toggle also works while Control is off, because somebody asked for it."""
         if not self.light_ctl:
             return None
+        if self._lp is not None:
+            self.stop_light_preview()
         self.channels = None
         self.light_ctl.set_hand_mix(0, 0)
         if self.light_is_on():
@@ -309,6 +319,67 @@ class TankController:
             self.light_manual = "mix"
         self._manual_phase = self.snapshot.light_phase
         lc._last_key = None
+
+    # ------------------------------------------------------------ light preview
+    def start_light_preview(self, now: datetime, seconds: float = PREVIEW_DEFAULT_S) -> bool:
+        """Play the light day on the real lamps in `seconds`: dark, sunrise (with the wave), day, sunset, dark.
+
+        Asked for by hand, so it also runs while Control is off. Not while the light is off for overheating.
+        Afterwards the light goes back to the schedule (Control on) or to how it was before (Control off, the
+        runtime restores a snapshot)."""
+        if not self.light_ctl or self._overheat:
+            return False
+        seconds = max(PREVIEW_MIN_S, min(PREVIEW_MAX_S, float(seconds or PREVIEW_DEFAULT_S)))
+        self._lp = {"start": now, "seconds": seconds}
+        self.preview_ended = False
+        lc = self.light_ctl
+        lc.paused = False
+        lc.last_phase = None
+        lc._last_key = None
+        return True
+
+    def stop_light_preview(self) -> None:
+        if self._lp is None:
+            return
+        self._lp = None
+        self.preview_ended = True
+        lc = self.light_ctl
+        if lc:
+            lc.tick_transition_s = None
+        self.resume_light()
+
+    def preview_state(self, now: datetime) -> tuple[LightState, float] | None:
+        """Where the preview is: (light state, fraction of the preview done), or None when it is over."""
+        lp = self._lp
+        if lp is None:
+            return None
+        f = (now - lp["start"]).total_seconds() / lp["seconds"]
+        if f >= 1 or f < 0:
+            return None
+        # 5 % dark, 40 % sunrise, 10 % day, 40 % sunset, 5 % dark
+        if f < 0.05 or f >= 0.95:
+            return LightState(OFF, 0.0), f
+        if f < 0.45:
+            return LightState(SUNRISE, (f - 0.05) / 0.4), f
+        if f < 0.55:
+            return LightState(DAY, 1.0), f
+        return LightState(SUNSET, (f - 0.55) / 0.4), f
+
+    async def _preview_tick(self, now: datetime, lamp: Obs | None, sock: Obs | None, get: Any) -> bool:
+        lc = self.light_ctl
+        ps = self.preview_state(now)
+        if ps is None or lc is None:
+            self.stop_light_preview()
+            return False
+        st, f = ps
+        self.snapshot.light_phase, self.snapshot.light_progress = st.phase, st.progress
+        lc.ramp_s = self._lp["seconds"] * 0.4  # wave fades fit the shortened sunrise
+        lc.tick_transition_s = 1
+        lc.paused = False
+        for a in lc.step(st, lamp, sock, True, get):  # asked for by hand: switched even while Control is off
+            await self.io.call(a.domain, a.service, a.data)
+        self.wake_at = now + timedelta(seconds=PREVIEW_STEP_S)
+        return True
 
     def resume_light(self) -> None:
         """Back to the schedule now: ends a hand toggle and a pause after a change outside the integration."""
@@ -523,7 +594,7 @@ class TankController:
         if pump and dec.action:
             if dec.forced or dec.action == "off" or self._free(pump, now):
                 await self._switch(pump, dec.action == "on")
-        if dec.wake_at:
+        if dec.wake_at and (self.wake_at is None or dec.wake_at < self.wake_at):
             self.wake_at = dec.wake_at
         if self.day_tick(now):
             self.state_dirty = True
@@ -585,6 +656,7 @@ class TankController:
     async def tick(self, now: datetime) -> None:
         alarms: dict[str, dict[str, Any]] = {}
         self._now = now
+        self.wake_at = None
         snap = self.snapshot
         snap.enabled = self.enabled
         d = self.data
@@ -609,6 +681,8 @@ class TankController:
             self._overheat = hot_now and (was or hot_min >= OVERHEAT_DELAY_MIN)
             snap.overheat = self._overheat
             if self._overheat:
+                if self._lp is not None:
+                    self.stop_light_preview()  # too warm: the light goes off, no preview
                 alarms["light_overheat"] = {"value": air if air is not None else limit, "limit": limit}
                 for eid in [lc.light] + [w for w in lc.wave if w != lc.light]:
                     lamp = get(eid)
@@ -628,9 +702,12 @@ class TankController:
                 if lamp is not None and lamp.available:
                     self._lamp_cycled = False
                 restart_min = float(cfg.get("controller_restart_min") or 0)
-                if self.light_manual and self._manual_over(st.phase):
+                previewing = self._lp is not None and await self._preview_tick(now, lamp, sock, get)
+                if not previewing and self.light_manual and self._manual_over(st.phase):
                     self.resume_light()
-                if restart_min and dead and dead_min >= restart_min and not self._lamp_cycled:
+                if previewing:
+                    pass  # the time-lapse drives the lamps, see start_light_preview()
+                elif restart_min and dead and dead_min >= restart_min and not self._lamp_cycled:
                     self._lamp_cycled = True
                     # socket off now; the next tick switches it on again (about 30 seconds without power)
                     await self._apply([_switch_action(lc.socket, False)])
@@ -868,7 +945,6 @@ class TankController:
                     self._mister_on_since = now
 
         # ---- water level and top-up
-        self.wake_at = None
         if self.topup:
             await self._tick_topup(now, alarms)
 

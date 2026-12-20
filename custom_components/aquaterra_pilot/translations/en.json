@@ -516,6 +516,9 @@
       },
       "topup_reset": {
         "name": "Release top-up"
+      },
+      "light_preview": {
+        "name": "Light preview (time-lapse)"
       }
     },
     "light": {

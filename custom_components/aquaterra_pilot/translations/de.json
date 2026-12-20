@@ -516,6 +516,9 @@
       },
       "topup_reset": {
         "name": "Nachfüllen freigeben"
+      },
+      "light_preview": {
+        "name": "Licht-Vorschau (Zeitraffer)"
       }
     },
     "light": {

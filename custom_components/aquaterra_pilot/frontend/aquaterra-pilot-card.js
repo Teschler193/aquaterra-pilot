@@ -636,6 +636,13 @@ class AquaterraPilotCard extends HTMLElement {
     return st?.attributes?.manual || null;
   }
 
+  // the light preview in time-lapse is running (light phase sensor of the tank)
+  _lightPreview() {
+    const id = this._cfg().light_phase;
+    const st = id && this._hass ? this._hass.states[id] : null;
+    return !!st?.attributes?.preview;
+  }
+
   // Control off = hands off: taps in the card switch nothing until Control is on again
   _locked() {
     return !!this._cfg().control && this._state("control") === "off";
@@ -706,6 +713,18 @@ class AquaterraPilotCard extends HTMLElement {
         rb.addEventListener("click", () => (this._locked() ? this._flashLocked() : this._hass.callService("aquaterra_pilot", "light_resume", { entry_id: this._entryId })));
         box.appendChild(rb);
       }
+      if (mode !== "none" && this._lightByTank()) {
+        const pb = document.createElement("button");
+        pb.dataset.k = "preview";
+        pb.textContent = de ? "Vorschau" : "Preview";
+        pb.title = de ? "Den ganzen Lichttag in einer Minute an den echten Lampen zeigen" : "Play the whole light day on the real lamps in one minute";
+        pb.addEventListener("click", () => {
+          if (this._locked()) return this._flashLocked();
+          const running = this._lightPreview();
+          this._hass.callService("aquaterra_pilot", running ? "light_resume" : "light_preview", { entry_id: this._entryId });
+        });
+        box.appendChild(pb);
+      }
       if (this._entryId && mode !== "none") {
         const lb = document.createElement("button");
         lb.dataset.k = "logbook";
@@ -716,12 +735,15 @@ class AquaterraPilotCard extends HTMLElement {
       }
     }
     const manual = this._lightManual();
+    const previewing = this._lightPreview();
     const hint = this._q("hint");
     if (hint && !hint.classList.contains("flash")) {
       const cs = this._state("control");
       hint.textContent = mode === "none" ? ""
         : c.control && this._state("control") === "off"
           ? (de ? "Die Steuerung ist aus \u2013 es wird nichts geschaltet, auch Antippen ist gesperrt. Das Logbuch zeigt, was sie geschaltet h\u00e4tte." : "Control is off \u2013 nothing is switched, tapping is locked too. The logbook shows what it would have switched.")
+          : previewing
+            ? (de ? "Licht-Vorschau l\u00e4uft \u2013 danach geht es mit dem Zeitplan weiter. \u201eStopp\u201c beendet sie." : "Light preview running \u2013 the schedule takes over afterwards. \u201cStop\u201d ends it.")
           : manual
             ? (de ? "Licht von Hand geschaltet \u2013 \u201eLicht: Zeitplan\u201c folgt wieder dem Zeitplan." : "Light switched by hand \u2013 \u201cLight: schedule\u201d follows the schedule again.")
             : "";
@@ -730,7 +752,12 @@ class AquaterraPilotCard extends HTMLElement {
       const k = b.dataset.k;
       if (k === "logbook") continue;
       if (k === "resume") {
-        b.style.display = manual ? "" : "none";
+        b.style.display = manual && !previewing ? "" : "none";
+        continue;
+      }
+      if (k === "preview") {
+        b.textContent = previewing ? (de ? "Stopp" : "Stop") : (de ? "Vorschau" : "Preview");
+        b.setAttribute("aria-pressed", previewing ? "true" : "false");
         continue;
       }
       const st = k === "light" ? (this._state("light") !== undefined ? this._state("light") : this._state("light_socket")) : this._state(k);

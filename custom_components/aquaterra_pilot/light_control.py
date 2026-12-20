@@ -82,6 +82,7 @@ class LightControl:
         self.ramp_s = 0.0
         self._wave_sent: dict[str, Any] = {}
         # white light and plant light switched separately by hand (RGBW lamps): channel mix and brightness
+        self.tick_transition_s: float | None = None  # shorter fades during the light preview
         self.hand_mix: tuple[int, int, int, int] | None = None
         self.hand_pct: int | None = None
 
@@ -315,7 +316,7 @@ class LightControl:
             if key is not None and key != self._last_key:
                 data.update(self._colour_data(key))
             if ramping:
-                data["transition"] = TICK_TRANSITION_S
+                data["transition"] = self.tick_transition_s or TICK_TRANSITION_S
             actions.append(Action("light", "turn_on", data))
             self._last_key = key
         return actions

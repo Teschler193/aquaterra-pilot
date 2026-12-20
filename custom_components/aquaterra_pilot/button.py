@@ -13,7 +13,8 @@ from .entity import AquaterraEntity
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback) -> None:
     rt = entry.runtime_data
     if rt.controller.light_ctl:
-        async_add_entities([LightToggleButton(rt, "light_toggle"), LightResumeButton(rt, "light_resume")])
+        async_add_entities([LightToggleButton(rt, "light_toggle"), LightResumeButton(rt, "light_resume"),
+                            LightPreviewButton(rt, "light_preview")])
     if rt.controller.topup:
         async_add_entities([TopUpResetButton(rt, "topup_reset")])
 
@@ -46,3 +47,13 @@ class TopUpResetButton(AquaterraEntity, ButtonEntity):
 
     async def async_press(self) -> None:
         await self.runtime.async_reset_topup()
+
+
+class LightPreviewButton(AquaterraEntity, ButtonEntity):
+    """The whole light day on the real lamps in one minute (sunrise, wave, day, sunset)."""
+
+    _attr_entity_category = EntityCategory.CONFIG
+    _attr_icon = "mdi:play-speed"
+
+    async def async_press(self) -> None:
+        await self.runtime.async_light_preview()

@@ -209,6 +209,14 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     for name, method in (("light_toggle", "async_toggle_light"), ("light_resume", "async_resume_light")):
         hass.services.async_register(
             DOMAIN, name, _light_service(method), schema=vol.Schema({vol.Optional("entry_id"): str}))
+    async def _light_preview(call) -> None:
+        for entry in hass.config_entries.async_entries(DOMAIN):
+            rt = getattr(entry, "runtime_data", None)
+            if rt is not None and call.data.get("entry_id") in (None, entry.entry_id):
+                await rt.async_light_preview(call.data.get("seconds"))
+
+    hass.services.async_register(DOMAIN, "light_preview", _light_preview, schema=vol.Schema({
+        vol.Optional("seconds"): vol.All(vol.Coerce(float), vol.Range(min=20, max=600)), vol.Optional("entry_id"): str}))
     websocket_api.async_register_command(hass, ws_tanks)
     websocket_api.async_register_command(hass, ws_logbook)
     websocket_api.async_register_command(hass, ws_log_add)
