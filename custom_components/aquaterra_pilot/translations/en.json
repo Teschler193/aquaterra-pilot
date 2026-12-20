@@ -79,17 +79,23 @@
           "alarm_delay_min": "Alarm after (minutes)",
           "stale_min": "Warn if a sensor sends nothing for (minutes, 0 = off)",
           "restore_min": "Switch a device back on after it was switched off by hand (minutes)"
+        },
+        "data_description": {
+          "stale_min": "Used until the sensor has been watched for a day; after that each sensor gets its own limit from its usual rhythm (three times its longest pause, at least 30 minutes)."
         }
       },
       "fan": {
         "title": "Fan",
-        "description": "The fan can run on a schedule later; optionally it follows a humidity or temperature sensor (on above / off below).",
+        "description": "The fan can run on a schedule later; optionally it follows a humidity or temperature sensor (on above / off below). Fixed times air the tank at set times even when the sensor says the air is fine; the fan waits while the mister runs. A fan that draws too little for the socket to measure never causes a \"not running\" warning; set the limit to 0 to switch that check off.",
         "data": {
           "entity": "Fan or switch",
           "power_sensor": "Power sensor (optional)",
           "trigger_sensor": "Sensor that controls the fan (optional)",
           "on_above": "Fan on above",
-          "off_below": "Fan off below"
+          "off_below": "Fan off below",
+          "min_power_w": "Counts as running above (W)",
+          "fixed_times": "Also run at these times (optional, e.g. 08:00, 12:00, 16:00)",
+          "fixed_run_min": "Run time at these times"
         }
       },
       "heater": {
@@ -115,7 +121,7 @@
       },
       "mister": {
         "title": "Mister",
-        "description": "With a humidity sensor the mister follows the day/night windows. Without one you only get on/off. The run-time limit protects against endless misting.",
+        "description": "With a humidity sensor the mister follows the day/night windows. Without one you only get on/off. The run-time limit protects against endless misting. Fixed times spray at set times for the minutes below, even when the humidity is fine (for example for moss on the land part).",
         "data": {
           "entity": "Mister switch",
           "humidity_sensor": "Humidity sensor (optional)",
@@ -126,7 +132,9 @@
           "night_on_below": "Night: on below",
           "night_off_above": "Night: off above",
           "max_runtime_min": "Maximum run time",
-          "min_pause_min": "Minimum pause"
+          "min_pause_min": "Minimum pause",
+          "fixed_times": "Also spray at these times (optional, e.g. 08:00, 12:00, 16:00)",
+          "fixed_run_min": "Spray time at these times"
         }
       },
       "sensors": {
@@ -138,12 +146,14 @@
           "air_humidity_sensor": "Air humidity sensor",
           "air_temp_alarm_below": "Warning: air temperature below",
           "air_temp_alarm_above": "Warning: air temperature above",
-          "humidity_alarm_below": "Warning: air humidity below"
+          "humidity_alarm_below": "Warning: air humidity below",
+          "water_temp_alarm_above": "Warning: water temperature above"
         },
         "data_description": {
           "air_temp_alarm_below": "Needs the air temperature sensor. 0 = no warning.",
           "air_temp_alarm_above": "Needs the air temperature sensor. 0 = no warning.",
-          "humidity_alarm_below": "Needs the air humidity sensor. 0 = no warning."
+          "humidity_alarm_below": "Needs the air humidity sensor. 0 = no warning.",
+          "water_temp_alarm_above": "0 = no warning."
         }
       },
       "confirm": {
@@ -259,7 +269,8 @@
     },
     "error": {
       "name_exists": "A tank with this name is already set up. Please choose another name.",
-      "name_empty": "Please enter a name."
+      "name_empty": "Please enter a name.",
+      "bad_times": "Please enter times like 08:00, 12:00, 16:00."
     },
     "abort": {
       "already_configured": "A tank with this name is already set up."
@@ -540,17 +551,23 @@
           "alarm_delay_min": "Alarm after (minutes)",
           "stale_min": "Warn if a sensor sends nothing for (minutes, 0 = off)",
           "restore_min": "Switch a device back on after it was switched off by hand (minutes)"
+        },
+        "data_description": {
+          "stale_min": "Used until the sensor has been watched for a day; after that each sensor gets its own limit from its usual rhythm (three times its longest pause, at least 30 minutes)."
         }
       },
       "fan": {
         "title": "Fan",
-        "description": "The fan can run on a schedule later; optionally it follows a humidity or temperature sensor (on above / off below).",
+        "description": "The fan can run on a schedule later; optionally it follows a humidity or temperature sensor (on above / off below). Fixed times air the tank at set times even when the sensor says the air is fine; the fan waits while the mister runs. A fan that draws too little for the socket to measure never causes a \"not running\" warning; set the limit to 0 to switch that check off.",
         "data": {
           "entity": "Fan or switch",
           "power_sensor": "Power sensor (optional)",
           "trigger_sensor": "Sensor that controls the fan (optional)",
           "on_above": "Fan on above",
-          "off_below": "Fan off below"
+          "off_below": "Fan off below",
+          "min_power_w": "Counts as running above (W)",
+          "fixed_times": "Also run at these times (optional, e.g. 08:00, 12:00, 16:00)",
+          "fixed_run_min": "Run time at these times"
         }
       },
       "heater": {
@@ -576,7 +593,7 @@
       },
       "mister": {
         "title": "Mister",
-        "description": "With a humidity sensor the mister follows the day/night windows. Without one you only get on/off. The run-time limit protects against endless misting.",
+        "description": "With a humidity sensor the mister follows the day/night windows. Without one you only get on/off. The run-time limit protects against endless misting. Fixed times spray at set times for the minutes below, even when the humidity is fine (for example for moss on the land part).",
         "data": {
           "entity": "Mister switch",
           "humidity_sensor": "Humidity sensor (optional)",
@@ -587,7 +604,9 @@
           "night_on_below": "Night: on below",
           "night_off_above": "Night: off above",
           "max_runtime_min": "Maximum run time",
-          "min_pause_min": "Minimum pause"
+          "min_pause_min": "Minimum pause",
+          "fixed_times": "Also spray at these times (optional, e.g. 08:00, 12:00, 16:00)",
+          "fixed_run_min": "Spray time at these times"
         }
       },
       "sensors": {
@@ -599,12 +618,14 @@
           "air_humidity_sensor": "Air humidity sensor",
           "air_temp_alarm_below": "Warning: air temperature below",
           "air_temp_alarm_above": "Warning: air temperature above",
-          "humidity_alarm_below": "Warning: air humidity below"
+          "humidity_alarm_below": "Warning: air humidity below",
+          "water_temp_alarm_above": "Warning: water temperature above"
         },
         "data_description": {
           "air_temp_alarm_below": "Needs the air temperature sensor. 0 = no warning.",
           "air_temp_alarm_above": "Needs the air temperature sensor. 0 = no warning.",
-          "humidity_alarm_below": "Needs the air humidity sensor. 0 = no warning."
+          "humidity_alarm_below": "Needs the air humidity sensor. 0 = no warning.",
+          "water_temp_alarm_above": "0 = no warning."
         }
       },
       "confirm": {
@@ -717,6 +738,9 @@
           "add_another": "Add another filter"
         }
       }
+    },
+    "error": {
+      "bad_times": "Please enter times like 08:00, 12:00, 16:00."
     }
   }
 }

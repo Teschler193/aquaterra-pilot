@@ -121,6 +121,7 @@ class TankRuntime:
         saved = await self.store.async_load()
         if isinstance(saved, dict):
             self.log.update(saved)
+            self.controller.import_state(self.log.get("controller"))  # "would have switched" list, sensor rhythm
         changed = ensure_ids(self.log["entries"])  # entries from before 0.3.6 had no id
         if not self.log.get("started"):
             self.log["started"] = dt_util.now().isoformat()
@@ -197,6 +198,12 @@ class TankRuntime:
                 await self.controller.tick(now)
             except Exception:
                 _LOGGER.exception("Aquaterra Pilot tick failed")
+            if self.controller.state_dirty:
+                try:
+                    self.log["controller"] = self.controller.export_state()
+                    await self.store.async_save(self.log)
+                except Exception:
+                    _LOGGER.warning("Could not save the state of the tank", exc_info=True)
             try:
                 await self._track(now)
             except Exception:

@@ -60,6 +60,14 @@ _ALARMS: dict[str, tuple[str, str]] = {
         "Die Lampe antwortete {minutes} Minuten nicht, obwohl ihre Steckdose an ist. Die Steckdose wurde kurz aus- und wieder eingeschaltet. Antwortet sie weiter nicht, kommt eine zweite Warnung.",
         "The lamp did not answer for {minutes} minutes although its socket is on. The socket was switched off and on again. If it still does not answer, a second warning follows.",
     ),
+    "light_still_unreachable": (
+        "Die Lampe ist auch nach dem Neustart über die Steckdose weiterhin nicht erreichbar (seit {minutes} Minuten). Bitte Controller und Netzwerk prüfen.",
+        "The lamp still does not answer after the restart by its socket (for {minutes} minutes). Please check the controller and the network.",
+    ),
+    "water_temp_high": (
+        "Wassertemperatur {value:.1f} °C ist über {limit:.1f} °C.",
+        "Water temperature {value:.1f} °C is above {limit:.1f} °C.",
+    ),
     "device_unavailable": (
         "Gerät »{name}« ist seit {minutes} Minuten nicht erreichbar und kann nicht geschaltet werden.",
         "Device \"{name}\" has been unavailable for {minutes} minutes and cannot be switched.",

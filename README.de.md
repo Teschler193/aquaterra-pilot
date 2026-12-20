@@ -31,7 +31,7 @@ Du legst ein **virtuelles Becken** an, wählst die Module, die du hast, und ordn
 - **Licht-Steckdose:** Steckdose vor dem Licht an und danach aus, automatischer Neustart eines LED-Controllers, der nicht mehr antwortet, Überhitzungsschutz (Licht aus, wenn die Luft zu warm wird).
 - **Pumpen und Filter:** beliebig viele Pumpen, dauerhaft oder im Intervall, Fütterungsmodus zum Pausieren, Leistungsüberwachung mit automatischem Neustart.
 - **Heizung:** drei Stufen vom einfachen Schalter bis zur Temperaturregelung mit harter Abschaltung.
-- **Nebler und Lüfter:** Feuchtefenster für Tag und Nacht, maximale Laufzeit und Pause; Lüfter nach Feuchte oder Temperatur.
+- **Nebler und Lüfter:** Feuchtefenster für Tag und Nacht, maximale Laufzeit und Pause; Lüfter nach Feuchte oder Temperatur. Beide laufen auf Wunsch zusätzlich zu **festen Uhrzeiten** ein paar Minuten (zum Beispiel für Moos im Landteil, regelmäßig Frischluft gegen Schimmel), egal was der Sensor sagt.
 - **Warnungen:** Wasser- und Lufttemperatur, Luftfeuchte, ausgefallene oder stumme Sensoren, Wassersensoren, die sich widersprechen, Geräte, die nicht erreichbar sind oder keinen Strom ziehen. An die gewählten Handys, nach einer einstellbaren Verzögerung.
 - **Logbuch und Erinnerungen:** Futterplan, Wasserwechsel, Beigaben, Filterpflege, Wassertests mit Diagramm; Einträge lassen sich löschen und korrigieren.
 - **Selbsttest:** prüft, ob jede Entität der Einrichtung existiert und antwortet.
@@ -143,8 +143,15 @@ Jedes Becken hat einen Schalter **Steuerung**. Nach der Einrichtung ist er aus. 
 Warnungen gehen nach der Alarmverzögerung (Standard 15 Minuten) an die gewählten Handys:
 - Wassertemperatur zu niedrig oder zu hoch, Wassersensoren, die ausfallen, verstummen oder sich widersprechen,
 - Lufttemperatur zu niedrig oder zu hoch, Luftfeuchte zu niedrig (Grenzen im Modul Sensoren, 0 = keine Warnung),
+- Wassertemperatur über einer Grenze, die du einstellst (Modul Sensoren, getrennt vom harten Notaus der Heizung),
 - eine Pumpe, die Steckdose oder Lampe des Lichts, Heizung, Nebler oder Lüfter, die nicht erreichbar sind und nicht geschaltet werden können,
-- Pumpen, Heizung oder Lüfter, die an sind, aber keinen Strom ziehen, ein Nebler, der die Feuchte nicht erreicht.
+- Pumpen, Heizung oder Lüfter, die an sind, aber keinen Strom ziehen (ein Lüfter zählt erst, wenn seine Leistung schon einmal über der Grenze gemessen wurde; kleine Lüfter, die eine Steckdose nicht messen kann, lösen so nie einen Fehlalarm aus), ein Nebler, der die Feuchte nicht erreicht.
+
+**Langsame Sensoren:** Ein Sensor, der nur bei einer Änderung meldet (oft stundenlang nichts), ist kein Fehler. Nach einem Tag Beobachtung bekommt jeder Sensor seine eigene Grenze für die Warnung „meldet keine Werte“: das Dreifache seiner längsten Pause der letzten 7 Tage (30 Minuten bis 24 Stunden). Bis dahin gilt die Grenze aus dem Modul Warnungen.
+
+**Feste Zeiten für Nebler und Lüfter:** In der Einrichtung von Nebler und Lüfter trägst du Uhrzeiten wie `08:00, 12:00, 16:00` und eine Laufzeit ein. Zu diesen Zeiten läuft das Gerät, auch wenn der Sensor sagt, die Luft sei in Ordnung. Der Lüfter wartet, solange der Nebler läuft, und ein fester Lauf wird weder vom Feuchteziel noch von der maximalen Laufzeit gekürzt.
+
+**Solange die Steuerung aus ist,** schreibt die Integration nur auf, was sie geschaltet hätte (Liste im Logbuch-Fenster der Karte, bleibt nach Neustarts erhalten, bis zu 2000 Einträge). Schalten durch andere Automationen pausiert dann nichts, die Liste lässt sich also mit einer bestehenden Automation vergleichen.
 
 **Von Hand geschaltet:** schaltest du (oder eine andere App) eine Pumpe, die Heizung, den Lüfter, den Nebler oder die Steckdose des Lichts, lässt die Integration dieses Gerät eine Weile in Ruhe (**Von Hand ausgeschaltetes Gerät wieder einschalten nach…**, Modul Warnungen, Standard 30 Minuten). Ein ausgeschaltetes Gerät geht danach wieder an, und die Handys bekommen eine Meldung wie *»Pumpe« war 30 Minuten aus und wurde wieder eingeschaltet.* Für einen Wasserwechsel nimm den Fütterungsmodus oder schalte die Steuerung aus. Für die Lampe selbst gilt „Licht von Hand“.
 

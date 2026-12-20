@@ -2,6 +2,17 @@
 
 All notable changes per version, written for people who use the integration. Newest first. Planned work is in the [roadmap](#roadmap) below.
 
+## 0.3.16
+Fixed times for mister and fan, a fairer comparison with existing automations, and fewer false alarms.
+- **New: fixed times for the mister and the fan.** In the setup of each, a field *Also spray / run at these times* (for example `08:00, 12:00, 16:00`) and a run time. At these times the device runs for the set minutes, even when the humidity or temperature sensor says all is fine. This keeps plants on the land part damp (moss, for example) and airs the tank regularly against mould. The sensor rules stay as they are. The fan waits while the mister runs, so the mist is not blown away. A fixed run is not cut short by the humidity target or the run-time limit; a hand switch-off still wins.
+- **New: warning when the water is too warm** (Sensors module, *Warning: water temperature above*, 0 = off). It is separate from the heater's hard cut-off.
+- **New: second warning when a lamp controller stays unreachable** after the automatic restart by its socket.
+- **Changed: fans that draw too little power.** Many small fans draw less than a socket can measure. A fan's "on but not running" warning now only appears for a fan whose power was measured above the limit at least once. The limit can be set (*Counts as running above*), and 0 switches the check off.
+- **Changed: sensors that only report on a change.** Temperature sensors often send nothing for hours while the value stays the same. The "no readings" warning now learns each sensor's own rhythm: the limit is three times its longest pause of the last 7 days (at least 30 minutes, at most 24 hours), so slow sensors stay quiet and fast sensors are still found quickly. Until a sensor has been watched for a day, the limit from the Warnings module applies (default now 360 minutes). The warning also waits for the alarm delay now, like all others.
+- **Fixed: with Control off, switching by other automations paused the integration.** While Control is off, the integration no longer treats switching from outside as a hand switch, so the list *what it would have switched* follows its own rules and can be compared with an existing automation. Switching Control on or off starts with no pauses.
+- **Fixed: the list *what it would have switched* was lost on every restart and showed only 60 entries.** It is now saved, keeps up to 2000 entries and the card shows the last 300.
+- **After updating:** nothing is required. Fixed times are empty by default. Existing settings keep their values; to use the new limit for sensors open **Configure → Warnings** once.
+
 ## 0.3.15
 White light and plant light separately.
 - **New:** colour lamps (light type 3 or 4) with an own day colour get two lights: **White light** (the white channel of RGBW lamps) and **Plant light** (the colour channels). Each can be switched and dimmed on its own, the plant light also set to another colour, on dashboards, in automations and by voice. Before, the lamp could only be switched as a whole, always with the full mix of colour and white. With a light wave all lamps or segments follow.

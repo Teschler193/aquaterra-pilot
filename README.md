@@ -31,7 +31,7 @@ You set up a **virtual tank**, pick the modules you have and assign your own ent
 - **Light socket:** socket on before and off after the light, automatic restart of a lamp controller that stops answering, overheat protection (light off when the air gets too warm).
 - **Pumps and filter:** any number of pumps, always on or in an interval cycle, feeding mode that pauses them, power watchdog with automatic restart.
 - **Heater:** three stages from a plain switch up to temperature control with a hard cut-off.
-- **Mister and fan:** humidity windows for day and night, maximum run time and pause; fan by humidity or temperature.
+- **Mister and fan:** humidity windows for day and night, maximum run time and pause; fan by humidity or temperature. Both can also run at **fixed times** for a few minutes (for example moss on the land part, regular fresh air against mould), whatever the sensor says.
 - **Warnings:** water and air temperature, humidity, sensors that fail or go silent, water sensors that disagree, devices that are unavailable or draw no power. Sent to the phones you choose, after a delay you set.
 - **Logbook and reminders:** feeding plan, water changes, additives, filter care, water value tests with a chart; entries can be deleted and corrected.
 - **Self-test:** checks that every entity of the setup exists and answers.
@@ -143,8 +143,15 @@ Each tank has a switch **Control**. It is off after setup. Warnings and the stat
 Warnings go to the phones chosen in the setup, after the alarm delay (default 15 minutes):
 - water temperature too low or too high, water sensors that fail, go silent or disagree,
 - air temperature too low or too high, air humidity too low (limits in the Sensors module, 0 = no warning),
+- water temperature above a limit you set (Sensors module, separate from the heater's hard cut-off),
 - a pump, the light's socket or lamp, the heater, mister or fan that is unavailable and cannot be switched,
-- pumps, heater or fan that are on but draw no power, a mister that does not reach the humidity.
+- pumps, heater or fan that are on but draw no power (a fan only counts once its power was measured above the limit, so small fans that a socket cannot measure never cause a false alarm), a mister that does not reach the humidity.
+
+**Slow sensors:** a sensor that only reports on a change (often nothing for hours) is not a fault. After a day of watching, each sensor gets its own limit for the "no readings" warning: three times its longest pause of the last 7 days (30 minutes to 24 hours). Until then the limit from the Warnings module applies.
+
+**Fixed times for mister and fan:** in the setup of the mister and the fan, enter times such as `08:00, 12:00, 16:00` and a run time. At these times the device runs, even when the sensor says the air is fine. The fan waits while the mister runs, and a fixed run is not cut short by the humidity target or the run-time limit.
+
+**While Control is off,** the integration only writes what it would have switched (list in the card's logbook dialog, kept over restarts, up to 2000 entries). Switching by other automations does not pause anything then, so the list can be compared with an existing automation.
 
 **Switched by hand:** if you (or another app) switch a pump, the heater, fan, mister or the light's socket, the integration leaves that device alone for a while (**Switch a device back on after…**, module Warnings, default 30 minutes). A device that was switched off then comes back on, and the phones get a message such as *"Pump" was off for 30 minutes and was switched back on.* For a water change, use feeding mode or turn Control off. The lamp itself is different: see "Light by hand".
 

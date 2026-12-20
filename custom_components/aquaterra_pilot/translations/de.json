@@ -79,17 +79,23 @@
           "alarm_delay_min": "Alarm nach (Minuten)",
           "stale_min": "Warnung, wenn ein Sensor nichts sendet (Minuten, 0 = aus)",
           "restore_min": "Von Hand ausgeschaltetes Gerät wieder einschalten nach (Minuten)"
+        },
+        "data_description": {
+          "stale_min": "Gilt, bis der Sensor einen Tag beobachtet wurde; danach bekommt jeder Sensor seine eigene Grenze aus seinem üblichen Rhythmus (das Dreifache seiner längsten Pause, mindestens 30 Minuten)."
         }
       },
       "fan": {
         "title": "Lüfter",
-        "description": "Der Lüfter kann später nach Zeitplan laufen; optional folgt er einem Feuchte- oder Temperatursensor (an über / aus unter).",
+        "description": "Der Lüfter kann später nach Zeitplan laufen; optional folgt er einem Feuchte- oder Temperatursensor (an über / aus unter). Feste Zeiten lüften das Becken zu bestimmten Uhrzeiten, auch wenn der Sensor sagt, die Luft sei in Ordnung; der Lüfter wartet, solange der Nebler läuft. Ein Lüfter, der für die Steckdose zu wenig Strom zieht, löst nie die Warnung „läuft nicht“ aus; mit 0 wird die Prüfung ganz ausgeschaltet.",
         "data": {
           "entity": "Lüfter oder Schalter",
           "power_sensor": "Stromsensor (optional)",
           "trigger_sensor": "Sensor, der den Lüfter steuert (optional)",
           "on_above": "Lüfter an über",
-          "off_below": "Lüfter aus unter"
+          "off_below": "Lüfter aus unter",
+          "min_power_w": "Gilt als laufend ab (W)",
+          "fixed_times": "Zusätzlich zu diesen Zeiten laufen (optional, z. B. 08:00, 12:00, 16:00)",
+          "fixed_run_min": "Laufzeit zu diesen Zeiten"
         }
       },
       "heater": {
@@ -115,7 +121,7 @@
       },
       "mister": {
         "title": "Nebler",
-        "description": "Mit Feuchtesensor folgt der Nebler den Tag-/Nacht-Fenstern. Ohne Sensor gibt es nur an/aus. Die Laufzeitgrenze schützt vor Dauernebel.",
+        "description": "Mit Feuchtesensor folgt der Nebler den Tag-/Nacht-Fenstern. Ohne Sensor gibt es nur an/aus. Die Laufzeitgrenze schützt vor Dauernebel. Feste Zeiten sprühen zu bestimmten Uhrzeiten für die Minuten unten, auch wenn die Luftfeuchte passt (zum Beispiel für Moos im Landteil).",
         "data": {
           "entity": "Nebler-Schalter",
           "humidity_sensor": "Feuchtesensor (optional)",
@@ -126,7 +132,9 @@
           "night_on_below": "Nacht: an unter",
           "night_off_above": "Nacht: aus über",
           "max_runtime_min": "Maximale Laufzeit",
-          "min_pause_min": "Mindestpause"
+          "min_pause_min": "Mindestpause",
+          "fixed_times": "Zusätzlich zu diesen Zeiten sprühen (optional, z. B. 08:00, 12:00, 16:00)",
+          "fixed_run_min": "Sprühdauer zu diesen Zeiten"
         }
       },
       "sensors": {
@@ -138,12 +146,14 @@
           "air_humidity_sensor": "Luftfeuchte-Sensor",
           "air_temp_alarm_below": "Warnung: Lufttemperatur unter",
           "air_temp_alarm_above": "Warnung: Lufttemperatur über",
-          "humidity_alarm_below": "Warnung: Luftfeuchtigkeit unter"
+          "humidity_alarm_below": "Warnung: Luftfeuchtigkeit unter",
+          "water_temp_alarm_above": "Warnung: Wassertemperatur über"
         },
         "data_description": {
           "air_temp_alarm_below": "Braucht den Lufttemperatur-Sensor. 0 = keine Warnung.",
           "air_temp_alarm_above": "Braucht den Lufttemperatur-Sensor. 0 = keine Warnung.",
-          "humidity_alarm_below": "Braucht den Luftfeuchte-Sensor. 0 = keine Warnung."
+          "humidity_alarm_below": "Braucht den Luftfeuchte-Sensor. 0 = keine Warnung.",
+          "water_temp_alarm_above": "0 = keine Warnung."
         }
       },
       "confirm": {
@@ -259,7 +269,8 @@
     },
     "error": {
       "name_exists": "Ein Becken mit diesem Namen ist bereits eingerichtet. Bitte wähle einen anderen Namen.",
-      "name_empty": "Bitte gib einen Namen ein."
+      "name_empty": "Bitte gib einen Namen ein.",
+      "bad_times": "Bitte Uhrzeiten wie 08:00, 12:00, 16:00 eingeben."
     },
     "abort": {
       "already_configured": "Ein Becken mit diesem Namen ist bereits eingerichtet."
@@ -540,17 +551,23 @@
           "alarm_delay_min": "Alarm nach (Minuten)",
           "stale_min": "Warnung, wenn ein Sensor nichts sendet (Minuten, 0 = aus)",
           "restore_min": "Von Hand ausgeschaltetes Gerät wieder einschalten nach (Minuten)"
+        },
+        "data_description": {
+          "stale_min": "Gilt, bis der Sensor einen Tag beobachtet wurde; danach bekommt jeder Sensor seine eigene Grenze aus seinem üblichen Rhythmus (das Dreifache seiner längsten Pause, mindestens 30 Minuten)."
         }
       },
       "fan": {
         "title": "Lüfter",
-        "description": "Der Lüfter kann später nach Zeitplan laufen; optional folgt er einem Feuchte- oder Temperatursensor (an über / aus unter).",
+        "description": "Der Lüfter kann später nach Zeitplan laufen; optional folgt er einem Feuchte- oder Temperatursensor (an über / aus unter). Feste Zeiten lüften das Becken zu bestimmten Uhrzeiten, auch wenn der Sensor sagt, die Luft sei in Ordnung; der Lüfter wartet, solange der Nebler läuft. Ein Lüfter, der für die Steckdose zu wenig Strom zieht, löst nie die Warnung „läuft nicht“ aus; mit 0 wird die Prüfung ganz ausgeschaltet.",
         "data": {
           "entity": "Lüfter oder Schalter",
           "power_sensor": "Stromsensor (optional)",
           "trigger_sensor": "Sensor, der den Lüfter steuert (optional)",
           "on_above": "Lüfter an über",
-          "off_below": "Lüfter aus unter"
+          "off_below": "Lüfter aus unter",
+          "min_power_w": "Gilt als laufend ab (W)",
+          "fixed_times": "Zusätzlich zu diesen Zeiten laufen (optional, z. B. 08:00, 12:00, 16:00)",
+          "fixed_run_min": "Laufzeit zu diesen Zeiten"
         }
       },
       "heater": {
@@ -576,7 +593,7 @@
       },
       "mister": {
         "title": "Nebler",
-        "description": "Mit Feuchtesensor folgt der Nebler den Tag-/Nacht-Fenstern. Ohne Sensor gibt es nur an/aus. Die Laufzeitgrenze schützt vor Dauernebel.",
+        "description": "Mit Feuchtesensor folgt der Nebler den Tag-/Nacht-Fenstern. Ohne Sensor gibt es nur an/aus. Die Laufzeitgrenze schützt vor Dauernebel. Feste Zeiten sprühen zu bestimmten Uhrzeiten für die Minuten unten, auch wenn die Luftfeuchte passt (zum Beispiel für Moos im Landteil).",
         "data": {
           "entity": "Nebler-Schalter",
           "humidity_sensor": "Feuchtesensor (optional)",
@@ -587,7 +604,9 @@
           "night_on_below": "Nacht: an unter",
           "night_off_above": "Nacht: aus über",
           "max_runtime_min": "Maximale Laufzeit",
-          "min_pause_min": "Mindestpause"
+          "min_pause_min": "Mindestpause",
+          "fixed_times": "Zusätzlich zu diesen Zeiten sprühen (optional, z. B. 08:00, 12:00, 16:00)",
+          "fixed_run_min": "Sprühdauer zu diesen Zeiten"
         }
       },
       "sensors": {
@@ -599,12 +618,14 @@
           "air_humidity_sensor": "Luftfeuchte-Sensor",
           "air_temp_alarm_below": "Warnung: Lufttemperatur unter",
           "air_temp_alarm_above": "Warnung: Lufttemperatur über",
-          "humidity_alarm_below": "Warnung: Luftfeuchtigkeit unter"
+          "humidity_alarm_below": "Warnung: Luftfeuchtigkeit unter",
+          "water_temp_alarm_above": "Warnung: Wassertemperatur über"
         },
         "data_description": {
           "air_temp_alarm_below": "Braucht den Lufttemperatur-Sensor. 0 = keine Warnung.",
           "air_temp_alarm_above": "Braucht den Lufttemperatur-Sensor. 0 = keine Warnung.",
-          "humidity_alarm_below": "Braucht den Luftfeuchte-Sensor. 0 = keine Warnung."
+          "humidity_alarm_below": "Braucht den Luftfeuchte-Sensor. 0 = keine Warnung.",
+          "water_temp_alarm_above": "0 = keine Warnung."
         }
       },
       "confirm": {
@@ -717,6 +738,9 @@
           "add_another": "Noch einen Filter hinzufügen"
         }
       }
+    },
+    "error": {
+      "bad_times": "Bitte Uhrzeiten wie 08:00, 12:00, 16:00 eingeben."
     }
   }
 }
