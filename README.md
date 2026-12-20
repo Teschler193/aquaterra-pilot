@@ -141,7 +141,7 @@ On Home Assistant 2026.11 or newer the card is also offered as an automatic sect
 Each tank has a switch **Control**. It is off after setup. Warnings and the status sensors (Problem, Light phase, Heater state, Water temperature) work while it is off.
 
 Warnings go to the phones chosen in the setup, after the alarm delay (default 15 minutes):
-- water temperature too low or too high, water sensors that fail, go silent or disagree,
+- water temperature too low or too high, water sensors that fail, go silent, report an impossible value or disagree,
 - air temperature too low or too high, air humidity too low (limits in the Sensors module, 0 = no warning),
 - water temperature above a limit you set (Sensors module, separate from the heater's hard cut-off),
 - a pump, the light's socket or lamp, the heater, mister or fan that is unavailable and cannot be switched,
@@ -160,7 +160,7 @@ The entities of the integration carry an entity category, so Home Assistant does
 ## Heater stages
 1. **On/off only.** A plain switch; with a temperature sensor it switches by on/off thresholds.
 2. **With power measurement.** Also detects a heater that is on but draws no power (defect or tripped thermostat).
-3. **With temperature sensor and hard cut-off.** Switches on the water temperature (several sensors are averaged), hard off above a limit, warnings below and above. If the sensor fails, the heater goes off and you get a warning. The heater's own thermostat stays the last line of defence.
+3. **With temperature sensor and hard cut-off.** Switches on the water temperature (several sensors are averaged), hard off above a limit, warnings below and above. If one of several sensors fails or reports an impossible value (below 0 or above 50 °C, such as the 85 °C or -127 °C that some sensors send on a fault), it is left out: the heater keeps regulating on the remaining sensors and you get a warning. Only when no sensor delivers a usable value for longer than the alarm delay does the heater go off, with an alarm to check the water at once. A slow sensor that only reports on a change never counts as failed. The heater's own thermostat stays the last line of defence.
 
 ## Logbook, reminders and water values
 The **Logbook** button on the card opens a dialog to log feeding, water changes, additives, water values and notes.

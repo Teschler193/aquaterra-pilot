@@ -6,6 +6,14 @@ from typing import Any
 
 PUMP_MIN_POWER_W = 1.0
 SENSOR_DIFF_LIMIT = 2.0
+# a water temperature outside this range is a sensor fault, not the water (DS18B20 reports 85 or -127 °C on errors)
+WATER_TEMP_MIN = 0.0
+WATER_TEMP_MAX = 50.0
+
+
+def water_temp_plausible(value: float | None) -> bool:
+    """True for a reading that can be real water; faulty readings are left out like a missing sensor."""
+    return value is not None and WATER_TEMP_MIN < value < WATER_TEMP_MAX
 
 
 def pump_no_power(is_on: bool | None, power: float | None, low_min: float, delay_min: float) -> bool:
