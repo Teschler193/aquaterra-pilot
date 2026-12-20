@@ -31,7 +31,7 @@ from .const import (
     CONF_FEEDER, CONF_FEEDER_MODE, CONF_FEEDER_PULSE,
     CONF_TOPUP, CONF_TOPUP_LEVEL, CONF_TOPUP_LOW_STATE, CONF_TOPUP_FILL_BELOW, CONF_TOPUP_FULL_ABOVE, CONF_TOPUP_PUMP,
     CONF_CO2, CONF_CO2_VALVE, CONF_CO2_LEAD, CONF_CO2_EARLY, CONF_CO2_ON, CONF_CO2_OFF, CONF_CO2_PH, CONF_CO2_PH_MIN,
-    CONF_MOON, CONF_MOON_ON, CONF_MOON_OFF, CONF_MOON_PCT, CONF_MOON_RGB, MOON_RGB_DEFAULT,
+    CONF_MOON, CONF_MOON_ON, CONF_MOON_OFF, CONF_MOON_PCT, CONF_MOON_RGB, MOON_RGB_DEFAULT, CONF_MOON_MODE, MOON_MODES,
     CONF_TOPUP_MAX_RUN, CONF_TOPUP_MAX_DAY, CONF_TOPUP_PAUSE, CONF_TOPUP_OVERFLOW, CONF_TOPUP_LEAK,
     CONF_FEEDING, CONF_WATER_CHANGES, CONF_WATER_VALUES, CONF_WC_INTERVAL, CONF_WC_PERCENT, CONF_WC_VOLUME,
     CONF_WC_REMINDER, CONF_WC_TIME, CONF_WV_INTERVAL, CONF_WV_METHOD, CONF_WV_REMINDER,
@@ -280,6 +280,7 @@ class _SetupSteps:
         schema[vol.Optional(CONF_MOON)] = selector.EntitySelector(
             selector.EntitySelectorConfig(domain=["light", "switch"])
         )
+        schema[vol.Optional(CONF_MOON_MODE, default=MOON_MODES[0])] = _select(MOON_MODES, "moon_mode")
         schema[vol.Optional(CONF_MOON_ON, default="20:30:00")] = selector.TimeSelector()
         schema[vol.Optional(CONF_MOON_OFF, default="23:00:00")] = selector.TimeSelector()
         schema[vol.Optional(CONF_MOON_PCT, default=5)] = _num(1, 30, 1, "%")

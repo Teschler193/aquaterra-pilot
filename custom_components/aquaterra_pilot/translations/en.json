@@ -47,7 +47,8 @@
           "moon_on_time": "Moonlight on",
           "moon_off_time": "Moonlight off",
           "moon_brightness_pct": "Moonlight brightness",
-          "moon_rgb": "Moonlight colour"
+          "moon_rgb": "Moonlight colour",
+          "moon_mode": "Moonlight runs"
         },
         "data_description": {
           "overheat_above": "Needs an air temperature sensor (module Sensors). Above this air temperature for 2 minutes the light goes off, 1 °C below it comes back. 0 = off.",
@@ -58,7 +59,8 @@
           "day_rgb": "Only with own colour.",
           "day_white_pct": "Only with own colour and lamps with a white channel (RGBW). 0 = no white.",
           "wave_lights": "Come on and go off one after another instead of all at once. Dimmable: brightness in three waves; colour/white: red, warm, day. WLED: main light above, the segments here. Several single lamps: choose the first one above as the light as well. Empty = no wave.",
-          "ramp_min": "For on/off lights only with a light wave: the lamps come on or go off one after another in this time."
+          "ramp_min": "For on/off lights only with a light wave: the lamps come on or go off one after another in this time.",
+          "moon_mode": "Own times: on and off at the times below. Real moon: while the real moon is above the horizon at your home location, full moon = the brightness below, thinner moon dimmer, new moon dark. Always only while the day light is off; fades in and out."
         }
       },
       "pumps": {
@@ -430,6 +432,13 @@
         "on": "on",
         "off": "off"
       }
+    },
+    "moon_mode": {
+      "options": {
+        "schedule": "Own times",
+        "real": "Real moon (rise, set and phase here)",
+        "off": "Off"
+      }
     }
   },
   "entity": {
@@ -584,7 +593,8 @@
           "moon_on_time": "Moonlight on",
           "moon_off_time": "Moonlight off",
           "moon_brightness_pct": "Moonlight brightness",
-          "moon_rgb": "Moonlight colour"
+          "moon_rgb": "Moonlight colour",
+          "moon_mode": "Moonlight runs"
         },
         "data_description": {
           "overheat_above": "Needs an air temperature sensor (module Sensors). Above this air temperature for 2 minutes the light goes off, 1 °C below it comes back. 0 = off.",
@@ -595,7 +605,8 @@
           "day_rgb": "Only with own colour.",
           "day_white_pct": "Only with own colour and lamps with a white channel (RGBW). 0 = no white.",
           "wave_lights": "Come on and go off one after another instead of all at once. Dimmable: brightness in three waves; colour/white: red, warm, day. WLED: main light above, the segments here. Several single lamps: choose the first one above as the light as well. Empty = no wave.",
-          "ramp_min": "For on/off lights only with a light wave: the lamps come on or go off one after another in this time."
+          "ramp_min": "For on/off lights only with a light wave: the lamps come on or go off one after another in this time.",
+          "moon_mode": "Own times: on and off at the times below. Real moon: while the real moon is above the horizon at your home location, full moon = the brightness below, thinner moon dimmer, new moon dark. Always only while the day light is off; fades in and out."
         }
       },
       "pumps": {

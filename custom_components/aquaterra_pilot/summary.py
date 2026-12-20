@@ -90,8 +90,13 @@ def build_summary(d: dict[str, Any], lang: str) -> str:
         if x.get("overheat_above"):
             t.append(tr(f"aus bei Luft über {_num(x['overheat_above'])} °C", f"off when the air is above {_num(x['overheat_above'])} °C"))
         if x.get("moon_entity"):
-            t.append(tr(f"Mondlicht {x['moon_entity']} {_hm(x.get('moon_on_time'))}-{_hm(x.get('moon_off_time'))} Uhr, {_num(x.get('moon_brightness_pct') or 5)} %",
-                        f"moonlight {x['moon_entity']} {_hm(x.get('moon_on_time'))}-{_hm(x.get('moon_off_time'))}, {_num(x.get('moon_brightness_pct') or 5)} %"))
+            mode, pct = x.get("moon_mode") or "schedule", _num(x.get("moon_brightness_pct") or 5)
+            if mode == "real":
+                t.append(tr(f"Mondlicht {x['moon_entity']} nach echtem Mond, Vollmond {pct} %",
+                            f"moonlight {x['moon_entity']} by the real moon, full moon {pct} %"))
+            elif mode != "off":
+                t.append(tr(f"Mondlicht {x['moon_entity']} {_hm(x.get('moon_on_time'))}-{_hm(x.get('moon_off_time'))} Uhr, {pct} %",
+                            f"moonlight {x['moon_entity']} {_hm(x.get('moon_on_time'))}-{_hm(x.get('moon_off_time'))}, {pct} %"))
         add("light", "; ".join(t))
     if "pumps" in mods and (x := d.get("pumps")):
         add("pumps", "; ".join(

@@ -39,7 +39,7 @@ def test_separate_moon_lamp():
     run(c, D(20, 15))
     assert io.get("light.moon").state == "off"
     run(c, D(20, 30))
-    assert ("light", "turn_on", {"entity_id": "light.moon", "brightness_pct": 5, "rgb_color": [40, 60, 255]}) in io.calls
+    assert ("light", "turn_on", {"entity_id": "light.moon", "brightness_pct": 5, "transition": 20, "rgb_color": [40, 60, 255]}) in io.calls
     run(c, D(23, 0))
     assert io.get("light.moon").state == "off"
 
@@ -57,7 +57,7 @@ def test_moon_on_main_lamp_keeps_socket_and_ends():
     run(c, D(20, 10))  # day light over, before the moon: off
     assert io.get("light.lamp").state == "off"
     run(c, D(20, 31))
-    assert ("light", "turn_on", {"entity_id": "light.lamp", "brightness_pct": 5, "rgb_color": [40, 60, 255]}) in io.calls
+    assert ("light", "turn_on", {"entity_id": "light.lamp", "brightness_pct": 5, "transition": 20, "rgb_color": [40, 60, 255]}) in io.calls
     assert io.get("switch.sock").state == "on"
     n = len(io.calls)
     run(c, D(20, 40))
@@ -100,3 +100,92 @@ def test_setup_refuses_moon_on_wave_or_switch_lamp():
     f._light = {"stage": "1"}
     r = asyncio.run(f.async_step_light_setup({"entity": "switch.l", "moon_entity": "switch.l"}))
     assert r["errors"] == {"moon_entity": "moon_conflict"}
+
+
+# ---------------------------------------------------------------- moon modes (0.4.0b2)
+from datetime import timedelta, timezone
+
+ml = load("moon_logic")
+BERLIN = (52.5, 13.4)
+U = lambda *a: datetime(*a, tzinfo=timezone.utc)
+
+
+def test_moon_phase_follows_the_calendar():
+    # December 2026: new moon on the 9th, full moon on the 24th
+    assert ml.moon_fraction(U(2026, 12, 9, 12)) < 0.03
+    assert ml.moon_fraction(U(2026, 12, 24, 1)) > 0.97
+    assert 0.3 < ml.moon_fraction(U(2026, 12, 17, 0)) < 0.7
+
+
+def test_moon_altitude_full_moon_high_at_midnight_low_at_noon():
+    assert ml.moon_altitude(U(2026, 12, 24, 0), *BERLIN) > 50  # winter full moon stands high
+    assert ml.moon_altitude(U(2026, 12, 24, 12), *BERLIN) < 0
+
+
+def test_real_moon_brightness():
+    assert ml.real_moon(U(2026, 12, 24, 0), *BERLIN, 10) == 10   # full moon, up
+    assert ml.real_moon(U(2026, 12, 24, 12), *BERLIN, 10) == 0   # below the horizon
+    assert ml.real_moon(U(2026, 12, 9, 12), *BERLIN, 10) == 0    # new moon
+    # waxing half moon in the evening: dimmer, but on
+    lvl = ml.real_moon(U(2026, 12, 17, 18), *BERLIN, 10)
+    assert 1 <= lvl < 10
+
+
+def _real(moon="light.moon", **extra):
+    c, io = _ctl(moon=moon, moon_mode="real", **extra)
+    c.location = BERLIN
+    return c, io
+
+
+def test_real_mode_follows_the_real_moon():
+    c, io = _real()
+    # 24 Dec 2026, full moon; tests run in UTC; light off from 20:00
+    run(c, datetime(2026, 12, 24, 23, 0))
+    assert ("light", "turn_on", {"entity_id": "light.moon", "brightness_pct": 5, "transition": 20, "rgb_color": [40, 60, 255]}) in io.calls
+    # next noon the moon is down (and it is day anyway); at 07:59 before sunrise it is still up
+    run(c, datetime(2026, 12, 25, 7, 59))
+    assert io.get("light.moon").state == "on"
+
+
+def test_real_mode_new_moon_stays_dark_and_without_location():
+    c, io = _real()
+    run(c, datetime(2026, 12, 9, 23, 0))
+    assert io.get("light.moon").state == "off"
+    c2, io2 = _ctl(moon_mode="real")  # no home location known
+    run(c2, datetime(2026, 12, 24, 23, 0))
+    assert io2.get("light.moon").state == "off"
+
+
+def test_real_mode_thinner_moon_is_dimmer_and_adjusts():
+    c, io = _real(moon_brightness_pct=20)
+    run(c, datetime(2026, 12, 17, 21, 0))  # half moon, still up in the evening
+    on = [x for x in io.calls if x[1] == "turn_on" and x[2]["entity_id"] == "light.moon"]
+    assert on and 1 <= on[-1][2]["brightness_pct"] < 20
+    n = len(io.calls)
+    run(c, datetime(2026, 12, 17, 21, 1))
+    assert len(io.calls) == n  # nothing sent again while it fits
+
+
+def test_mode_off_keeps_the_lamp_dark():
+    c, io = _ctl(moon_mode="off")
+    run(c, D(21))
+    assert io.get("light.moon").state == "off"
+    assert not [x for x in io.calls if x[2].get("entity_id") == "light.moon"]
+
+
+def test_moon_fades_out():
+    c, io = _ctl()
+    run(c, D(20, 35), D(23, 1))
+    assert ("light", "turn_off", {"entity_id": "light.moon", "transition": 20}) in io.calls
+    c2, io2 = _ctl(moon="light.lamp")
+    run(c2, D(20, 35), D(23, 1))
+    assert ("light", "turn_off", {"entity_id": "light.lamp", "transition": 20}) in io2.calls
+
+
+def test_moon_switch_lamp_just_switches():
+    c, io = _ctl(moon="switch.moon")
+    io.set("switch.moon", "off")
+    run(c, D(20, 35))
+    assert io.get("switch.moon").state == "on"
+    run(c, D(23, 1))
+    assert io.get("switch.moon").state == "off"

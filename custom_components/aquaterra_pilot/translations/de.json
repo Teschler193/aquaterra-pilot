@@ -47,7 +47,8 @@
           "moon_on_time": "Mondlicht an",
           "moon_off_time": "Mondlicht aus",
           "moon_brightness_pct": "Helligkeit Mondlicht",
-          "moon_rgb": "Farbe Mondlicht"
+          "moon_rgb": "Farbe Mondlicht",
+          "moon_mode": "Mondlicht läuft"
         },
         "data_description": {
           "overheat_above": "Braucht einen Lufttemperatur-Sensor (Modul Sensoren). Ist die Luft 2 Minuten wärmer, geht das Licht aus; 1 °C darunter geht es wieder an. 0 = aus.",
@@ -58,7 +59,8 @@
           "day_rgb": "Nur mit eigener Farbe.",
           "day_white_pct": "Nur mit eigener Farbe und Lampen mit Weißkanal (RGBW). 0 = kein Weiß.",
           "wave_lights": "Gehen nacheinander an und aus statt alle zugleich. Dimmbar: Helligkeit in drei Wellen; Farbe/Weiß: rot, warm, Tag. Bei WLED: Haupt-Licht oben, die Segmente hier. Mehrere einzelne Lampen: die erste auch oben als Licht wählen. Leer = keine Welle.",
-          "ramp_min": "Bei An/Aus-Licht nur mit Lichtwelle: in dieser Zeit gehen die Lampen nacheinander an bzw. aus."
+          "ramp_min": "Bei An/Aus-Licht nur mit Lichtwelle: in dieser Zeit gehen die Lampen nacheinander an bzw. aus.",
+          "moon_mode": "Eigene Zeiten: an und aus zu den Zeiten unten. Echter Mond: solange der echte Mond an deinem Home-Assistant-Standort über dem Horizont steht, Vollmond = Helligkeit unten, schmalerer Mond dunkler, Neumond dunkel. Immer nur, solange das Tageslicht aus ist; blendet weich ein und aus."
         }
       },
       "pumps": {
@@ -430,6 +432,13 @@
         "on": "an",
         "off": "aus"
       }
+    },
+    "moon_mode": {
+      "options": {
+        "schedule": "Eigene Zeiten",
+        "real": "Echter Mond (Auf-, Untergang und Phase hier)",
+        "off": "Aus"
+      }
     }
   },
   "entity": {
@@ -584,7 +593,8 @@
           "moon_on_time": "Mondlicht an",
           "moon_off_time": "Mondlicht aus",
           "moon_brightness_pct": "Helligkeit Mondlicht",
-          "moon_rgb": "Farbe Mondlicht"
+          "moon_rgb": "Farbe Mondlicht",
+          "moon_mode": "Mondlicht läuft"
         },
         "data_description": {
           "overheat_above": "Braucht einen Lufttemperatur-Sensor (Modul Sensoren). Ist die Luft 2 Minuten wärmer, geht das Licht aus; 1 °C darunter geht es wieder an. 0 = aus.",
@@ -595,7 +605,8 @@
           "day_rgb": "Nur mit eigener Farbe.",
           "day_white_pct": "Nur mit eigener Farbe und Lampen mit Weißkanal (RGBW). 0 = kein Weiß.",
           "wave_lights": "Gehen nacheinander an und aus statt alle zugleich. Dimmbar: Helligkeit in drei Wellen; Farbe/Weiß: rot, warm, Tag. Bei WLED: Haupt-Licht oben, die Segmente hier. Mehrere einzelne Lampen: die erste auch oben als Licht wählen. Leer = keine Welle.",
-          "ramp_min": "Bei An/Aus-Licht nur mit Lichtwelle: in dieser Zeit gehen die Lampen nacheinander an bzw. aus."
+          "ramp_min": "Bei An/Aus-Licht nur mit Lichtwelle: in dieser Zeit gehen die Lampen nacheinander an bzw. aus.",
+          "moon_mode": "Eigene Zeiten: an und aus zu den Zeiten unten. Echter Mond: solange der echte Mond an deinem Home-Assistant-Standort über dem Horizont steht, Vollmond = Helligkeit unten, schmalerer Mond dunkler, Neumond dunkel. Immer nur, solange das Tageslicht aus ist; blendet weich ein und aus."
         }
       },
       "pumps": {

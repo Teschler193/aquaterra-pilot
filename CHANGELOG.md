@@ -3,6 +3,8 @@
 All notable changes per version, written for people who use the integration. Newest first. Planned work is in the [roadmap](#roadmap) below.
 
 ## 0.4.0b2 (not released yet)
+- **New: moonlight by the real moon.** In the light setup, **Moonlight runs** offers *own times* (as before), *real moon* or *off*. *Real moon* switches the moonlight on while the moon is above the horizon at the Home Assistant home location; the set brightness is for the full moon, a thinner moon shines dimmer, a new moon stays dark. Calculated locally, no internet needed.
+- **Changed: moonlight fades in and out** over 20 seconds instead of switching hard (lamps that can fade).
 - **Changed: the tank page is tidier.** The box with the setup in words is gone; the page shows the card, the warnings and the logbook. The setup stays in **Configure**.
 
 ## 0.4.0b1

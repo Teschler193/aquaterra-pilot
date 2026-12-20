@@ -20,10 +20,11 @@ from .alarms import AlarmBook, Timers
 from .fan_logic import decide_fan
 from .fixed_times import active_slot, parse_times
 from .heater_logic import decide_heater
-from .light_control import Action, LightControl, Obs, _switch_action
+from .light_control import MOON_FADE_S, Action, LightControl, Obs, _switch_action
 from .light_logic import DAY, OFF, SUNRISE, SUNSET, LightState, evaluate, socket_window
 from .messages import notification, restored
 from .mister_logic import decide_mister
+from .moon_logic import real_moon
 from .pump_logic import pump_wanted
 from .topup_logic import TopUp, level_reading
 from .co2_logic import decide_co2, ph_value
@@ -83,8 +84,10 @@ class Snapshot:
 
 
 class TankController:
-    def __init__(self, data: dict[str, Any], io: Io, tank_name: str = "", lang: str = "en") -> None:
+    def __init__(self, data: dict[str, Any], io: Io, tank_name: str = "", lang: str = "en",
+                 location: tuple[float, float] | None = None) -> None:
         self.data = data
+        self.location = location  # (latitude, longitude) of the home, for the real moon
         self.io = io
         self.name = tank_name or data.get("name", "")
         self.lang = lang
@@ -567,15 +570,28 @@ class TankController:
             if dec.reason in ("night", "ph_low", "ph_lost", "invalid") or self._free(eid, now):
                 await self._switch(eid, False)
 
-    def _moon_window(self, now: datetime, phase: str) -> bool:
-        """Moonlight wanted now: inside its own times, and only while the day light is off."""
+    def _moon_window(self, now: datetime, phase: str) -> int:
+        """Moonlight brightness wanted now in percent, 0 = off. Only while the day light is off.
+
+        moon_mode "schedule" (default): own times, set brightness.
+        "real": while the real moon is above the horizon here, brightness by its phase.
+        "off": never.
+        """
         cfg = self.light_cfg if self.light_ctl else {}
         if not cfg.get("moon_entity") or phase != OFF:
-            return False
+            return 0
+        full = self.light_ctl.moon_pct
+        mode = cfg.get("moon_mode") or "schedule"
+        if mode == "off":
+            return 0
+        if mode == "real":
+            if not self.location:
+                return 0
+            return real_moon(now, self.location[0], self.location[1], full)
         on, off = cfg.get("moon_on_time"), cfg.get("moon_off_time")
         if not on or not off:
-            return False
-        return evaluate(now, _t(on, "20:30:00"), _t(off, "23:00:00"), 0).phase != OFF
+            return 0
+        return full if evaluate(now, _t(on, "20:30:00"), _t(off, "23:00:00"), 0).phase != OFF else 0
 
     async def _tick_moon(self, now: datetime, phase: str) -> None:
         """A separate moonlight lamp: on (dim, coloured if it can) in its window, off outside, never while overheating."""
@@ -583,19 +599,25 @@ class TankController:
         o = self.io.get(eid)
         if o is None or not o.available:
             return
-        want = self._moon_window(now, phase) and not self._overheat and self._lp is None
-        lc = self.light_ctl
-        if want and not o.is_on and self._free(eid, now):
-            if eid.startswith("light."):
-                data: dict[str, Any] = {"entity_id": eid, "brightness_pct": lc.moon_pct}
-                modes = o.attrs.get("supported_color_modes") or []
-                if any(m in modes for m in ("rgb", "rgbw", "rgbww", "hs", "xy")):
-                    data["rgb_color"] = list(lc.moon_rgb)
-                await self._apply([Action("light", "turn_on", data)])
+        level = self._moon_window(now, phase) if not self._overheat and self._lp is None else 0
+        is_light = eid.startswith("light.")
+        if level and self._free(eid, now):
+            cur = o.attrs.get("brightness")
+            cur_pct = round(float(cur) * 100 / 255) if is_light and cur is not None else None
+            if not o.is_on or (is_light and cur_pct is not None and abs(cur_pct - level) >= 2):
+                if is_light:
+                    data: dict[str, Any] = {"entity_id": eid, "brightness_pct": level, "transition": MOON_FADE_S}
+                    modes = o.attrs.get("supported_color_modes") or []
+                    if any(m in modes for m in ("rgb", "rgbw", "rgbww", "hs", "xy")):
+                        data["rgb_color"] = list(self.light_ctl.moon_rgb)
+                    await self._apply([Action("light", "turn_on", data)])
+                else:
+                    await self._switch(eid, True)
+        elif not level and o.is_on and (self._overheat or self._free(eid, now)):
+            if is_light and not self._overheat:
+                await self._apply([Action("light", "turn_off", {"entity_id": eid, "transition": MOON_FADE_S})])
             else:
-                await self._switch(eid, True)
-        elif not want and o.is_on and (self._overheat or self._free(eid, now)):
-            await self._switch(eid, False)
+                await self._switch(eid, False)
 
     def reset_topup(self) -> None:
         """Release the top-up after a lock (no rise, overflow, leak), once the cause was checked."""
@@ -743,8 +765,9 @@ class TankController:
                 wanted = socket_window(
                     now, on_t, off_t, float(cfg.get("socket_lead_min") or 0), float(cfg.get("socket_lag_min") or 0))
                 moon_now = self._moon_window(now, st.phase)
+                lc.moon_level = moon_now
                 # moonlight on the main lamp: not while it is off by hand, not during a preview
-                lc.moon_active = moon_now and lc.moon_on_main and self.light_manual != "off" and self._lp is None
+                lc.moon_active = bool(moon_now) and lc.moon_on_main and self.light_manual != "off" and self._lp is None
                 if lc.moon_active:
                     wanted = True  # the socket stays on for the moonlight
                 lamp = get(lc.light)
