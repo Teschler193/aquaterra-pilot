@@ -139,3 +139,53 @@ def test_runtime_refuses_preview_when_snapshot_fails():
     asyncio.run(rt.async_start())
     assert not asyncio.run(rt.async_light_preview(30))
     assert rt.controller._lp is None
+
+
+# ---------------------------------------------------------------- the moon at the end of the preview (0.4.1)
+SEG = ["light.s1", "light.s2", "light.s3", "light.s4"]
+
+
+def _moon_ctl(**light):
+    c, io = _ctl(stage="3", wave=list(SEG))
+    c.light_cfg.update({"moon_wander": True, "moon_brightness_pct": 5, "moon_rgb": [40, 60, 255], **light})
+    c.__init__(c.data, io, "P", "de")  # rebuild with the moon settings
+    c.set_enabled(True)
+    return c, io
+
+
+def test_preview_ends_with_the_moon_wandering_over_the_wave():
+    c, io = _moon_ctl()
+    run(c, [0])
+    c.start_light_preview(S(0), 100)
+    lit_at = {}
+    for s in range(0, 102):
+        run(c, [s])
+        on = [e for e in SEG if io.get(e).state == "on"]
+        lit_at[s] = on
+    # in the moon part (85 % to 99.5 %) exactly one segment, moving from the first to the last
+    moon = [lit_at[s] for s in range(86, 99)]
+    assert all(len(x) == 1 for x in moon)
+    assert moon[0] == ["light.s1"] and moon[-1] == ["light.s4"]
+    assert ("light", "turn_on", {"entity_id": "light.s1", "brightness_pct": 5, "transition": 1, "rgb_color": [40, 60, 255]}) in io.calls
+    # over: night without moon window -> the WLED master goes dark again, normal fades back
+    assert c._lp is None and io.get("light.lamp").state == "off" and c.light_ctl.moon_fade_s == 20
+
+
+def test_preview_without_moonlight_is_unchanged():
+    c, io = _moon_ctl(moon_mode="off")
+    assert not c._preview_has_moon()
+    c2, _ = _ctl()
+    assert not c2._preview_has_moon()
+
+
+def test_preview_lights_a_separate_moon_lamp():
+    c, io = _ctl(stage="3")
+    c.light_cfg.update({"moon_entity": "light.moon", "moon_brightness_pct": 5})
+    c.__init__(c.data, io, "P", "de")
+    c.set_enabled(True)
+    io.set("light.moon", "off", supported_color_modes=["rgb"])
+    c.start_light_preview(S(0), 100)
+    run(c, [90])
+    assert io.get("light.moon").state == "on"
+    run(c, [101])
+    assert io.get("light.moon").state == "off"

@@ -366,6 +366,8 @@ class TankController:
         lc = self.light_ctl
         if lc:
             lc.tick_transition_s = None
+            lc.moon_fade_s = MOON_FADE_S
+            lc.moon_idx, lc.moon_active = None, False
         self.resume_light()
 
     def preview_state(self, now: datetime) -> tuple[LightState, float] | None:
@@ -376,6 +378,15 @@ class TankController:
         f = (now - lp["start"]).total_seconds() / lp["seconds"]
         if f >= 1 or f < 0:
             return None
+        if self._preview_has_moon():
+            # 5 % dark, 35 % sunrise, 10 % day, 35 % sunset, 15 % moon (see _preview_tick)
+            if f < 0.05 or f >= 0.85:
+                return LightState(OFF, 0.0), f
+            if f < 0.40:
+                return LightState(SUNRISE, (f - 0.05) / 0.35), f
+            if f < 0.50:
+                return LightState(DAY, 1.0), f
+            return LightState(SUNSET, (f - 0.50) / 0.35), f
         # 5 % dark, 40 % sunrise, 10 % day, 40 % sunset, 5 % dark
         if f < 0.05 or f >= 0.95:
             return LightState(OFF, 0.0), f
@@ -385,6 +396,13 @@ class TankController:
             return LightState(DAY, 1.0), f
         return LightState(SUNSET, (f - 0.55) / 0.4), f
 
+    def _preview_has_moon(self) -> bool:
+        """The preview ends with the moon when moonlight is set up and not switched off."""
+        lc, cfg = self.light_ctl, self.light_cfg if self.light_ctl else {}
+        if not lc or (cfg.get("moon_mode") or "schedule") == "off":
+            return False
+        return bool((cfg.get("moon_wander") and lc.wave) or lc.moon_on_main or self.moon)
+
     async def _preview_tick(self, now: datetime, lamp: Obs | None, sock: Obs | None, get: Any) -> bool:
         lc = self.light_ctl
         ps = self.preview_state(now)
@@ -393,11 +411,32 @@ class TankController:
             return False
         st, f = ps
         self.snapshot.light_phase, self.snapshot.light_progress = st.phase, st.progress
-        lc.ramp_s = self._lp["seconds"] * 0.4  # wave fades fit the shortened sunrise
+        moon = self._preview_has_moon()
+        lc.ramp_s = self._lp["seconds"] * (0.35 if moon else 0.4)  # wave fades fit the shortened sunrise
         lc.tick_transition_s = 1
+        lc.moon_fade_s = 1
         lc.paused = False
+        # the moon at the end: wandering over the wave once, or the moon lamp / the main lamp in moon colour
+        in_moon = moon and f >= 0.85 and f < 0.995
+        lc.moon_idx, lc.moon_active, lc.moon_level = None, False, lc.moon_pct
+        if in_moon:
+            if self.light_cfg.get("moon_wander") and lc.wave:
+                lc.moon_idx = max(0, min(len(lc.wave) - 1, int((f - 0.85) / 0.145 * len(lc.wave))))
+            elif lc.moon_on_main:
+                lc.moon_active = True
         for a in lc.step(st, lamp, sock, True, get):  # asked for by hand: switched even while Control is off
             await self.io.call(a.domain, a.service, a.data)
+        if self.moon and not (self.light_cfg.get("moon_wander") and lc.wave):
+            o = get(self.moon)
+            if o is not None and o.available and o.is_on != in_moon:
+                if in_moon and self.moon.startswith("light."):
+                    data: dict[str, Any] = {"entity_id": self.moon, "brightness_pct": lc.moon_pct, "transition": 1}
+                    if any(m in (o.attrs.get("supported_color_modes") or []) for m in ("rgb", "rgbw", "rgbww", "hs", "xy")):
+                        data["rgb_color"] = list(lc.moon_rgb)
+                    await self.io.call("light", "turn_on", data)
+                else:
+                    a = _switch_action(self.moon, in_moon)
+                    await self.io.call(a.domain, a.service, a.data)
         self.wake_at = now + timedelta(seconds=PREVIEW_STEP_S)
         return True
 
@@ -621,7 +660,9 @@ class TankController:
         o = self.io.get(eid)
         if o is None or not o.available:
             return
-        level = self._moon_window(now, phase) if not self._overheat and self._lp is None else 0
+        if self._lp is not None and not self._overheat:
+            return  # the light preview drives the moon lamp
+        level = self._moon_window(now, phase) if not self._overheat else 0
         is_light = eid.startswith("light.")
         if level and self._free(eid, now):
             cur = o.attrs.get("brightness")
