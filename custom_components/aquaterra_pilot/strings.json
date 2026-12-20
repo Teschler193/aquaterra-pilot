@@ -10,7 +10,7 @@
       },
       "modules": {
         "title": "Modules",
-        "description": "Select what your tank has. You can add more later.",
+        "description": "Pick what your tank has. The modules that usually fit your tank type are ticked already, and modules that do not fit it are left out (for example no mister for an aquarium, no water changes for a terrarium). You can add more later.",
         "data": {
           "modules": "Modules"
         }
@@ -162,6 +162,7 @@
         "menu_options": {
           "confirm_create": "Looks good, create it",
           "schedule": "Schedule (on and off times)",
+          "tank_type": "Change tank type",
           "confirm_redo": "Redo one module",
           "confirm_restart": "Start over"
         }
@@ -255,6 +256,13 @@
           "feed_2": "Feeding 2 (optional)",
           "feed_3": "Feeding 3 (optional)",
           "water_change": "Water change reminder at"
+        }
+      },
+      "tank_type": {
+        "title": "Tank type",
+        "description": "The tank type decides which modules and fields the setup offers and which starting values it suggests. Nothing you have already set up is removed.",
+        "data": {
+          "tank_type": "Tank type"
         }
       },
       "filters": {
@@ -482,7 +490,7 @@
       },
       "modules": {
         "title": "Modules",
-        "description": "Select what your tank has. You can add more later.",
+        "description": "Pick what your tank has. The modules that usually fit your tank type are ticked already, and modules that do not fit it are left out (for example no mister for an aquarium, no water changes for a terrarium). You can add more later.",
         "data": {
           "modules": "Modules"
         }
@@ -634,6 +642,7 @@
         "menu_options": {
           "confirm_create": "Looks good, create it",
           "schedule": "Schedule (on and off times)",
+          "tank_type": "Change tank type",
           "confirm_redo": "Redo one module",
           "confirm_restart": "Start over"
         }
@@ -727,6 +736,13 @@
           "feed_2": "Feeding 2 (optional)",
           "feed_3": "Feeding 3 (optional)",
           "water_change": "Water change reminder at"
+        }
+      },
+      "tank_type": {
+        "title": "Tank type",
+        "description": "The tank type decides which modules and fields the setup offers and which starting values it suggests. Nothing you have already set up is removed.",
+        "data": {
+          "tank_type": "Tank type"
         }
       },
       "filters": {

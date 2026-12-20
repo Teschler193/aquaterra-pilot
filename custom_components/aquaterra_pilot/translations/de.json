@@ -10,7 +10,7 @@
       },
       "modules": {
         "title": "Module",
-        "description": "Wähle, was dein Becken hat. Weitere kannst du später ergänzen.",
+        "description": "Wähle, was dein Becken hat. Was zum Beckentyp meist passt, ist schon angehakt, und was nicht passt, wird nicht angeboten (zum Beispiel kein Nebler beim Aquarium, kein Wasserwechsel beim Terrarium). Weitere kannst du später ergänzen.",
         "data": {
           "modules": "Module"
         }
@@ -162,6 +162,7 @@
         "menu_options": {
           "confirm_create": "Passt, anlegen",
           "schedule": "Zeitplan (Ein- und Ausschaltzeiten)",
+          "tank_type": "Beckentyp ändern",
           "confirm_redo": "Ein Modul nochmal ausfüllen",
           "confirm_restart": "Ganz von vorn beginnen"
         }
@@ -255,6 +256,13 @@
           "feed_2": "Fütterung 2 (optional)",
           "feed_3": "Fütterung 3 (optional)",
           "water_change": "Erinnerung Wasserwechsel um"
+        }
+      },
+      "tank_type": {
+        "title": "Beckentyp",
+        "description": "Der Beckentyp entscheidet, welche Module und Felder die Einrichtung anbietet und welche Startwerte sie vorschlägt. Was schon eingerichtet ist, bleibt erhalten.",
+        "data": {
+          "tank_type": "Beckentyp"
         }
       },
       "filters": {
@@ -482,7 +490,7 @@
       },
       "modules": {
         "title": "Module",
-        "description": "Wähle, was dein Becken hat. Weitere kannst du später ergänzen.",
+        "description": "Wähle, was dein Becken hat. Was zum Beckentyp meist passt, ist schon angehakt, und was nicht passt, wird nicht angeboten (zum Beispiel kein Nebler beim Aquarium, kein Wasserwechsel beim Terrarium). Weitere kannst du später ergänzen.",
         "data": {
           "modules": "Module"
         }
@@ -634,6 +642,7 @@
         "menu_options": {
           "confirm_create": "Passt, anlegen",
           "schedule": "Zeitplan (Ein- und Ausschaltzeiten)",
+          "tank_type": "Beckentyp ändern",
           "confirm_redo": "Ein Modul nochmal ausfüllen",
           "confirm_restart": "Ganz von vorn beginnen"
         }
@@ -727,6 +736,13 @@
           "feed_2": "Fütterung 2 (optional)",
           "feed_3": "Fütterung 3 (optional)",
           "water_change": "Erinnerung Wasserwechsel um"
+        }
+      },
+      "tank_type": {
+        "title": "Beckentyp",
+        "description": "Der Beckentyp entscheidet, welche Module und Felder die Einrichtung anbietet und welche Startwerte sie vorschlägt. Was schon eingerichtet ist, bleibt erhalten.",
+        "data": {
+          "tank_type": "Beckentyp"
         }
       },
       "filters": {

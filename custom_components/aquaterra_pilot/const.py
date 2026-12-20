@@ -43,6 +43,20 @@ CONF_LIGHT_BRIGHTNESS = "brightness_pct"
 # Tank types (virtual tank)
 TANK_TYPES = ["aquarium", "paludarium", "terrarium"]
 
+# What the tank type shapes in the setup (only new answers: modules or fields already set up always stay)
+# modules that do not fit a tank type are not offered for it
+TANK_HIDDEN_MODULES = {
+    "aquarium": ["mister"],
+    "paludarium": [],
+    "terrarium": ["water_changes", "water_values"],
+}
+# modules ticked in advance when a new tank is set up
+TANK_DEFAULT_MODULES = {
+    "aquarium": ["light", "pumps", "heater", "sensors", "feeding", "water_changes", "water_values", "filters"],
+    "paludarium": ["light", "pumps", "heater", "mister", "sensors", "feeding", "water_changes", "water_values"],
+    "terrarium": ["light", "heater", "mister", "sensors", "feeding"],
+}
+
 # Selectable modules
 MODULES = [
     "light",
