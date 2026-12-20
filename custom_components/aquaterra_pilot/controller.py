@@ -144,6 +144,16 @@ class TankController:
                 light.get("day_color_mode"), light.get("day_kelvin"), light.get("day_rgb"), light.get("day_white_pct"))
             self.light_ctl.set_wave(light.get("wave_lights"), light.get("wave_reverse_sunset", True))
             self.light_cfg = light
+            moon = light.get("moon_entity")
+            if moon:
+                lc = self.light_ctl
+                lc.moon_on_main = moon == lc.light
+                lc.moon_pct = max(1, min(100, int(light.get("moon_brightness_pct") or 5)))
+                rgb = light.get("moon_rgb") or [60, 90, 255]
+                lc.moon_rgb = tuple(max(0, min(255, int(v))) for v in list(rgb)[:3])
+        self.moon: str | None = None  # a separate moonlight lamp (the main lamp is handled by LightControl)
+        if self.light_ctl and light.get("moon_entity") and light.get("moon_entity") != self.light_ctl.light:
+            self.moon = light["moon_entity"]
 
     # ------------------------------------------------------------ plumbing
     def set_enabled(self, value: bool) -> None:
@@ -442,7 +452,8 @@ class TankController:
         d = self.data
         ids: list[str] = []
         light = d.get("light") or {}
-        ids += [light.get("entity"), light.get("socket"), light.get("power_sensor")] + _list(light.get("wave_lights"))
+        ids += [light.get("entity"), light.get("socket"), light.get("power_sensor"), light.get("moon_entity")]
+        ids += _list(light.get("wave_lights"))
         for p in d.get("pumps") or []:
             ids += [p.get("pump_entity"), p.get("pump_power_sensor")]
         for key in ("fan", "heater", "mister"):
@@ -466,7 +477,7 @@ class TankController:
         d = self.data
         ids: list[str] = []
         if self.light_ctl:
-            ids += [self.light_ctl.light, self.light_ctl.socket] + list(self.light_ctl.wave)
+            ids += [self.light_ctl.light, self.light_ctl.socket] + list(self.light_ctl.wave) + [self.moon]
         ids += [p.get("pump_entity") for p in d.get("pumps") or []]
         ids += [(d.get(k) or {}).get("entity") for k in ("fan", "heater", "mister")]
         if self.topup:
@@ -550,6 +561,36 @@ class TankController:
             # hand override is respected for its pause
             if dec.reason in ("night", "ph_low", "ph_lost", "invalid") or self._free(eid, now):
                 await self._switch(eid, False)
+
+    def _moon_window(self, now: datetime, phase: str) -> bool:
+        """Moonlight wanted now: inside its own times, and only while the day light is off."""
+        cfg = self.light_cfg if self.light_ctl else {}
+        if not cfg.get("moon_entity") or phase != OFF:
+            return False
+        on, off = cfg.get("moon_on_time"), cfg.get("moon_off_time")
+        if not on or not off:
+            return False
+        return evaluate(now, _t(on, "20:30:00"), _t(off, "23:00:00"), 0).phase != OFF
+
+    async def _tick_moon(self, now: datetime, phase: str) -> None:
+        """A separate moonlight lamp: on (dim, coloured if it can) in its window, off outside, never while overheating."""
+        eid = self.moon
+        o = self.io.get(eid)
+        if o is None or not o.available:
+            return
+        want = self._moon_window(now, phase) and not self._overheat and self._lp is None
+        lc = self.light_ctl
+        if want and not o.is_on and self._free(eid, now):
+            if eid.startswith("light."):
+                data: dict[str, Any] = {"entity_id": eid, "brightness_pct": lc.moon_pct}
+                modes = o.attrs.get("supported_color_modes") or []
+                if any(m in modes for m in ("rgb", "rgbw", "rgbww", "hs", "xy")):
+                    data["rgb_color"] = list(lc.moon_rgb)
+                await self._apply([Action("light", "turn_on", data)])
+            else:
+                await self._switch(eid, True)
+        elif not want and o.is_on and (self._overheat or self._free(eid, now)):
+            await self._switch(eid, False)
 
     def reset_topup(self) -> None:
         """Release the top-up after a lock (no rise, overflow, leak), once the cause was checked."""
@@ -636,6 +677,8 @@ class TankController:
                 devices.append(("device_unavailable", m["entity"], m.get("name") or ""))
         if self.topup and (d.get("topup") or {}).get("topup_pump"):
             devices.append(("device_unavailable", d["topup"]["topup_pump"], ""))
+        if self.moon:
+            devices.append(("device_unavailable", self.moon, ""))
         if "co2" in self.mods and (d.get("co2") or {}).get("co2_valve"):
             devices.append(("device_unavailable", d["co2"]["co2_valve"], ""))
         out: dict[str, dict[str, Any]] = {}
@@ -684,7 +727,7 @@ class TankController:
                 if self._lp is not None:
                     self.stop_light_preview()  # too warm: the light goes off, no preview
                 alarms["light_overheat"] = {"value": air if air is not None else limit, "limit": limit}
-                for eid in [lc.light] + [w for w in lc.wave if w != lc.light]:
+                for eid in [lc.light] + [w for w in lc.wave if w != lc.light] + ([self.moon] if self.moon else []):
                     lamp = get(eid)
                     if lamp is not None and lamp.available and lamp.is_on:
                         await self._apply([_switch_action(eid, False)])
@@ -694,6 +737,11 @@ class TankController:
                 on_t, off_t = _t(cfg.get("on_time"), "08:00:00"), _t(cfg.get("off_time"), "16:00:00")
                 wanted = socket_window(
                     now, on_t, off_t, float(cfg.get("socket_lead_min") or 0), float(cfg.get("socket_lag_min") or 0))
+                moon_now = self._moon_window(now, st.phase)
+                # moonlight on the main lamp: not while it is off by hand, not during a preview
+                lc.moon_active = moon_now and lc.moon_on_main and self.light_manual != "off" and self._lp is None
+                if lc.moon_active:
+                    wanted = True  # the socket stays on for the moonlight
                 lamp = get(lc.light)
                 sock = get(lc.socket) if lc.socket else None
                 # self-heal: the socket is on in its window, but the lamp's controller does not answer
@@ -732,6 +780,8 @@ class TankController:
                         alarms["light_still_unreachable"] = {"minutes": int(dead_min)}
 
             snap.light_manual = self.light_manual or ("hand" if lc.paused else None)
+            if self.moon:
+                await self._tick_moon(now, st.phase)
 
         # ---- sensors
         water_ids = _list(s.get("water_temp_sensors")) or _list((d.get("heater") or {}).get("temp_sensors"))

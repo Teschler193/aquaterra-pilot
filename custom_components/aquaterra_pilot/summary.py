@@ -89,6 +89,9 @@ def build_summary(d: dict[str, Any], lang: str) -> str:
             t.append(tr(f"Tag {_num(x['day_kelvin'])} K", f"day {_num(x['day_kelvin'])} K"))
         if x.get("overheat_above"):
             t.append(tr(f"aus bei Luft über {_num(x['overheat_above'])} °C", f"off when the air is above {_num(x['overheat_above'])} °C"))
+        if x.get("moon_entity"):
+            t.append(tr(f"Mondlicht {x['moon_entity']} {_hm(x.get('moon_on_time'))}-{_hm(x.get('moon_off_time'))} Uhr, {_num(x.get('moon_brightness_pct') or 5)} %",
+                        f"moonlight {x['moon_entity']} {_hm(x.get('moon_on_time'))}-{_hm(x.get('moon_off_time'))}, {_num(x.get('moon_brightness_pct') or 5)} %"))
         add("light", "; ".join(t))
     if "pumps" in mods and (x := d.get("pumps")):
         add("pumps", "; ".join(

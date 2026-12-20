@@ -83,6 +83,11 @@ class LightControl:
         self._wave_sent: dict[str, Any] = {}
         # white light and plant light switched separately by hand (RGBW lamps): channel mix and brightness
         self.tick_transition_s: float | None = None  # shorter fades during the light preview
+        # moonlight on the main lamp itself (no wave): a dim colour while the schedule says "off"
+        self.moon_on_main = False
+        self.moon_active = False
+        self.moon_pct = 5
+        self.moon_rgb: tuple[int, int, int] = (60, 90, 255)
         self.hand_mix: tuple[int, int, int, int] | None = None
         self.hand_pct: int | None = None
 
@@ -281,6 +286,21 @@ class LightControl:
             socket_wanted = st.phase != OFF
         if self.wave and get is not None:
             return self._wave_step_all(st, light, socket, socket_wanted, get)
+        if st.phase == OFF and self.moon_on_main and self.moon_active and self.stage >= 2:
+            if self.socket and not socket_on:
+                actions.append(_switch_action(self.socket, True))
+            if not light_ok:
+                return actions
+            cur = _pct(light) if light.is_on else None
+            if not light.is_on or self._last_key != ("moon",) or cur is None or abs(cur - self.moon_pct) >= BRIGHTNESS_TOLERANCE:
+                data: dict[str, Any] = {"entity_id": self.light, "brightness_pct": self.moon_pct}
+                if self.stage >= 3:
+                    data["rgb_color"] = list(self.moon_rgb)
+                actions.append(Action("light", "turn_on", data))
+                self._last_key = ("moon",)
+            return actions
+        if self._last_key == ("moon",):
+            self._last_key = None  # moon over: the next state is sent again
         if st.phase == OFF:
             if light_ok and light.is_on:
                 actions.append(_switch_action(self.light, False))

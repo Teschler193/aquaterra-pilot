@@ -24,7 +24,7 @@
       },
       "light_setup": {
         "title": "Licht einrichten",
-        "description": "Lichtart {stage}. Ein reines An/Aus-Licht hat keinen Sonnenauf-/untergang. Lampen, die HA dimmen kann, bekommen zusätzlich einen Verlauf; die optionale Steckdose versorgt den Controller der Lampe.",
+        "description": "Lichtart {stage}. Ein reines An/Aus-Licht hat keinen Sonnenauf-/untergang. Lampen, die HA dimmen kann, bekommen zusätzlich einen Verlauf; die optionale Steckdose versorgt den Controller der Lampe. Mondlicht: ein schwaches Licht in eigenen Zeiten, nur solange das Tageslicht aus ist. Dafür eine eigene Lampe (oder ein WLED-Segment, das nicht zur Welle gehört) oder die Hauptlampe selbst, wenn sie dimmbar ist und keine Lichtwelle hat. Es geht beim Überhitzungsschutz mit aus und bleibt aus, wenn du das Licht von Hand ausgeschaltet hast.",
         "data": {
           "entity": "Licht",
           "socket": "Steckdose (optional)",
@@ -42,7 +42,12 @@
           "day_rgb": "Eigene Farbe (Tag)",
           "day_white_pct": "Weißkanal (Tag)",
           "wave_lights": "Lichtwelle: Lampen oder Segmente (optional, von links nach rechts)",
-          "wave_reverse_sunset": "Sonnenuntergang läuft zurück (von rechts nach links)"
+          "wave_reverse_sunset": "Sonnenuntergang läuft zurück (von rechts nach links)",
+          "moon_entity": "Mondlicht (optional): eigene Lampe oder die Hauptlampe",
+          "moon_on_time": "Mondlicht an",
+          "moon_off_time": "Mondlicht aus",
+          "moon_brightness_pct": "Helligkeit Mondlicht",
+          "moon_rgb": "Farbe Mondlicht"
         },
         "data_description": {
           "overheat_above": "Braucht einen Lufttemperatur-Sensor (Modul Sensoren). Ist die Luft 2 Minuten wärmer, geht das Licht aus; 1 °C darunter geht es wieder an. 0 = aus.",
@@ -313,7 +318,8 @@
       "bad_times": "Bitte Uhrzeiten wie 08:00, 12:00, 16:00 eingeben.",
       "level_limits": "Ein Pegelsensor mit Zahl braucht \"nachfüllen unter\", und \"voll ab\" darf nicht kleiner sein.",
       "day_below_run": "Die Tageshöchstzeit muss mindestens so lang sein wie die Höchstzeit je Füllung.",
-      "co2_times": "Ohne Licht-Modul bitte eintragen, wann das Licht an- und ausgeht."
+      "co2_times": "Ohne Licht-Modul bitte eintragen, wann das Licht an- und ausgeht.",
+      "moon_conflict": "Das Mondlicht darf keine Lampe der Lichtwelle sein, und die Hauptlampe nur, wenn sie dimmbar ist und keine Welle hat."
     },
     "abort": {
       "already_configured": "Ein Becken mit diesem Namen ist bereits eingerichtet."
@@ -555,7 +561,7 @@
       },
       "light_setup": {
         "title": "Licht einrichten",
-        "description": "Lichtart {stage}. Ein reines An/Aus-Licht hat keinen Sonnenauf-/untergang. Lampen, die HA dimmen kann, bekommen zusätzlich einen Verlauf; die optionale Steckdose versorgt den Controller der Lampe.",
+        "description": "Lichtart {stage}. Ein reines An/Aus-Licht hat keinen Sonnenauf-/untergang. Lampen, die HA dimmen kann, bekommen zusätzlich einen Verlauf; die optionale Steckdose versorgt den Controller der Lampe. Mondlicht: ein schwaches Licht in eigenen Zeiten, nur solange das Tageslicht aus ist. Dafür eine eigene Lampe (oder ein WLED-Segment, das nicht zur Welle gehört) oder die Hauptlampe selbst, wenn sie dimmbar ist und keine Lichtwelle hat. Es geht beim Überhitzungsschutz mit aus und bleibt aus, wenn du das Licht von Hand ausgeschaltet hast.",
         "data": {
           "entity": "Licht",
           "socket": "Steckdose (optional)",
@@ -573,7 +579,12 @@
           "day_rgb": "Eigene Farbe (Tag)",
           "day_white_pct": "Weißkanal (Tag)",
           "wave_lights": "Lichtwelle: Lampen oder Segmente (optional, von links nach rechts)",
-          "wave_reverse_sunset": "Sonnenuntergang läuft zurück (von rechts nach links)"
+          "wave_reverse_sunset": "Sonnenuntergang läuft zurück (von rechts nach links)",
+          "moon_entity": "Mondlicht (optional): eigene Lampe oder die Hauptlampe",
+          "moon_on_time": "Mondlicht an",
+          "moon_off_time": "Mondlicht aus",
+          "moon_brightness_pct": "Helligkeit Mondlicht",
+          "moon_rgb": "Farbe Mondlicht"
         },
         "data_description": {
           "overheat_above": "Braucht einen Lufttemperatur-Sensor (Modul Sensoren). Ist die Luft 2 Minuten wärmer, geht das Licht aus; 1 °C darunter geht es wieder an. 0 = aus.",
@@ -842,7 +853,8 @@
       "bad_times": "Bitte Uhrzeiten wie 08:00, 12:00, 16:00 eingeben.",
       "level_limits": "Ein Pegelsensor mit Zahl braucht \"nachfüllen unter\", und \"voll ab\" darf nicht kleiner sein.",
       "day_below_run": "Die Tageshöchstzeit muss mindestens so lang sein wie die Höchstzeit je Füllung.",
-      "co2_times": "Ohne Licht-Modul bitte eintragen, wann das Licht an- und ausgeht."
+      "co2_times": "Ohne Licht-Modul bitte eintragen, wann das Licht an- und ausgeht.",
+      "moon_conflict": "Das Mondlicht darf keine Lampe der Lichtwelle sein, und die Hauptlampe nur, wenn sie dimmbar ist und keine Welle hat."
     }
   }
 }
