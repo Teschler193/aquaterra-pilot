@@ -10,7 +10,7 @@
       },
       "modules": {
         "title": "Modules",
-        "description": "Select what your tank has. You can add more later.",
+        "description": "Pick what your tank has. The modules that usually fit your tank type are ticked already, and modules that do not fit it are left out (for example no mister for an aquarium, no water changes for a terrarium). You can add more later.",
         "data": {
           "modules": "Modules"
         }
@@ -162,6 +162,7 @@
         "menu_options": {
           "confirm_create": "Looks good, create it",
           "schedule": "Schedule (on and off times)",
+          "tank_type": "Change tank type",
           "confirm_redo": "Redo one module",
           "confirm_restart": "Start over"
         }
@@ -175,12 +176,15 @@
       },
       "feeding": {
         "title": "Feeding plan: times",
-        "description": "When do you feed? Up to three times a day. The reminder reaches the phones chosen in the warnings step. The next steps ask what you feed and on which day.",
+        "description": "When do you feed? Up to three times a day. The reminder reaches the phones chosen in the warnings step. The next steps ask what you feed and on which day. Optional: an automatic feeder (switch, button or script) is triggered at the feeding times, at most once per time and only within 15 minutes after it, never on a day of the plan without food and not when you already fed by hand. A switch is switched off again after the set seconds. While Control is off the logbook only shows that the feeder would feed.",
         "data": {
           "feed_time_1": "Feeding time 1",
           "feed_time_2": "Feeding time 2 (optional)",
           "feed_time_3": "Feeding time 3 (optional)",
-          "feed_reminder": "Remind me at feeding time"
+          "feed_reminder": "Remind me at feeding time",
+          "feeder_entity": "Automatic feeder (optional)",
+          "feeder_pulse_s": "Feeder switch: off again after",
+          "feeder_feeding_mode": "Pause the pumps while the feeder feeds (feeding mode)"
         }
       },
       "water_changes": {
@@ -257,6 +261,13 @@
           "water_change": "Water change reminder at"
         }
       },
+      "tank_type": {
+        "title": "Tank type",
+        "description": "The tank type decides which modules and fields the setup offers and which starting values it suggests. Nothing you have already set up is removed.",
+        "data": {
+          "tank_type": "Tank type"
+        }
+      },
       "filters": {
         "title": "Filter",
         "description": "Filters added so far: {count}. Each filter gets a reminder when it is due for cleaning; log \"Filter cleaned\" in the card's logbook. Tick the box to add another one.",
@@ -265,12 +276,30 @@
           "filter_interval_days": "Clean every how many days",
           "add_another": "Add another filter"
         }
+      },
+      "topup": {
+        "title": "Water level and top-up",
+        "description": "Level: a float switch (binary sensor) or a level sensor with a number. For a float switch pick the state that means \"water low\". For a number set \"fill below\" and \"full from\" in the sensor's unit. The top-up pump only runs while the level sensor answers and says low, at most the set seconds per fill and per day, with a pause between fills. If the level does not rise within one fill, or the overflow or a leak sensor reports, the pump goes off at once and top-up stays locked until you press \"Release top-up\". Without a pump you only get the warnings.",
+        "data": {
+          "topup_level_sensor": "Level sensor or float switch",
+          "topup_low_state": "Float switch: water is low when it is",
+          "topup_fill_below": "Level sensor: fill below",
+          "topup_full_above": "Level sensor: full from",
+          "topup_pump": "Top-up pump (optional)",
+          "topup_max_run_s": "Maximum run time per fill",
+          "topup_max_day_s": "Maximum run time per day",
+          "topup_min_pause_min": "Pause between two fills",
+          "topup_overflow_sensor": "Overflow sensor (optional, on = too high)",
+          "topup_leak_sensors": "Leak sensors (optional, on = wet)"
+        }
       }
     },
     "error": {
       "name_exists": "A tank with this name is already set up. Please choose another name.",
       "name_empty": "Please enter a name.",
-      "bad_times": "Please enter times like 08:00, 12:00, 16:00."
+      "bad_times": "Please enter times like 08:00, 12:00, 16:00.",
+      "level_limits": "A level sensor with a number needs \"fill below\", and \"full from\" must not be lower.",
+      "day_below_run": "The daily maximum must be at least the maximum per fill."
     },
     "abort": {
       "already_configured": "A tank with this name is already set up."
@@ -296,7 +325,8 @@
         "water_changes": "Water changes",
         "additives": "Additives",
         "water_values": "Water values",
-        "filters": "Filter care"
+        "filters": "Filter care",
+        "topup": "Water level / top-up"
       }
     },
     "light_stage": {
@@ -336,7 +366,8 @@
         "water_changes": "Water changes",
         "additives": "Additives",
         "water_values": "Water values",
-        "filters": "Filter care"
+        "filters": "Filter care",
+        "topup": "Water level / top-up"
       }
     },
     "water_value": {
@@ -370,6 +401,12 @@
       "options": {
         "temperature": "Colour temperature",
         "color": "Own colour"
+      }
+    },
+    "topup_low_state": {
+      "options": {
+        "on": "on",
+        "off": "off"
       }
     }
   },
@@ -460,6 +497,9 @@
       },
       "light_resume": {
         "name": "Light: back to schedule"
+      },
+      "topup_reset": {
+        "name": "Release top-up"
       }
     },
     "light": {
@@ -482,7 +522,7 @@
       },
       "modules": {
         "title": "Modules",
-        "description": "Select what your tank has. You can add more later.",
+        "description": "Pick what your tank has. The modules that usually fit your tank type are ticked already, and modules that do not fit it are left out (for example no mister for an aquarium, no water changes for a terrarium). You can add more later.",
         "data": {
           "modules": "Modules"
         }
@@ -634,6 +674,7 @@
         "menu_options": {
           "confirm_create": "Looks good, create it",
           "schedule": "Schedule (on and off times)",
+          "tank_type": "Change tank type",
           "confirm_redo": "Redo one module",
           "confirm_restart": "Start over"
         }
@@ -647,12 +688,15 @@
       },
       "feeding": {
         "title": "Feeding plan: times",
-        "description": "When do you feed? Up to three times a day. The reminder reaches the phones chosen in the warnings step. The next steps ask what you feed and on which day.",
+        "description": "When do you feed? Up to three times a day. The reminder reaches the phones chosen in the warnings step. The next steps ask what you feed and on which day. Optional: an automatic feeder (switch, button or script) is triggered at the feeding times, at most once per time and only within 15 minutes after it, never on a day of the plan without food and not when you already fed by hand. A switch is switched off again after the set seconds. While Control is off the logbook only shows that the feeder would feed.",
         "data": {
           "feed_time_1": "Feeding time 1",
           "feed_time_2": "Feeding time 2 (optional)",
           "feed_time_3": "Feeding time 3 (optional)",
-          "feed_reminder": "Remind me at feeding time"
+          "feed_reminder": "Remind me at feeding time",
+          "feeder_entity": "Automatic feeder (optional)",
+          "feeder_pulse_s": "Feeder switch: off again after",
+          "feeder_feeding_mode": "Pause the pumps while the feeder feeds (feeding mode)"
         }
       },
       "water_changes": {
@@ -729,6 +773,13 @@
           "water_change": "Water change reminder at"
         }
       },
+      "tank_type": {
+        "title": "Tank type",
+        "description": "The tank type decides which modules and fields the setup offers and which starting values it suggests. Nothing you have already set up is removed.",
+        "data": {
+          "tank_type": "Tank type"
+        }
+      },
       "filters": {
         "title": "Filter",
         "description": "Filters added so far: {count}. Each filter gets a reminder when it is due for cleaning; log \"Filter cleaned\" in the card's logbook. Tick the box to add another one.",
@@ -737,10 +788,28 @@
           "filter_interval_days": "Clean every how many days",
           "add_another": "Add another filter"
         }
+      },
+      "topup": {
+        "title": "Water level and top-up",
+        "description": "Level: a float switch (binary sensor) or a level sensor with a number. For a float switch pick the state that means \"water low\". For a number set \"fill below\" and \"full from\" in the sensor's unit. The top-up pump only runs while the level sensor answers and says low, at most the set seconds per fill and per day, with a pause between fills. If the level does not rise within one fill, or the overflow or a leak sensor reports, the pump goes off at once and top-up stays locked until you press \"Release top-up\". Without a pump you only get the warnings.",
+        "data": {
+          "topup_level_sensor": "Level sensor or float switch",
+          "topup_low_state": "Float switch: water is low when it is",
+          "topup_fill_below": "Level sensor: fill below",
+          "topup_full_above": "Level sensor: full from",
+          "topup_pump": "Top-up pump (optional)",
+          "topup_max_run_s": "Maximum run time per fill",
+          "topup_max_day_s": "Maximum run time per day",
+          "topup_min_pause_min": "Pause between two fills",
+          "topup_overflow_sensor": "Overflow sensor (optional, on = too high)",
+          "topup_leak_sensors": "Leak sensors (optional, on = wet)"
+        }
       }
     },
     "error": {
-      "bad_times": "Please enter times like 08:00, 12:00, 16:00."
+      "bad_times": "Please enter times like 08:00, 12:00, 16:00.",
+      "level_limits": "A level sensor with a number needs \"fill below\", and \"full from\" must not be lower.",
+      "day_below_run": "The daily maximum must be at least the maximum per fill."
     }
   }
 }

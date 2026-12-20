@@ -43,6 +43,20 @@ CONF_LIGHT_BRIGHTNESS = "brightness_pct"
 # Tank types (virtual tank)
 TANK_TYPES = ["aquarium", "paludarium", "terrarium"]
 
+# What the tank type shapes in the setup (only new answers: modules or fields already set up always stay)
+# modules that do not fit a tank type are not offered for it
+TANK_HIDDEN_MODULES = {
+    "aquarium": ["mister"],
+    "paludarium": [],
+    "terrarium": ["water_changes", "water_values"],
+}
+# modules ticked in advance when a new tank is set up
+TANK_DEFAULT_MODULES = {
+    "aquarium": ["light", "pumps", "heater", "sensors", "feeding", "water_changes", "water_values", "filters"],
+    "paludarium": ["light", "pumps", "heater", "mister", "sensors", "feeding", "water_changes", "water_values"],
+    "terrarium": ["light", "heater", "mister", "sensors", "feeding"],
+}
+
 # Selectable modules
 MODULES = [
     "light",
@@ -56,6 +70,7 @@ MODULES = [
     "additives",
     "water_values",
     "filters",
+    "topup",
 ]
 
 # Heater stages: 1 = on/off, 2 = with power measurement, 3 = with temperature sensor and hard cut-off
@@ -72,7 +87,7 @@ CONF_SENSORS = "sensors"
 # order in which module setup steps run
 MODULE_ORDER = [
     "light", "pumps", "fan", "heater", "mister", "sensors",
-    "feeding", "water_changes", "additives", "water_values", "filters",
+    "feeding", "water_changes", "additives", "water_values", "filters", "topup",
 ]
 
 # Tracking modules
@@ -151,3 +166,17 @@ DAY_COLOR_MODES = ["temperature", "color"]
 CONF_FIXED_TIMES = "fixed_times"  # mister and fan: run at these times ("08:00, 12:00") ...
 CONF_FIXED_RUN = "fixed_run_min"  # ... for this many minutes, whatever the sensor says
 CONF_WATER_ALARM_HIGH = "water_temp_alarm_above"
+CONF_FEEDER = "feeder_entity"  # optional automatic feeder: switch, button, input_button or script
+CONF_FEEDER_PULSE = "feeder_pulse_s"  # a switch is switched off again after this many seconds (0 = left on)
+CONF_FEEDER_MODE = "feeder_feeding_mode"  # also start the feeding mode of the pumps
+CONF_TOPUP = "topup"  # water level, top-up pump, overflow and leak
+CONF_TOPUP_LEVEL = "topup_level_sensor"
+CONF_TOPUP_LOW_STATE = "topup_low_state"
+CONF_TOPUP_FILL_BELOW = "topup_fill_below"
+CONF_TOPUP_FULL_ABOVE = "topup_full_above"
+CONF_TOPUP_PUMP = "topup_pump"
+CONF_TOPUP_MAX_RUN = "topup_max_run_s"
+CONF_TOPUP_MAX_DAY = "topup_max_day_s"
+CONF_TOPUP_PAUSE = "topup_min_pause_min"
+CONF_TOPUP_OVERFLOW = "topup_overflow_sensor"
+CONF_TOPUP_LEAK = "topup_leak_sensors"

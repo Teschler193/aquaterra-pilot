@@ -10,7 +10,7 @@
       },
       "modules": {
         "title": "Module",
-        "description": "Wähle, was dein Becken hat. Weitere kannst du später ergänzen.",
+        "description": "Wähle, was dein Becken hat. Was zum Beckentyp meist passt, ist schon angehakt, und was nicht passt, wird nicht angeboten (zum Beispiel kein Nebler beim Aquarium, kein Wasserwechsel beim Terrarium). Weitere kannst du später ergänzen.",
         "data": {
           "modules": "Module"
         }
@@ -162,6 +162,7 @@
         "menu_options": {
           "confirm_create": "Passt, anlegen",
           "schedule": "Zeitplan (Ein- und Ausschaltzeiten)",
+          "tank_type": "Beckentyp ändern",
           "confirm_redo": "Ein Modul nochmal ausfüllen",
           "confirm_restart": "Ganz von vorn beginnen"
         }
@@ -175,12 +176,15 @@
       },
       "feeding": {
         "title": "Futterplan: Zeiten",
-        "description": "Wann füttert du? Bis zu dreimal am Tag. Die Erinnerung geht an die Handys aus dem Schritt Warnungen. In den nächsten Schritten legst du fest, was du füttert und an welchem Tag.",
+        "description": "Wann füttert du? Bis zu dreimal am Tag. Die Erinnerung geht an die Handys aus dem Schritt Warnungen. In den nächsten Schritten legst du fest, was du füttert und an welchem Tag. Optional: Ein Futterautomat (Schalter, Taste oder Skript) wird zu den Fütterungszeiten ausgelöst, höchstens einmal pro Zeit und nur in den 15 Minuten danach, nie an einem Plantag ohne Futter und nicht, wenn du schon von Hand gefüttert hast. Ein Schalter geht nach den eingestellten Sekunden wieder aus. Solange die Steuerung aus ist, zeigt das Logbuch nur, dass der Automat füttern würde.",
         "data": {
           "feed_time_1": "Fütterungszeit 1",
           "feed_time_2": "Fütterungszeit 2 (optional)",
           "feed_time_3": "Fütterungszeit 3 (optional)",
-          "feed_reminder": "Zur Fütterungszeit erinnern"
+          "feed_reminder": "Zur Fütterungszeit erinnern",
+          "feeder_entity": "Futterautomat (optional)",
+          "feeder_pulse_s": "Schalter des Futterautomaten: wieder aus nach",
+          "feeder_feeding_mode": "Pumpen pausieren, während der Automat füttert (Fütterungsmodus)"
         }
       },
       "water_changes": {
@@ -257,6 +261,13 @@
           "water_change": "Erinnerung Wasserwechsel um"
         }
       },
+      "tank_type": {
+        "title": "Beckentyp",
+        "description": "Der Beckentyp entscheidet, welche Module und Felder die Einrichtung anbietet und welche Startwerte sie vorschlägt. Was schon eingerichtet ist, bleibt erhalten.",
+        "data": {
+          "tank_type": "Beckentyp"
+        }
+      },
       "filters": {
         "title": "Filter",
         "description": "Bisher angelegte Filter: {count}. Für jeden Filter kommt eine Erinnerung, wenn er gereinigt werden soll; im Logbuch der Karte trägst du „Filter gereinigt“ ein. Mit dem Häkchen legst du danach noch einen an.",
@@ -265,12 +276,30 @@
           "filter_interval_days": "Reinigen alle wie viele Tage",
           "add_another": "Noch einen Filter hinzufügen"
         }
+      },
+      "topup": {
+        "title": "Wasserstand und Nachfüllen",
+        "description": "Pegel: ein Schwimmerschalter (Binärsensor) oder ein Pegelsensor mit Zahl. Beim Schwimmerschalter wählst du den Zustand, der \"Wasser zu niedrig\" bedeutet. Bei einer Zahl stellst du \"nachfüllen unter\" und \"voll ab\" in der Einheit des Sensors ein. Die Nachfüllpumpe läuft nur, solange der Pegelsensor antwortet und niedrig meldet, höchstens die eingestellten Sekunden je Füllung und je Tag, mit Pause zwischen zwei Füllungen. Steigt der Pegel während einer Füllung nicht, oder meldet der Überlauf- oder ein Lecksensor, geht die Pumpe sofort aus und Nachfüllen bleibt gesperrt, bis du \"Nachfüllen freigeben\" drückst. Ohne Pumpe bekommst du nur die Warnungen.",
+        "data": {
+          "topup_level_sensor": "Pegelsensor oder Schwimmerschalter",
+          "topup_low_state": "Schwimmerschalter: Wasser ist niedrig bei",
+          "topup_fill_below": "Pegelsensor: nachfüllen unter",
+          "topup_full_above": "Pegelsensor: voll ab",
+          "topup_pump": "Nachfüllpumpe (optional)",
+          "topup_max_run_s": "Höchste Laufzeit je Füllung",
+          "topup_max_day_s": "Höchste Laufzeit je Tag",
+          "topup_min_pause_min": "Pause zwischen zwei Füllungen",
+          "topup_overflow_sensor": "Überlaufsensor (optional, an = zu hoch)",
+          "topup_leak_sensors": "Lecksensoren (optional, an = nass)"
+        }
       }
     },
     "error": {
       "name_exists": "Ein Becken mit diesem Namen ist bereits eingerichtet. Bitte wähle einen anderen Namen.",
       "name_empty": "Bitte gib einen Namen ein.",
-      "bad_times": "Bitte Uhrzeiten wie 08:00, 12:00, 16:00 eingeben."
+      "bad_times": "Bitte Uhrzeiten wie 08:00, 12:00, 16:00 eingeben.",
+      "level_limits": "Ein Pegelsensor mit Zahl braucht \"nachfüllen unter\", und \"voll ab\" darf nicht kleiner sein.",
+      "day_below_run": "Die Tageshöchstzeit muss mindestens so lang sein wie die Höchstzeit je Füllung."
     },
     "abort": {
       "already_configured": "Ein Becken mit diesem Namen ist bereits eingerichtet."
@@ -296,7 +325,8 @@
         "water_changes": "Wasserwechsel",
         "additives": "Beigaben",
         "water_values": "Wasserwerte",
-        "filters": "Filterpflege"
+        "filters": "Filterpflege",
+        "topup": "Wasserstand / Nachfüllen"
       }
     },
     "light_stage": {
@@ -336,7 +366,8 @@
         "water_changes": "Wasserwechsel",
         "additives": "Zusätze",
         "water_values": "Wasserwerte",
-        "filters": "Filterpflege"
+        "filters": "Filterpflege",
+        "topup": "Wasserstand / Nachfüllen"
       }
     },
     "water_value": {
@@ -370,6 +401,12 @@
       "options": {
         "temperature": "Farbtemperatur",
         "color": "Eigene Farbe"
+      }
+    },
+    "topup_low_state": {
+      "options": {
+        "on": "an",
+        "off": "aus"
       }
     }
   },
@@ -460,6 +497,9 @@
       },
       "light_resume": {
         "name": "Licht: zurück zum Zeitplan"
+      },
+      "topup_reset": {
+        "name": "Nachfüllen freigeben"
       }
     },
     "light": {
@@ -482,7 +522,7 @@
       },
       "modules": {
         "title": "Module",
-        "description": "Wähle, was dein Becken hat. Weitere kannst du später ergänzen.",
+        "description": "Wähle, was dein Becken hat. Was zum Beckentyp meist passt, ist schon angehakt, und was nicht passt, wird nicht angeboten (zum Beispiel kein Nebler beim Aquarium, kein Wasserwechsel beim Terrarium). Weitere kannst du später ergänzen.",
         "data": {
           "modules": "Module"
         }
@@ -634,6 +674,7 @@
         "menu_options": {
           "confirm_create": "Passt, anlegen",
           "schedule": "Zeitplan (Ein- und Ausschaltzeiten)",
+          "tank_type": "Beckentyp ändern",
           "confirm_redo": "Ein Modul nochmal ausfüllen",
           "confirm_restart": "Ganz von vorn beginnen"
         }
@@ -647,12 +688,15 @@
       },
       "feeding": {
         "title": "Futterplan: Zeiten",
-        "description": "Wann füttert du? Bis zu dreimal am Tag. Die Erinnerung geht an die Handys aus dem Schritt Warnungen. In den nächsten Schritten legst du fest, was du füttert und an welchem Tag.",
+        "description": "Wann füttert du? Bis zu dreimal am Tag. Die Erinnerung geht an die Handys aus dem Schritt Warnungen. In den nächsten Schritten legst du fest, was du füttert und an welchem Tag. Optional: Ein Futterautomat (Schalter, Taste oder Skript) wird zu den Fütterungszeiten ausgelöst, höchstens einmal pro Zeit und nur in den 15 Minuten danach, nie an einem Plantag ohne Futter und nicht, wenn du schon von Hand gefüttert hast. Ein Schalter geht nach den eingestellten Sekunden wieder aus. Solange die Steuerung aus ist, zeigt das Logbuch nur, dass der Automat füttern würde.",
         "data": {
           "feed_time_1": "Fütterungszeit 1",
           "feed_time_2": "Fütterungszeit 2 (optional)",
           "feed_time_3": "Fütterungszeit 3 (optional)",
-          "feed_reminder": "Zur Fütterungszeit erinnern"
+          "feed_reminder": "Zur Fütterungszeit erinnern",
+          "feeder_entity": "Futterautomat (optional)",
+          "feeder_pulse_s": "Schalter des Futterautomaten: wieder aus nach",
+          "feeder_feeding_mode": "Pumpen pausieren, während der Automat füttert (Fütterungsmodus)"
         }
       },
       "water_changes": {
@@ -729,6 +773,13 @@
           "water_change": "Erinnerung Wasserwechsel um"
         }
       },
+      "tank_type": {
+        "title": "Beckentyp",
+        "description": "Der Beckentyp entscheidet, welche Module und Felder die Einrichtung anbietet und welche Startwerte sie vorschlägt. Was schon eingerichtet ist, bleibt erhalten.",
+        "data": {
+          "tank_type": "Beckentyp"
+        }
+      },
       "filters": {
         "title": "Filter",
         "description": "Bisher angelegte Filter: {count}. Für jeden Filter kommt eine Erinnerung, wenn er gereinigt werden soll; im Logbuch der Karte trägst du „Filter gereinigt“ ein. Mit dem Häkchen legst du danach noch einen an.",
@@ -737,10 +788,28 @@
           "filter_interval_days": "Reinigen alle wie viele Tage",
           "add_another": "Noch einen Filter hinzufügen"
         }
+      },
+      "topup": {
+        "title": "Wasserstand und Nachfüllen",
+        "description": "Pegel: ein Schwimmerschalter (Binärsensor) oder ein Pegelsensor mit Zahl. Beim Schwimmerschalter wählst du den Zustand, der \"Wasser zu niedrig\" bedeutet. Bei einer Zahl stellst du \"nachfüllen unter\" und \"voll ab\" in der Einheit des Sensors ein. Die Nachfüllpumpe läuft nur, solange der Pegelsensor antwortet und niedrig meldet, höchstens die eingestellten Sekunden je Füllung und je Tag, mit Pause zwischen zwei Füllungen. Steigt der Pegel während einer Füllung nicht, oder meldet der Überlauf- oder ein Lecksensor, geht die Pumpe sofort aus und Nachfüllen bleibt gesperrt, bis du \"Nachfüllen freigeben\" drückst. Ohne Pumpe bekommst du nur die Warnungen.",
+        "data": {
+          "topup_level_sensor": "Pegelsensor oder Schwimmerschalter",
+          "topup_low_state": "Schwimmerschalter: Wasser ist niedrig bei",
+          "topup_fill_below": "Pegelsensor: nachfüllen unter",
+          "topup_full_above": "Pegelsensor: voll ab",
+          "topup_pump": "Nachfüllpumpe (optional)",
+          "topup_max_run_s": "Höchste Laufzeit je Füllung",
+          "topup_max_day_s": "Höchste Laufzeit je Tag",
+          "topup_min_pause_min": "Pause zwischen zwei Füllungen",
+          "topup_overflow_sensor": "Überlaufsensor (optional, an = zu hoch)",
+          "topup_leak_sensors": "Lecksensoren (optional, an = nass)"
+        }
       }
     },
     "error": {
-      "bad_times": "Bitte Uhrzeiten wie 08:00, 12:00, 16:00 eingeben."
+      "bad_times": "Bitte Uhrzeiten wie 08:00, 12:00, 16:00 eingeben.",
+      "level_limits": "Ein Pegelsensor mit Zahl braucht \"nachfüllen unter\", und \"voll ab\" darf nicht kleiner sein.",
+      "day_below_run": "Die Tageshöchstzeit muss mindestens so lang sein wie die Höchstzeit je Füllung."
     }
   }
 }

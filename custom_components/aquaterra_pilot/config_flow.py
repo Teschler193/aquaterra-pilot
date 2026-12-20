@@ -25,9 +25,12 @@ from .const import (
     CONF_ON_ABOVE, CONF_ON_BELOW, CONF_POWER_SENSOR, CONF_PUMP_ENTITY, CONF_PUMP_NAME,
     CONF_PUMP_POWER, CONF_PUMP_TYPE, CONF_PUMP_MODE, CONF_PUMP_ON_MIN, CONF_PUMP_OFF_MIN, CONF_PUMP_PAUSE_FEEDING, PUMP_MODES, CONF_PUMPS, CONF_SENSORS, CONF_TANK_TYPE,
     CONF_TEMP_SENSORS, CONF_TRIGGER_SENSOR, CONF_WATER_TEMP, DOMAIN, HEATER_STAGES,
-    LIGHT_STAGES, MODULE_ORDER, MODULES, PUMP_TYPES, TANK_TYPES,
+    LIGHT_STAGES, MODULE_ORDER, MODULES, PUMP_TYPES, TANK_TYPES, TANK_DEFAULT_MODULES, TANK_HIDDEN_MODULES,
     CONF_LIGHT_BRIGHTNESS, CONF_ADDITIVE_DOSE, CONF_ADDITIVE_INTERVAL, CONF_ADDITIVE_NAME, CONF_ADDITIVES,
     CONF_FEED_FOODS, CONF_FEED_PLAN, FOOD_SUGGESTIONS, WEEKDAYS, CONF_FEED_REMINDER, CONF_FEED_TIME_1, CONF_FEED_TIME_2, CONF_FEED_TIME_3,
+    CONF_FEEDER, CONF_FEEDER_MODE, CONF_FEEDER_PULSE,
+    CONF_TOPUP, CONF_TOPUP_LEVEL, CONF_TOPUP_LOW_STATE, CONF_TOPUP_FILL_BELOW, CONF_TOPUP_FULL_ABOVE, CONF_TOPUP_PUMP,
+    CONF_TOPUP_MAX_RUN, CONF_TOPUP_MAX_DAY, CONF_TOPUP_PAUSE, CONF_TOPUP_OVERFLOW, CONF_TOPUP_LEAK,
     CONF_FEEDING, CONF_WATER_CHANGES, CONF_WATER_VALUES, CONF_WC_INTERVAL, CONF_WC_PERCENT, CONF_WC_VOLUME,
     CONF_WC_REMINDER, CONF_WC_TIME, CONF_WV_INTERVAL, CONF_WV_METHOD, CONF_WV_REMINDER,
     CONF_WV_VALUES, TEST_METHODS, WATER_VALUES,
@@ -56,6 +59,33 @@ def _num(lo: float, hi: float, step: float, unit: str | None = None) -> selector
     return selector.NumberSelector(selector.NumberSelectorConfig(**cfg))
 
 
+def tank_modules(tank_type: str | None, keep: list[str] | None = None) -> list[str]:
+    """Modules offered for this tank type. Modules in `keep` (already set up) are always offered."""
+    hidden = set(TANK_HIDDEN_MODULES.get(tank_type or "", []))
+    keep = set(keep or [])
+    return [m for m in MODULES if m not in hidden or m in keep]
+
+
+def tank_default_modules(tank_type: str | None) -> list[str]:
+    """Modules ticked in advance for a new tank of this type (all known types; unknown: none)."""
+    return list(TANK_DEFAULT_MODULES.get(tank_type or "", []))
+
+
+# sensor fields that only fit some tank types; shown anyway when they already hold a value
+_SENSOR_FIELDS_FOR = {
+    CONF_WATER_TEMP: ("aquarium", "paludarium"),
+    CONF_WATER_ALARM_HIGH: ("aquarium", "paludarium"),
+    CONF_AIR_HUMIDITY: ("paludarium", "terrarium"),
+    CONF_HUM_ALARM_LOW: ("paludarium", "terrarium"),
+}
+
+# heater defaults: water (aquarium, paludarium) or air / ground (terrarium)
+_HEATER_DEFAULTS = {
+    "water": {CONF_ON_BELOW: 23.5, CONF_OFF_ABOVE: 24.0, CONF_HARD_OFF: 26.0, CONF_ALARM_LOW: 19.0},
+    "terrarium": {CONF_ON_BELOW: 25.0, CONF_OFF_ABOVE: 27.0, CONF_HARD_OFF: 32.0, CONF_ALARM_LOW: 18.0},
+}
+
+
 def _power_sensor() -> selector.EntitySelector:
     return selector.EntitySelector(
         selector.EntitySelectorConfig(domain=["sensor"], device_class=["power"])
@@ -73,7 +103,7 @@ class _SetupSteps:
         "light": CONF_LIGHT, "light_setup": CONF_LIGHT, "fan": CONF_FAN, "heater": CONF_HEATER,
         "heater_setup": CONF_HEATER, "mister": CONF_MISTER, "sensors": CONF_SENSORS,
         "notifications": CONF_NOTIFY, "feeding": CONF_FEEDING, "water_changes": CONF_WATER_CHANGES,
-        "water_values": CONF_WATER_VALUES, "modules": None, "user": None,
+        "water_values": CONF_WATER_VALUES, "topup": CONF_TOPUP, "modules": None, "user": None,
     }
 
     def _suggested(self, step_id: str | None) -> dict[str, Any]:
@@ -136,13 +166,15 @@ class _SetupSteps:
                 if mod not in self._data.get(CONF_MODULES, []):
                     self._data.pop(mod, None)
             return await self._next_module_step()
+        tank = self._data.get(CONF_TANK_TYPE)
+        keep = list(self._data.get(CONF_MODULES) or []) + list(self._saved.get(CONF_MODULES) or [])
         return self.async_show_form(
             step_id="modules",
             data_schema=vol.Schema(
                 {
-                    vol.Required(CONF_MODULES, default=[]): selector.SelectSelector(
+                    vol.Required(CONF_MODULES, default=tank_default_modules(tank)): selector.SelectSelector(
                         selector.SelectSelectorConfig(
-                            options=MODULES,
+                            options=tank_modules(tank, keep),
                             multiple=True,
                             translation_key="modules",
                             mode=selector.SelectSelectorMode.LIST,
@@ -389,10 +421,11 @@ class _SetupSteps:
                     domain=["sensor"], device_class=["temperature"], multiple=True
                 )
             )
-            schema[vol.Required(CONF_ON_BELOW, default=23.5)] = _num(5, 40, 0.1, "°C")
-            schema[vol.Required(CONF_OFF_ABOVE, default=24.0)] = _num(5, 40, 0.1, "°C")
-            schema[vol.Required(CONF_HARD_OFF, default=26.0)] = _num(5, 45, 0.1, "°C")
-            schema[vol.Optional(CONF_ALARM_LOW, default=19.0)] = _num(0, 40, 0.1, "°C")
+            dflt = _HEATER_DEFAULTS["terrarium" if self._data.get(CONF_TANK_TYPE) == "terrarium" else "water"]
+            schema[vol.Required(CONF_ON_BELOW, default=dflt[CONF_ON_BELOW])] = _num(5, 40, 0.1, "°C")
+            schema[vol.Required(CONF_OFF_ABOVE, default=dflt[CONF_OFF_ABOVE])] = _num(5, 40, 0.1, "°C")
+            schema[vol.Required(CONF_HARD_OFF, default=dflt[CONF_HARD_OFF])] = _num(5, 45, 0.1, "°C")
+            schema[vol.Optional(CONF_ALARM_LOW, default=dflt[CONF_ALARM_LOW])] = _num(0, 40, 0.1, "°C")
         return self.async_show_form(
             step_id="heater_setup",
             data_schema=vol.Schema(schema),
@@ -442,28 +475,33 @@ class _SetupSteps:
         if user_input is not None:
             self._data[CONF_SENSORS] = user_input
             return await self._next_module_step()
-        return self.async_show_form(
-            step_id="sensors",
-            data_schema=vol.Schema(
-                {
-                    vol.Optional(CONF_WATER_TEMP): selector.EntitySelector(
-                        selector.EntitySelectorConfig(
-                            domain=["sensor"], device_class=["temperature"], multiple=True
-                        )
-                    ),
-                    vol.Optional(CONF_AIR_TEMP): selector.EntitySelector(
-                        selector.EntitySelectorConfig(domain=["sensor"], device_class=["temperature"])
-                    ),
-                    vol.Optional(CONF_AIR_HUMIDITY): selector.EntitySelector(
-                        selector.EntitySelectorConfig(domain=["sensor"], device_class=["humidity"])
-                    ),
-                    vol.Optional(CONF_AIR_ALARM_LOW, default=16.0): _num(0, 40, 0.5, "°C"),
-                    vol.Optional(CONF_AIR_ALARM_HIGH, default=30.0): _num(0, 50, 0.5, "°C"),
-                    vol.Optional(CONF_HUM_ALARM_LOW, default=0): _num(0, 100, 1, "%"),
-                    vol.Optional(CONF_WATER_ALARM_HIGH, default=0): _num(0, 45, 0.5, "°C"),
-                }
-            ),
-        )
+        fields: list[tuple[Any, Any]] = [
+            (vol.Optional(CONF_WATER_TEMP), selector.EntitySelector(
+                selector.EntitySelectorConfig(domain=["sensor"], device_class=["temperature"], multiple=True))),
+            (vol.Optional(CONF_AIR_TEMP), selector.EntitySelector(
+                selector.EntitySelectorConfig(domain=["sensor"], device_class=["temperature"]))),
+            (vol.Optional(CONF_AIR_HUMIDITY), selector.EntitySelector(
+                selector.EntitySelectorConfig(domain=["sensor"], device_class=["humidity"]))),
+            (vol.Optional(CONF_AIR_ALARM_LOW, default=16.0), _num(0, 40, 0.5, "°C")),
+            (vol.Optional(CONF_AIR_ALARM_HIGH, default=30.0), _num(0, 50, 0.5, "°C")),
+            (vol.Optional(CONF_HUM_ALARM_LOW, default=0), _num(0, 100, 1, "%")),
+            (vol.Optional(CONF_WATER_ALARM_HIGH, default=0), _num(0, 45, 0.5, "°C")),
+        ]
+        tank = self._data.get(CONF_TANK_TYPE)
+        old = self._saved.get(CONF_SENSORS) or {}
+        schema = {
+            key: sel for key, sel in fields
+            if self._sensor_field_shown(str(getattr(key, "schema", key)), tank, old)
+        }
+        return self.async_show_form(step_id="sensors", data_schema=vol.Schema(schema))
+
+    @staticmethod
+    def _sensor_field_shown(field: str, tank: str | None, old: dict[str, Any]) -> bool:
+        """A field is asked when it fits the tank type, or when it already holds a value (never lose a setting)."""
+        fits = _SENSOR_FIELDS_FOR.get(field)
+        if fits is None or tank not in TANK_TYPES or tank in fits:
+            return True
+        return old.get(field) not in (None, "", [], 0, 0.0)
 
     # -------------------------------------------------------------- feeding
     async def async_step_feeding(self, user_input: dict[str, Any] | None = None):
@@ -479,6 +517,11 @@ class _SetupSteps:
                     vol.Optional(CONF_FEED_TIME_2): selector.TimeSelector(),
                     vol.Optional(CONF_FEED_TIME_3): selector.TimeSelector(),
                     vol.Required(CONF_FEED_REMINDER, default=True): bool,
+                    vol.Optional(CONF_FEEDER): selector.EntitySelector(
+                        selector.EntitySelectorConfig(domain=["switch", "button", "input_button", "script"])
+                    ),
+                    vol.Optional(CONF_FEEDER_PULSE, default=3): _num(0, 60, 1, "s"),
+                    vol.Optional(CONF_FEEDER_MODE, default=True): bool,
                 }
             ),
         )
@@ -598,6 +641,50 @@ class _SetupSteps:
             description_placeholders={"count": str(len(self._filters))},
         )
 
+    # ---------------------------------------------------------------- top-up
+    async def async_step_topup(self, user_input: dict[str, Any] | None = None):
+        """Water level: float switch or level sensor, optional top-up pump with hard limits, overflow and leak sensors."""
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            lvl = str(user_input.get(CONF_TOPUP_LEVEL) or "")
+            fill = float(user_input.get(CONF_TOPUP_FILL_BELOW) or 0)
+            full = float(user_input.get(CONF_TOPUP_FULL_ABOVE) or 0)
+            if lvl.startswith("sensor.") and not fill:
+                errors[CONF_TOPUP_FILL_BELOW] = "level_limits"  # a number needs a limit, else the pump never runs
+            elif lvl.startswith("sensor.") and full and full < fill:
+                errors[CONF_TOPUP_FULL_ABOVE] = "level_limits"
+            elif float(user_input.get(CONF_TOPUP_MAX_DAY) or 0) < float(user_input.get(CONF_TOPUP_MAX_RUN) or 0):
+                errors[CONF_TOPUP_MAX_DAY] = "day_below_run"
+            else:
+                self._data[CONF_TOPUP] = user_input
+                return await self._next_module_step()
+        return self.async_show_form(
+            errors=errors,
+            step_id="topup",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(CONF_TOPUP_LEVEL): selector.EntitySelector(
+                        selector.EntitySelectorConfig(domain=["binary_sensor", "sensor"])
+                    ),
+                    vol.Required(CONF_TOPUP_LOW_STATE, default="on"): _select(["on", "off"], "topup_low_state"),
+                    vol.Optional(CONF_TOPUP_FILL_BELOW, default=0): _num(0, 10000, 0.1),
+                    vol.Optional(CONF_TOPUP_FULL_ABOVE, default=0): _num(0, 10000, 0.1),
+                    vol.Optional(CONF_TOPUP_PUMP): selector.EntitySelector(
+                        selector.EntitySelectorConfig(domain=["switch"])
+                    ),
+                    vol.Required(CONF_TOPUP_MAX_RUN, default=60): _num(5, 900, 5, "s"),
+                    vol.Required(CONF_TOPUP_MAX_DAY, default=300): _num(5, 7200, 5, "s"),
+                    vol.Required(CONF_TOPUP_PAUSE, default=30): _num(0, 1440, 1, "min"),
+                    vol.Optional(CONF_TOPUP_OVERFLOW): selector.EntitySelector(
+                        selector.EntitySelectorConfig(domain=["binary_sensor"])
+                    ),
+                    vol.Optional(CONF_TOPUP_LEAK): selector.EntitySelector(
+                        selector.EntitySelectorConfig(domain=["binary_sensor"], multiple=True)
+                    ),
+                }
+            ),
+        )
+
     # --------------------------------------------------------- water values
     async def async_step_water_values(self, user_input: dict[str, Any] | None = None):
         """Water values: which ones you measure, drop or strip test (converted internally), reminder."""
@@ -634,7 +721,7 @@ class _SetupSteps:
         """Summary with menu: save, redo one module, or start over (HA has no back button)."""
         return self.async_show_menu(
             step_id="confirm",
-            menu_options=["confirm_create", "schedule", "confirm_redo", "confirm_restart"],
+            menu_options=["confirm_create", "schedule", "tank_type", "confirm_redo", "confirm_restart"],
             description_placeholders={"summary": self._summary()},
         )
 
@@ -708,6 +795,22 @@ class _SetupSteps:
             step_id="schedule",
             data_schema=vol.Schema(schema),
             description_placeholders={"pumps": ", ".join(pump_names) or "-"},
+        )
+
+    async def async_step_tank_type(self, user_input: dict[str, Any] | None = None):
+        """Change the tank type. Only decides what the setup offers next; nothing set up is removed."""
+        if user_input is not None:
+            self._data[CONF_TANK_TYPE] = user_input[CONF_TANK_TYPE]
+            return await self.async_step_confirm()
+        return super().async_show_form(
+            step_id="tank_type",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(CONF_TANK_TYPE, default=self._data.get(CONF_TANK_TYPE) or "paludarium"): _select(
+                        TANK_TYPES, "tank_type"
+                    ),
+                }
+            ),
         )
 
     async def async_step_confirm_redo(self, user_input: dict[str, Any] | None = None):
