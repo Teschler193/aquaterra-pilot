@@ -52,7 +52,7 @@ Seit Home Assistant 2026.11 ist HACS eingebaut und heißt **Marketplace** (Einst
 2. **Aquaterra Pilot** installieren und Home Assistant neu starten.
 3. Unter **Einstellungen → Geräte & Dienste → Integration hinzufügen** **Aquaterra Pilot** wählen.
 
-**Beta-Versionen** (wie 0.4.0b1) werden nur angeboten, wenn für Aquaterra Pilot im Marketplace Beta-Versionen eingeschaltet sind (in HACS: *Redownload → Show beta versions*). Betas sind zum Testen da; lass die Steuerung erst einmal aus.
+**Beta-Versionen** (wie 0.4.0b2) werden nur angeboten, wenn für Aquaterra Pilot im Marketplace Beta-Versionen eingeschaltet sind (in HACS: *Redownload → Show beta versions*). Betas sind zum Testen da; lass die Steuerung erst einmal aus.
 
 Bei Home Assistant vor 2026.11 nimmst du HACS: drei Punkte → Custom repositories → Typ "Integration". Unterstützt ab Version 2024.12.
 

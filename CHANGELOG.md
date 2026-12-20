@@ -2,7 +2,7 @@
 
 All notable changes per version, written for people who use the integration. Newest first. Planned work is in the [roadmap](#roadmap) below.
 
-## 0.4.0b2 (not released yet)
+## 0.4.0b2
 - **New: moonlight by the real moon.** In the light setup, **Moonlight runs** offers *own times* (as before), *real moon* or *off*. *Real moon* switches the moonlight on while the moon is above the horizon at the Home Assistant home location; the set brightness is for the full moon, a thinner moon shines dimmer, a new moon stays dark. Calculated locally, no internet needed.
 - **New: the moon wanders over the light wave.** With **Moon wanders over the light wave** one lamp or segment of the wave shows the moon at a time and it moves from the first to the last, from moonrise to moonset (*real moon*) or through the own times. Works with WLED segments and with several lamps.
 - **Changed: moonlight fades in and out** over 20 seconds instead of switching hard (lamps that can fade).
