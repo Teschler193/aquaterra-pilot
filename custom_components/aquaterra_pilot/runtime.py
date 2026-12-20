@@ -14,7 +14,8 @@ from homeassistant.helpers.storage import Store
 from homeassistant.helpers.event import async_call_later, async_track_state_change_event, async_track_time_interval
 from homeassistant.util import dt as dt_util
 
-from .const import DOMAIN, FEEDING_MODE_MIN
+from .const import CONF_FEEDER, CONF_FEEDER_MODE, CONF_FEEDER_PULSE, DOMAIN, FEEDING_MODE_MIN
+from . import feeder_logic
 from .controller import TankController
 from .light_control import Obs
 from . import selftest
@@ -49,7 +50,8 @@ class HaIo:
         t = self._last_cmd.get(entity_id)
         return t is not None and (dt_util.utcnow() - t).total_seconds() < seconds
 
-    async def call(self, domain: str, service: str, data: dict[str, Any]) -> None:
+    async def call(self, domain: str, service: str, data: dict[str, Any]) -> bool:
+        """Call a service; False when it failed (the controller ignores the result, the feeder reports it)."""
         ctx = Context()
         self.own_contexts.append(ctx.id)
         self._last_cmd[data.get("entity_id", "")] = dt_util.utcnow()
@@ -57,6 +59,8 @@ class HaIo:
             await self.hass.services.async_call(domain, service, data, blocking=True, context=ctx)
         except Exception:  # a device that does not answer must not stop the rest
             _LOGGER.warning("Service %s.%s for %s failed", domain, service, data.get("entity_id"), exc_info=True)
+            return False
+        return True
 
     async def notify(self, service: str, title: str, message: str) -> None:
         domain, _, name = service.partition(".")
@@ -195,6 +199,10 @@ class TankRuntime:
         async with self._lock:
             now = dt_util.now()
             try:
+                await self._feeder(now)  # before the controller: the feeding mode pauses the pumps in this tick
+            except Exception:
+                _LOGGER.exception("Aquaterra Pilot feeder failed")
+            try:
                 await self.controller.tick(now)
             except Exception:
                 _LOGGER.exception("Aquaterra Pilot tick failed")
@@ -209,6 +217,53 @@ class TankRuntime:
             except Exception:
                 _LOGGER.exception("Aquaterra Pilot tracking failed")
             async_dispatcher_send(self.hass, signal(self.entry.entry_id))
+
+    async def _feeder(self, now) -> None:
+        """Automatic feeder: trigger it at the feeding times of the plan, at most once per time (see feeder_logic)."""
+        data = self.entry.data
+        feeding = data.get("feeding") or {}
+        due = feeder_logic.due_slot(feeding, data.get("modules") or [], now, self.log["entries"])
+        if due is None:
+            return
+        slot_id, foods = due
+        sent: dict[str, str] = self.log["sent"]
+        if slot_id in sent:
+            return
+        sent[slot_id] = now.isoformat()
+        await self.store.async_save(self.log)  # remembered before triggering: never twice, also after a crash
+        eid = str(feeding[CONF_FEEDER])
+        lang = self.hass.config.language
+        ctl = self.controller
+        if not ctl.enabled:
+            ctl.preview_note(feeder_logic.text("preview", lang, entity=eid), now)
+            return
+        st = self.hass.states.get(eid)
+        pressed = eid.split(".", 1)[0] in ("button", "input_button", "script")  # their state "unknown" is normal
+        if st is None or st.state == "unavailable" or (st.state == "unknown" and not pressed):
+            await self._feeder_failed(eid, feeder_logic.text("unavailable", lang))
+            return
+        if feeding.get(CONF_FEEDER_MODE, True) and "pumps" in (data.get("modules") or []):
+            ctl.start_feeding(now, FEEDING_MODE_MIN)
+        (domain, service), end = feeder_logic.trigger_calls(eid)
+        if not await self.io.call(domain, service, {"entity_id": eid}):
+            await self._feeder_failed(eid, feeder_logic.text("error", lang))
+            return
+        pulse = float(feeding.get(CONF_FEEDER_PULSE, 3) or 0)
+        if end and pulse > 0:
+            async def _end(_now) -> None:
+                await self.io.call(end[0], end[1], {"entity_id": eid})
+            async_call_later(self.hass, pulse, _end)  # not cancelled on a reload: the switch must go off again
+        msg = (feeder_logic.text("log", lang, foods=", ".join(foods)) if foods
+               else feeder_logic.text("log_plain", lang))
+        add_entry(self.log["entries"], "feeding", now, msg, None, {"auto": True})
+        await self.store.async_save(self.log)
+
+    async def _feeder_failed(self, eid: str, why: str) -> None:
+        """The feeder could not be triggered: tell the phones. The feeding reminder follows by itself."""
+        msg = feeder_logic.text("failed", self.hass.config.language, entity=eid, why=why)
+        _LOGGER.warning("%s", msg)
+        for svc in self.controller.notify_services:
+            await self.io.notify(svc, self.tracker.title("feeding"), msg)
 
     async def _track(self, now) -> None:
         """Send due feeding / water change / additive / water value reminders, each once per day."""

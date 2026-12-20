@@ -165,3 +165,6 @@ DAY_COLOR_MODES = ["temperature", "color"]
 CONF_FIXED_TIMES = "fixed_times"  # mister and fan: run at these times ("08:00, 12:00") ...
 CONF_FIXED_RUN = "fixed_run_min"  # ... for this many minutes, whatever the sensor says
 CONF_WATER_ALARM_HIGH = "water_temp_alarm_above"
+CONF_FEEDER = "feeder_entity"  # optional automatic feeder: switch, button, input_button or script
+CONF_FEEDER_PULSE = "feeder_pulse_s"  # a switch is switched off again after this many seconds (0 = left on)
+CONF_FEEDER_MODE = "feeder_feeding_mode"  # also start the feeding mode of the pumps

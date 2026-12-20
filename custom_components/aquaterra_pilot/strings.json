@@ -176,12 +176,15 @@
       },
       "feeding": {
         "title": "Feeding plan: times",
-        "description": "When do you feed? Up to three times a day. The reminder reaches the phones chosen in the warnings step. The next steps ask what you feed and on which day.",
+        "description": "When do you feed? Up to three times a day. The reminder reaches the phones chosen in the warnings step. The next steps ask what you feed and on which day. Optional: an automatic feeder (switch, button or script) is triggered at the feeding times, at most once per time and only within 15 minutes after it, never on a day of the plan without food and not when you already fed by hand. A switch is switched off again after the set seconds. While Control is off the logbook only shows that the feeder would feed.",
         "data": {
           "feed_time_1": "Feeding time 1",
           "feed_time_2": "Feeding time 2 (optional)",
           "feed_time_3": "Feeding time 3 (optional)",
-          "feed_reminder": "Remind me at feeding time"
+          "feed_reminder": "Remind me at feeding time",
+          "feeder_entity": "Automatic feeder (optional)",
+          "feeder_pulse_s": "Feeder switch: off again after",
+          "feeder_feeding_mode": "Pause the pumps while the feeder feeds (feeding mode)"
         }
       },
       "water_changes": {
@@ -656,12 +659,15 @@
       },
       "feeding": {
         "title": "Feeding plan: times",
-        "description": "When do you feed? Up to three times a day. The reminder reaches the phones chosen in the warnings step. The next steps ask what you feed and on which day.",
+        "description": "When do you feed? Up to three times a day. The reminder reaches the phones chosen in the warnings step. The next steps ask what you feed and on which day. Optional: an automatic feeder (switch, button or script) is triggered at the feeding times, at most once per time and only within 15 minutes after it, never on a day of the plan without food and not when you already fed by hand. A switch is switched off again after the set seconds. While Control is off the logbook only shows that the feeder would feed.",
         "data": {
           "feed_time_1": "Feeding time 1",
           "feed_time_2": "Feeding time 2 (optional)",
           "feed_time_3": "Feeding time 3 (optional)",
-          "feed_reminder": "Remind me at feeding time"
+          "feed_reminder": "Remind me at feeding time",
+          "feeder_entity": "Automatic feeder (optional)",
+          "feeder_pulse_s": "Feeder switch: off again after",
+          "feeder_feeding_mode": "Pause the pumps while the feeder feeds (feeding mode)"
         }
       },
       "water_changes": {

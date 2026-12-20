@@ -28,6 +28,7 @@ from .const import (
     LIGHT_STAGES, MODULE_ORDER, MODULES, PUMP_TYPES, TANK_TYPES, TANK_DEFAULT_MODULES, TANK_HIDDEN_MODULES,
     CONF_LIGHT_BRIGHTNESS, CONF_ADDITIVE_DOSE, CONF_ADDITIVE_INTERVAL, CONF_ADDITIVE_NAME, CONF_ADDITIVES,
     CONF_FEED_FOODS, CONF_FEED_PLAN, FOOD_SUGGESTIONS, WEEKDAYS, CONF_FEED_REMINDER, CONF_FEED_TIME_1, CONF_FEED_TIME_2, CONF_FEED_TIME_3,
+    CONF_FEEDER, CONF_FEEDER_MODE, CONF_FEEDER_PULSE,
     CONF_FEEDING, CONF_WATER_CHANGES, CONF_WATER_VALUES, CONF_WC_INTERVAL, CONF_WC_PERCENT, CONF_WC_VOLUME,
     CONF_WC_REMINDER, CONF_WC_TIME, CONF_WV_INTERVAL, CONF_WV_METHOD, CONF_WV_REMINDER,
     CONF_WV_VALUES, TEST_METHODS, WATER_VALUES,
@@ -514,6 +515,11 @@ class _SetupSteps:
                     vol.Optional(CONF_FEED_TIME_2): selector.TimeSelector(),
                     vol.Optional(CONF_FEED_TIME_3): selector.TimeSelector(),
                     vol.Required(CONF_FEED_REMINDER, default=True): bool,
+                    vol.Optional(CONF_FEEDER): selector.EntitySelector(
+                        selector.EntitySelectorConfig(domain=["switch", "button", "input_button", "script"])
+                    ),
+                    vol.Optional(CONF_FEEDER_PULSE, default=3): _num(0, 60, 1, "s"),
+                    vol.Optional(CONF_FEEDER_MODE, default=True): bool,
                 }
             ),
         )

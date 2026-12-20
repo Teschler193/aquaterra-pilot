@@ -152,6 +152,10 @@ def build_summary(d: dict[str, Any], lang: str) -> str:
                 f"{_pick(_DAYS[k], i)} {', '.join(plan.get(k) or []) or tr('Fasten', 'fasting')}" for k in _DAYS if k in plan
             ))
         t.append(tr("Erinnerung an" if x.get("feed_reminder") else "keine Erinnerung", "reminder on" if x.get("feed_reminder") else "no reminder"))
+        if x.get("feeder_entity"):
+            pause = x.get("feeder_feeding_mode", True) and "pumps" in mods
+            t.append(tr("Futterautomat ", "automatic feeder ") + str(x["feeder_entity"])
+                     + (tr(" mit Pumpenpause", " with pump pause") if pause else ""))
         add("feeding", "; ".join(t))
     if "water_changes" in mods and (x := d.get("water_changes")):
         liters = water_change_liters(x.get("volume_l"), x.get("percent"))

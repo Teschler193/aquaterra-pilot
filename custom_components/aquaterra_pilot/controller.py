@@ -178,6 +178,11 @@ class TankController:
         self.preview.append({"ts": ts, "text": text})
         self.state_dirty = True
 
+    def preview_note(self, text: str, now: datetime) -> None:
+        """Control is off: note an action that is not a plain switching (for example the feeder) in the list."""
+        self.preview.append({"ts": now.isoformat(), "text": text})
+        self.state_dirty = True
+
     def set_light_value(self, key: str, value: Any) -> None:
         """Change light on, light off or day brightness while running (from the integration's own entities)."""
         if not self.light_ctl:
@@ -363,6 +368,8 @@ class TankController:
             ids += _list(m.get("temp_sensors"))
         s = d.get("sensors") or {}
         ids += _list(s.get("water_temp_sensors")) + [s.get("air_temp_sensor"), s.get("air_humidity_sensor")]
+        if "feeding" in self.mods:
+            ids.append((d.get("feeding") or {}).get("feeder_entity"))  # checked by the self-test
         return sorted({i for i in ids if i})
 
     def controlled_entities(self) -> list[str]:

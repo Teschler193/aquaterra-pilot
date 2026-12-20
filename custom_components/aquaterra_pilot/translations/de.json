@@ -176,12 +176,15 @@
       },
       "feeding": {
         "title": "Futterplan: Zeiten",
-        "description": "Wann füttert du? Bis zu dreimal am Tag. Die Erinnerung geht an die Handys aus dem Schritt Warnungen. In den nächsten Schritten legst du fest, was du füttert und an welchem Tag.",
+        "description": "Wann füttert du? Bis zu dreimal am Tag. Die Erinnerung geht an die Handys aus dem Schritt Warnungen. In den nächsten Schritten legst du fest, was du füttert und an welchem Tag. Optional: Ein Futterautomat (Schalter, Taste oder Skript) wird zu den Fütterungszeiten ausgelöst, höchstens einmal pro Zeit und nur in den 15 Minuten danach, nie an einem Plantag ohne Futter und nicht, wenn du schon von Hand gefüttert hast. Ein Schalter geht nach den eingestellten Sekunden wieder aus. Solange die Steuerung aus ist, zeigt das Logbuch nur, dass der Automat füttern würde.",
         "data": {
           "feed_time_1": "Fütterungszeit 1",
           "feed_time_2": "Fütterungszeit 2 (optional)",
           "feed_time_3": "Fütterungszeit 3 (optional)",
-          "feed_reminder": "Zur Fütterungszeit erinnern"
+          "feed_reminder": "Zur Fütterungszeit erinnern",
+          "feeder_entity": "Futterautomat (optional)",
+          "feeder_pulse_s": "Schalter des Futterautomaten: wieder aus nach",
+          "feeder_feeding_mode": "Pumpen pausieren, während der Automat füttert (Fütterungsmodus)"
         }
       },
       "water_changes": {
@@ -656,12 +659,15 @@
       },
       "feeding": {
         "title": "Futterplan: Zeiten",
-        "description": "Wann füttert du? Bis zu dreimal am Tag. Die Erinnerung geht an die Handys aus dem Schritt Warnungen. In den nächsten Schritten legst du fest, was du füttert und an welchem Tag.",
+        "description": "Wann füttert du? Bis zu dreimal am Tag. Die Erinnerung geht an die Handys aus dem Schritt Warnungen. In den nächsten Schritten legst du fest, was du füttert und an welchem Tag. Optional: Ein Futterautomat (Schalter, Taste oder Skript) wird zu den Fütterungszeiten ausgelöst, höchstens einmal pro Zeit und nur in den 15 Minuten danach, nie an einem Plantag ohne Futter und nicht, wenn du schon von Hand gefüttert hast. Ein Schalter geht nach den eingestellten Sekunden wieder aus. Solange die Steuerung aus ist, zeigt das Logbuch nur, dass der Automat füttern würde.",
         "data": {
           "feed_time_1": "Fütterungszeit 1",
           "feed_time_2": "Fütterungszeit 2 (optional)",
           "feed_time_3": "Fütterungszeit 3 (optional)",
-          "feed_reminder": "Zur Fütterungszeit erinnern"
+          "feed_reminder": "Zur Fütterungszeit erinnern",
+          "feeder_entity": "Futterautomat (optional)",
+          "feeder_pulse_s": "Schalter des Futterautomaten: wieder aus nach",
+          "feeder_feeding_mode": "Pumpen pausieren, während der Automat füttert (Fütterungsmodus)"
         }
       },
       "water_changes": {
