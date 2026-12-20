@@ -2,6 +2,13 @@
 
 All notable changes per version, written for people who use the integration. Newest first. Planned work is in the [roadmap](#roadmap) below.
 
+## 0.4.1
+First stable release of the 0.4 update: everything from the betas 0.4.0b1 and 0.4.0b2, plus the following. Everything new is off until you set it up.
+- **New: the light preview ends with the moon.** With moonlight set up, the time-lapse finishes with the moon wandering once over the light wave (or the moon lamp shining briefly).
+- **New: water reservoir for the mister.** Optional float switch or level sensor in the mister setup. Empty for a minute: a warning, and the mister stays off (also at fixed times and when switched on by hand) until there is water again. *Not yet tested on real hardware.*
+- **New: UVB lamp hours** (module *UVB lamp*, not offered for aquariums). Counts the hours the UVB lamp is on, warns at the set limit (default 3000 h), **UVB lamp replaced** starts again and writes it to the logbook; sensor *UVB lamp hours*. *Not yet tested on real hardware.*
+- **New: night setback for terrariums** (heater stage 3). In a night window the heater targets and its low warning are a few degrees lower (at most 5 °C, default off); the hard cut-off stays. Never used for water tanks. *Not yet tested on real hardware.*
+
 ## 0.4.0b2
 - **New: moonlight by the real moon.** In the light setup, **Moonlight runs** offers *own times* (as before), *real moon* or *off*. *Real moon* switches the moonlight on while the moon is above the horizon at the Home Assistant home location; the set brightness is for the full moon, a thinner moon shines dimmer, a new moon stays dark. Calculated locally, no internet needed.
 - **New: the moon wanders over the light wave.** With **Moon wanders over the light wave** one lamp or segment of the wave shows the moon at a time and it moves from the first to the last, from moonrise to moonset (*real moon*) or through the own times. Works with WLED segments and with several lamps.
