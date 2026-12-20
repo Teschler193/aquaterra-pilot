@@ -80,6 +80,7 @@ class TankRuntime:
         self.controller = TankController(dict(entry.data), self.io, entry.title, hass.config.language)
         self._lock = asyncio.Lock()
         self._unsubs: list = []
+        self._wake = None  # an extra tick at the end of a top-up run, see _schedule_wake()
         self._controlled = set(self.controller.controlled_entities())
         self.store = Store(hass, 1, f"{DOMAIN}.{entry.entry_id}")
         self.log: dict[str, Any] = {"entries": [], "sent": {}, "started": None}
@@ -171,6 +172,9 @@ class TankRuntime:
         for unsub in self._unsubs:
             unsub()
         self._unsubs.clear()
+        if self._wake is not None:
+            self._wake()
+            self._wake = None
 
     async def _interval(self, _now) -> None:
         await self.tick()
@@ -206,6 +210,7 @@ class TankRuntime:
                 await self.controller.tick(now)
             except Exception:
                 _LOGGER.exception("Aquaterra Pilot tick failed")
+            self._schedule_wake(now)
             if self.controller.state_dirty:
                 try:
                     self.log["controller"] = self.controller.export_state()
@@ -217,6 +222,27 @@ class TankRuntime:
             except Exception:
                 _LOGGER.exception("Aquaterra Pilot tracking failed")
             async_dispatcher_send(self.hass, signal(self.entry.entry_id))
+
+    def _schedule_wake(self, now) -> None:
+        """The top-up pump has to stop exactly at its maximum run time, not up to 30 seconds later: tick then."""
+        if self._wake is not None:
+            self._wake()
+            self._wake = None
+        at = self.controller.wake_at
+        if at is None:
+            return
+        delay = max(0.5, (at - now).total_seconds() + 0.5)
+
+        async def _wake(_now) -> None:
+            self._wake = None
+            await self.tick()
+
+        self._wake = async_call_later(self.hass, delay, _wake)
+
+    async def async_reset_topup(self) -> None:
+        """Release the top-up after a lock (button)."""
+        self.controller.reset_topup()
+        await self.tick()
 
     async def _feeder(self, now) -> None:
         """Automatic feeder: trigger it at the feeding times of the plan, at most once per time (see feeder_logic)."""

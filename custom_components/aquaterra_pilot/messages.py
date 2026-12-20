@@ -80,6 +80,30 @@ _ALARMS: dict[str, tuple[str, str]] = {
         "Die Wassertemperatursensoren weichen um {diff:.1f} °C voneinander ab.",
         "The water temperature sensors differ by {diff:.1f} °C.",
     ),
+    "leak": (
+        "Lecksensor {entity} meldet Wasser! Die Nachfüllpumpe ist aus und gesperrt.",
+        "Leak sensor {entity} reports water! The top-up pump is off and locked.",
+    ),
+    "topup_overflow": (
+        "Der Wasserstand ist zu hoch (Überlaufsensor). Die Nachfüllpumpe ist aus und gesperrt.",
+        "The water level is too high (overflow sensor). The top-up pump is off and locked.",
+    ),
+    "topup_no_rise": (
+        "Die Nachfüllpumpe lief {seconds} Sekunden, aber der Wasserstand stieg nicht (Vorrat leer, Schlauch ab, Pumpe defekt?). Nachfüllen ist gesperrt, bis du es freigibst.",
+        "The top-up pump ran for {seconds} seconds but the water level did not rise (reservoir empty, hose off, pump broken?). Top-up is locked until you release it.",
+    ),
+    "topup_locked": (
+        "Nachfüllen ist nach einem Leck oder Überlauf gesperrt. Bitte prüfen und dann freigeben.",
+        "Top-up is locked after a leak or overflow. Please check, then release it.",
+    ),
+    "topup_day_limit": (
+        "Die Nachfüllpumpe hat ihre Tageshöchstzeit ({seconds} Sekunden) erreicht und wartet bis morgen. Wasser verliert sich ungewöhnlich schnell?",
+        "The top-up pump reached its daily maximum ({seconds} seconds) and waits until tomorrow. Is the tank losing water unusually fast?",
+    ),
+    "level_sensor_lost": (
+        "Wasserstandssensor {entity} liefert keinen Wert. Die Nachfüllpumpe bleibt aus.",
+        "Water level sensor {entity} gives no reading. The top-up pump stays off.",
+    ),
 }
 
 _TITLE = {

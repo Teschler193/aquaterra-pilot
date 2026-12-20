@@ -1,4 +1,4 @@
-"""Light by hand: toggle it, or send it back to the schedule (also usable in dashboards and automations)."""
+"""Buttons: light by hand (toggle, back to schedule) and releasing a locked top-up."""
 from __future__ import annotations
 
 from homeassistant.components.button import ButtonEntity
@@ -14,6 +14,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
     rt = entry.runtime_data
     if rt.controller.light_ctl:
         async_add_entities([LightToggleButton(rt, "light_toggle"), LightResumeButton(rt, "light_resume")])
+    if rt.controller.topup:
+        async_add_entities([TopUpResetButton(rt, "topup_reset")])
 
 
 class LightToggleButton(AquaterraEntity, ButtonEntity):
@@ -34,3 +36,13 @@ class LightResumeButton(AquaterraEntity, ButtonEntity):
 
     async def async_press(self) -> None:
         await self.runtime.async_resume_light()
+
+
+class TopUpResetButton(AquaterraEntity, ButtonEntity):
+    """Release the top-up after it was locked (level did not rise, overflow or leak). Check the cause first."""
+
+    _attr_entity_category = EntityCategory.CONFIG
+    _attr_icon = "mdi:water-check"
+
+    async def async_press(self) -> None:
+        await self.runtime.async_reset_topup()

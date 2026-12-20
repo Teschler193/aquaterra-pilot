@@ -30,6 +30,7 @@ _MODULE = {
     "heater": ("Heizung", "Heater"), "mister": ("Nebler", "Mister"), "sensors": ("Sensoren", "Sensors"),
     "feeding": ("Futterplan", "Feeding plan"), "water_changes": ("Wasserwechsel", "Water changes"),
     "additives": ("Zusätze", "Additives"), "filters": ("Filterpflege", "Filter care"), "water_values": ("Wasserwerte", "Water values"),
+    "topup": ("Wasserstand", "Water level"),
 }
 
 
@@ -182,6 +183,20 @@ def build_summary(d: dict[str, Any], lang: str) -> str:
         add("water_values", tr(
             f"{names}; {_pick(_METHOD.get(x.get('test_method'), x.get('test_method', '')), i)}; alle {_num(x.get('interval_days'))} Tage",
             f"{names}; {_pick(_METHOD.get(x.get('test_method'), x.get('test_method', '')), i)}; every {_num(x.get('interval_days'))} days"))
+    if "topup" in mods and (x := d.get("topup")):
+        t = [str(x.get("topup_level_sensor") or "-")]
+        if x.get("topup_pump"):
+            t.append(tr(f"Pumpe {x['topup_pump']} höchstens {_num(x.get('topup_max_run_s'))} s je Füllung, "
+                        f"{_num(x.get('topup_max_day_s'))} s am Tag, {_num(x.get('topup_min_pause_min'))} min Pause",
+                        f"pump {x['topup_pump']} at most {_num(x.get('topup_max_run_s'))} s per fill, "
+                        f"{_num(x.get('topup_max_day_s'))} s a day, {_num(x.get('topup_min_pause_min'))} min pause"))
+        else:
+            t.append(tr("ohne Pumpe, nur Warnungen", "no pump, warnings only"))
+        if x.get("topup_overflow_sensor"):
+            t.append(tr("Überlauf ", "overflow ") + str(x["topup_overflow_sensor"]))
+        if x.get("topup_leak_sensors"):
+            t.append(tr("Leck ", "leak ") + ", ".join(x["topup_leak_sensors"]))
+        add("topup", "; ".join(t))
     n = d.get("notifications") or {}
     services = n.get("notify_services") or []
     lines.append(tr(

@@ -25,6 +25,7 @@ from .light_logic import DAY, OFF, LightState, evaluate, socket_window
 from .messages import notification, restored
 from .mister_logic import decide_mister
 from .pump_logic import pump_wanted
+from .topup_logic import TopUp, level_reading
 from .watchdog_logic import (
     DEFAULT_STALE_MIN, FAN_MIN_POWER_W, SENSOR_DIFF_LIMIT, ReportGaps, limit_breached, overheat_active,
     pump_no_power, sensor_alarms, sensor_difference, sensor_stale,
@@ -118,6 +119,12 @@ class TankController:
         self._light_direct = False
         self.channels: dict[str, Any] | None = None  # white light / plant light by hand, see set_channels()
 
+        self.topup: TopUp | None = None
+        tu = data.get("topup") or {}
+        if "topup" in mods and tu.get("topup_level_sensor"):
+            self.topup = TopUp(tu)
+        self.wake_at: datetime | None = None  # the runtime ticks again at this time (end of a top-up run)
+
         self.light_ctl: LightControl | None = None
         light = data.get("light") or {}
         if "light" in mods and light.get("entity"):
@@ -153,6 +160,7 @@ class TankController:
             "preview_sig": dict(self._preview_sig),
             "gaps": self.gaps.data,
             "fan_power_seen": self._fan_power_seen,
+            "topup": self.topup.export() if self.topup else None,
         }
 
     def import_state(self, saved: Any) -> None:
@@ -163,6 +171,8 @@ class TankController:
         self._preview_sig = dict(saved.get("preview_sig") or {})
         self.gaps = ReportGaps(saved.get("gaps") or {})
         self._fan_power_seen = bool(saved.get("fan_power_seen"))
+        if self.topup:
+            self.topup.restore(saved.get("topup"))
 
     def _record(self, domain: str, service: str, data: dict[str, Any]) -> None:
         """Control is off: remember what would have been switched (once per change of the wish per device)."""
@@ -370,6 +380,10 @@ class TankController:
         ids += _list(s.get("water_temp_sensors")) + [s.get("air_temp_sensor"), s.get("air_humidity_sensor")]
         if "feeding" in self.mods:
             ids.append((d.get("feeding") or {}).get("feeder_entity"))  # checked by the self-test
+        if self.topup:
+            tu = d.get("topup") or {}
+            ids += [tu.get("topup_level_sensor"), tu.get("topup_pump"), tu.get("topup_overflow_sensor")]
+            ids += _list(tu.get("topup_leak_sensors"))
         return sorted({i for i in ids if i})
 
     def controlled_entities(self) -> list[str]:
@@ -379,6 +393,8 @@ class TankController:
             ids += [self.light_ctl.light, self.light_ctl.socket] + list(self.light_ctl.wave)
         ids += [p.get("pump_entity") for p in d.get("pumps") or []]
         ids += [(d.get(k) or {}).get("entity") for k in ("fan", "heater", "mister")]
+        if self.topup:
+            ids.append((d.get("topup") or {}).get("topup_pump"))
         return [i for i in ids if i]
 
     def _free(self, entity_id: str, now: datetime) -> bool:
@@ -423,6 +439,65 @@ class TankController:
     async def _switch(self, entity_id: str, on: bool) -> None:
         await self._apply([_switch_action(entity_id, on)])
 
+    def reset_topup(self) -> None:
+        """Release the top-up after a lock (no rise, overflow, leak), once the cause was checked."""
+        if self.topup:
+            self.topup.reset()
+            self.state_dirty = True
+
+    async def _tick_topup(self, now: datetime, alarms: dict[str, dict[str, Any]]) -> None:
+        tu = self.data.get("topup") or {}
+        get = self.io.get
+
+        def wet(eid: str | None) -> bool:
+            o = get(eid) if eid else None
+            return bool(o and o.available and o.state == "on")
+
+        lvl = get(tu["topup_level_sensor"])
+        low, full = level_reading(
+            lvl.state if lvl else None, bool(lvl and lvl.available),
+            low_state=str(tu.get("topup_low_state") or "on"),
+            fill_below=float(tu.get("topup_fill_below") or 0), full_above=float(tu.get("topup_full_above") or 0))
+        pump = tu.get("topup_pump")
+        po = get(pump) if pump else None
+        pump_on = (po.is_on if po and po.available else None) if pump else None
+        leaks = [e for e in _list(tu.get("topup_leak_sensors")) if wet(e)]
+        tu_obj = self.topup
+        lock_before, since_before = tu_obj.lock, tu_obj.on_since
+        dec = tu_obj.decide(now, pump_on=pump_on, low=low, full=full,
+                            overflow=wet(tu.get("topup_overflow_sensor")), leak=bool(leaks), enabled=self.enabled)
+        if tu_obj.lock != lock_before or tu_obj.on_since != since_before:
+            self.state_dirty = True  # a lock and the start of a fill must survive a restart
+        for key, params in dec.alarms.items():
+            if key == "level_sensor_lost":
+                # the pump is off at once; the warning waits for the alarm delay like every sensor warning
+                if self.timers.minutes("topup_level_lost", True, now) >= self.delay:
+                    alarms[key] = {"entity": tu["topup_level_sensor"]}
+                continue
+            alarms[key] = params
+        if "level_sensor_lost" not in dec.alarms:
+            self.timers.minutes("topup_level_lost", False, now)
+        if "leak" in alarms:
+            alarms["leak"] = {"entity": ", ".join(leaks)}
+        if pump and dec.action:
+            if dec.forced or dec.action == "off" or self._free(pump, now):
+                await self._switch(pump, dec.action == "on")
+        if dec.wake_at:
+            self.wake_at = dec.wake_at
+        if self.day_tick(now):
+            self.state_dirty = True
+
+    def day_tick(self, now: datetime) -> bool:
+        """Save the top-up day counter now and then (every 5 minutes of run time is enough)."""
+        tu = self.topup
+        if not tu:
+            return False
+        mark = int(tu.day_s // 300)
+        if mark != getattr(self, "_topup_mark", None):
+            self._topup_mark = mark
+            return True
+        return False
+
     def _device_alarms(self, now: datetime) -> dict[str, dict[str, Any]]:
         """Switched devices that do not answer (unavailable) for longer than the alarm delay."""
         d = self.data
@@ -447,6 +522,8 @@ class TankController:
             m = d.get(key) or {}
             if key in self.mods and m.get("entity"):
                 devices.append(("device_unavailable", m["entity"], m.get("name") or ""))
+        if self.topup and (d.get("topup") or {}).get("topup_pump"):
+            devices.append(("device_unavailable", d["topup"]["topup_pump"], ""))
         out: dict[str, dict[str, Any]] = {}
         seen: set[str] = set()
         for kind, eid, name in devices:
@@ -746,6 +823,11 @@ class TankController:
                     self._mister_on_since = None
                 elif self.enabled:
                     self._mister_on_since = now
+
+        # ---- water level and top-up
+        self.wake_at = None
+        if self.topup:
+            await self._tick_topup(now, alarms)
 
         # ---- warnings
         snap.alarms = sorted(alarms)

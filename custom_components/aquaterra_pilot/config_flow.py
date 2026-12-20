@@ -29,6 +29,8 @@ from .const import (
     CONF_LIGHT_BRIGHTNESS, CONF_ADDITIVE_DOSE, CONF_ADDITIVE_INTERVAL, CONF_ADDITIVE_NAME, CONF_ADDITIVES,
     CONF_FEED_FOODS, CONF_FEED_PLAN, FOOD_SUGGESTIONS, WEEKDAYS, CONF_FEED_REMINDER, CONF_FEED_TIME_1, CONF_FEED_TIME_2, CONF_FEED_TIME_3,
     CONF_FEEDER, CONF_FEEDER_MODE, CONF_FEEDER_PULSE,
+    CONF_TOPUP, CONF_TOPUP_LEVEL, CONF_TOPUP_LOW_STATE, CONF_TOPUP_FILL_BELOW, CONF_TOPUP_FULL_ABOVE, CONF_TOPUP_PUMP,
+    CONF_TOPUP_MAX_RUN, CONF_TOPUP_MAX_DAY, CONF_TOPUP_PAUSE, CONF_TOPUP_OVERFLOW, CONF_TOPUP_LEAK,
     CONF_FEEDING, CONF_WATER_CHANGES, CONF_WATER_VALUES, CONF_WC_INTERVAL, CONF_WC_PERCENT, CONF_WC_VOLUME,
     CONF_WC_REMINDER, CONF_WC_TIME, CONF_WV_INTERVAL, CONF_WV_METHOD, CONF_WV_REMINDER,
     CONF_WV_VALUES, TEST_METHODS, WATER_VALUES,
@@ -101,7 +103,7 @@ class _SetupSteps:
         "light": CONF_LIGHT, "light_setup": CONF_LIGHT, "fan": CONF_FAN, "heater": CONF_HEATER,
         "heater_setup": CONF_HEATER, "mister": CONF_MISTER, "sensors": CONF_SENSORS,
         "notifications": CONF_NOTIFY, "feeding": CONF_FEEDING, "water_changes": CONF_WATER_CHANGES,
-        "water_values": CONF_WATER_VALUES, "modules": None, "user": None,
+        "water_values": CONF_WATER_VALUES, "topup": CONF_TOPUP, "modules": None, "user": None,
     }
 
     def _suggested(self, step_id: str | None) -> dict[str, Any]:
@@ -637,6 +639,50 @@ class _SetupSteps:
                 }
             ),
             description_placeholders={"count": str(len(self._filters))},
+        )
+
+    # ---------------------------------------------------------------- top-up
+    async def async_step_topup(self, user_input: dict[str, Any] | None = None):
+        """Water level: float switch or level sensor, optional top-up pump with hard limits, overflow and leak sensors."""
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            lvl = str(user_input.get(CONF_TOPUP_LEVEL) or "")
+            fill = float(user_input.get(CONF_TOPUP_FILL_BELOW) or 0)
+            full = float(user_input.get(CONF_TOPUP_FULL_ABOVE) or 0)
+            if lvl.startswith("sensor.") and not fill:
+                errors[CONF_TOPUP_FILL_BELOW] = "level_limits"  # a number needs a limit, else the pump never runs
+            elif lvl.startswith("sensor.") and full and full < fill:
+                errors[CONF_TOPUP_FULL_ABOVE] = "level_limits"
+            elif float(user_input.get(CONF_TOPUP_MAX_DAY) or 0) < float(user_input.get(CONF_TOPUP_MAX_RUN) or 0):
+                errors[CONF_TOPUP_MAX_DAY] = "day_below_run"
+            else:
+                self._data[CONF_TOPUP] = user_input
+                return await self._next_module_step()
+        return self.async_show_form(
+            errors=errors,
+            step_id="topup",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(CONF_TOPUP_LEVEL): selector.EntitySelector(
+                        selector.EntitySelectorConfig(domain=["binary_sensor", "sensor"])
+                    ),
+                    vol.Required(CONF_TOPUP_LOW_STATE, default="on"): _select(["on", "off"], "topup_low_state"),
+                    vol.Optional(CONF_TOPUP_FILL_BELOW, default=0): _num(0, 10000, 0.1),
+                    vol.Optional(CONF_TOPUP_FULL_ABOVE, default=0): _num(0, 10000, 0.1),
+                    vol.Optional(CONF_TOPUP_PUMP): selector.EntitySelector(
+                        selector.EntitySelectorConfig(domain=["switch"])
+                    ),
+                    vol.Required(CONF_TOPUP_MAX_RUN, default=60): _num(5, 900, 5, "s"),
+                    vol.Required(CONF_TOPUP_MAX_DAY, default=300): _num(5, 7200, 5, "s"),
+                    vol.Required(CONF_TOPUP_PAUSE, default=30): _num(0, 1440, 1, "min"),
+                    vol.Optional(CONF_TOPUP_OVERFLOW): selector.EntitySelector(
+                        selector.EntitySelectorConfig(domain=["binary_sensor"])
+                    ),
+                    vol.Optional(CONF_TOPUP_LEAK): selector.EntitySelector(
+                        selector.EntitySelectorConfig(domain=["binary_sensor"], multiple=True)
+                    ),
+                }
+            ),
         )
 
     # --------------------------------------------------------- water values

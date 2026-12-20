@@ -70,6 +70,7 @@ MODULES = [
     "additives",
     "water_values",
     "filters",
+    "topup",
 ]
 
 # Heater stages: 1 = on/off, 2 = with power measurement, 3 = with temperature sensor and hard cut-off
@@ -86,7 +87,7 @@ CONF_SENSORS = "sensors"
 # order in which module setup steps run
 MODULE_ORDER = [
     "light", "pumps", "fan", "heater", "mister", "sensors",
-    "feeding", "water_changes", "additives", "water_values", "filters",
+    "feeding", "water_changes", "additives", "water_values", "filters", "topup",
 ]
 
 # Tracking modules
@@ -168,3 +169,14 @@ CONF_WATER_ALARM_HIGH = "water_temp_alarm_above"
 CONF_FEEDER = "feeder_entity"  # optional automatic feeder: switch, button, input_button or script
 CONF_FEEDER_PULSE = "feeder_pulse_s"  # a switch is switched off again after this many seconds (0 = left on)
 CONF_FEEDER_MODE = "feeder_feeding_mode"  # also start the feeding mode of the pumps
+CONF_TOPUP = "topup"  # water level, top-up pump, overflow and leak
+CONF_TOPUP_LEVEL = "topup_level_sensor"
+CONF_TOPUP_LOW_STATE = "topup_low_state"
+CONF_TOPUP_FILL_BELOW = "topup_fill_below"
+CONF_TOPUP_FULL_ABOVE = "topup_full_above"
+CONF_TOPUP_PUMP = "topup_pump"
+CONF_TOPUP_MAX_RUN = "topup_max_run_s"
+CONF_TOPUP_MAX_DAY = "topup_max_day_s"
+CONF_TOPUP_PAUSE = "topup_min_pause_min"
+CONF_TOPUP_OVERFLOW = "topup_overflow_sensor"
+CONF_TOPUP_LEAK = "topup_leak_sensors"

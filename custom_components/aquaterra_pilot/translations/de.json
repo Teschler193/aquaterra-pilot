@@ -276,12 +276,30 @@
           "filter_interval_days": "Reinigen alle wie viele Tage",
           "add_another": "Noch einen Filter hinzufügen"
         }
+      },
+      "topup": {
+        "title": "Wasserstand und Nachfüllen",
+        "description": "Pegel: ein Schwimmerschalter (Binärsensor) oder ein Pegelsensor mit Zahl. Beim Schwimmerschalter wählst du den Zustand, der \"Wasser zu niedrig\" bedeutet. Bei einer Zahl stellst du \"nachfüllen unter\" und \"voll ab\" in der Einheit des Sensors ein. Die Nachfüllpumpe läuft nur, solange der Pegelsensor antwortet und niedrig meldet, höchstens die eingestellten Sekunden je Füllung und je Tag, mit Pause zwischen zwei Füllungen. Steigt der Pegel während einer Füllung nicht, oder meldet der Überlauf- oder ein Lecksensor, geht die Pumpe sofort aus und Nachfüllen bleibt gesperrt, bis du \"Nachfüllen freigeben\" drückst. Ohne Pumpe bekommst du nur die Warnungen.",
+        "data": {
+          "topup_level_sensor": "Pegelsensor oder Schwimmerschalter",
+          "topup_low_state": "Schwimmerschalter: Wasser ist niedrig bei",
+          "topup_fill_below": "Pegelsensor: nachfüllen unter",
+          "topup_full_above": "Pegelsensor: voll ab",
+          "topup_pump": "Nachfüllpumpe (optional)",
+          "topup_max_run_s": "Höchste Laufzeit je Füllung",
+          "topup_max_day_s": "Höchste Laufzeit je Tag",
+          "topup_min_pause_min": "Pause zwischen zwei Füllungen",
+          "topup_overflow_sensor": "Überlaufsensor (optional, an = zu hoch)",
+          "topup_leak_sensors": "Lecksensoren (optional, an = nass)"
+        }
       }
     },
     "error": {
       "name_exists": "Ein Becken mit diesem Namen ist bereits eingerichtet. Bitte wähle einen anderen Namen.",
       "name_empty": "Bitte gib einen Namen ein.",
-      "bad_times": "Bitte Uhrzeiten wie 08:00, 12:00, 16:00 eingeben."
+      "bad_times": "Bitte Uhrzeiten wie 08:00, 12:00, 16:00 eingeben.",
+      "level_limits": "Ein Pegelsensor mit Zahl braucht \"nachfüllen unter\", und \"voll ab\" darf nicht kleiner sein.",
+      "day_below_run": "Die Tageshöchstzeit muss mindestens so lang sein wie die Höchstzeit je Füllung."
     },
     "abort": {
       "already_configured": "Ein Becken mit diesem Namen ist bereits eingerichtet."
@@ -307,7 +325,8 @@
         "water_changes": "Wasserwechsel",
         "additives": "Beigaben",
         "water_values": "Wasserwerte",
-        "filters": "Filterpflege"
+        "filters": "Filterpflege",
+        "topup": "Wasserstand / Nachfüllen"
       }
     },
     "light_stage": {
@@ -347,7 +366,8 @@
         "water_changes": "Wasserwechsel",
         "additives": "Zusätze",
         "water_values": "Wasserwerte",
-        "filters": "Filterpflege"
+        "filters": "Filterpflege",
+        "topup": "Wasserstand / Nachfüllen"
       }
     },
     "water_value": {
@@ -381,6 +401,12 @@
       "options": {
         "temperature": "Farbtemperatur",
         "color": "Eigene Farbe"
+      }
+    },
+    "topup_low_state": {
+      "options": {
+        "on": "an",
+        "off": "aus"
       }
     }
   },
@@ -471,6 +497,9 @@
       },
       "light_resume": {
         "name": "Licht: zurück zum Zeitplan"
+      },
+      "topup_reset": {
+        "name": "Nachfüllen freigeben"
       }
     },
     "light": {
@@ -759,10 +788,28 @@
           "filter_interval_days": "Reinigen alle wie viele Tage",
           "add_another": "Noch einen Filter hinzufügen"
         }
+      },
+      "topup": {
+        "title": "Wasserstand und Nachfüllen",
+        "description": "Pegel: ein Schwimmerschalter (Binärsensor) oder ein Pegelsensor mit Zahl. Beim Schwimmerschalter wählst du den Zustand, der \"Wasser zu niedrig\" bedeutet. Bei einer Zahl stellst du \"nachfüllen unter\" und \"voll ab\" in der Einheit des Sensors ein. Die Nachfüllpumpe läuft nur, solange der Pegelsensor antwortet und niedrig meldet, höchstens die eingestellten Sekunden je Füllung und je Tag, mit Pause zwischen zwei Füllungen. Steigt der Pegel während einer Füllung nicht, oder meldet der Überlauf- oder ein Lecksensor, geht die Pumpe sofort aus und Nachfüllen bleibt gesperrt, bis du \"Nachfüllen freigeben\" drückst. Ohne Pumpe bekommst du nur die Warnungen.",
+        "data": {
+          "topup_level_sensor": "Pegelsensor oder Schwimmerschalter",
+          "topup_low_state": "Schwimmerschalter: Wasser ist niedrig bei",
+          "topup_fill_below": "Pegelsensor: nachfüllen unter",
+          "topup_full_above": "Pegelsensor: voll ab",
+          "topup_pump": "Nachfüllpumpe (optional)",
+          "topup_max_run_s": "Höchste Laufzeit je Füllung",
+          "topup_max_day_s": "Höchste Laufzeit je Tag",
+          "topup_min_pause_min": "Pause zwischen zwei Füllungen",
+          "topup_overflow_sensor": "Überlaufsensor (optional, an = zu hoch)",
+          "topup_leak_sensors": "Lecksensoren (optional, an = nass)"
+        }
       }
     },
     "error": {
-      "bad_times": "Bitte Uhrzeiten wie 08:00, 12:00, 16:00 eingeben."
+      "bad_times": "Bitte Uhrzeiten wie 08:00, 12:00, 16:00 eingeben.",
+      "level_limits": "Ein Pegelsensor mit Zahl braucht \"nachfüllen unter\", und \"voll ab\" darf nicht kleiner sein.",
+      "day_below_run": "Die Tageshöchstzeit muss mindestens so lang sein wie die Höchstzeit je Füllung."
     }
   }
 }
