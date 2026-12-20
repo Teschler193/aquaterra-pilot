@@ -18,6 +18,7 @@ from typing import Any, Protocol
 
 from .alarms import AlarmBook, Timers
 from .fan_logic import decide_fan
+from .fixed_times import active_slot, parse_times
 from .heater_logic import decide_heater
 from .light_control import Action, LightControl, Obs, _switch_action
 from .light_logic import DAY, OFF, LightState, evaluate, socket_window
@@ -25,15 +26,15 @@ from .messages import notification, restored
 from .mister_logic import decide_mister
 from .pump_logic import pump_wanted
 from .watchdog_logic import (
-    DEFAULT_STALE_MIN, FAN_MIN_POWER_W, SENSOR_DIFF_LIMIT, limit_breached, overheat_active, pump_no_power,
-    sensor_alarms, sensor_difference, stale_alarms,
+    DEFAULT_STALE_MIN, FAN_MIN_POWER_W, SENSOR_DIFF_LIMIT, ReportGaps, limit_breached, overheat_active,
+    pump_no_power, sensor_alarms, sensor_difference, sensor_stale,
 )
 
 OVERRIDE_MIN = 30  # hand switching pauses the automatic control of that device (default of "restore_min")
 RESTORE_NOTE_MIN = 10  # a device switched back on later than this after the pause ended gets no message
 OVERHEAT_DELAY_MIN = 2  # air above the overheat limit for this long switches the light off
 OVERHEAT_HYSTERESIS = 1.0  # the light comes back once the air is this much below the limit
-PREVIEW_KEEP = 200
+PREVIEW_KEEP = 2000  # what Control would have switched: kept over restarts, see export_state()
 RESTART_OFF_S = 5
 
 
@@ -106,6 +107,11 @@ class TankController:
         self._now: datetime | None = None
         self.preview: deque[dict[str, str]] = deque(maxlen=PREVIEW_KEEP)
         self._preview_sig: dict[str, str] = {}
+        self.gaps = ReportGaps()  # how often each sensor reports by itself
+        self._fan_power_seen = False  # the fan's socket has measured its power at least once
+        self._fixed_done: dict[str, str] = {}  # "fan" / "mister": the fixed run that was started last
+        self._fixed_on: set[str] = set()  # devices that run because of a fixed time right now
+        self.state_dirty = False  # something worth saving changed, see export_state()
         self.feeding_until: datetime | None = None
         self.light_manual: str | None = None  # "on" / "off": the light toggle was used, see toggle_light()
         self._manual_phase: str | None = None
@@ -126,10 +132,37 @@ class TankController:
 
     # ------------------------------------------------------------ plumbing
     def set_enabled(self, value: bool) -> None:
-        if not value and self.enabled:
-            self._preview_sig.clear()  # a new comparison run starts
+        if value != self.enabled:
+            if not value:
+                self._preview_sig.clear()  # a new comparison run starts
+            # start clean: no pauses from switching that happened while Control was off (or before it was off)
+            self._override_until.clear()
+            self._hand_off.clear()
+            if self.light_ctl:
+                self.light_ctl.paused = False
         self.enabled = value
         self.snapshot.enabled = value
+
+    # ------------------------------------------------------------ saved state
+    def export_state(self) -> dict[str, Any]:
+        """What has to survive a restart: the "would have switched" list, the learned sensor rhythm and whether the
+        fan's power was ever measurable."""
+        self.state_dirty = False
+        return {
+            "preview": list(self.preview),
+            "preview_sig": dict(self._preview_sig),
+            "gaps": self.gaps.data,
+            "fan_power_seen": self._fan_power_seen,
+        }
+
+    def import_state(self, saved: Any) -> None:
+        if not isinstance(saved, dict):
+            return
+        self.preview.clear()
+        self.preview.extend(e for e in saved.get("preview") or [] if isinstance(e, dict) and "ts" in e)
+        self._preview_sig = dict(saved.get("preview_sig") or {})
+        self.gaps = ReportGaps(saved.get("gaps") or {})
+        self._fan_power_seen = bool(saved.get("fan_power_seen"))
 
     def _record(self, domain: str, service: str, data: dict[str, Any]) -> None:
         """Control is off: remember what would have been switched (once per change of the wish per device)."""
@@ -143,6 +176,7 @@ class TankController:
         text = f"{domain}.{service} {eid}" + (f" {extra}" if extra else "")
         ts = (self._now or datetime.now()).isoformat()
         self.preview.append({"ts": ts, "text": text})
+        self.state_dirty = True
 
     def set_light_value(self, key: str, value: Any) -> None:
         """Change light on, light off or day brightness while running (from the integration's own entities)."""
@@ -298,7 +332,12 @@ class TankController:
         """Somebody switched a controlled device by hand (or another automation did).
 
         The device is left alone for `restore_min` minutes; one that was switched off then comes back on with a
-        message. A change to the lamp itself pauses the light until the next phase (or "back to schedule")."""
+        message. A change to the lamp itself pauses the light until the next phase (or "back to schedule").
+
+        While Control is off nothing is paused: then every switching comes from somewhere else (an existing automation
+        or a hand), and the "would have switched" list has to keep following the own rules to be comparable."""
+        if not self.enabled:
+            return
         lc = self.light_ctl
         o = self.io.get(entity_id)
         off = o is not None and o.state == "off"
@@ -388,7 +427,9 @@ class TankController:
             if lc.socket:
                 devices.append(("device_unavailable", lc.socket, ""))
             # a lamp behind a socket that is off cannot answer, that is fine
-            if not lc.socket or (sock is not None and sock.is_on):
+            if self._lamp_cycled:
+                pass  # after the restart by socket its own warning "still not answering" follows, see tick()
+            elif not lc.socket or (sock is not None and sock.is_on):
                 devices.append(("device_unavailable", lc.light, ""))
             else:
                 self.timers.minutes(f"device:{lc.light}", False, now)
@@ -481,8 +522,10 @@ class TankController:
                         await self.io.call(a.domain, a.service, a.data)
                 else:
                     await self._apply(lc.step(st, lamp, sock, wanted, get))
-                if self._lamp_cycled:
+                if self._lamp_cycled and self.enabled:
                     alarms["light_controller_restart"] = {"minutes": int(restart_min)}
+                    if dead and dead_min >= self.delay:
+                        alarms["light_still_unreachable"] = {"minutes": int(dead_min)}
 
             snap.light_manual = self.light_manual or ("hand" if lc.paused else None)
 
@@ -497,12 +540,20 @@ class TankController:
             gone = o is None or not o.available
             unavailable[sid] = self.timers.minutes(f"unavail:{sid}", gone, now)
         alarms.update(sensor_alarms(unavailable, self.delay))
-        ages: dict[str, float | None] = {}
+        # "no readings": each sensor against its own rhythm (slow sensors that only send on a change are fine),
+        # reported only after the alarm delay like every other warning
         for sid in sensor_ids:
             o = get(sid)
             seen = getattr(o, "last_seen", None) if o and o.available else None
-            ages[sid] = (now - seen).total_seconds() / 60.0 if seen else None
-        alarms.update(stale_alarms(ages, self.stale_min))
+            if self.gaps.observe(sid, seen, now):
+                self.state_dirty = True
+            age = (now - seen).total_seconds() / 60.0 if seen else None
+            limit = self.gaps.limit(sid, self.stale_min, now) if self.stale_min else 0
+            stale = sensor_stale(age, limit)
+            if stale and self.timers.minutes(f"stale:{sid}", True, now) >= self.delay:
+                alarms[f"sensor_stale:{sid}"] = {"entity": sid, "minutes": int(age or 0)}
+            elif not stale:
+                self.timers.minutes(f"stale:{sid}", False, now)
         diff = sensor_difference(water_vals)
         if diff is not None and diff >= SENSOR_DIFF_LIMIT:
             alarms["sensor_diff"] = {"diff": diff}
@@ -514,6 +565,7 @@ class TankController:
             ("air_temp_low", air, s.get("air_temp_alarm_below"), True, 0.5),
             ("air_temp_high", air, s.get("air_temp_alarm_above"), False, 0.5),
             ("humidity_low", hum, s.get("humidity_alarm_below"), True, 2.0),
+            ("water_temp_high", snap.water_temp, s.get("water_temp_alarm_above"), False, 0.3),
         ):
             cond = limit_breached(value, limit, below, key in self.book.active, margin)
             if self.timers.minutes(key, cond, now) >= self.delay and cond:
@@ -593,17 +645,46 @@ class TankController:
             o = get(f["entity"])
             is_on = o.is_on if o and o.available else None
             act = None
+            value = _num(get(f["trigger_sensor"])) if f.get("trigger_sensor") else None
             if f.get("trigger_sensor"):
                 act = decide_fan(
-                    is_on=is_on, value=_num(get(f["trigger_sensor"])),
+                    is_on=is_on, value=value,
                     on_above=float(f.get("on_above", 80)), off_below=float(f.get("off_below", 70)),
                 )
+            # fixed times: fresh air at set times, even when the sensor says all is fine
+            slot = active_slot(now, parse_times(f.get("fixed_times")) or [], float(f.get("fixed_run_min") or 0))
+            mister_on = False
+            m_eid = (d.get("mister") or {}).get("entity") if "mister" in self.mods else None
+            if m_eid:
+                mo = get(m_eid)
+                mister_on = bool(mo and mo.available and mo.is_on)
+            if slot and self._fixed_done.get("fan") != slot:
+                if mister_on:
+                    act = None  # wait until the mister is done, else the mist is blown away at once
+                elif is_on is not None and self._free(f["entity"], now):
+                    self._fixed_done["fan"] = slot
+                    self._fixed_on.add("fan")
+                    act = None if is_on else "on"
+            elif "fan" in self._fixed_on:
+                if slot:
+                    act = None  # a fixed run is not ended by the sensor
+                else:
+                    self._fixed_on.discard("fan")
+                    wanted_by_sensor = value is not None and value >= float(f.get("on_above", 80))
+                    act = "off" if is_on and not wanted_by_sensor else None
             if act and self._free(f["entity"], now):
                 await self._switch(f["entity"], act == "on")
-            if f.get("power_sensor"):
+            min_w = float(f.get("min_power_w", FAN_MIN_POWER_W) or 0)
+            if f.get("power_sensor") and min_w:
                 fpower = _num(get(f["power_sensor"]))
-                fweak = bool(is_on) and fpower is not None and fpower < float(f.get("min_power_w", FAN_MIN_POWER_W))
-                if pump_no_power(is_on, fpower, self.timers.minutes("fan_power", fweak, now), self.delay):
+                if is_on and fpower is not None and fpower >= min_w and not self._fan_power_seen:
+                    self._fan_power_seen = True
+                    self.state_dirty = True
+                fweak = bool(is_on) and fpower is not None and fpower < min_w
+                low_min = self.timers.minutes("fan_power", fweak, now)
+                # small fans draw less than many sockets can measure: only a fan whose power was seen before can
+                # be said to have stopped
+                if self._fan_power_seen and pump_no_power(is_on, fpower, low_min, self.delay):
                     alarms["fan_no_power"] = {"name": f.get("name", f["entity"]), "power": fpower or 0.0}
 
         # ---- mister
@@ -632,13 +713,26 @@ class TankController:
                 running_min=running, since_off_min=paused,
                 max_runtime_min=float(m.get("max_runtime_min", 10)), min_pause_min=float(m.get("min_pause_min", 10)),
             )
+            # fixed times: spray at set times for a few minutes, even when the humidity is fine (moss on land)
+            slot = active_slot(now, parse_times(m.get("fixed_times")) or [], float(m.get("fixed_run_min") or 0))
+            if slot and self._fixed_done.get("mister") != slot:
+                if is_on is not None and self._free(eid, now):
+                    self._fixed_done["mister"] = slot
+                    self._fixed_on.add("mister")
+                    action, reason = (None if is_on else "on"), "fixed"
+            elif "mister" in self._fixed_on:
+                if slot:
+                    action, reason = None, "fixed"  # not ended by the humidity or the run-time limit
+                else:
+                    self._fixed_on.discard("mister")
+                    action, reason = ("off", "fixed_end") if is_on else (None, None)
             if reason == "runtime":
                 self._mister_runtime_alarm = True
             elif reason == "target":
                 self._mister_runtime_alarm = False
             if self._mister_runtime_alarm:
                 alarms["mister_runtime"] = {"minutes": int(m.get("max_runtime_min", 10))}
-            if action and (reason in ("runtime", "no_reading") or self._free(eid, now)):
+            if action and (reason in ("runtime", "no_reading", "fixed_end") or self._free(eid, now)):
                 await self._switch(eid, action == "on")
                 if action == "off":
                     self._mister_off_since = now

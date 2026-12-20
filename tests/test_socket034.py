@@ -76,7 +76,9 @@ def test_dead_lamp_is_restarted_once_then_warned():
     n_off = sum(1 for c in io.calls if c[1] == "turn_off")
     run(t, *[D(12, 6) + timedelta(minutes=i) for i in range(20)])
     assert sum(1 for c in io.calls if c[1] == "turn_off") == n_off  # only once per outage
-    assert "device_unavailable:light.lamp" in t.snapshot.alarms  # the second warning
+    assert "light_still_unreachable" in t.snapshot.alarms  # the second warning
+    assert "device_unavailable:light.lamp" not in t.snapshot.alarms  # not twice
+    assert any("weiterhin nicht erreichbar" in m[2] for m in io.sent)
     # the lamp answers again: warnings clear, next outage may restart again
     io.set("light.lamp", "on", brightness=255)
     run(t, D(12, 30))

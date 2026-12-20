@@ -100,6 +100,9 @@ def build_summary(d: dict[str, Any], lang: str) -> str:
         if x.get("trigger_sensor"):
             t.append(tr(f"an ab {_num(x.get('on_above'))}, aus unter {_num(x.get('off_below'))} ({x['trigger_sensor']})",
                         f"on above {_num(x.get('on_above'))}, off below {_num(x.get('off_below'))} ({x['trigger_sensor']})"))
+        if x.get("fixed_times"):
+            t.append(tr(f"zusätzlich um {x['fixed_times']} Uhr je {_num(x.get('fixed_run_min') or 0)} min",
+                        f"also at {x['fixed_times']} for {_num(x.get('fixed_run_min') or 0)} min each"))
         add("fan", "; ".join(t))
     if "heater" in mods and (x := d.get("heater")):
         stage = str(x.get("stage", "1"))
@@ -118,11 +121,15 @@ def build_summary(d: dict[str, Any], lang: str) -> str:
             f"max. {_num(x.get('max_runtime_min'))} min, Pause {_num(x.get('min_pause_min'))} min",
             f"{x.get('entity')}; day {_num(x.get('day_on_below'))}-{_num(x.get('day_off_above'))} %, "
             f"night {_num(x.get('night_on_below'))}-{_num(x.get('night_off_above'))} %; "
-            f"max {_num(x.get('max_runtime_min'))} min, pause {_num(x.get('min_pause_min'))} min"))
+            f"max {_num(x.get('max_runtime_min'))} min, pause {_num(x.get('min_pause_min'))} min")
+            + ((tr(f"; zusätzlich um {x['fixed_times']} Uhr je {_num(x.get('fixed_run_min') or 0)} min",
+                    f"; also at {x['fixed_times']} for {_num(x.get('fixed_run_min') or 0)} min each")) if x.get("fixed_times") else ""))
     if "sensors" in mods and (x := d.get("sensors")):
         t = []
         if x.get("water_temp_sensors"):
             t.append(tr(f"{len(x['water_temp_sensors'])} Wassertemperatur-Sensor(en)", f"{len(x['water_temp_sensors'])} water temperature sensor(s)"))
+        if x.get("water_temp_alarm_above"):
+            t.append(tr(f"Warnung Wasser über {_num(x['water_temp_alarm_above'])} °C", f"warning water above {_num(x['water_temp_alarm_above'])} °C"))
         if x.get("air_temp_sensor"):
             lo, hi = x.get("air_temp_alarm_below"), x.get("air_temp_alarm_above")
             lim = " (" + ", ".join(

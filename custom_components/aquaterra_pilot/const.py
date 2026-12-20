@@ -148,3 +148,6 @@ CONF_DAY_KELVIN = "day_kelvin"
 CONF_DAY_RGB = "day_rgb"
 CONF_DAY_WHITE = "day_white_pct"
 DAY_COLOR_MODES = ["temperature", "color"]
+CONF_FIXED_TIMES = "fixed_times"  # mister and fan: run at these times ("08:00, 12:00") ...
+CONF_FIXED_RUN = "fixed_run_min"  # ... for this many minutes, whatever the sensor says
+CONF_WATER_ALARM_HIGH = "water_temp_alarm_above"

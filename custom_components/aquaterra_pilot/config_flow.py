@@ -10,11 +10,12 @@ import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.helpers import selector
 
+from .fixed_times import format_times, parse_times
 from .summary import build_summary
 from .const import (
     CONF_ADD_ANOTHER, CONF_AIR_ALARM_HIGH, CONF_AIR_ALARM_LOW, CONF_AIR_HUMIDITY, CONF_AIR_TEMP, CONF_HUM_ALARM_LOW,
     CONF_DAY_COLOR_MODE, CONF_DAY_KELVIN, CONF_DAY_RGB, CONF_DAY_WHITE, CONF_LIGHT_OVERHEAT, CONF_LIGHT_RESTART,
-    DAY_COLOR_MODES, CONF_SOCKET_LAG, CONF_SOCKET_LEAD, CONF_ALARM_DELAY, CONF_STALE_MIN, CONF_RESTORE_MIN, CONF_WAVE_LIGHTS, CONF_WAVE_REVERSE, CONF_FILTERS, CONF_FILTER_NAME, CONF_FILTER_INTERVAL, CONF_ALARM_LOW,
+    DAY_COLOR_MODES, CONF_SOCKET_LAG, CONF_SOCKET_LEAD, CONF_ALARM_DELAY, CONF_STALE_MIN, CONF_RESTORE_MIN, CONF_WAVE_LIGHTS, CONF_WAVE_REVERSE, CONF_FIXED_TIMES, CONF_FIXED_RUN, CONF_WATER_ALARM_HIGH, CONF_FILTERS, CONF_FILTER_NAME, CONF_FILTER_INTERVAL, CONF_ALARM_LOW,
     CONF_DAY_OFF_ABOVE, CONF_DAY_ON_BELOW, CONF_DAY_START, CONF_ENTITY, CONF_FAN,
     CONF_HARD_OFF, CONF_HEATER, CONF_HEATER_STAGE, CONF_HUMIDITY_SENSOR, CONF_LIGHT,
     CONF_LIGHT_ENTITY, CONF_LIGHT_OFF, CONF_LIGHT_ON, CONF_LIGHT_POWER, CONF_LIGHT_RAMP,
@@ -299,7 +300,7 @@ class _SetupSteps:
                             mode=selector.NumberSelectorMode.BOX,
                         )
                     ),
-                    vol.Required(CONF_STALE_MIN, default=180): selector.NumberSelector(
+                    vol.Required(CONF_STALE_MIN, default=360): selector.NumberSelector(
                         selector.NumberSelectorConfig(
                             min=0, max=1440, step=10, unit_of_measurement="min",
                             mode=selector.NumberSelectorMode.BOX,
@@ -318,10 +319,17 @@ class _SetupSteps:
     # ------------------------------------------------------------------ fan
     async def async_step_fan(self, user_input: dict[str, Any] | None = None):
         """Fan: a switch, optionally driven by a sensor (humidity or temperature)."""
+        errors: dict[str, str] = {}
         if user_input is not None:
-            self._data[CONF_FAN] = user_input
-            return await self._next_module_step()
+            times = parse_times(user_input.get(CONF_FIXED_TIMES))
+            if times is None:
+                errors[CONF_FIXED_TIMES] = "bad_times"
+            else:
+                user_input[CONF_FIXED_TIMES] = format_times(times)
+                self._data[CONF_FAN] = user_input
+                return await self._next_module_step()
         return self.async_show_form(
+            errors=errors,
             step_id="fan",
             data_schema=vol.Schema(
                 {
@@ -334,8 +342,11 @@ class _SetupSteps:
                             domain=["sensor"], device_class=["humidity", "temperature"]
                         )
                     ),
+                    vol.Optional(CONF_MIN_POWER, default=1): _num(0, 500, 0.5, "W"),
                     vol.Optional(CONF_ON_ABOVE, default=80): _num(0, 100, 1),
                     vol.Optional(CONF_OFF_BELOW, default=70): _num(0, 100, 1),
+                    vol.Optional(CONF_FIXED_TIMES): selector.TextSelector(),
+                    vol.Optional(CONF_FIXED_RUN, default=10): _num(1, 120, 1, "min"),
                 }
             ),
         )
@@ -391,10 +402,17 @@ class _SetupSteps:
     # --------------------------------------------------------------- mister
     async def async_step_mister(self, user_input: dict[str, Any] | None = None):
         """Mister: switch, humidity sensor, day/night windows, protection against endless running."""
+        errors: dict[str, str] = {}
         if user_input is not None:
-            self._data[CONF_MISTER] = user_input
-            return await self._next_module_step()
+            times = parse_times(user_input.get(CONF_FIXED_TIMES))
+            if times is None:
+                errors[CONF_FIXED_TIMES] = "bad_times"
+            else:
+                user_input[CONF_FIXED_TIMES] = format_times(times)
+                self._data[CONF_MISTER] = user_input
+                return await self._next_module_step()
         return self.async_show_form(
+            errors=errors,
             step_id="mister",
             data_schema=vol.Schema(
                 {
@@ -412,6 +430,8 @@ class _SetupSteps:
                     vol.Required(CONF_NIGHT_OFF_ABOVE, default=85): _num(0, 100, 1, "%"),
                     vol.Required(CONF_MAX_RUNTIME, default=10): _num(1, 240, 1, "min"),
                     vol.Required(CONF_MIN_PAUSE, default=10): _num(0, 240, 1, "min"),
+                    vol.Optional(CONF_FIXED_TIMES): selector.TextSelector(),
+                    vol.Optional(CONF_FIXED_RUN, default=3): _num(1, 60, 1, "min"),
                 }
             ),
         )
@@ -440,6 +460,7 @@ class _SetupSteps:
                     vol.Optional(CONF_AIR_ALARM_LOW, default=16.0): _num(0, 40, 0.5, "°C"),
                     vol.Optional(CONF_AIR_ALARM_HIGH, default=30.0): _num(0, 50, 0.5, "°C"),
                     vol.Optional(CONF_HUM_ALARM_LOW, default=0): _num(0, 100, 1, "%"),
+                    vol.Optional(CONF_WATER_ALARM_HIGH, default=0): _num(0, 45, 0.5, "°C"),
                 }
             ),
         )

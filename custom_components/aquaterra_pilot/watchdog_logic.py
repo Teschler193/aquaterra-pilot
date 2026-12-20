@@ -1,6 +1,7 @@
 """Watchdogs that need a power measurement or sensor readings (pure Python)."""
 from __future__ import annotations
 
+from datetime import datetime, timedelta
 from typing import Any
 
 PUMP_MIN_POWER_W = 1.0
@@ -27,8 +28,64 @@ def sensor_alarms(unavailable_min: dict[str, float], delay_min: float) -> dict[s
     }
 
 
-DEFAULT_STALE_MIN = 180
+DEFAULT_STALE_MIN = 360  # used until a sensor's own rhythm is known; 0 = no "no readings" check
 FAN_MIN_POWER_W = 1.0
+STALE_LEARN_MIN = 24 * 60  # watch a sensor this long before its own rhythm counts
+STALE_FACTOR = 3  # "no readings" = three times the longest normal pause of this sensor
+STALE_FLOOR_MIN = 30
+STALE_CAP_MIN = 24 * 60
+STALE_KEEP_DAYS = 7
+
+
+class ReportGaps:
+    """Learns how often each sensor reports by itself.
+
+    Some sensors only send when the value changes (often 1 to 3 hours of silence with a steady temperature), others
+    every minute. Each sensor gets its own limit: three times its longest pause of the last 7 days (at least 30 min,
+    at most 24 h). Until a sensor has been watched for a day, the set limit applies. `data` can be saved as JSON."""
+
+    def __init__(self, data: dict[str, Any] | None = None) -> None:
+        self.data: dict[str, dict[str, Any]] = dict(data or {})
+
+    def observe(self, eid: str, seen: datetime | None, now: datetime) -> bool:
+        """Note the time of the sensor's last report. True when something changed (worth saving)."""
+        if seen is None:
+            return False
+        rec = self.data.get(eid)
+        if rec is None:
+            self.data[eid] = {"first": now.isoformat(), "last": seen.isoformat(), "days": {}}
+            return True
+        last = rec.get("last")
+        if last == seen.isoformat():
+            return False
+        if last:
+            try:
+                gap = (seen - datetime.fromisoformat(last)).total_seconds() / 60.0
+            except (TypeError, ValueError):
+                gap = 0.0
+            if gap > 0:
+                day = seen.date().isoformat()
+                days = rec.setdefault("days", {})
+                days[day] = max(float(days.get(day, 0.0)), round(gap, 1))
+                oldest = (seen.date() - timedelta(days=STALE_KEEP_DAYS)).isoformat()
+                for k in [k for k in days if k < oldest]:
+                    del days[k]
+        rec["last"] = seen.isoformat()
+        return True
+
+    def limit(self, eid: str, fallback: float, now: datetime) -> float:
+        """Minutes without a report after which this sensor counts as silent."""
+        rec = self.data.get(eid)
+        if not rec or not rec.get("days"):
+            return fallback
+        try:
+            watched = (now - datetime.fromisoformat(rec["first"])).total_seconds() / 60.0
+        except (TypeError, ValueError, KeyError):
+            return fallback
+        if watched < STALE_LEARN_MIN:
+            return fallback
+        longest = max(float(v) for v in rec["days"].values())
+        return max(STALE_FLOOR_MIN, min(STALE_CAP_MIN, STALE_FACTOR * longest))
 
 
 def sensor_stale(age_min: float | None, limit_min: float) -> bool:

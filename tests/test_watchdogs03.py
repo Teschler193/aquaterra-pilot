@@ -26,6 +26,8 @@ def test_stale_sensor_alarm():
     data = {"modules": ["sensors"], "sensors": {"water_temp_sensors": ["sensor.w"]}, "notifications": {"stale_min": 60}}
     io = FakeIo({"sensor.w": Obs("23.0", {}, NOW - timedelta(minutes=90))})
     c = ctl.TankController(data, io); run(c, NOW)
+    assert "sensor_stale:sensor.w" not in c.snapshot.alarms  # since 0.3.16 only after the alarm delay
+    run(c, NOW + timedelta(minutes=15))
     assert "sensor_stale:sensor.w" in c.snapshot.alarms
     io.states["sensor.w"] = Obs("23.0", {}, NOW - timedelta(minutes=5)); run(c, NOW)
     assert not c.snapshot.alarms
@@ -33,8 +35,10 @@ def test_stale_sensor_alarm():
 
 def test_fan_without_trigger_still_watched():
     data = {"modules": ["fan"], "fan": {"entity": "switch.f", "power_sensor": "sensor.fp"}, "notifications": {"alarm_delay_min": 5}}
-    io = FakeIo({"switch.f": Obs("on"), "sensor.fp": Obs("0.0")})
-    c = ctl.TankController(data, io); run(c, NOW); run(c, NOW + timedelta(minutes=6))
+    io = FakeIo({"switch.f": Obs("on"), "sensor.fp": Obs("3.0")})
+    c = ctl.TankController(data, io); run(c, NOW)  # its power was measured once
+    io.states["sensor.fp"] = Obs("0.0")
+    run(c, NOW + timedelta(minutes=1)); run(c, NOW + timedelta(minutes=7))
     assert "fan_no_power" in c.snapshot.alarms
-    io.states["sensor.fp"] = Obs("12.0"); run(c, NOW + timedelta(minutes=7))
+    io.states["sensor.fp"] = Obs("12.0"); run(c, NOW + timedelta(minutes=8))
     assert "fan_no_power" not in c.snapshot.alarms

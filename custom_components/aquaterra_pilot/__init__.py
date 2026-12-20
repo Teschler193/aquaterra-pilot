@@ -66,7 +66,7 @@ def ws_logbook(hass: HomeAssistant, connection: websocket_api.ActiveConnection, 
         "percent": (d.get("water_changes") or {}).get("percent"),
         "has_plan": bool(today),
         "preview": not rt.controller.enabled,
-        "preview_log": list(reversed(rt.controller.preview))[:60] if not rt.controller.enabled else [],
+        "preview_log": list(reversed(rt.controller.preview))[:300] if not rt.controller.enabled else [],
     })
 
 
