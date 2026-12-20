@@ -292,6 +292,19 @@
           "topup_overflow_sensor": "Überlaufsensor (optional, an = zu hoch)",
           "topup_leak_sensors": "Lecksensoren (optional, an = nass)"
         }
+      },
+      "co2": {
+        "title": "CO2",
+        "description": "Das CO2-Ventil öffnet die eingestellten Minuten bevor das Licht angeht und schließt die eingestellten Minuten bevor es ausgeht, nachts nie. Ohne Licht-Modul gibst du die Lichtzeiten hier ein. Mit pH-Sensor schließt das Ventil auch unter der pH-Grenze (zu viel CO2) und öffnet erst 0,2 darüber wieder; liefert der pH-Sensor keinen gültigen Wert, bleibt es zu.",
+        "data": {
+          "co2_valve": "CO2-Magnetventil",
+          "co2_lead_min": "Öffnen vor Licht an",
+          "co2_early_off_min": "Schließen vor Licht aus",
+          "co2_on_time": "Licht an",
+          "co2_off_time": "Licht aus",
+          "co2_ph_sensor": "pH-Sensor (optional)",
+          "co2_ph_min": "Schließen unter pH"
+        }
       }
     },
     "error": {
@@ -299,7 +312,8 @@
       "name_empty": "Bitte gib einen Namen ein.",
       "bad_times": "Bitte Uhrzeiten wie 08:00, 12:00, 16:00 eingeben.",
       "level_limits": "Ein Pegelsensor mit Zahl braucht \"nachfüllen unter\", und \"voll ab\" darf nicht kleiner sein.",
-      "day_below_run": "Die Tageshöchstzeit muss mindestens so lang sein wie die Höchstzeit je Füllung."
+      "day_below_run": "Die Tageshöchstzeit muss mindestens so lang sein wie die Höchstzeit je Füllung.",
+      "co2_times": "Ohne Licht-Modul bitte eintragen, wann das Licht an- und ausgeht."
     },
     "abort": {
       "already_configured": "Ein Becken mit diesem Namen ist bereits eingerichtet."
@@ -326,7 +340,8 @@
         "additives": "Beigaben",
         "water_values": "Wasserwerte",
         "filters": "Filterpflege",
-        "topup": "Wasserstand / Nachfüllen"
+        "topup": "Wasserstand / Nachfüllen",
+        "co2": "CO2"
       }
     },
     "light_stage": {
@@ -367,7 +382,8 @@
         "additives": "Zusätze",
         "water_values": "Wasserwerte",
         "filters": "Filterpflege",
-        "topup": "Wasserstand / Nachfüllen"
+        "topup": "Wasserstand / Nachfüllen",
+        "co2": "CO2"
       }
     },
     "water_value": {
@@ -804,12 +820,26 @@
           "topup_overflow_sensor": "Überlaufsensor (optional, an = zu hoch)",
           "topup_leak_sensors": "Lecksensoren (optional, an = nass)"
         }
+      },
+      "co2": {
+        "title": "CO2",
+        "description": "Das CO2-Ventil öffnet die eingestellten Minuten bevor das Licht angeht und schließt die eingestellten Minuten bevor es ausgeht, nachts nie. Ohne Licht-Modul gibst du die Lichtzeiten hier ein. Mit pH-Sensor schließt das Ventil auch unter der pH-Grenze (zu viel CO2) und öffnet erst 0,2 darüber wieder; liefert der pH-Sensor keinen gültigen Wert, bleibt es zu.",
+        "data": {
+          "co2_valve": "CO2-Magnetventil",
+          "co2_lead_min": "Öffnen vor Licht an",
+          "co2_early_off_min": "Schließen vor Licht aus",
+          "co2_on_time": "Licht an",
+          "co2_off_time": "Licht aus",
+          "co2_ph_sensor": "pH-Sensor (optional)",
+          "co2_ph_min": "Schließen unter pH"
+        }
       }
     },
     "error": {
       "bad_times": "Bitte Uhrzeiten wie 08:00, 12:00, 16:00 eingeben.",
       "level_limits": "Ein Pegelsensor mit Zahl braucht \"nachfüllen unter\", und \"voll ab\" darf nicht kleiner sein.",
-      "day_below_run": "Die Tageshöchstzeit muss mindestens so lang sein wie die Höchstzeit je Füllung."
+      "day_below_run": "Die Tageshöchstzeit muss mindestens so lang sein wie die Höchstzeit je Füllung.",
+      "co2_times": "Ohne Licht-Modul bitte eintragen, wann das Licht an- und ausgeht."
     }
   }
 }

@@ -26,6 +26,7 @@ from .messages import notification, restored
 from .mister_logic import decide_mister
 from .pump_logic import pump_wanted
 from .topup_logic import TopUp, level_reading
+from .co2_logic import decide_co2, ph_value
 from .watchdog_logic import (
     DEFAULT_STALE_MIN, FAN_MIN_POWER_W, SENSOR_DIFF_LIMIT, ReportGaps, limit_breached, overheat_active,
     pump_no_power, sensor_alarms, sensor_difference, sensor_stale,
@@ -123,6 +124,7 @@ class TankController:
         tu = data.get("topup") or {}
         if "topup" in mods and tu.get("topup_level_sensor"):
             self.topup = TopUp(tu)
+        self._co2_ph_low = False
         self.wake_at: datetime | None = None  # the runtime ticks again at this time (end of a top-up run)
 
         self.light_ctl: LightControl | None = None
@@ -384,6 +386,9 @@ class TankController:
             tu = d.get("topup") or {}
             ids += [tu.get("topup_level_sensor"), tu.get("topup_pump"), tu.get("topup_overflow_sensor")]
             ids += _list(tu.get("topup_leak_sensors"))
+        if "co2" in self.mods:
+            co = d.get("co2") or {}
+            ids += [co.get("co2_valve"), co.get("co2_ph_sensor")]
         return sorted({i for i in ids if i})
 
     def controlled_entities(self) -> list[str]:
@@ -395,6 +400,8 @@ class TankController:
         ids += [(d.get(k) or {}).get("entity") for k in ("fan", "heater", "mister")]
         if self.topup:
             ids.append((d.get("topup") or {}).get("topup_pump"))
+        if "co2" in self.mods:
+            ids.append((d.get("co2") or {}).get("co2_valve"))
         return [i for i in ids if i]
 
     def _free(self, entity_id: str, now: datetime) -> bool:
@@ -438,6 +445,40 @@ class TankController:
 
     async def _switch(self, entity_id: str, on: bool) -> None:
         await self._apply([_switch_action(entity_id, on)])
+
+    async def _tick_co2(self, now: datetime, co: dict[str, Any], alarms: dict[str, dict[str, Any]]) -> None:
+        get = self.io.get
+        eid = co["co2_valve"]
+        light = self.data.get("light") or {}
+        if self.light_ctl:  # the light's own times (also when changed on the dashboard)
+            on_raw, off_raw = self.light_cfg.get("on_time"), self.light_cfg.get("off_time")
+        else:
+            on_raw, off_raw = co.get("co2_on_time"), co.get("co2_off_time")
+        on_t = _t(on_raw, "") if on_raw else None
+        off_t = _t(off_raw, "") if off_raw else None
+        ph_id = co.get("co2_ph_sensor")
+        po = get(ph_id) if ph_id else None
+        ph = ph_value(po.state if po else None, bool(po and po.available)) if ph_id else None
+        dec = decide_co2(now, light_on=on_t, light_off=off_t, lead_min=float(co.get("co2_lead_min") or 0),
+                         early_off_min=float(co.get("co2_early_off_min") or 0), ph_configured=bool(ph_id), ph=ph,
+                         ph_min=float(co.get("co2_ph_min") or 0), was_ph_low=self._co2_ph_low)
+        self._co2_ph_low = dec.reason == "ph_low"
+        lost_min = self.timers.minutes("co2_ph_lost", dec.reason == "ph_lost", now)
+        if "co2_ph_lost" in dec.alarms:
+            if lost_min >= self.delay:
+                alarms["co2_ph_lost"] = {"entity": ph_id}
+        alarms.update({k: v for k, v in dec.alarms.items() if k != "co2_ph_lost"})
+        o = get(eid)
+        is_on = o.is_on if o and o.available else None
+        if is_on is None:
+            return
+        if dec.want and not is_on and self._free(eid, now):
+            await self._switch(eid, True)
+        elif not dec.want and is_on:
+            # night, low pH or no pH reading: closed also against a hand override (fish safety); in the window a
+            # hand override is respected for its pause
+            if dec.reason in ("night", "ph_low", "ph_lost", "invalid") or self._free(eid, now):
+                await self._switch(eid, False)
 
     def reset_topup(self) -> None:
         """Release the top-up after a lock (no rise, overflow, leak), once the cause was checked."""
@@ -524,6 +565,8 @@ class TankController:
                 devices.append(("device_unavailable", m["entity"], m.get("name") or ""))
         if self.topup and (d.get("topup") or {}).get("topup_pump"):
             devices.append(("device_unavailable", d["topup"]["topup_pump"], ""))
+        if "co2" in self.mods and (d.get("co2") or {}).get("co2_valve"):
+            devices.append(("device_unavailable", d["co2"]["co2_valve"], ""))
         out: dict[str, dict[str, Any]] = {}
         seen: set[str] = set()
         for kind, eid, name in devices:
@@ -828,6 +871,11 @@ class TankController:
         self.wake_at = None
         if self.topup:
             await self._tick_topup(now, alarms)
+
+        # ---- CO2 valve with the light period
+        co = d.get("co2") or {}
+        if "co2" in self.mods and co.get("co2_valve"):
+            await self._tick_co2(now, co, alarms)
 
         # ---- warnings
         snap.alarms = sorted(alarms)
