@@ -327,6 +327,18 @@
           "co2_ph_sensor": "pH-Sensor (optional)",
           "co2_ph_min": "Schließen unter pH"
         }
+      },
+      "uvb": {
+        "title": "UVB-Lampe",
+        "description": "Zählt die Stunden, die die UVB-Lampe an ist, und erinnert, wenn sie getauscht werden sollte: UVB-Lampen verlieren den Großteil ihres UVB lange bevor sie dunkel werden (oft nach 6 bis 12 Monaten). Beachte die Angabe des Herstellers. Nach dem Tausch „UVB-Lampe getauscht“ drücken.",
+        "data": {
+          "uvb_entity": "UVB-Lampe (Schalter oder Licht)",
+          "uvb_replace_hours": "Tauschen nach (Stunden an)",
+          "uvb_hours_start": "Stunden, die sie schon an war"
+        },
+        "data_description": {
+          "uvb_hours_start": "Für eine Lampe, die nicht neu ist. Wird der Wert später geändert, springt der Zähler darauf."
+        }
       }
     },
     "error": {
@@ -365,7 +377,8 @@
         "water_values": "Wasserwerte",
         "filters": "Filterpflege",
         "topup": "Wasserstand / Nachfüllen",
-        "co2": "CO2"
+        "co2": "CO2",
+        "uvb": "UVB-Lampe"
       }
     },
     "light_stage": {
@@ -407,7 +420,8 @@
         "water_values": "Wasserwerte",
         "filters": "Filterpflege",
         "topup": "Wasserstand / Nachfüllen",
-        "co2": "CO2"
+        "co2": "CO2",
+        "uvb": "UVB-Lampe"
       }
     },
     "water_value": {
@@ -523,6 +537,9 @@
       },
       "wv_conductivity": {
         "name": "Leitwert"
+      },
+      "uvb_hours": {
+        "name": "UVB-Lampe Stunden"
       }
     },
     "time": {
@@ -550,6 +567,9 @@
       },
       "light_preview": {
         "name": "Licht-Vorschau (Zeitraffer)"
+      },
+      "uvb_replaced": {
+        "name": "UVB-Lampe getauscht"
       }
     },
     "light": {
@@ -888,6 +908,18 @@
           "co2_off_time": "Licht aus",
           "co2_ph_sensor": "pH-Sensor (optional)",
           "co2_ph_min": "Schließen unter pH"
+        }
+      },
+      "uvb": {
+        "title": "UVB-Lampe",
+        "description": "Zählt die Stunden, die die UVB-Lampe an ist, und erinnert, wenn sie getauscht werden sollte: UVB-Lampen verlieren den Großteil ihres UVB lange bevor sie dunkel werden (oft nach 6 bis 12 Monaten). Beachte die Angabe des Herstellers. Nach dem Tausch „UVB-Lampe getauscht“ drücken.",
+        "data": {
+          "uvb_entity": "UVB-Lampe (Schalter oder Licht)",
+          "uvb_replace_hours": "Tauschen nach (Stunden an)",
+          "uvb_hours_start": "Stunden, die sie schon an war"
+        },
+        "data_description": {
+          "uvb_hours_start": "Für eine Lampe, die nicht neu ist. Wird der Wert später geändert, springt der Zähler darauf."
         }
       }
     },

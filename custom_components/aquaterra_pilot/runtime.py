@@ -285,6 +285,13 @@ class TankRuntime:
 
         self._wake = async_call_later(self.hass, delay, _wake)
 
+    async def async_reset_uvb(self) -> None:
+        """A new UVB lamp (button): hours back to 0 and a logbook entry."""
+        self.controller.reset_uvb()
+        add_entry(self.log["entries"], "uvb", dt_util.now())
+        await self.store.async_save(self.log)
+        await self.tick()
+
     async def async_reset_topup(self) -> None:
         """Release the top-up after a lock (button)."""
         self.controller.reset_topup()

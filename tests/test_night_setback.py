@@ -11,6 +11,7 @@ D = lambda d, h, m=0: datetime(2026, 12, d, h, m)
 
 def _data(**heater):
     d = copy.deepcopy(FULL)
+    d["tank_type"] = "terrarium"
     d["heater"].update(heater)
     return d
 
@@ -62,3 +63,33 @@ def test_without_setback_nothing_changes():
     io.set("sensor.t1", 21.0); io.set("sensor.t2", 21.0)
     run(c, D(14, 23))
     assert io.get("switch.heat").state == "on" and c.snapshot.heater_setback == 0
+
+
+def test_never_for_water_tanks():
+    for tank in ("paludarium", "aquarium", None):
+        d = _data(night_setback=2)
+        d["tank_type"] = tank
+        c, io = make(data=d)
+        io.set("sensor.t1", 21.0); io.set("sensor.t2", 21.0)
+        run(c, D(14, 23))
+        assert io.get("switch.heat").state == "on" and c.snapshot.heater_setback == 0
+
+
+def test_setup_offers_setback_only_for_terrariums():
+    import asyncio
+    from tests.test_flow_chain import _load_flow
+    mod = _load_flow()
+
+    def keys(tank, saved=None):
+        f = mod.AquaterraPilotConfigFlow()
+        f._data = {"name": "T", "modules": ["heater"], "tank_type": tank}
+        f._saved = saved or {}
+        f._heater = {"stage": "3"}
+        r = asyncio.run(f.async_step_heater_setup())
+        schema = r["data_schema"]
+        schema = getattr(schema, "schema", schema)
+        return [str(getattr(k, "schema", k)) for k in schema]
+
+    assert "night_setback" in keys("terrarium")
+    assert "night_setback" not in keys("paludarium") and "night_setback" not in keys("aquarium")
+    assert "night_setback" in keys("paludarium", {"heater": {"night_setback": 2}})  # can be switched off again

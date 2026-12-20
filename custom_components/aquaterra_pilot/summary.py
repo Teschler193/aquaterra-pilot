@@ -30,7 +30,7 @@ _MODULE = {
     "heater": ("Heizung", "Heater"), "mister": ("Nebler", "Mister"), "sensors": ("Sensoren", "Sensors"),
     "feeding": ("Futterplan", "Feeding plan"), "water_changes": ("Wasserwechsel", "Water changes"),
     "additives": ("Zusätze", "Additives"), "filters": ("Filterpflege", "Filter care"), "water_values": ("Wasserwerte", "Water values"),
-    "topup": ("Wasserstand", "Water level"), "co2": ("CO2", "CO2"),
+    "topup": ("Wasserstand", "Water level"), "co2": ("CO2", "CO2"), "uvb": ("UVB-Lampe", "UVB lamp"),
 }
 
 
@@ -197,6 +197,9 @@ def build_summary(d: dict[str, Any], lang: str) -> str:
         add("water_values", tr(
             f"{names}; {_pick(_METHOD.get(x.get('test_method'), x.get('test_method', '')), i)}; alle {_num(x.get('interval_days'))} Tage",
             f"{names}; {_pick(_METHOD.get(x.get('test_method'), x.get('test_method', '')), i)}; every {_num(x.get('interval_days'))} days"))
+    if "uvb" in mods and (x := d.get("uvb")):
+        add("uvb", tr(f"{x.get('uvb_entity')}, tauschen nach {_num(x.get('uvb_replace_hours') or 3000)} h",
+                      f"{x.get('uvb_entity')}, replace after {_num(x.get('uvb_replace_hours') or 3000)} h"))
     if "topup" in mods and (x := d.get("topup")):
         t = [str(x.get("topup_level_sensor") or "-")]
         if x.get("topup_pump"):

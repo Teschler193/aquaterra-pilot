@@ -76,6 +76,7 @@ class Snapshot:
     light_phase: str | None = None
     light_progress: float = 0.0
     heater_state: str | None = None
+    uvb_hours: float = 0.0
     heater_setback: float = 0.0  # degrees the heater is lowered right now (night setback)
     water_temp: float | None = None
     alarms: list[str] = field(default_factory=list)
@@ -130,6 +131,12 @@ class TankController:
         self._lp: dict[str, Any] | None = None  # light preview in time-lapse, see start_light_preview()
         self.preview_ended = False  # the runtime restores the lamps after a preview while Control was off
 
+        # UVB lamp: operating hours (kept over restarts) and a replacement reminder
+        uv = data.get("uvb") or {}
+        self.uvb: str | None = uv.get("uvb_entity") if "uvb" in mods else None
+        self.uvb_start = float(uv.get("uvb_hours_start") or 0)
+        self.uvb_hours = self.uvb_start
+        self._uvb_last: datetime | None = None
         self.topup: TopUp | None = None
         tu = data.get("topup") or {}
         if "topup" in mods and tu.get("topup_level_sensor"):
@@ -192,6 +199,8 @@ class TankController:
             "gaps": self.gaps.data,
             "fan_power_seen": self._fan_power_seen,
             "topup": self.topup.export() if self.topup else None,
+            "uvb_hours": round(self.uvb_hours, 3),
+            "uvb_start": self.uvb_start,
         }
 
     def import_state(self, saved: Any) -> None:
@@ -204,6 +213,9 @@ class TankController:
         self._fan_power_seen = bool(saved.get("fan_power_seen"))
         if self.topup:
             self.topup.restore(saved.get("topup"))
+        # the hours carry on, unless the start value in the setup was changed (a lamp with known hours)
+        if self.uvb and saved.get("uvb_start") == self.uvb_start and isinstance(saved.get("uvb_hours"), (int, float)):
+            self.uvb_hours = max(0.0, float(saved["uvb_hours"]))
 
     def _record(self, domain: str, service: str, data: dict[str, Any]) -> None:
         """Control is off: remember what would have been switched (once per change of the wish per device)."""
@@ -514,6 +526,8 @@ class TankController:
         ids += _list(s.get("water_temp_sensors")) + [s.get("air_temp_sensor"), s.get("air_humidity_sensor")]
         if "feeding" in self.mods:
             ids.append((d.get("feeding") or {}).get("feeder_entity"))  # checked by the self-test
+        if self.uvb:
+            ids.append(self.uvb)
         if self.topup:
             tu = d.get("topup") or {}
             ids += [tu.get("topup_level_sensor"), tu.get("topup_pump"), tu.get("topup_overflow_sensor")]
@@ -699,6 +713,26 @@ class TankController:
                 await self._apply([Action("light", "turn_off", {"entity_id": eid, "transition": MOON_FADE_S})])
             else:
                 await self._switch(eid, False)
+
+    def reset_uvb(self) -> None:
+        """A new UVB lamp: the hours start again at 0."""
+        self.uvb_hours = 0.0  # uvb_start stays: it only marks a change of the setup value
+        self.state_dirty = True
+
+    def _tick_uvb(self, now: datetime, alarms: dict[str, dict[str, Any]]) -> None:
+        o = self.io.get(self.uvb)
+        last, self._uvb_last = self._uvb_last, now
+        if o is not None and o.available and o.is_on and last is not None:
+            # count at most 5 minutes per tick: a restart or a long gap does not add hours that were not seen
+            add = max(0.0, min(300.0, (now - last).total_seconds())) / 3600
+            before = self.uvb_hours
+            self.uvb_hours += add
+            if int(before * 4) != int(self.uvb_hours * 4):
+                self.state_dirty = True  # saved every quarter of an hour
+        self.snapshot.uvb_hours = round(self.uvb_hours, 1)
+        limit = float((self.data.get("uvb") or {}).get("uvb_replace_hours") or 3000)
+        if self.uvb_hours >= limit:
+            alarms["uvb_replace"] = {"hours": int(self.uvb_hours), "limit": int(limit)}
 
     def reset_topup(self) -> None:
         """Release the top-up after a lock (no rise, overflow, leak), once the cause was checked."""
@@ -966,7 +1000,8 @@ class TankController:
             min_power = float(h.get("min_power_w", 5))
             no_power = self.timers.minutes("heater_power", bool(is_on) and power is not None and power < min_power, now)
             no_sensor = self.timers.minutes("heater_sensor", stage >= 3 and temp is None, now)
-            sb = self._night_setback(h, now) if stage >= 3 else 0.0
+            # night setback only in a terrarium (air/ground heating); water stays constant
+            sb = self._night_setback(h, now) if stage >= 3 and self.data.get("tank_type") == "terrarium" else 0.0
             snap.heater_setback = sb
             dec = decide_heater(
                 stage, is_on=is_on, temp=temp, power=power,
@@ -1128,6 +1163,10 @@ class TankController:
                     self._mister_on_since = None
                 elif self.enabled:
                     self._mister_on_since = now
+
+        # ---- UVB lamp hours
+        if self.uvb:
+            self._tick_uvb(now, alarms)
 
         # ---- water level and top-up
         if self.topup:
