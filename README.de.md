@@ -141,7 +141,7 @@ Ab Home Assistant 2026.11 wird die Karte auch als automatischer Abschnitt angebo
 Jedes Becken hat einen Schalter **Steuerung**. Nach der Einrichtung ist er aus. Warnungen und die Status-Sensoren (Problem, Lichtphase, Heizungszustand, Wassertemperatur) arbeiten auch dann.
 
 Warnungen gehen nach der Alarmverzögerung (Standard 15 Minuten) an die gewählten Handys:
-- Wassertemperatur zu niedrig oder zu hoch, Wassersensoren, die ausfallen, verstummen oder sich widersprechen,
+- Wassertemperatur zu niedrig oder zu hoch, Wassersensoren, die ausfallen, verstummen, einen unmöglichen Wert melden oder sich widersprechen,
 - Lufttemperatur zu niedrig oder zu hoch, Luftfeuchte zu niedrig (Grenzen im Modul Sensoren, 0 = keine Warnung),
 - Wassertemperatur über einer Grenze, die du einstellst (Modul Sensoren, getrennt vom harten Notaus der Heizung),
 - eine Pumpe, die Steckdose oder Lampe des Lichts, Heizung, Nebler oder Lüfter, die nicht erreichbar sind und nicht geschaltet werden können,
@@ -160,7 +160,7 @@ Die Entitäten der Integration haben eine Entitätskategorie, damit Home Assista
 ## Heizungsstufen
 1. **Nur an/aus.** Ein einfacher Schalter; mit Temperatursensor schaltet er nach Ein-/Ausschaltgrenze.
 2. **Mit Leistungsmessung.** Erkennt zusätzlich eine Heizung, die an ist, aber keinen Strom zieht (defekt oder Thermostat ausgelöst).
-3. **Mit Temperatursensor und harter Abschaltung.** Schaltet nach Wassertemperatur (mehrere Sensoren werden gemittelt), hart aus über einer Grenze, Warnungen darunter und darüber. Fällt der Sensor aus, geht die Heizung aus und du bekommst eine Warnung. Der eigene Thermostat der Heizung bleibt die letzte Sicherung.
+3. **Mit Temperatursensor und harter Abschaltung.** Schaltet nach Wassertemperatur (mehrere Sensoren werden gemittelt), hart aus über einer Grenze, Warnungen darunter und darüber. Fällt einer von mehreren Sensoren aus oder meldet er einen unmöglichen Wert (unter 0 oder über 50 °C, etwa die 85 °C oder -127 °C, die manche Sensoren bei einem Fehler senden), wird er weggelassen: Die Heizung regelt mit den übrigen Sensoren normal weiter und du bekommst eine Warnung. Erst wenn länger als die Alarmverzögerung kein Sensor einen brauchbaren Wert liefert, geht die Heizung aus, mit einem Alarm, sofort das Wasser zu prüfen. Ein träger Sensor, der nur bei einer Änderung sendet, zählt nie als ausgefallen. Der eigene Thermostat der Heizung bleibt die letzte Sicherung.
 
 ## Logbuch, Erinnerungen und Wasserwerte
 Der Knopf **Logbuch** auf der Karte öffnet einen Dialog für Fütterung, Wasserwechsel, Beigaben, Wasserwerte und Notizen.

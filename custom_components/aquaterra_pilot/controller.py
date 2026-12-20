@@ -29,7 +29,7 @@ from .topup_logic import TopUp, level_reading
 from .co2_logic import decide_co2, ph_value
 from .watchdog_logic import (
     DEFAULT_STALE_MIN, FAN_MIN_POWER_W, SENSOR_DIFF_LIMIT, ReportGaps, limit_breached, overheat_active,
-    pump_no_power, sensor_alarms, sensor_difference, sensor_stale,
+    pump_no_power, sensor_alarms, sensor_difference, sensor_stale, water_temp_plausible,
 )
 
 OVERRIDE_MIN = 30  # hand switching pauses the automatic control of that device (default of "restore_min")
@@ -156,6 +156,11 @@ class TankController:
             self.moon = light["moon_entity"]
 
     # ------------------------------------------------------------ plumbing
+    @staticmethod
+    def _water_values(ids: list[str], get: Any) -> list[float]:
+        """Readings of the water temperature sensors that can be used: unavailable and faulty ones are left out."""
+        return [v for v in (_num(get(i)) for i in ids) if water_temp_plausible(v)]
+
     def set_enabled(self, value: bool) -> None:
         if value != self.enabled:
             if self._lp is not None:
@@ -785,7 +790,8 @@ class TankController:
 
         # ---- sensors
         water_ids = _list(s.get("water_temp_sensors")) or _list((d.get("heater") or {}).get("temp_sensors"))
-        water_vals = [v for v in (_num(get(i)) for i in water_ids) if v is not None]
+        # each sensor on its own: a missing or faulty one is left out and the others carry on (with a warning)
+        water_vals = self._water_values(water_ids, get)
         snap.water_temp = round(sum(water_vals) / len(water_vals), 2) if water_vals else None
         sensor_ids = water_ids + [x for x in (s.get("air_temp_sensor"), s.get("air_humidity_sensor")) if x]
         unavailable = {}
@@ -808,6 +814,12 @@ class TankController:
                 alarms[f"sensor_stale:{sid}"] = {"entity": sid, "minutes": int(age or 0)}
             elif not stale:
                 self.timers.minutes(f"stale:{sid}", False, now)
+        heater_ids = _list((d.get("heater") or {}).get("temp_sensors"))
+        for sid in dict.fromkeys(water_ids + heater_ids):
+            raw = _num(get(sid))
+            bad = raw is not None and not water_temp_plausible(raw)
+            if self.timers.minutes(f"implausible:{sid}", bad, now) >= self.delay and bad:
+                alarms[f"sensor_implausible:{sid}"] = {"entity": sid, "value": raw}
         diff = sensor_difference(water_vals)
         if diff is not None and diff >= SENSOR_DIFF_LIMIT:
             alarms["sensor_diff"] = {"diff": diff}
@@ -838,7 +850,7 @@ class TankController:
             temp = snap.water_temp if stage >= 3 else None
             temp_ids = _list(h.get("temp_sensors"))
             if stage >= 3 and temp_ids:
-                tv = [v for v in (_num(get(i)) for i in temp_ids) if v is not None]
+                tv = self._water_values(temp_ids, get)
                 temp = round(sum(tv) / len(tv), 2) if tv else None
             power = _num(get(h["power_sensor"])) if h.get("power_sensor") else None
             min_power = float(h.get("min_power_w", 5))

@@ -13,8 +13,8 @@ _ALARMS: dict[str, tuple[str, str]] = {
         "Water temperature {value:.1f} °C is too high, the heater was cut off (limit {limit:.1f} °C).",
     ),
     "heater_sensor_lost": (
-        "Kein Temperatursensor für die Heizung erreichbar, Heizung aus Sicherheitsgründen abgeschaltet.",
-        "No temperature sensor reachable for the heater, heater switched off for safety.",
+        "Kein Temperatursensor der Heizung liefert einen brauchbaren Wert, Heizung aus Sicherheitsgründen abgeschaltet. Bitte sofort die Wassertemperatur prüfen!",
+        "No temperature sensor of the heater delivers a usable value, heater switched off for safety. Check the water temperature now!",
     ),
     "heater_no_power": (
         "Heizung ist an, nimmt aber keinen Strom auf (defekt, Thermostat oder Stecker?).",
@@ -75,6 +75,10 @@ _ALARMS: dict[str, tuple[str, str]] = {
     "pump_unavailable": (
         "Pumpe »{name}« ist seit {minutes} Minuten nicht erreichbar. Wasserumwälzung und Sauerstoff prüfen!",
         "Pump \"{name}\" has been unavailable for {minutes} minutes. Check water flow and oxygen!",
+    ),
+    "sensor_implausible": (
+        "Sensor {entity} meldet {value:.1f} °C, das kann kein Wasser sein (Sensorfehler). Der Wert wird ignoriert, die übrigen Sensoren regeln weiter.",
+        "Sensor {entity} reports {value:.1f} °C, which cannot be the water (sensor fault). The value is ignored, the other sensors keep control.",
     ),
     "sensor_diff": (
         "Die Wassertemperatursensoren weichen um {diff:.1f} °C voneinander ab.",

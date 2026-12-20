@@ -2,6 +2,12 @@
 
 All notable changes per version, written for people who use the integration. Newest first. Planned work is in the [roadmap](#roadmap) below.
 
+## 0.3.17
+The heater keeps running when one water sensor fails.
+- **Fixed: a faulty reading of one sensor could switch off the heater.** Some temperature sensors send an impossible value on a fault instead of going unavailable (typically 85 °C or -127 °C). This value went into the average of all water sensors: with 85 °C the hard cut-off could switch the heater off although the other sensor measured normal water. Readings below 0 or above 50 °C now count as a failed sensor and are left out. A warning names the sensor and its value.
+- **Clarified: one failed sensor does not switch off the heater.** With several water sensors (heater type 3), the heater keeps regulating on the sensors that still deliver a value, and you get a warning for the failed one. Only when no sensor delivers a usable value for longer than the alarm delay is the heater switched off, with an alarm to check the water at once. The help text in the heater setup said otherwise; it is corrected. Slow sensors that only report on a change never count as failed.
+- **After updating:** nothing is required.
+
 ## 0.3.16
 Fixed times for mister and fan, a fairer comparison with existing automations, and fewer false alarms.
 - **New: fixed times for the mister and the fan.** In the setup of each, a field *Also spray / run at these times* (for example `08:00, 12:00, 16:00`) and a run time. At these times the device runs for the set minutes, even when the humidity or temperature sensor says all is fine. This keeps moss on the land part nicely damp, gives all plants enough water (the mister is their shower, also those away from the stream) and airs the tank regularly against mould. The sensor rules stay as they are. The fan waits while the mister runs, so the mist is not blown away. A fixed run is not cut short by the humidity target or the run-time limit; a hand switch-off still wins.

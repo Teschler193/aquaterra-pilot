@@ -112,7 +112,7 @@
       },
       "heater_setup": {
         "title": "Heater setup",
-        "description": "Heater type {stage}. Stage 2 needs a power sensor (detects a dead or tripped heater). Stage 3 adds temperature sensors; several sensors are averaged. If a sensor fails the heater is switched off and you get an alarm.",
+        "description": "Heater type {stage}. Stage 2 needs a power sensor (detects a dead or tripped heater). Stage 3 adds temperature sensors; several sensors are averaged. If one sensor fails or reports an impossible value (below 0 or above 50 °C), it is left out: the heater keeps running on the remaining sensors and you get a warning. Only when no sensor delivers a usable value for longer than the alarm delay is the heater switched off, with an alarm.",
         "data": {
           "entity": "Heater socket",
           "power_sensor": "Power sensor",
@@ -649,7 +649,7 @@
       },
       "heater_setup": {
         "title": "Heater setup",
-        "description": "Heater type {stage}. Stage 2 needs a power sensor (detects a dead or tripped heater). Stage 3 adds temperature sensors; several sensors are averaged. If a sensor fails the heater is switched off and you get an alarm.",
+        "description": "Heater type {stage}. Stage 2 needs a power sensor (detects a dead or tripped heater). Stage 3 adds temperature sensors; several sensors are averaged. If one sensor fails or reports an impossible value (below 0 or above 50 °C), it is left out: the heater keeps running on the remaining sensors and you get a warning. Only when no sensor delivers a usable value for longer than the alarm delay is the heater switched off, with an alarm.",
         "data": {
           "entity": "Heater socket",
           "power_sensor": "Power sensor",
