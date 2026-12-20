@@ -130,7 +130,7 @@ class State:
 class Hass:
     def __init__(self):
         self.sent, self.calls = [], []
-        self.config = types.SimpleNamespace(language="de")
+        self.config = types.SimpleNamespace(language="de", latitude=52.5, longitude=13.4)
         self._states = {}
         self.services = types.SimpleNamespace(async_call=self._call)
 

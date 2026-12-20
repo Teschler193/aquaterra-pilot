@@ -2,6 +2,13 @@
 
 All notable changes per version, written for people who use the integration. Newest first. Planned work is in the [roadmap](#roadmap) below.
 
+## 0.4.0b2 (not released yet)
+- **New: moonlight by the real moon.** In the light setup, **Moonlight runs** offers *own times* (as before), *real moon* or *off*. *Real moon* switches the moonlight on while the moon is above the horizon at the Home Assistant home location; the set brightness is for the full moon, a thinner moon shines dimmer, a new moon stays dark. Calculated locally, no internet needed.
+- **New: the moon wanders over the light wave.** With **Moon wanders over the light wave** one lamp or segment of the wave shows the moon at a time and it moves from the first to the last, from moonrise to moonset (*real moon*) or through the own times. Works with WLED segments and with several lamps.
+- **Changed: moonlight fades in and out** over 20 seconds instead of switching hard (lamps that can fade).
+- **Changed: the card no longer shows the Preview button by default.** Card option `preview_button: true` brings it back; the button entity and the action stay. While a preview runs, **Stop** still shows.
+- **Changed: the tank page is tidier.** The box with the setup in words is gone; the page shows the card, the warnings and the logbook. The setup stays in **Configure**.
+
 ## 0.4.0b1
 Beta of the big 0.4 update: a page per tank, setup by tank type, light preview, moonlight, automatic feeder, water level with leak alarm and CO2. Everything new is off until you set it up; tanks that do not use it behave as before.
 - **New: own page per tank in the sidebar.** *Aquaterra* shows each tank with its card (all buttons), the current warnings, the latest 20 logbook entries (with Control off: what it would have switched) and the setup in words. Several tanks get tabs.

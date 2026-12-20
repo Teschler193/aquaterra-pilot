@@ -1,9 +1,9 @@
-// Aquaterra Pilot: own page in the sidebar. One tab per tank: the animated card with all buttons, the warnings,
-// the setup in words and the latest logbook entries. Uses the card that the integration already loads.
+// Aquaterra Pilot: own page in the sidebar. One tab per tank: the animated card with all buttons, the warnings
+// and the latest logbook entries. Uses the card that the integration already loads.
 
 const PANEL_TEXT = {
-  de: { warnings: "Warnungen", none: "Keine Warnungen.", setup: "Einrichtung", log: "Logbuch (neueste 20)", empty: "Noch keine Einträge.", would: "Steuerung aus: das hätte sie geschaltet", noTank: "Noch kein Becken eingerichtet. Einstellungen → Geräte & Dienste → Integration hinzufügen → Aquaterra Pilot.", control_off: "Die Steuerung ist aus." },
-  en: { warnings: "Warnings", none: "No warnings.", setup: "Setup", log: "Logbook (latest 20)", empty: "No entries yet.", would: "Control off: what it would have switched", noTank: "No tank set up yet. Settings → Devices & services → Add integration → Aquaterra Pilot.", control_off: "Control is off." },
+  de: { warnings: "Warnungen", none: "Keine Warnungen.", log: "Logbuch (neueste 20)", empty: "Noch keine Einträge.", would: "Steuerung aus: das hätte sie geschaltet", noTank: "Noch kein Becken eingerichtet. Einstellungen → Geräte & Dienste → Integration hinzufügen → Aquaterra Pilot.", control_off: "Die Steuerung ist aus." },
+  en: { warnings: "Warnings", none: "No warnings.", log: "Logbook (latest 20)", empty: "No entries yet.", would: "Control off: what it would have switched", noTank: "No tank set up yet. Settings → Devices & services → Add integration → Aquaterra Pilot.", control_off: "Control is off." },
 };
 
 class AquaterraPilotPanel extends HTMLElement {
@@ -112,7 +112,7 @@ class AquaterraPilotPanel extends HTMLElement {
     left.appendChild(card);
     const side = document.createElement("div");
     side.className = "side";
-    side.innerHTML = `<div class="box warn" id="warn"></div><div class="box" id="log"></div><div class="box" id="setup"></div>`;
+    side.innerHTML = `<div class="box warn" id="warn"></div><div class="box" id="log"></div>`;
     main.append(left, side);
     this._last = 0;
     this._loadOverview();
@@ -145,12 +145,6 @@ class AquaterraPilotPanel extends HTMLElement {
       log.innerHTML = `<h2>${o.control ? T.log : T.would}</h2>` + (rows.length
         ? rows.map((r) => `<div class="entry"><time>${esc(fmt(r.ts))}</time><span>${esc(r.text)}</span></div>`).join("")
         : `<div class="muted">${T.empty}</div>`);
-    }
-    const setup = this.shadowRoot.getElementById("setup");
-    if (setup) {
-      // the summary is the same text as in the setup dialog: "- **Module:** details" per line
-      const lines = String(o.summary || "").split("\n").filter((l) => l.startsWith("- "));
-      setup.innerHTML = `<h2>${T.setup}</h2><ul>${lines.map((l) => `<li>${esc(l.slice(2)).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")}</li>`).join("")}</ul>`;
     }
   }
 }

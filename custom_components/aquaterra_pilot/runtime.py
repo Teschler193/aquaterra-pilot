@@ -32,6 +32,12 @@ def signal(entry_id: str) -> str:
     return f"{DOMAIN}_update_{entry_id}"
 
 
+def _home(hass: HomeAssistant) -> tuple[float, float] | None:
+    """Latitude/longitude of the home (for the real moon), None if not set."""
+    lat, lon = getattr(hass.config, "latitude", None), getattr(hass.config, "longitude", None)
+    return (float(lat), float(lon)) if lat is not None and lon is not None else None
+
+
 class HaIo:
     """The three things the controller needs from Home Assistant."""
 
@@ -77,7 +83,9 @@ class TankRuntime:
         self.hass = hass
         self.entry = entry
         self.io = HaIo(hass)
-        self.controller = TankController(dict(entry.data), self.io, entry.title, hass.config.language)
+        self.controller = TankController(
+            dict(entry.data), self.io, entry.title, hass.config.language,
+            location=_home(hass))
         self._lock = asyncio.Lock()
         self._unsubs: list = []
         self._wake = None  # an extra tick at the end of a top-up run or during a light preview, see _schedule_wake()

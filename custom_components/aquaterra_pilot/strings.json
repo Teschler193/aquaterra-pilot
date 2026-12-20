@@ -47,7 +47,9 @@
           "moon_on_time": "Moonlight on",
           "moon_off_time": "Moonlight off",
           "moon_brightness_pct": "Moonlight brightness",
-          "moon_rgb": "Moonlight colour"
+          "moon_rgb": "Moonlight colour",
+          "moon_mode": "Moonlight runs",
+          "moon_wander": "Moon wanders over the light wave"
         },
         "data_description": {
           "overheat_above": "Needs an air temperature sensor (module Sensors). Above this air temperature for 2 minutes the light goes off, 1 °C below it comes back. 0 = off.",
@@ -58,7 +60,9 @@
           "day_rgb": "Only with own colour.",
           "day_white_pct": "Only with own colour and lamps with a white channel (RGBW). 0 = no white.",
           "wave_lights": "Come on and go off one after another instead of all at once. Dimmable: brightness in three waves; colour/white: red, warm, day. WLED: main light above, the segments here. Several single lamps: choose the first one above as the light as well. Empty = no wave.",
-          "ramp_min": "For on/off lights only with a light wave: the lamps come on or go off one after another in this time."
+          "ramp_min": "For on/off lights only with a light wave: the lamps come on or go off one after another in this time.",
+          "moon_mode": "Own times: on and off at the times below. Real moon: while the real moon is above the horizon at your home location, full moon = the brightness below, thinner moon dimmer, new moon dark. Always only while the day light is off; fades in and out.",
+          "moon_wander": "One lamp or segment of the light wave shows the moon, from the first (moonrise or start of the own times) to the last (moonset or end). The moonlight lamp above is then not needed. Needs a light wave."
         }
       },
       "pumps": {
@@ -319,7 +323,8 @@
       "level_limits": "A level sensor with a number needs \"fill below\", and \"full from\" must not be lower.",
       "day_below_run": "The daily maximum must be at least the maximum per fill.",
       "co2_times": "Without the light module, enter when the light is on and off.",
-      "moon_conflict": "The moonlight cannot be a lamp of the light wave, nor the main lamp when it has a wave or only switches on and off."
+      "moon_conflict": "The moonlight cannot be a lamp of the light wave, nor the main lamp when it has a wave or only switches on and off.",
+      "moon_wander_no_wave": "The moon can only wander with a light wave: choose its lamps or segments above, or switch wandering off."
     },
     "abort": {
       "already_configured": "A tank with this name is already set up."
@@ -429,6 +434,13 @@
       "options": {
         "on": "on",
         "off": "off"
+      }
+    },
+    "moon_mode": {
+      "options": {
+        "schedule": "Own times",
+        "real": "Real moon (rise, set and phase here)",
+        "off": "Off"
       }
     }
   },
@@ -584,7 +596,9 @@
           "moon_on_time": "Moonlight on",
           "moon_off_time": "Moonlight off",
           "moon_brightness_pct": "Moonlight brightness",
-          "moon_rgb": "Moonlight colour"
+          "moon_rgb": "Moonlight colour",
+          "moon_mode": "Moonlight runs",
+          "moon_wander": "Moon wanders over the light wave"
         },
         "data_description": {
           "overheat_above": "Needs an air temperature sensor (module Sensors). Above this air temperature for 2 minutes the light goes off, 1 °C below it comes back. 0 = off.",
@@ -595,7 +609,9 @@
           "day_rgb": "Only with own colour.",
           "day_white_pct": "Only with own colour and lamps with a white channel (RGBW). 0 = no white.",
           "wave_lights": "Come on and go off one after another instead of all at once. Dimmable: brightness in three waves; colour/white: red, warm, day. WLED: main light above, the segments here. Several single lamps: choose the first one above as the light as well. Empty = no wave.",
-          "ramp_min": "For on/off lights only with a light wave: the lamps come on or go off one after another in this time."
+          "ramp_min": "For on/off lights only with a light wave: the lamps come on or go off one after another in this time.",
+          "moon_mode": "Own times: on and off at the times below. Real moon: while the real moon is above the horizon at your home location, full moon = the brightness below, thinner moon dimmer, new moon dark. Always only while the day light is off; fades in and out.",
+          "moon_wander": "One lamp or segment of the light wave shows the moon, from the first (moonrise or start of the own times) to the last (moonset or end). The moonlight lamp above is then not needed. Needs a light wave."
         }
       },
       "pumps": {
@@ -854,7 +870,8 @@
       "level_limits": "A level sensor with a number needs \"fill below\", and \"full from\" must not be lower.",
       "day_below_run": "The daily maximum must be at least the maximum per fill.",
       "co2_times": "Without the light module, enter when the light is on and off.",
-      "moon_conflict": "The moonlight cannot be a lamp of the light wave, nor the main lamp when it has a wave or only switches on and off."
+      "moon_conflict": "The moonlight cannot be a lamp of the light wave, nor the main lamp when it has a wave or only switches on and off.",
+      "moon_wander_no_wave": "The moon can only wander with a light wave: choose its lamps or segments above, or switch wandering off."
     }
   }
 }

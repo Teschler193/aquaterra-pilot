@@ -195,3 +195,6 @@ CONF_MOON_OFF = "moon_off_time"
 CONF_MOON_PCT = "moon_brightness_pct"
 CONF_MOON_RGB = "moon_rgb"
 MOON_RGB_DEFAULT = [60, 90, 255]
+CONF_MOON_MODE = "moon_mode"
+CONF_MOON_WANDER = "moon_wander"  # the moon wanders over the light wave, one lamp/segment at a time
+MOON_MODES = ["schedule", "real", "off"]  # own times / the real moon (rise, set, phase) / never

@@ -20,6 +20,7 @@ UNAVAILABLE = ("unavailable", "unknown", None)
 WAVE_RGB = {0: (255, 40, 0), 1: (255, 140, 30), 2: (255, 214, 170)}
 DAY_KELVIN = 4500
 BRIGHTNESS_TOLERANCE = 2  # percent
+MOON_FADE_S = 20  # moonlight fades in and out over this many seconds
 # light wave over several lamps or segments: red and warm colours (RGBW adds a little white to the warm one)
 WAVE_SEG_RED = (255, 40, 0)
 WAVE_SEG_WARM = (255, 120, 20)
@@ -86,7 +87,10 @@ class LightControl:
         # moonlight on the main lamp itself (no wave): a dim colour while the schedule says "off"
         self.moon_on_main = False
         self.moon_active = False
-        self.moon_pct = 5
+        self.moon_pct = 5  # the set moon brightness (full moon)
+        self.moon_idx: int | None = None  # the moon wanders over the wave: index of the lamp/segment that shows it
+        self._moon_wandered = False
+        self.moon_level = 0  # brightness wanted right now (the real moon may be thinner); 0 = use moon_pct
         self.moon_rgb: tuple[int, int, int] = (60, 90, 255)
         self.hand_mix: tuple[int, int, int, int] | None = None
         self.hand_pct: int | None = None
@@ -235,10 +239,16 @@ class LightControl:
         master = self.light not in self.wave
         light_ok = light is not None and light.available
         socket_on = socket is not None and socket.is_on
+        if st.phase == OFF and self.moon_idx is not None:
+            return self._moon_wander_step(light, socket, get)
+        wandered, self._moon_wandered = self._moon_wandered, False
         if st.phase == OFF:
             if master:
                 if light_ok and light.is_on:
-                    actions.append(_switch_action(self.light, False))
+                    if wandered and self.stage >= 2:
+                        actions.append(Action("light", "turn_off", {"entity_id": self.light, "transition": MOON_FADE_S}))
+                    else:
+                        actions.append(_switch_action(self.light, False))
                 lit = light_ok and light.is_on
             else:
                 actions += self.wave_step(st, get)
@@ -262,6 +272,50 @@ class LightControl:
                 actions.append(Action("light" if self.stage >= 2 else "homeassistant", "turn_on", data))
             return actions
         return actions + self.wave_step(st, get)
+
+    def _moon_wander_step(self, light: Obs | None, socket: Obs | None, get: Any) -> list[Action]:
+        """Night: the moon is one lamp/segment of the wave, at the moon brightness and colour; the others are off."""
+        actions: list[Action] = []
+        self._moon_wandered = True
+        if self.socket and (socket is None or not socket.is_on):
+            if socket is not None and socket.available:
+                actions.append(_switch_action(self.socket, True))  # lamps that do not answer yet are skipped below
+        if self.light not in self.wave:  # a master such as WLED's main switch must be on for any segment to shine
+            if light is None or not light.available:
+                return actions
+            if not light.is_on or (self.stage >= 2 and (_pct(light) or 0) < 100 - BRIGHTNESS_TOLERANCE):
+                data: dict[str, Any] = {"entity_id": self.light}
+                if self.stage >= 2:
+                    data["brightness_pct"] = 100  # the segment carries the brightness
+                actions.append(Action("light" if self.stage >= 2 else "homeassistant", "turn_on", data))
+        pct = self.moon_level or self.moon_pct
+        idx = max(0, min(len(self.wave) - 1, self.moon_idx or 0))
+        for i, eid in enumerate(self.wave):
+            o = get(eid)
+            if o is None or not o.available:
+                continue
+            if i == idx:
+                key = ("moon", pct)
+                if o.is_on and self._wave_sent.get(eid) == key:
+                    continue
+                if self.stage == 1 or not eid.startswith("light."):
+                    if not o.is_on:
+                        actions.append(_switch_action(eid, True))
+                else:
+                    data = {"entity_id": eid, "brightness_pct": pct, "transition": MOON_FADE_S}
+                    if self.stage >= 3:
+                        data["rgb_color"] = list(self.moon_rgb)
+                    actions.append(Action("light", "turn_on", data))
+                self._wave_sent[eid] = key
+            elif o.is_on:
+                if self.stage >= 2 and eid.startswith("light."):
+                    actions.append(Action("light", "turn_off", {"entity_id": eid, "transition": MOON_FADE_S}))
+                else:
+                    actions.append(_switch_action(eid, False))
+                self._wave_sent[eid] = "moon_off"
+            else:
+                self._wave_sent[eid] = "moon_off"
+        return actions
 
     # ------------------------------------------------------------------- step
     def step(
@@ -292,18 +346,23 @@ class LightControl:
             if not light_ok:
                 return actions
             cur = _pct(light) if light.is_on else None
-            if not light.is_on or self._last_key != ("moon",) or cur is None or abs(cur - self.moon_pct) >= BRIGHTNESS_TOLERANCE:
-                data: dict[str, Any] = {"entity_id": self.light, "brightness_pct": self.moon_pct}
+            pct = self.moon_level or self.moon_pct
+            if not light.is_on or self._last_key != ("moon",) or cur is None or abs(cur - pct) >= BRIGHTNESS_TOLERANCE:
+                data: dict[str, Any] = {"entity_id": self.light, "brightness_pct": pct, "transition": MOON_FADE_S}
                 if self.stage >= 3:
                     data["rgb_color"] = list(self.moon_rgb)
                 actions.append(Action("light", "turn_on", data))
                 self._last_key = ("moon",)
             return actions
-        if self._last_key == ("moon",):
+        moon_ended = self._last_key == ("moon",)
+        if moon_ended:
             self._last_key = None  # moon over: the next state is sent again
         if st.phase == OFF:
             if light_ok and light.is_on:
-                actions.append(_switch_action(self.light, False))
+                if moon_ended and self.stage >= 2:
+                    actions.append(Action("light", "turn_off", {"entity_id": self.light, "transition": MOON_FADE_S}))
+                else:
+                    actions.append(_switch_action(self.light, False))
             elif self.socket and socket_on and not socket_wanted:
                 actions.append(_switch_action(self.socket, False))
             elif self.socket and socket is not None and socket.available and not socket_on and socket_wanted:
