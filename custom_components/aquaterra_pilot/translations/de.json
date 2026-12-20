@@ -48,7 +48,8 @@
           "moon_off_time": "Mondlicht aus",
           "moon_brightness_pct": "Helligkeit Mondlicht",
           "moon_rgb": "Farbe Mondlicht",
-          "moon_mode": "Mondlicht läuft"
+          "moon_mode": "Mondlicht läuft",
+          "moon_wander": "Mond wandert über die Lichtwelle"
         },
         "data_description": {
           "overheat_above": "Braucht einen Lufttemperatur-Sensor (Modul Sensoren). Ist die Luft 2 Minuten wärmer, geht das Licht aus; 1 °C darunter geht es wieder an. 0 = aus.",
@@ -60,7 +61,8 @@
           "day_white_pct": "Nur mit eigener Farbe und Lampen mit Weißkanal (RGBW). 0 = kein Weiß.",
           "wave_lights": "Gehen nacheinander an und aus statt alle zugleich. Dimmbar: Helligkeit in drei Wellen; Farbe/Weiß: rot, warm, Tag. Bei WLED: Haupt-Licht oben, die Segmente hier. Mehrere einzelne Lampen: die erste auch oben als Licht wählen. Leer = keine Welle.",
           "ramp_min": "Bei An/Aus-Licht nur mit Lichtwelle: in dieser Zeit gehen die Lampen nacheinander an bzw. aus.",
-          "moon_mode": "Eigene Zeiten: an und aus zu den Zeiten unten. Echter Mond: solange der echte Mond an deinem Home-Assistant-Standort über dem Horizont steht, Vollmond = Helligkeit unten, schmalerer Mond dunkler, Neumond dunkel. Immer nur, solange das Tageslicht aus ist; blendet weich ein und aus."
+          "moon_mode": "Eigene Zeiten: an und aus zu den Zeiten unten. Echter Mond: solange der echte Mond an deinem Home-Assistant-Standort über dem Horizont steht, Vollmond = Helligkeit unten, schmalerer Mond dunkler, Neumond dunkel. Immer nur, solange das Tageslicht aus ist; blendet weich ein und aus.",
+          "moon_wander": "Eine Lampe bzw. ein Segment der Lichtwelle zeigt den Mond, von der ersten (Mondaufgang bzw. Beginn der eigenen Zeiten) bis zur letzten (Monduntergang bzw. Ende). Die Mondlicht-Lampe oben braucht es dann nicht. Braucht eine Lichtwelle."
         }
       },
       "pumps": {
@@ -321,7 +323,8 @@
       "level_limits": "Ein Pegelsensor mit Zahl braucht \"nachfüllen unter\", und \"voll ab\" darf nicht kleiner sein.",
       "day_below_run": "Die Tageshöchstzeit muss mindestens so lang sein wie die Höchstzeit je Füllung.",
       "co2_times": "Ohne Licht-Modul bitte eintragen, wann das Licht an- und ausgeht.",
-      "moon_conflict": "Das Mondlicht darf keine Lampe der Lichtwelle sein, und die Hauptlampe nur, wenn sie dimmbar ist und keine Welle hat."
+      "moon_conflict": "Das Mondlicht darf keine Lampe der Lichtwelle sein, und die Hauptlampe nur, wenn sie dimmbar ist und keine Welle hat.",
+      "moon_wander_no_wave": "Der Mond kann nur mit einer Lichtwelle wandern: oben ihre Lampen oder Segmente wählen oder das Wandern ausschalten."
     },
     "abort": {
       "already_configured": "Ein Becken mit diesem Namen ist bereits eingerichtet."
@@ -594,7 +597,8 @@
           "moon_off_time": "Mondlicht aus",
           "moon_brightness_pct": "Helligkeit Mondlicht",
           "moon_rgb": "Farbe Mondlicht",
-          "moon_mode": "Mondlicht läuft"
+          "moon_mode": "Mondlicht läuft",
+          "moon_wander": "Mond wandert über die Lichtwelle"
         },
         "data_description": {
           "overheat_above": "Braucht einen Lufttemperatur-Sensor (Modul Sensoren). Ist die Luft 2 Minuten wärmer, geht das Licht aus; 1 °C darunter geht es wieder an. 0 = aus.",
@@ -606,7 +610,8 @@
           "day_white_pct": "Nur mit eigener Farbe und Lampen mit Weißkanal (RGBW). 0 = kein Weiß.",
           "wave_lights": "Gehen nacheinander an und aus statt alle zugleich. Dimmbar: Helligkeit in drei Wellen; Farbe/Weiß: rot, warm, Tag. Bei WLED: Haupt-Licht oben, die Segmente hier. Mehrere einzelne Lampen: die erste auch oben als Licht wählen. Leer = keine Welle.",
           "ramp_min": "Bei An/Aus-Licht nur mit Lichtwelle: in dieser Zeit gehen die Lampen nacheinander an bzw. aus.",
-          "moon_mode": "Eigene Zeiten: an und aus zu den Zeiten unten. Echter Mond: solange der echte Mond an deinem Home-Assistant-Standort über dem Horizont steht, Vollmond = Helligkeit unten, schmalerer Mond dunkler, Neumond dunkel. Immer nur, solange das Tageslicht aus ist; blendet weich ein und aus."
+          "moon_mode": "Eigene Zeiten: an und aus zu den Zeiten unten. Echter Mond: solange der echte Mond an deinem Home-Assistant-Standort über dem Horizont steht, Vollmond = Helligkeit unten, schmalerer Mond dunkler, Neumond dunkel. Immer nur, solange das Tageslicht aus ist; blendet weich ein und aus.",
+          "moon_wander": "Eine Lampe bzw. ein Segment der Lichtwelle zeigt den Mond, von der ersten (Mondaufgang bzw. Beginn der eigenen Zeiten) bis zur letzten (Monduntergang bzw. Ende). Die Mondlicht-Lampe oben braucht es dann nicht. Braucht eine Lichtwelle."
         }
       },
       "pumps": {
@@ -865,7 +870,8 @@
       "level_limits": "Ein Pegelsensor mit Zahl braucht \"nachfüllen unter\", und \"voll ab\" darf nicht kleiner sein.",
       "day_below_run": "Die Tageshöchstzeit muss mindestens so lang sein wie die Höchstzeit je Füllung.",
       "co2_times": "Ohne Licht-Modul bitte eintragen, wann das Licht an- und ausgeht.",
-      "moon_conflict": "Das Mondlicht darf keine Lampe der Lichtwelle sein, und die Hauptlampe nur, wenn sie dimmbar ist und keine Welle hat."
+      "moon_conflict": "Das Mondlicht darf keine Lampe der Lichtwelle sein, und die Hauptlampe nur, wenn sie dimmbar ist und keine Welle hat.",
+      "moon_wander_no_wave": "Der Mond kann nur mit einer Lichtwelle wandern: oben ihre Lampen oder Segmente wählen oder das Wandern ausschalten."
     }
   }
 }

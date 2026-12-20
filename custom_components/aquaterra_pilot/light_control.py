@@ -88,6 +88,8 @@ class LightControl:
         self.moon_on_main = False
         self.moon_active = False
         self.moon_pct = 5  # the set moon brightness (full moon)
+        self.moon_idx: int | None = None  # the moon wanders over the wave: index of the lamp/segment that shows it
+        self._moon_wandered = False
         self.moon_level = 0  # brightness wanted right now (the real moon may be thinner); 0 = use moon_pct
         self.moon_rgb: tuple[int, int, int] = (60, 90, 255)
         self.hand_mix: tuple[int, int, int, int] | None = None
@@ -237,10 +239,16 @@ class LightControl:
         master = self.light not in self.wave
         light_ok = light is not None and light.available
         socket_on = socket is not None and socket.is_on
+        if st.phase == OFF and self.moon_idx is not None:
+            return self._moon_wander_step(light, socket, get)
+        wandered, self._moon_wandered = self._moon_wandered, False
         if st.phase == OFF:
             if master:
                 if light_ok and light.is_on:
-                    actions.append(_switch_action(self.light, False))
+                    if wandered and self.stage >= 2:
+                        actions.append(Action("light", "turn_off", {"entity_id": self.light, "transition": MOON_FADE_S}))
+                    else:
+                        actions.append(_switch_action(self.light, False))
                 lit = light_ok and light.is_on
             else:
                 actions += self.wave_step(st, get)
@@ -264,6 +272,50 @@ class LightControl:
                 actions.append(Action("light" if self.stage >= 2 else "homeassistant", "turn_on", data))
             return actions
         return actions + self.wave_step(st, get)
+
+    def _moon_wander_step(self, light: Obs | None, socket: Obs | None, get: Any) -> list[Action]:
+        """Night: the moon is one lamp/segment of the wave, at the moon brightness and colour; the others are off."""
+        actions: list[Action] = []
+        self._moon_wandered = True
+        if self.socket and (socket is None or not socket.is_on):
+            if socket is not None and socket.available:
+                actions.append(_switch_action(self.socket, True))  # lamps that do not answer yet are skipped below
+        if self.light not in self.wave:  # a master such as WLED's main switch must be on for any segment to shine
+            if light is None or not light.available:
+                return actions
+            if not light.is_on or (self.stage >= 2 and (_pct(light) or 0) < 100 - BRIGHTNESS_TOLERANCE):
+                data: dict[str, Any] = {"entity_id": self.light}
+                if self.stage >= 2:
+                    data["brightness_pct"] = 100  # the segment carries the brightness
+                actions.append(Action("light" if self.stage >= 2 else "homeassistant", "turn_on", data))
+        pct = self.moon_level or self.moon_pct
+        idx = max(0, min(len(self.wave) - 1, self.moon_idx or 0))
+        for i, eid in enumerate(self.wave):
+            o = get(eid)
+            if o is None or not o.available:
+                continue
+            if i == idx:
+                key = ("moon", pct)
+                if o.is_on and self._wave_sent.get(eid) == key:
+                    continue
+                if self.stage == 1 or not eid.startswith("light."):
+                    if not o.is_on:
+                        actions.append(_switch_action(eid, True))
+                else:
+                    data = {"entity_id": eid, "brightness_pct": pct, "transition": MOON_FADE_S}
+                    if self.stage >= 3:
+                        data["rgb_color"] = list(self.moon_rgb)
+                    actions.append(Action("light", "turn_on", data))
+                self._wave_sent[eid] = key
+            elif o.is_on:
+                if self.stage >= 2 and eid.startswith("light."):
+                    actions.append(Action("light", "turn_off", {"entity_id": eid, "transition": MOON_FADE_S}))
+                else:
+                    actions.append(_switch_action(eid, False))
+                self._wave_sent[eid] = "moon_off"
+            else:
+                self._wave_sent[eid] = "moon_off"
+        return actions
 
     # ------------------------------------------------------------------- step
     def step(

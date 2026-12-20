@@ -88,3 +88,30 @@ def real_moon(when: datetime, lat: float, lon: float, full_pct: int) -> int:
     if f < NEW_MOON_FRACTION:
         return 0
     return max(1, round(full_pct * f))
+
+
+def moon_track(when: datetime, lat: float, lon: float, step_min: int = 5) -> float | None:
+    """How far the moon has come from its rise to its set: 0.0 at moonrise, 1.0 at moonset.
+
+    None while the moon is below the horizon. Searches back and forward up to a day
+    in steps of step_min minutes (enough for a lamp that wanders across a strip).
+    """
+    from datetime import timedelta
+
+    if moon_altitude(when, lat, lon) <= 0:
+        return None
+    step = timedelta(minutes=step_min)
+    n = 0
+    rise = when
+    while n < 24 * 60 // step_min and moon_altitude(rise - step, lat, lon) > 0:
+        rise -= step
+        n += 1
+    n = 0
+    set_ = when
+    while n < 24 * 60 // step_min and moon_altitude(set_ + step, lat, lon) > 0:
+        set_ += step
+        n += 1
+    total = (set_ - rise).total_seconds()
+    if total <= 0:
+        return 0.5
+    return max(0.0, min(1.0, (when - rise).total_seconds() / total))

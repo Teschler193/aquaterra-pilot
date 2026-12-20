@@ -189,3 +189,106 @@ def test_moon_switch_lamp_just_switches():
     assert io.get("switch.moon").state == "on"
     run(c, D(23, 1))
     assert io.get("switch.moon").state == "off"
+
+
+# ---------------------------------------------------------------- wandering moon over the wave segments
+SEGS = ["light.seg1", "light.seg2", "light.seg3", "light.seg4"]
+
+
+def _wander(mode="schedule", main="light.lamp", wave=SEGS, **extra):
+    c, io = _ctl(moon=None, wave=list(wave), moon_wander=True, moon_mode=mode, **extra)
+    if main != "light.lamp":
+        c.light_ctl.light = main
+    for e in wave:
+        io.set(e, "off", supported_color_modes=["rgb"])
+    c.location = BERLIN
+    return c, io
+
+
+def _lit(io, ents=SEGS):
+    return [e for e in ents if io.get(e).state == "on"]
+
+
+def test_wandering_moon_moves_segment_by_segment_through_own_times():
+    c, io = _wander()  # own times 20:30-23:00 = 150 min, 4 segments
+    run(c, D(20, 35))
+    assert _lit(io) == ["light.seg1"]
+    assert io.get("light.lamp").state == "on"  # the WLED master must be on for a segment to shine
+    assert ("light", "turn_on", {"entity_id": "light.seg1", "brightness_pct": 5, "transition": 20, "rgb_color": [40, 60, 255]}) in io.calls
+    run(c, D(21, 20))
+    assert _lit(io) == ["light.seg2"]
+    run(c, D(22, 55))
+    assert _lit(io) == ["light.seg4"]
+    n = len(io.calls)
+    run(c, D(22, 56))
+    assert len(io.calls) == n  # nothing sent again while it is right
+    run(c, D(23, 1))
+    assert ("light", "turn_off", {"entity_id": "light.lamp", "transition": 20}) in io.calls
+
+
+def test_wandering_moon_real_moon_from_first_to_last_segment():
+    c, io = _wander(mode="real")
+    run(c, datetime(2026, 12, 24, 21, 0))  # full moon, rose about 15:30 UTC
+    first = _lit(io)
+    run(c, datetime(2026, 12, 25, 7, 0))   # shortly before it sets
+    last = _lit(io)
+    assert len(first) == 1 and len(last) == 1
+    assert SEGS.index(first[0]) < SEGS.index(last[0]) == 3
+
+
+def test_wandering_moon_needs_the_wave_and_stays_off_otherwise():
+    c, io = _wander(mode="off")
+    run(c, D(21))
+    assert _lit(io) == [] and io.get("light.lamp").state == "off"
+    c2, io2 = _ctl(moon=None, moon_wander=True)  # no wave: nothing to wander over
+    run(c2, D(21))
+    assert io2.get("light.lamp").state == "off"
+
+
+def test_wandering_moon_off_by_hand_and_overheat():
+    c, io = _wander()
+    c.light_manual = "off"
+    run(c, D(21))
+    assert _lit(io) == []
+    c2, io2 = _wander()
+    run(c2, D(20, 35))
+    assert _lit(io2) == ["light.seg1"]
+    io2.set("sensor.air", "40")
+    c2.light_cfg["overheat_above"] = 30
+    run(c2, D(20, 36), D(20, 45))
+    assert io2.get("light.lamp").state == "off"
+
+
+def test_wandering_moon_with_lamps_without_master():
+    lamps = ["light.lamp", "light.l2", "light.l3"]
+    c, io = _wander(wave=lamps)
+    run(c, D(22, 50))
+    assert _lit(io, lamps) == ["light.l3"]
+
+
+def test_sunrise_after_the_moon_sends_the_wave_again():
+    c, io = _wander(off_time="20:00:00", on_time="08:00:00")
+    c.light_cfg["moon_off_time"] = "07:00:00"
+    run(c, D(20, 35))
+    assert _lit(io)
+    run(c, datetime(2026, 12, 15, 8, 5), datetime(2026, 12, 15, 8, 20))
+    # the sunrise wave drives the segments again (not stuck at the moon level)
+    ons = [x for x in io.calls if x[1] == "turn_on" and x[2]["entity_id"] in SEGS and x[2].get("brightness_pct") != 5]
+    assert ons
+
+
+def test_setup_wandering_needs_a_wave():
+    from tests.test_flow_chain import _load_flow
+    mod = _load_flow()
+    f = mod.AquaterraPilotConfigFlow()
+    f._data = {"name": "T", "modules": ["light"]}
+    f._light = {"stage": "3"}
+    r = asyncio.run(f.async_step_light_setup({"entity": "light.l", "moon_wander": True}))
+    assert r["errors"] == {"moon_wander": "moon_wander_no_wave"}
+    import types
+    f.hass = types.SimpleNamespace(config=types.SimpleNamespace(language="de"),
+                                   services=types.SimpleNamespace(async_services=lambda: {"notify": {}}))
+    f._light = {"stage": "3"}
+    r = asyncio.run(f.async_step_light_setup({"entity": "light.l", "wave_lights": ["light.s1", "light.s2"], "moon_wander": True}))
+    assert not r.get("errors")
+    assert f._data["light"]["moon_wander"] is True

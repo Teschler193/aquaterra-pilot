@@ -89,7 +89,9 @@ def build_summary(d: dict[str, Any], lang: str) -> str:
             t.append(tr(f"Tag {_num(x['day_kelvin'])} K", f"day {_num(x['day_kelvin'])} K"))
         if x.get("overheat_above"):
             t.append(tr(f"aus bei Luft über {_num(x['overheat_above'])} °C", f"off when the air is above {_num(x['overheat_above'])} °C"))
-        if x.get("moon_entity"):
+        if x.get("moon_wander") and x.get("wave_lights") and (x.get("moon_mode") or "schedule") != "off":
+            t.append(tr("Mond wandert über die Lichtwelle", "moon wanders over the light wave"))
+        if x.get("moon_entity") and not (x.get("moon_wander") and x.get("wave_lights")):
             mode, pct = x.get("moon_mode") or "schedule", _num(x.get("moon_brightness_pct") or 5)
             if mode == "real":
                 t.append(tr(f"Mondlicht {x['moon_entity']} nach echtem Mond, Vollmond {pct} %",
