@@ -376,6 +376,7 @@ class AquaterraPilotCard extends HTMLElement {
         const pb = document.createElement("button");
         pb.dataset.k = "preview";
         pb.textContent = de ? "Vorschau" : "Preview";
+        pb.style.display = this._config.preview_button ? "" : "none";
         pb.title = de ? "Den ganzen Lichttag in einer Minute an den echten Lampen zeigen" : "Play the whole light day on the real lamps in one minute";
         pb.addEventListener("click", () => {
           if (this._locked()) return this._flashLocked();
@@ -415,6 +416,8 @@ class AquaterraPilotCard extends HTMLElement {
         continue;
       }
       if (k === "preview") {
+        // only on request (card option preview_button: true); while a preview runs it always shows, as "Stop"
+        b.style.display = this._config.preview_button || previewing ? "" : "none";
         b.textContent = previewing ? (de ? "Stopp" : "Stop") : (de ? "Vorschau" : "Preview");
         b.setAttribute("aria-pressed", previewing ? "true" : "false");
         continue;
