@@ -138,6 +138,9 @@ CONF_ON_BELOW = "on_below"
 CONF_OFF_ABOVE = "off_above"
 CONF_HARD_OFF = "hard_off_above"
 CONF_ALARM_LOW = "alarm_below"
+CONF_RESERVOIR = "reservoir_sensor"  # mister: water reservoir level (float switch or level sensor)
+CONF_RESERVOIR_EMPTY_STATE = "reservoir_empty_state"
+CONF_RESERVOIR_MIN = "reservoir_min"
 CONF_NIGHT_SETBACK = "night_setback"  # heater stage 3: degrees lower at night (0 = off)
 CONF_SETBACK_FROM = "setback_from"
 CONF_SETBACK_TO = "setback_to"

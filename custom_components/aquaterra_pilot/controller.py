@@ -508,7 +508,7 @@ class TankController:
             ids += [p.get("pump_entity"), p.get("pump_power_sensor")]
         for key in ("fan", "heater", "mister"):
             m = d.get(key) or {}
-            ids += [m.get("entity"), m.get("power_sensor"), m.get("trigger_sensor"), m.get("humidity_sensor")]
+            ids += [m.get("entity"), m.get("power_sensor"), m.get("trigger_sensor"), m.get("humidity_sensor"), m.get("reservoir_sensor")]
             ids += _list(m.get("temp_sensors"))
         s = d.get("sensors") or {}
         ids += _list(s.get("water_temp_sensors")) + [s.get("air_temp_sensor"), s.get("air_humidity_sensor")]
@@ -1110,7 +1110,18 @@ class TankController:
                 self._mister_runtime_alarm = False
             if self._mister_runtime_alarm:
                 alarms["mister_runtime"] = {"minutes": int(m.get("max_runtime_min", 10))}
-            if action and (reason in ("runtime", "no_reading", "fixed_end") or self._free(eid, now)):
+            # water reservoir: empty for a minute (not just a wave sloshing) -> warning, mister off and kept off
+            if m.get("reservoir_sensor"):
+                ro = get(m["reservoir_sensor"])
+                low, _full = level_reading(
+                    ro.state if ro else None, bool(ro and ro.available),
+                    low_state=str(m.get("reservoir_empty_state") or "on"),
+                    fill_below=float(m.get("reservoir_min") or 0), full_above=0)
+                if self.timers.minutes("reservoir_empty", bool(low), now) >= 1 and low:
+                    alarms["mister_reservoir_empty"] = {}
+                    self._fixed_on.discard("mister")
+                    action, reason = ("off", "reservoir") if is_on else (None, "reservoir")
+            if action and (reason in ("runtime", "no_reading", "fixed_end", "reservoir") or self._free(eid, now)):
                 await self._switch(eid, action == "on")
                 if action == "off":
                     self._mister_off_since = now

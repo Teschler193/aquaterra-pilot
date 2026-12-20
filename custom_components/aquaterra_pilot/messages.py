@@ -28,6 +28,10 @@ _ALARMS: dict[str, tuple[str, str]] = {
         "Nebler lief {minutes} Minuten ohne die Luftfeuchtigkeit zu erreichen (Wasser leer?). Er wurde abgeschaltet.",
         "Mister ran {minutes} minutes without reaching the humidity target (out of water?). It was switched off.",
     ),
+    "mister_reservoir_empty": (
+        "Der Wasservorrat des Neblers ist leer. Der Nebler bleibt aus, bis wieder Wasser drin ist.",
+        "The mister's water reservoir is empty. The mister stays off until it has water again.",
+    ),
     "sensor_unavailable": (
         "Sensor {entity} ist seit {minutes} Minuten nicht erreichbar.",
         "Sensor {entity} has been unavailable for {minutes} minutes.",

@@ -149,7 +149,14 @@
           "max_runtime_min": "Maximum run time",
           "min_pause_min": "Minimum pause",
           "fixed_times": "Also spray at these times (optional, e.g. 08:00, 12:00, 16:00)",
-          "fixed_run_min": "Spray time at these times"
+          "fixed_run_min": "Spray time at these times",
+          "reservoir_sensor": "Water reservoir sensor (optional)",
+          "reservoir_empty_state": "Float switch: empty when",
+          "reservoir_min": "Level sensor: empty below"
+        },
+        "data_description": {
+          "reservoir_sensor": "A float switch or level sensor in the mister's reservoir. Empty for a minute: warning, the mister switches off and stays off (also at fixed times) until there is water again.",
+          "reservoir_min": "Only for a sensor with a number (for example % or cm). 0 = not used."
         }
       },
       "sensors": {
@@ -704,7 +711,14 @@
           "max_runtime_min": "Maximum run time",
           "min_pause_min": "Minimum pause",
           "fixed_times": "Also spray at these times (optional, e.g. 08:00, 12:00, 16:00)",
-          "fixed_run_min": "Spray time at these times"
+          "fixed_run_min": "Spray time at these times",
+          "reservoir_sensor": "Water reservoir sensor (optional)",
+          "reservoir_empty_state": "Float switch: empty when",
+          "reservoir_min": "Level sensor: empty below"
+        },
+        "data_description": {
+          "reservoir_sensor": "A float switch or level sensor in the mister's reservoir. Empty for a minute: warning, the mister switches off and stays off (also at fixed times) until there is water again.",
+          "reservoir_min": "Only for a sensor with a number (for example % or cm). 0 = not used."
         }
       },
       "sensors": {

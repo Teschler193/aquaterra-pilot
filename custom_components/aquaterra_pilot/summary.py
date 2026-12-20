@@ -137,7 +137,8 @@ def build_summary(d: dict[str, Any], lang: str) -> str:
             f"night {_num(x.get('night_on_below'))}-{_num(x.get('night_off_above'))} %; "
             f"max {_num(x.get('max_runtime_min'))} min, pause {_num(x.get('min_pause_min'))} min")
             + ((tr(f"; zusätzlich um {x['fixed_times']} Uhr je {_num(x.get('fixed_run_min') or 0)} min",
-                    f"; also at {x['fixed_times']} for {_num(x.get('fixed_run_min') or 0)} min each")) if x.get("fixed_times") else ""))
+                    f"; also at {x['fixed_times']} for {_num(x.get('fixed_run_min') or 0)} min each")) if x.get("fixed_times") else "")
+            + (tr(f"; Wasservorrat {x['reservoir_sensor']}", f"; reservoir {x['reservoir_sensor']}") if x.get("reservoir_sensor") else ""))
     if "sensors" in mods and (x := d.get("sensors")):
         t = []
         if x.get("water_temp_sensors"):

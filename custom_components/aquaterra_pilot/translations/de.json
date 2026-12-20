@@ -149,7 +149,14 @@
           "max_runtime_min": "Maximale Laufzeit",
           "min_pause_min": "Mindestpause",
           "fixed_times": "Zusätzlich zu diesen Zeiten sprühen (optional, z. B. 08:00, 12:00, 16:00)",
-          "fixed_run_min": "Sprühdauer zu diesen Zeiten"
+          "fixed_run_min": "Sprühdauer zu diesen Zeiten",
+          "reservoir_sensor": "Sensor Wasservorrat (optional)",
+          "reservoir_empty_state": "Schwimmerschalter: leer bei",
+          "reservoir_min": "Füllstandssensor: leer unter"
+        },
+        "data_description": {
+          "reservoir_sensor": "Ein Schwimmerschalter oder Füllstandssensor im Vorratsbehälter des Neblers. Eine Minute leer: Warnung, der Nebler geht aus und bleibt aus (auch zu festen Zeiten), bis wieder Wasser drin ist.",
+          "reservoir_min": "Nur für einen Sensor mit Zahl (zum Beispiel % oder cm). 0 = nicht benutzt."
         }
       },
       "sensors": {
@@ -704,7 +711,14 @@
           "max_runtime_min": "Maximale Laufzeit",
           "min_pause_min": "Mindestpause",
           "fixed_times": "Zusätzlich zu diesen Zeiten sprühen (optional, z. B. 08:00, 12:00, 16:00)",
-          "fixed_run_min": "Sprühdauer zu diesen Zeiten"
+          "fixed_run_min": "Sprühdauer zu diesen Zeiten",
+          "reservoir_sensor": "Sensor Wasservorrat (optional)",
+          "reservoir_empty_state": "Schwimmerschalter: leer bei",
+          "reservoir_min": "Füllstandssensor: leer unter"
+        },
+        "data_description": {
+          "reservoir_sensor": "Ein Schwimmerschalter oder Füllstandssensor im Vorratsbehälter des Neblers. Eine Minute leer: Warnung, der Nebler geht aus und bleibt aus (auch zu festen Zeiten), bis wieder Wasser drin ist.",
+          "reservoir_min": "Nur für einen Sensor mit Zahl (zum Beispiel % oder cm). 0 = nicht benutzt."
         }
       },
       "sensors": {

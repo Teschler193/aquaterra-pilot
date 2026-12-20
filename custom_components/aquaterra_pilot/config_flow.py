@@ -13,6 +13,7 @@ from homeassistant.helpers import selector
 from .fixed_times import format_times, parse_times
 from .summary import build_summary
 from .const import (
+    CONF_RESERVOIR, CONF_RESERVOIR_EMPTY_STATE, CONF_RESERVOIR_MIN,
     CONF_NIGHT_SETBACK, CONF_SETBACK_FROM, CONF_SETBACK_TO, NIGHT_SETBACK_MAX,
     CONF_ADD_ANOTHER, CONF_AIR_ALARM_HIGH, CONF_AIR_ALARM_LOW, CONF_AIR_HUMIDITY, CONF_AIR_TEMP, CONF_HUM_ALARM_LOW,
     CONF_DAY_COLOR_MODE, CONF_DAY_KELVIN, CONF_DAY_RGB, CONF_DAY_WHITE, CONF_LIGHT_OVERHEAT, CONF_LIGHT_RESTART,
@@ -492,6 +493,12 @@ class _SetupSteps:
                     vol.Required(CONF_MIN_PAUSE, default=10): _num(0, 240, 1, "min"),
                     vol.Optional(CONF_FIXED_TIMES): selector.TextSelector(),
                     vol.Optional(CONF_FIXED_RUN, default=3): _num(1, 60, 1, "min"),
+                    # optional water reservoir: warning and no misting while it is empty
+                    vol.Optional(CONF_RESERVOIR): selector.EntitySelector(
+                        selector.EntitySelectorConfig(domain=["binary_sensor", "sensor", "input_boolean"])
+                    ),
+                    vol.Optional(CONF_RESERVOIR_EMPTY_STATE, default="on"): _select(["on", "off"], "topup_low_state"),
+                    vol.Optional(CONF_RESERVOIR_MIN, default=0): _num(0, 10000, 0.1),
                 }
             ),
         )
