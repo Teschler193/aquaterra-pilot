@@ -446,3 +446,30 @@ def test_white_and_plant_light_entities():
     assert calls[-1] == (70, None, None)
     asyncio.run(plant.async_turn_on(brightness=255, rgb_color=(255, 0, 64)))
     assert calls[-1] == (None, 100.0, (255, 0, 64))
+
+
+def test_overview_for_the_tank_page():
+    _setup()
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "aquaterra_pilot", ROOT / "aquaterra_pilot" / "__init__.py",
+        submodule_search_locations=[str(ROOT / "aquaterra_pilot")])
+    pkg = importlib.util.module_from_spec(spec)
+    real_vol = sys.modules.get("voluptuous")
+    if real_vol is None or not hasattr(real_vol, "In"):
+        sys.modules["voluptuous"] = _Vol("voluptuous")
+    sys.modules["aquaterra_pilot"] = pkg
+    spec.loader.exec_module(pkg)
+    rt_mod = importlib.import_module("aquaterra_pilot.runtime")
+    hass = Hass()
+    entry = _reminder_entry("ov")
+    rt = rt_mod.TankRuntime(hass, entry)
+    asyncio.run(rt.async_start())
+    asyncio.run(rt.async_log("feeding", "Flocken"))
+    entry.runtime_data, entry.domain = rt, pkg.DOMAIN
+    hass.config_entries = types.SimpleNamespace(async_get_entry=lambda eid: entry)
+    out = {}
+    conn = types.SimpleNamespace(send_result=lambda mid, data: out.update(data), send_error=lambda *a: out.update(error=a))
+    pkg.ws_overview(hass, conn, {"id": 1, "entry_id": "ov"})
+    assert out["entries"][0]["label"] == "Gefüttert" and out["entries"][0]["text"] == "Flocken"
+    assert "Futterplan" in out["summary"] and out["control"] is False and out["warnings"] == []
