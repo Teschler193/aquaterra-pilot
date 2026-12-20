@@ -10,7 +10,7 @@
 
 Du legst ein **virtuelles Becken** an, wählst die Module, die du hast, und ordnest deine eigenen Entitäten zu. Jede schaltbare oder messende Steckdose, jede Lampe, die Home Assistant kennt: keine bestimmten Marken, keine Zusatzhardware.
 
-> **Stand: frühe Entwicklung (0.3.x).** Alles hier Beschriebene funktioniert, ist aber junge Software. Nach der Einrichtung ist der Schalter **Steuerung** aus, es wird also nichts geschaltet, bis du ihn einschaltest. Solange er aus ist, zeigt das Logbuch, was die Integration geschaltet *hätte*. So kannst du erst mit deinen bisherigen Automationen vergleichen.
+> **Stand: frühe Entwicklung (0.3.x; 0.4 als Beta).** Alles hier Beschriebene funktioniert, ist aber junge Software. Nach der Einrichtung ist der Schalter **Steuerung** aus, es wird also nichts geschaltet, bis du ihn einschaltest. Solange er aus ist, zeigt das Logbuch, was die Integration geschaltet *hätte*. So kannst du erst mit deinen bisherigen Automationen vergleichen.
 
 ## Inhalt
 - [Funktionen](#funktionen)
@@ -19,6 +19,7 @@ Du legst ein **virtuelles Becken** an, wählst die Module, die du hast, und ordn
 - [Welche Lampe kann was](#welche-lampe-kann-was)
 - [Dashboard-Karte](#dashboard-karte)
 - [Steuerung und Warnungen](#steuerung-und-warnungen)
+- [Neu in 0.4](#neu-in-04-futterautomat-wasserstand-co2-mondlicht-vorschau)
 - [Heizungsstufen](#heizungsstufen)
 - [Logbuch, Erinnerungen und Wasserwerte](#logbuch-erinnerungen-und-wasserwerte)
 - [Aktionen](#aktionen)
@@ -36,6 +37,13 @@ Du legst ein **virtuelles Becken** an, wählst die Module, die du hast, und ordn
 - **Logbuch und Erinnerungen:** Futterplan, Wasserwechsel, Beigaben, Filterpflege, Wassertests mit Diagramm; Einträge lassen sich löschen und korrigieren.
 - **Selbsttest:** prüft, ob jede Entität der Einrichtung existiert und antwortet.
 - **Dashboard-Karte:** animierte Beckenszene mit Nachtmodus, Knöpfen und Logbuch, richtet sich selbst ein.
+- **Beckenseite in der Seitenleiste** *(0.4)*: jedes Becken auf einer eigenen Seite mit Karte, Warnungen, den neuesten Logbuch-Einträgen und der Einrichtung in Worten.
+- **Einrichtung nach Beckentyp** *(0.4)*: Aquarium, Paludarium und Terrarium haken die passenden Module vor, lassen unpassende weg und schlagen passende Startwerte vor.
+- **Licht-Vorschau im Zeitraffer** *(0.4)*: der ganze Lichttag an den echten Lampen in einer Minute.
+- **Mondlicht** *(0.4)*: ein schwaches Licht in der Nacht, an einer eigenen Lampe oder der Hauptlampe.
+- **Futterautomat** *(0.4)*: wird zu den Fütterungszeiten des Plans ausgelöst, Pumpen pausieren, Eintrag im Logbuch.
+- **Wasserstand und Nachfüllen** *(0.4)*: Schwimmerschalter oder Pegelsensor, Nachfüllpumpe mit harten Grenzen, Überlauf- und Leckalarm.
+- **CO2-Ventil** *(0.4)*: offen mit der Lichtzeit, nachts nie, optional mit pH-Grenze.
 
 ## Installation
 Seit Home Assistant 2026.11 ist HACS eingebaut und heißt **Marketplace** (Einstellungen → Marketplace). Der Marketplace ist nur auf Englisch, deshalb stehen die Menünamen hier auf Englisch.
@@ -43,6 +51,8 @@ Seit Home Assistant 2026.11 ist HACS eingebaut und heißt **Marketplace** (Einst
 1. Im Marketplace **Custom repositories** öffnen, **Add from link** wählen und `https://github.com/Teschler193/aquaterra-pilot` eingeben.
 2. **Aquaterra Pilot** installieren und Home Assistant neu starten.
 3. Unter **Einstellungen → Geräte & Dienste → Integration hinzufügen** **Aquaterra Pilot** wählen.
+
+**Beta-Versionen** (wie 0.4.0b1) werden nur angeboten, wenn für Aquaterra Pilot im Marketplace Beta-Versionen eingeschaltet sind (in HACS: *Redownload → Show beta versions*). Betas sind zum Testen da; lass die Steuerung erst einmal aus.
 
 Bei Home Assistant vor 2026.11 nimmst du HACS: drei Punkte → Custom repositories → Typ "Integration". Unterstützt ab Version 2024.12.
 
@@ -157,6 +167,19 @@ Warnungen gehen nach der Alarmverzögerung (Standard 15 Minuten) an die gewählt
 
 Die Entitäten der Integration haben eine Entitätskategorie, damit Home Assistant sie nicht automatisch an Alexa, Google oder Assist gibt.
 
+## Neu in 0.4: Futterautomat, Wasserstand, CO2, Mondlicht, Vorschau
+Alles davon ist aus, bis du es einrichtest. Ein Becken, das es nicht nutzt, verhält sich genau wie vorher.
+
+> **Noch nicht an echter Hardware getestet:** Wasserstand / Nachfüllen / Leckalarm und das CO2-Ventil sind gebaut und mit Simulationen getestet (Sensorausfall, Unsinnswerte, Neustart mitten im Nachfüllen), aber noch nicht mit einer echten Nachfüllpumpe, einem Lecksensor oder einer CO2-Anlage. Wenn du so etwas hast, probiere es bitte vorsichtig aus und erzähl uns in einem [Issue](https://github.com/Teschler193/aquaterra-pilot/issues), wie es lief.
+
+- **Beckentyp** entscheidet, was die Einrichtung anbietet: kein Nebler beim Aquarium, kein Wasserwechsel, keine Wasserwerte und kein CO2 beim Terrarium, Luftfeuchte nur, wo sie passt. Startwerte folgen dem Typ (eine Terrarium-Heizung beginnt zum Beispiel bei 25 bis 27 °C). Was du schon eingerichtet hast, bleibt immer. Den Typ änderst du später unter **Konfigurieren → Beckentyp ändern**.
+- **Futterautomat** (Modul Futterplan, optionales Feld): ein `switch`, `button`, `input_button` oder `script`. Zu jeder Fütterungszeit wird er höchstens einmal ausgelöst, nur in den 15 Minuten danach, nie an einem Fastentag des Plans und nicht, wenn in der Stunde davor schon von Hand gefüttert wurde. Ein Schalter geht nach den eingestellten Sekunden wieder aus (Standard 3). Die dafür markierten Pumpen pausieren (Fütterungsmodus), und das Logbuch bekommt einen Eintrag. Antwortet der Automat nicht, kommt eine Warnung aufs Handy und danach die normale Fütterungserinnerung. Bei ausgeschalteter Steuerung notiert das Logbuch nur, dass er gefüttert hätte.
+- **Wasserstand und Nachfüllen** (Modul *Wasserstand / Nachfüllen*): ein Schwimmerschalter (du wählst, welcher Zustand „niedrig“ bedeutet) oder ein Pegelsensor mit Zahl (*nachfüllen unter*, *voll ab*). Die Nachfüllpumpe läuft nur, solange der Pegelsensor antwortet und niedrig meldet, nachdem der Pegel eine Minute lang niedrig war, höchstens die eingestellten Sekunden je Füllung (Standard 60) und je Tag (Standard 300), mit Pause zwischen zwei Füllungen (Standard 30 Minuten). Erreicht eine Füllung ihr Maximum, ohne dass der Pegel steigt, meldet der Überlaufsensor oder ein Lecksensor Nässe, geht die Pumpe sofort aus und Nachfüllen bleibt gesperrt, bis du **Nachfüllen freigeben** drückst. Diese Grenzen gelten auch, wenn die Pumpe von Hand eingeschaltet wurde. Ohne Pumpe bekommst du nur die Warnungen.
+- **CO2-Ventil** (Modul *CO2*): öffnet die eingestellten Minuten vor Licht an (Standard 60) und schließt die eingestellten Minuten vor Licht aus (Standard 60), nachts nie. Es folgt den Lichtzeiten, auch wenn du sie im Dashboard änderst. Mit pH-Sensor schließt es zusätzlich unter der pH-Grenze (Standard 6,6) und öffnet erst ab 0,2 darüber wieder; ein pH-Sensor ohne gültigen Wert hält es zu.
+- **Mondlicht** (Licht-Einrichtung, optional): eine eigene Lampe oder Steckdose, ein WLED-Segment, das nicht zur Welle gehört, oder die Hauptlampe selbst, wenn sie dimmbar ist und keine Lichtwelle hat. Es leuchtet in eigenen Zeiten (Standard 20:30 bis 23:00) mit eigener Helligkeit (Standard 5 %) und Farbe, nur solange das Tageslicht aus ist, und geht mit dem Überhitzungsschutz aus oder wenn das Licht von Hand ausgeschaltet wurde.
+- **Licht-Vorschau im Zeitraffer:** der Knopf **Vorschau** auf der Karte, die Taste *Licht-Vorschau (Zeitraffer)* oder die Aktion `aquaterra_pilot.light_preview` spielen dunkel, Sonnenaufgang mit Welle, Tag, Sonnenuntergang und dunkel an den echten Lampen ab (Standard 60 Sekunden, 20 bis 600). Das geht auch bei ausgeschalteter Steuerung: Die Lampen werden vorher gesichert und danach zurückgestellt. **Stopp** oder **Licht: Zeitplan** beendet sie; der Überhitzungsschutz gewinnt immer.
+- **Beckenseite:** *Aquaterra* in der Seitenleiste zeigt jedes Becken mit seiner Karte (alle Knöpfe), den aktuellen Warnungen, den neuesten 20 Logbuch-Einträgen (bei ausgeschalteter Steuerung: was sie geschaltet hätte) und der Einrichtung in Worten. Mehrere Becken bekommen Reiter.
+
 ## Heizungsstufen
 1. **Nur an/aus.** Ein einfacher Schalter; mit Temperatursensor schaltet er nach Ein-/Ausschaltgrenze.
 2. **Mit Leistungsmessung.** Erkennt zusätzlich eine Heizung, die an ist, aber keinen Strom zieht (defekt oder Thermostat ausgelöst).
@@ -179,13 +202,14 @@ Der Knopf **Logbuch** auf der Karte öffnet einen Dialog für Fütterung, Wasser
 | `aquaterra_pilot.self_test` | Prüft jede Entität der Einrichtung und schreibt das Ergebnis ins Logbuch |
 | `aquaterra_pilot.feeding_mode` | Pausiert die dafür markierten Pumpen (Standard 10 Minuten); sie starten von selbst wieder |
 | `aquaterra_pilot.light_toggle` | Licht von Hand: aus, wenn es an ist; wenn es aus ist, zurück zum Zeitplan (in der Lichtzeit) oder an (außerhalb) |
-| `aquaterra_pilot.light_resume` | Licht sofort wieder nach Zeitplan |
+| `aquaterra_pilot.light_resume` | Licht sofort wieder nach Zeitplan (beendet auch eine Licht-Vorschau) |
+| `aquaterra_pilot.light_preview` | Lichttag im Zeitraffer an den echten Lampen (`seconds`, 20 bis 600, Standard 60) |
 
 ## Roadmap
 Im Moment geht Zuverlässigkeit vor: Aquaterra Pilot soll ein Becken mindestens so verlässlich steuern wie gut erprobte selbstgebaute Automationen, bevor neue Funktionen kommen. Jede geplante Funktion ist ein [Issue mit dem Label roadmap](https://github.com/Teschler193/aquaterra-pilot/issues?q=is%3Aissue+is%3Aopen+label%3Aroadmap), markiert mit Beckentyp und Priorität (P2 = als Nächstes, P3 = später). Kommentare und Stimmen dort helfen bei der Reihenfolge. Die Issues sind auf Englisch.
 
-- **Jedes Becken:** [Beckentyp steuert die Einrichtung](https://github.com/Teschler193/aquaterra-pilot/issues/11), [Licht-Vorschau im Zeitraffer](https://github.com/Teschler193/aquaterra-pilot/issues/13), [eigene Dashboard-Seite](https://github.com/Teschler193/aquaterra-pilot/issues/14), [weitere Sprachen und Standard-Marketplace](https://github.com/Teschler193/aquaterra-pilot/issues/27).
-- **Aquarium:** [CO₂-Ventil nach Lichtzeiten](https://github.com/Teschler193/aquaterra-pilot/issues/16), [Wasserstand und Nachfüllung mit Leck-Alarm](https://github.com/Teschler193/aquaterra-pilot/issues/17), [Futterautomat](https://github.com/Teschler193/aquaterra-pilot/issues/18), [Mondlicht](https://github.com/Teschler193/aquaterra-pilot/issues/19).
+- **In der Beta 0.4, kommt mit 0.4.0:** [Beckentyp steuert die Einrichtung](https://github.com/Teschler193/aquaterra-pilot/issues/11), [Licht-Vorschau im Zeitraffer](https://github.com/Teschler193/aquaterra-pilot/issues/13), [eigene Dashboard-Seite](https://github.com/Teschler193/aquaterra-pilot/issues/14), [CO₂-Ventil nach Lichtzeiten](https://github.com/Teschler193/aquaterra-pilot/issues/16), [Wasserstand und Nachfüllung mit Leck-Alarm](https://github.com/Teschler193/aquaterra-pilot/issues/17), [Futterautomat](https://github.com/Teschler193/aquaterra-pilot/issues/18), [Mondlicht](https://github.com/Teschler193/aquaterra-pilot/issues/19).
+- **Jedes Becken:** [weitere Sprachen und Standard-Marketplace](https://github.com/Teschler193/aquaterra-pilot/issues/27).
 - **Terrarium und Paludarium mit Landtieren:** [Tageslicht, Wärmespot und UVB](https://github.com/Teschler193/aquaterra-pilot/issues/20), [Betriebsstunden der UVB-Lampe](https://github.com/Teschler193/aquaterra-pilot/issues/21), [warme und kühle Seite](https://github.com/Teschler193/aquaterra-pilot/issues/22), [Nachtabsenkung](https://github.com/Teschler193/aquaterra-pilot/issues/23), [Beregnung nach Zeitplan](https://github.com/Teschler193/aquaterra-pilot/issues/24), [Futtertiere, Häutungen, Gewicht](https://github.com/Teschler193/aquaterra-pilot/issues/25), [Winterruhe](https://github.com/Teschler193/aquaterra-pilot/issues/26), [mehrere Heizungen](https://github.com/Teschler193/aquaterra-pilot/issues/15).
 
 Was jede Version geändert hat, steht im [CHANGELOG](https://github.com/Teschler193/aquaterra-pilot/blob/main/CHANGELOG.md) (Englisch). Ideen und Wünsche gern als [Issue](https://github.com/Teschler193/aquaterra-pilot/issues).

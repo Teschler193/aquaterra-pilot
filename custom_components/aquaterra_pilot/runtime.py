@@ -80,7 +80,8 @@ class TankRuntime:
         self.controller = TankController(dict(entry.data), self.io, entry.title, hass.config.language)
         self._lock = asyncio.Lock()
         self._unsubs: list = []
-        self._wake = None  # an extra tick at the end of a top-up run, see _schedule_wake()
+        self._wake = None  # an extra tick at the end of a top-up run or during a light preview, see _schedule_wake()
+        self._preview_scene: str | None = None
         self._controlled = set(self.controller.controlled_entities())
         self.store = Store(hass, 1, f"{DOMAIN}.{entry.entry_id}")
         self.log: dict[str, Any] = {"entries": [], "sent": {}, "started": None}
@@ -110,9 +111,42 @@ class TankRuntime:
         await self.tick()
 
     async def async_resume_light(self) -> None:
-        """Light back to the schedule now."""
-        self.controller.resume_light()
+        """Light back to the schedule now (also ends a light preview)."""
+        if self.controller._lp is not None:
+            self.controller.stop_light_preview()
+        else:
+            self.controller.resume_light()
         await self.tick()
+
+    async def async_light_preview(self, seconds: float | None = None) -> bool:
+        """Play the light day on the real lamps in time-lapse. While Control is off, the lamps are saved first
+        (a scene snapshot) and put back afterwards, so an existing automation finds them as it left them."""
+        c = self.controller
+        if not c.light_ctl or c._lp is not None:
+            return False
+        self._preview_scene = None
+        if not c.enabled:
+            lc = c.light_ctl
+            ids = [i for i in [lc.light, lc.socket, *lc.wave] if i]
+            scene_id = f"aquaterra_pilot_preview_{self.entry.entry_id}"
+            if not await self.io.call("scene", "create", {"scene_id": scene_id, "snapshot_entities": ids}):
+                _LOGGER.warning("Light preview not started: the lamps could not be saved first")
+                return False
+            self._preview_scene = f"scene.{scene_id}"
+        if not c.start_light_preview(dt_util.now(), seconds or 60):
+            self._preview_scene = None
+            return False
+        await self.tick()
+        return True
+
+    async def _after_preview(self) -> None:
+        c = self.controller
+        if not c.preview_ended:
+            return
+        c.preview_ended = False
+        scene, self._preview_scene = getattr(self, "_preview_scene", None), None
+        if scene and not c.enabled:  # Control off: back to how the lamps were before the preview
+            await self.io.call("scene", "turn_on", {"entity_id": scene})
 
     async def async_set_feeding(self, on: bool, minutes: float | None = None) -> None:
         """Feeding mode: pumps marked for it pause for `minutes` (default 10), then continue by themselves."""
@@ -210,6 +244,10 @@ class TankRuntime:
                 await self.controller.tick(now)
             except Exception:
                 _LOGGER.exception("Aquaterra Pilot tick failed")
+            try:
+                await self._after_preview()
+            except Exception:
+                _LOGGER.exception("Aquaterra Pilot light preview restore failed")
             self._schedule_wake(now)
             if self.controller.state_dirty:
                 try:

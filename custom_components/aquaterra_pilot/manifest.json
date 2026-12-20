@@ -7,12 +7,13 @@
   "config_flow": true,
   "dependencies": [
     "http",
-    "frontend"
+    "frontend",
+    "panel_custom"
   ],
   "documentation": "https://github.com/Teschler193/aquaterra-pilot",
   "integration_type": "service",
   "iot_class": "calculated",
   "issue_tracker": "https://github.com/Teschler193/aquaterra-pilot/issues",
   "requirements": [],
-  "version": "0.3.17"
+  "version": "0.4.0b1"
 }

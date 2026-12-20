@@ -79,7 +79,7 @@ def _install_fakes():
             pass
 
     for n in ("SelectSelector", "SelectSelectorConfig", "NumberSelector", "NumberSelectorConfig",
-              "EntitySelector", "EntitySelectorConfig", "TimeSelector", "TextSelector"):
+              "EntitySelector", "EntitySelectorConfig", "TimeSelector", "TextSelector", "ColorRGBSelector"):
         setattr(sel, n, type(n, (Any_,), {}))
     sel.SelectSelectorMode = types.SimpleNamespace(DROPDOWN="d", LIST="l")
     sel.NumberSelectorMode = types.SimpleNamespace(BOX="b")

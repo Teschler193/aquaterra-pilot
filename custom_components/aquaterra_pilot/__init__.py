@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import logging
 from pathlib import Path
 
 import homeassistant.helpers.config_validation as cv
@@ -17,9 +18,13 @@ from homeassistant.helpers import restore_state
 from homeassistant.helpers.typing import ConfigType
 
 from .card_entities import card_entities
+from .messages import alarm_text
+from .summary import build_summary
 from .const import DOMAIN
 from .runtime import TankRuntime
-from .tracking import KINDS, STRIP_SCALES, VALUE_UNITS, water_history
+from .tracking import KINDS, STRIP_SCALES, VALUE_UNITS, kind_label, water_history
+
+_LOGGER = logging.getLogger(__name__)
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
@@ -29,6 +34,8 @@ PLATFORMS = [
 
 FRONTEND_URL = f"/{DOMAIN}"
 CARD_FILE = "aquaterra-pilot-card.js"
+PANEL_FILE = "aquaterra-pilot-panel.js"
+PANEL_PATH = "aquaterra-pilot"
 
 
 def _version() -> str:
@@ -39,6 +46,26 @@ def _version() -> str:
 def _runtime(hass: HomeAssistant, entry_id: str):
     entry = hass.config_entries.async_get_entry(entry_id)
     return getattr(entry, "runtime_data", None) if entry and entry.domain == DOMAIN else None
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/overview", vol.Required("entry_id"): str})
+@callback
+def ws_overview(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    """Everything the tank's own page shows next to the card: setup in words, warnings, latest logbook entries."""
+    rt = _runtime(hass, msg["entry_id"])
+    if rt is None:
+        connection.send_error(msg["id"], "not_found", "Unknown tank")
+        return
+    lang = hass.config.language
+    c = rt.controller
+    connection.send_result(msg["id"], {
+        "name": rt.entry.title,
+        "control": c.enabled,
+        "summary": build_summary(dict(rt.entry.data), lang),
+        "warnings": [alarm_text(k, p, lang) for k, p in c.book.active.items()],
+        "entries": [{**e, "label": kind_label(e.get("kind", ""), lang)} for e in list(reversed(rt.log["entries"]))[:20]],
+        "preview_log": list(reversed(c.preview))[:20] if not c.enabled else [],
+    })
 
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/logbook", vol.Required("entry_id"): str})
@@ -209,7 +236,16 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     for name, method in (("light_toggle", "async_toggle_light"), ("light_resume", "async_resume_light")):
         hass.services.async_register(
             DOMAIN, name, _light_service(method), schema=vol.Schema({vol.Optional("entry_id"): str}))
+    async def _light_preview(call) -> None:
+        for entry in hass.config_entries.async_entries(DOMAIN):
+            rt = getattr(entry, "runtime_data", None)
+            if rt is not None and call.data.get("entry_id") in (None, entry.entry_id):
+                await rt.async_light_preview(call.data.get("seconds"))
+
+    hass.services.async_register(DOMAIN, "light_preview", _light_preview, schema=vol.Schema({
+        vol.Optional("seconds"): vol.All(vol.Coerce(float), vol.Range(min=20, max=600)), vol.Optional("entry_id"): str}))
     websocket_api.async_register_command(hass, ws_tanks)
+    websocket_api.async_register_command(hass, ws_overview)
     websocket_api.async_register_command(hass, ws_logbook)
     websocket_api.async_register_command(hass, ws_log_add)
     websocket_api.async_register_command(hass, ws_log_delete)
@@ -217,7 +253,28 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     websocket_api.async_register_command(hass, ws_water_history)
     version = await hass.async_add_executor_job(_version)
     add_extra_js_url(hass, f"{FRONTEND_URL}/{CARD_FILE}?v={version}")
+    await _register_panel(hass, version)
     return True
+
+
+async def _register_panel(hass: HomeAssistant, version: str) -> None:
+    """Own page in the sidebar: every tank with its card, warnings, setup and latest logbook entries.
+    A failure here must never stop the tanks: they work without the page."""
+    try:
+        from homeassistant.components import panel_custom
+
+        await panel_custom.async_register_panel(
+            hass,
+            webcomponent_name="aquaterra-pilot-panel",
+            frontend_url_path=PANEL_PATH,
+            sidebar_title="Aquaterra",
+            sidebar_icon="mdi:fishbowl-outline",
+            module_url=f"{FRONTEND_URL}/{PANEL_FILE}?v={version}",
+            require_admin=False,
+            embed_iframe=False,
+        )
+    except Exception:  # noqa: BLE001 - the page is extra
+        _LOGGER.warning("Could not add the Aquaterra page to the sidebar", exc_info=True)
 
 
 async def _reload_on_change(hass: HomeAssistant, entry: ConfigEntry) -> None:

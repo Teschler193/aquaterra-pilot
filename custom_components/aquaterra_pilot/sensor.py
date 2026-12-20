@@ -42,7 +42,8 @@ class LightPhaseSensor(AquaterraEntity, SensorEntity):
     def extra_state_attributes(self) -> dict:
         snap = self.runtime.controller.snapshot
         # manual: "on" / "off" = light toggled by hand, "hand" = changed outside the integration; none = schedule
-        return {"progress": round(snap.light_progress * 100), "manual": snap.light_manual}
+        return {"progress": round(snap.light_progress * 100), "manual": snap.light_manual,
+                "preview": self.runtime.controller._lp is not None}
 
 
 class HeaterStateSensor(AquaterraEntity, SensorEntity):

@@ -30,6 +30,8 @@ from .const import (
     CONF_FEED_FOODS, CONF_FEED_PLAN, FOOD_SUGGESTIONS, WEEKDAYS, CONF_FEED_REMINDER, CONF_FEED_TIME_1, CONF_FEED_TIME_2, CONF_FEED_TIME_3,
     CONF_FEEDER, CONF_FEEDER_MODE, CONF_FEEDER_PULSE,
     CONF_TOPUP, CONF_TOPUP_LEVEL, CONF_TOPUP_LOW_STATE, CONF_TOPUP_FILL_BELOW, CONF_TOPUP_FULL_ABOVE, CONF_TOPUP_PUMP,
+    CONF_CO2, CONF_CO2_VALVE, CONF_CO2_LEAD, CONF_CO2_EARLY, CONF_CO2_ON, CONF_CO2_OFF, CONF_CO2_PH, CONF_CO2_PH_MIN,
+    CONF_MOON, CONF_MOON_ON, CONF_MOON_OFF, CONF_MOON_PCT, CONF_MOON_RGB, MOON_RGB_DEFAULT,
     CONF_TOPUP_MAX_RUN, CONF_TOPUP_MAX_DAY, CONF_TOPUP_PAUSE, CONF_TOPUP_OVERFLOW, CONF_TOPUP_LEAK,
     CONF_FEEDING, CONF_WATER_CHANGES, CONF_WATER_VALUES, CONF_WC_INTERVAL, CONF_WC_PERCENT, CONF_WC_VOLUME,
     CONF_WC_REMINDER, CONF_WC_TIME, CONF_WV_INTERVAL, CONF_WV_METHOD, CONF_WV_REMINDER,
@@ -103,7 +105,7 @@ class _SetupSteps:
         "light": CONF_LIGHT, "light_setup": CONF_LIGHT, "fan": CONF_FAN, "heater": CONF_HEATER,
         "heater_setup": CONF_HEATER, "mister": CONF_MISTER, "sensors": CONF_SENSORS,
         "notifications": CONF_NOTIFY, "feeding": CONF_FEEDING, "water_changes": CONF_WATER_CHANGES,
-        "water_values": CONF_WATER_VALUES, "topup": CONF_TOPUP, "modules": None, "user": None,
+        "water_values": CONF_WATER_VALUES, "topup": CONF_TOPUP, "co2": CONF_CO2, "modules": None, "user": None,
     }
 
     def _suggested(self, step_id: str | None) -> dict[str, Any]:
@@ -224,9 +226,15 @@ class _SetupSteps:
         schedule and sunrise/sunset duration.
         """
         stage = int(self._light[CONF_LIGHT_STAGE])
+        errors: dict[str, str] = {}
         if user_input is not None:
-            self._data[CONF_LIGHT] = {**self._light, **user_input}
-            return await self._next_module_step()
+            moon = user_input.get(CONF_MOON)
+            wave = list(user_input.get(CONF_WAVE_LIGHTS) or [])
+            if moon and (moon in wave or (moon == user_input.get(CONF_LIGHT_ENTITY) and (wave or stage == 1))):
+                errors[CONF_MOON] = "moon_conflict"  # the wave or a plain switch cannot also be the moonlight
+            else:
+                self._data[CONF_LIGHT] = {**self._light, **user_input}
+                return await self._next_module_step()
 
         schema: dict[Any, Any] = {}
         if stage == 1:
@@ -268,7 +276,16 @@ class _SetupSteps:
             schema[vol.Optional(CONF_DAY_KELVIN, default=4500)] = _num(2000, 6500, 100, "K")
             schema[vol.Optional(CONF_DAY_RGB, default=[255, 255, 255])] = selector.ColorRGBSelector()
             schema[vol.Optional(CONF_DAY_WHITE, default=0)] = _num(0, 100, 1, "%")
+        # optional moonlight: a separate lamp, or the main lamp itself (dimmable, without a wave)
+        schema[vol.Optional(CONF_MOON)] = selector.EntitySelector(
+            selector.EntitySelectorConfig(domain=["light", "switch"])
+        )
+        schema[vol.Optional(CONF_MOON_ON, default="20:30:00")] = selector.TimeSelector()
+        schema[vol.Optional(CONF_MOON_OFF, default="23:00:00")] = selector.TimeSelector()
+        schema[vol.Optional(CONF_MOON_PCT, default=5)] = _num(1, 30, 1, "%")
+        schema[vol.Optional(CONF_MOON_RGB, default=MOON_RGB_DEFAULT)] = selector.ColorRGBSelector()
         return self.async_show_form(
+            errors=errors,
             step_id="light_setup",
             data_schema=vol.Schema(schema),
             description_placeholders={"stage": str(stage)},
@@ -684,6 +701,29 @@ class _SetupSteps:
                 }
             ),
         )
+
+    # ------------------------------------------------------------------ CO2
+    async def async_step_co2(self, user_input: dict[str, Any] | None = None):
+        """CO2 valve: open from `lead` before light on until `early off` before light off; optional pH limit."""
+        errors: dict[str, str] = {}
+        with_light = "light" in (self._data.get(CONF_MODULES) or [])
+        if user_input is not None:
+            if not with_light and not (user_input.get(CONF_CO2_ON) and user_input.get(CONF_CO2_OFF)):
+                errors["base"] = "co2_times"
+            else:
+                self._data[CONF_CO2] = user_input
+                return await self._next_module_step()
+        schema: dict[Any, Any] = {
+            vol.Required(CONF_CO2_VALVE): selector.EntitySelector(selector.EntitySelectorConfig(domain=["switch"])),
+            vol.Required(CONF_CO2_LEAD, default=60): _num(0, 240, 5, "min"),
+            vol.Required(CONF_CO2_EARLY, default=60): _num(0, 240, 5, "min"),
+        }
+        if not with_light:
+            schema[vol.Required(CONF_CO2_ON, default="08:00:00")] = selector.TimeSelector()
+            schema[vol.Required(CONF_CO2_OFF, default="16:00:00")] = selector.TimeSelector()
+        schema[vol.Optional(CONF_CO2_PH)] = selector.EntitySelector(selector.EntitySelectorConfig(domain=["sensor"]))
+        schema[vol.Optional(CONF_CO2_PH_MIN, default=6.6)] = _num(5.0, 8.5, 0.05)
+        return self.async_show_form(step_id="co2", data_schema=vol.Schema(schema), errors=errors)
 
     # --------------------------------------------------------- water values
     async def async_step_water_values(self, user_input: dict[str, Any] | None = None):

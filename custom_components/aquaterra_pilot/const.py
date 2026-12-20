@@ -48,7 +48,7 @@ TANK_TYPES = ["aquarium", "paludarium", "terrarium"]
 TANK_HIDDEN_MODULES = {
     "aquarium": ["mister"],
     "paludarium": [],
-    "terrarium": ["water_changes", "water_values"],
+    "terrarium": ["water_changes", "water_values", "co2"],
 }
 # modules ticked in advance when a new tank is set up
 TANK_DEFAULT_MODULES = {
@@ -71,6 +71,7 @@ MODULES = [
     "water_values",
     "filters",
     "topup",
+    "co2",
 ]
 
 # Heater stages: 1 = on/off, 2 = with power measurement, 3 = with temperature sensor and hard cut-off
@@ -87,7 +88,7 @@ CONF_SENSORS = "sensors"
 # order in which module setup steps run
 MODULE_ORDER = [
     "light", "pumps", "fan", "heater", "mister", "sensors",
-    "feeding", "water_changes", "additives", "water_values", "filters", "topup",
+    "feeding", "water_changes", "additives", "water_values", "filters", "topup", "co2",
 ]
 
 # Tracking modules
@@ -180,3 +181,17 @@ CONF_TOPUP_MAX_DAY = "topup_max_day_s"
 CONF_TOPUP_PAUSE = "topup_min_pause_min"
 CONF_TOPUP_OVERFLOW = "topup_overflow_sensor"
 CONF_TOPUP_LEAK = "topup_leak_sensors"
+CONF_CO2 = "co2"  # CO2 solenoid valve tied to the light period
+CONF_CO2_VALVE = "co2_valve"
+CONF_CO2_LEAD = "co2_lead_min"
+CONF_CO2_EARLY = "co2_early_off_min"
+CONF_CO2_ON = "co2_on_time"  # only without the light module
+CONF_CO2_OFF = "co2_off_time"
+CONF_CO2_PH = "co2_ph_sensor"
+CONF_CO2_PH_MIN = "co2_ph_min"
+CONF_MOON = "moon_entity"  # moonlight: a separate lamp, or the main lamp itself (without a light wave)
+CONF_MOON_ON = "moon_on_time"
+CONF_MOON_OFF = "moon_off_time"
+CONF_MOON_PCT = "moon_brightness_pct"
+CONF_MOON_RGB = "moon_rgb"
+MOON_RGB_DEFAULT = [60, 90, 255]

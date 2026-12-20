@@ -30,7 +30,7 @@ _MODULE = {
     "heater": ("Heizung", "Heater"), "mister": ("Nebler", "Mister"), "sensors": ("Sensoren", "Sensors"),
     "feeding": ("Futterplan", "Feeding plan"), "water_changes": ("Wasserwechsel", "Water changes"),
     "additives": ("Zusätze", "Additives"), "filters": ("Filterpflege", "Filter care"), "water_values": ("Wasserwerte", "Water values"),
-    "topup": ("Wasserstand", "Water level"),
+    "topup": ("Wasserstand", "Water level"), "co2": ("CO2", "CO2"),
 }
 
 
@@ -89,6 +89,9 @@ def build_summary(d: dict[str, Any], lang: str) -> str:
             t.append(tr(f"Tag {_num(x['day_kelvin'])} K", f"day {_num(x['day_kelvin'])} K"))
         if x.get("overheat_above"):
             t.append(tr(f"aus bei Luft über {_num(x['overheat_above'])} °C", f"off when the air is above {_num(x['overheat_above'])} °C"))
+        if x.get("moon_entity"):
+            t.append(tr(f"Mondlicht {x['moon_entity']} {_hm(x.get('moon_on_time'))}-{_hm(x.get('moon_off_time'))} Uhr, {_num(x.get('moon_brightness_pct') or 5)} %",
+                        f"moonlight {x['moon_entity']} {_hm(x.get('moon_on_time'))}-{_hm(x.get('moon_off_time'))}, {_num(x.get('moon_brightness_pct') or 5)} %"))
         add("light", "; ".join(t))
     if "pumps" in mods and (x := d.get("pumps")):
         add("pumps", "; ".join(
@@ -197,6 +200,16 @@ def build_summary(d: dict[str, Any], lang: str) -> str:
         if x.get("topup_leak_sensors"):
             t.append(tr("Leck ", "leak ") + ", ".join(x["topup_leak_sensors"]))
         add("topup", "; ".join(t))
+    if "co2" in mods and (x := d.get("co2")):
+        t = [tr(f"Ventil {x.get('co2_valve')} ab {_num(x.get('co2_lead_min'))} min vor Licht an bis "
+                f"{_num(x.get('co2_early_off_min'))} min vor Licht aus",
+                f"valve {x.get('co2_valve')} from {_num(x.get('co2_lead_min'))} min before light on until "
+                f"{_num(x.get('co2_early_off_min'))} min before light off")]
+        if x.get("co2_on_time") and "light" not in mods:
+            t.append(tr("Licht ", "light ") + f"{_hm(x['co2_on_time'])}-{_hm(x.get('co2_off_time'))}")
+        if x.get("co2_ph_sensor"):
+            t.append(tr(f"zu unter pH {_num(x.get('co2_ph_min'))}", f"closed below pH {_num(x.get('co2_ph_min'))}"))
+        add("co2", "; ".join(t))
     n = d.get("notifications") or {}
     services = n.get("notify_services") or []
     lines.append(tr(

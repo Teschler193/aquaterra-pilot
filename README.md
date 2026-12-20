@@ -10,7 +10,7 @@
 
 You set up a **virtual tank**, pick the modules you have and assign your own entities. Any switchable or measuring socket, any lamp Home Assistant knows: no specific brands, no extra hardware.
 
-> **Status: early development (0.3.x).** Everything below works today, but treat it as young software. After setup the **Control** switch is off, so nothing is switched until you turn it on. While it is off, the logbook shows what the integration *would* have switched, so you can compare it with your existing automations first.
+> **Status: early development (0.3.x; 0.4 in beta).** Everything below works today, but treat it as young software. After setup the **Control** switch is off, so nothing is switched until you turn it on. While it is off, the logbook shows what the integration *would* have switched, so you can compare it with your existing automations first.
 
 ## Contents
 - [Features](#features)
@@ -19,6 +19,7 @@ You set up a **virtual tank**, pick the modules you have and assign your own ent
 - [Which lamp can do what](#which-lamp-can-do-what)
 - [Dashboard card](#dashboard-card)
 - [Control and warnings](#control-and-warnings)
+- [New in 0.4](#new-in-04-feeder-water-level-co2-moonlight-preview)
 - [Heater stages](#heater-stages)
 - [Logbook, reminders and water values](#logbook-reminders-and-water-values)
 - [Actions](#actions)
@@ -36,6 +37,13 @@ You set up a **virtual tank**, pick the modules you have and assign your own ent
 - **Logbook and reminders:** feeding plan, water changes, additives, filter care, water value tests with a chart; entries can be deleted and corrected.
 - **Self-test:** checks that every entity of the setup exists and answers.
 - **Dashboard card:** animated tank scene with night mode, buttons and the logbook, set up automatically.
+- **Tank page in the sidebar** *(0.4)*: every tank on its own page with the card, the warnings, the latest logbook entries and the setup in words.
+- **Setup by tank type** *(0.4)*: aquarium, paludarium and terrarium tick the modules that usually fit, leave out the ones that do not and suggest matching starting values.
+- **Light preview in time-lapse** *(0.4)*: the whole light day on the real lamps in one minute.
+- **Moonlight** *(0.4)*: a dim colour at night, on its own lamp or the main lamp.
+- **Automatic feeder** *(0.4)*: triggered at the feeding times of the plan, pumps pause, entry in the logbook.
+- **Water level and top-up** *(0.4)*: float switch or level sensor, top-up pump with hard limits, overflow and leak alarm.
+- **CO2 valve** *(0.4)*: open with the light period, never at night, optional pH limit.
 
 ## Installation
 Since Home Assistant 2026.11, HACS is built in and called **Marketplace** (Settings → Marketplace).
@@ -43,6 +51,8 @@ Since Home Assistant 2026.11, HACS is built in and called **Marketplace** (Setti
 1. In the Marketplace open **Custom repositories**, choose **Add from link** and enter `https://github.com/Teschler193/aquaterra-pilot`.
 2. Install **Aquaterra Pilot** and restart Home Assistant.
 3. Go to **Settings → Devices & services → Add integration** and pick **Aquaterra Pilot**.
+
+**Beta versions** (such as 0.4.0b1) are only offered when beta versions are switched on for Aquaterra Pilot in the Marketplace (in HACS: *Redownload → Show beta versions*). Beta versions are for testing; keep Control off at first.
 
 On Home Assistant versions before 2026.11, use HACS instead: three dots → Custom repositories → type "Integration". The oldest supported version is 2024.12.
 
@@ -157,6 +167,19 @@ Warnings go to the phones chosen in the setup, after the alarm delay (default 15
 
 The entities of the integration carry an entity category, so Home Assistant does not offer them to Alexa, Google or Assist automatically.
 
+## New in 0.4: feeder, water level, CO2, moonlight, preview
+All of these are off until you set them up. A tank that does not use them behaves exactly as before.
+
+> **Not yet tested on real hardware:** water level / top-up / leak alarm and the CO2 valve were built and tested with simulations (sensor failures, nonsense readings, a restart in the middle of a fill), but not yet with a real top-up pump, leak sensor or CO2 system. If you have one, please try it with care and tell us how it went in an [issue](https://github.com/Teschler193/aquaterra-pilot/issues).
+
+- **Tank type** decides what the setup offers: no mister for an aquarium, no water changes, water values or CO2 for a terrarium, air humidity only where it fits. Starting values follow the type (a terrarium heater, for example, starts at 25 to 27 °C). Modules and fields you already set up always stay. Change the type later under **Configure → Change tank type**.
+- **Automatic feeder** (module Feeding plan, optional field): a `switch`, `button`, `input_button` or `script`. At each feeding time it is triggered at most once, only in the 15 minutes after the time, never on a fasting day of the plan and not when somebody already fed by hand in the hour before. A switch goes off again after the set seconds (default 3). The pumps marked for it pause (feeding mode), and the logbook gets an entry. If the feeder does not answer, the phones get a warning and the normal feeding reminder follows. With Control off the logbook only notes that it would have fed.
+- **Water level and top-up** (module *Water level / top-up*): a float switch (choose which state means "low") or a level sensor with a number (*fill below*, *full from*). The top-up pump only runs while the level sensor answers and says low, after the level was low for a minute, at most the set seconds per fill (default 60) and per day (default 300), with a pause between fills (default 30 minutes). A fill that reaches its maximum without the level rising, an overflow sensor or a wet leak sensor switch the pump off at once and lock the top-up until you press **Release top-up**. These limits also apply when the pump was switched on by hand. Without a pump you only get the warnings.
+- **CO2 valve** (module *CO2*): opens the set minutes before light on (default 60) and closes the set minutes before light off (default 60), never at night. It follows the light times, also when you change them on the dashboard. With a pH sensor it also closes below the pH limit (default 6.6) and opens again from 0.2 above it; a pH sensor without a valid reading keeps it closed.
+- **Moonlight** (light setup, optional): a separate lamp or switch, a WLED segment that is not part of the wave, or the main lamp itself when it is dimmable and has no light wave. It shines in its own times (default 20:30 to 23:00) with its own brightness (default 5 %) and colour, only while the day light is off, and goes off with the overheat protection or when the light was switched off by hand.
+- **Light preview in time-lapse:** the button **Preview** on the card, the button entity *Light preview (time-lapse)* or the action `aquaterra_pilot.light_preview` play dark, sunrise with the wave, day, sunset and dark on the real lamps (default 60 seconds, 20 to 600). It also works while Control is off: the lamps are saved first and put back afterwards. **Stop** or **Light: back to schedule** ends it; overheat protection always wins.
+- **Tank page:** *Aquaterra* in the sidebar shows every tank with its card (all buttons), the current warnings, the latest 20 logbook entries (with Control off: what it would have switched) and the setup in words. Several tanks get tabs.
+
 ## Heater stages
 1. **On/off only.** A plain switch; with a temperature sensor it switches by on/off thresholds.
 2. **With power measurement.** Also detects a heater that is on but draws no power (defect or tripped thermostat).
@@ -179,13 +202,14 @@ The **Logbook** button on the card opens a dialog to log feeding, water changes,
 | `aquaterra_pilot.self_test` | Checks every entity of the setup and writes the result to the logbook |
 | `aquaterra_pilot.feeding_mode` | Pauses the pumps marked for it (default 10 minutes); they start again by themselves |
 | `aquaterra_pilot.light_toggle` | Light by hand: off if it is on; if it is off, back to the schedule (in the light period) or on (outside it) |
-| `aquaterra_pilot.light_resume` | Light back to the schedule now |
+| `aquaterra_pilot.light_resume` | Light back to the schedule now (also ends a light preview) |
+| `aquaterra_pilot.light_preview` | Light day in time-lapse on the real lamps (`seconds`, 20 to 600, default 60) |
 
 ## Roadmap
 The current focus is reliability: Aquaterra Pilot should run a tank at least as dependably as well-tested hand-made automations before new features follow. Each planned feature is an [issue with the label roadmap](https://github.com/Teschler193/aquaterra-pilot/issues?q=is%3Aissue+is%3Aopen+label%3Aroadmap), marked with the tank type and a priority (P2 = next, P3 = later). Comments and votes there help to choose what comes first.
 
-- **Every tank:** [tank type shapes the setup](https://github.com/Teschler193/aquaterra-pilot/issues/11), [light preview in time-lapse](https://github.com/Teschler193/aquaterra-pilot/issues/13), [own dashboard page](https://github.com/Teschler193/aquaterra-pilot/issues/14), [more languages and the default Marketplace](https://github.com/Teschler193/aquaterra-pilot/issues/27).
-- **Aquarium:** [CO2 valve tied to the light](https://github.com/Teschler193/aquaterra-pilot/issues/16), [water level and top-up with leak alarm](https://github.com/Teschler193/aquaterra-pilot/issues/17), [automatic feeder](https://github.com/Teschler193/aquaterra-pilot/issues/18), [moonlight](https://github.com/Teschler193/aquaterra-pilot/issues/19).
+- **In the 0.4 beta, coming with 0.4.0:** [tank type shapes the setup](https://github.com/Teschler193/aquaterra-pilot/issues/11), [light preview in time-lapse](https://github.com/Teschler193/aquaterra-pilot/issues/13), [own dashboard page](https://github.com/Teschler193/aquaterra-pilot/issues/14), [CO2 valve tied to the light](https://github.com/Teschler193/aquaterra-pilot/issues/16), [water level and top-up with leak alarm](https://github.com/Teschler193/aquaterra-pilot/issues/17), [automatic feeder](https://github.com/Teschler193/aquaterra-pilot/issues/18), [moonlight](https://github.com/Teschler193/aquaterra-pilot/issues/19).
+- **Every tank:** [more languages and the default Marketplace](https://github.com/Teschler193/aquaterra-pilot/issues/27).
 - **Terrarium and paludarium with land animals:** [daylight, basking spot and UVB](https://github.com/Teschler193/aquaterra-pilot/issues/20), [UVB lamp hours](https://github.com/Teschler193/aquaterra-pilot/issues/21), [warm and cool side](https://github.com/Teschler193/aquaterra-pilot/issues/22), [night setback](https://github.com/Teschler193/aquaterra-pilot/issues/23), [rain on a schedule](https://github.com/Teschler193/aquaterra-pilot/issues/24), [feeder insects, moults, weight](https://github.com/Teschler193/aquaterra-pilot/issues/25), [winter rest](https://github.com/Teschler193/aquaterra-pilot/issues/26), [several heaters](https://github.com/Teschler193/aquaterra-pilot/issues/15).
 
 What each version changed is in the [CHANGELOG](https://github.com/Teschler193/aquaterra-pilot/blob/main/CHANGELOG.md). Ideas and wishes are welcome as [issues](https://github.com/Teschler193/aquaterra-pilot/issues).

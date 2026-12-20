@@ -1,6 +1,6 @@
 """Check that the release metadata is consistent.
 
-- manifest.json has a version in the form X.Y.Z
+- manifest.json has a version in the form X.Y.Z, or X.Y.ZbN / X.Y.ZrcN for a beta (a pre-release on GitHub)
 - hacs.json exists in the repository root (the Marketplace refuses versions without it)
 - the CHANGELOG has a section for that version
 - on a tag build (refs/tags/vX.Y.Z) the tag matches the manifest version
@@ -16,8 +16,8 @@ errors: list[str] = []
 
 manifest = json.loads((ROOT / "custom_components/aquaterra_pilot/manifest.json").read_text())
 version = manifest.get("version", "")
-if not re.fullmatch(r"\d+\.\d+\.\d+", version):
-    errors.append(f"manifest.json version {version!r} is not X.Y.Z")
+if not re.fullmatch(r"\d+\.\d+\.\d+((b|rc)\d+)?", version):
+    errors.append(f"manifest.json version {version!r} is not X.Y.Z (or X.Y.ZbN for a beta)")
 
 hacs = ROOT / "hacs.json"
 if not hacs.is_file():

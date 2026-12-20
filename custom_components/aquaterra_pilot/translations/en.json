@@ -24,7 +24,7 @@
       },
       "light_setup": {
         "title": "Light setup",
-        "description": "Light type {stage}. A plain on/off light has no sunrise/sunset. Lamps that Home Assistant can dim also get a ramp; the optional socket powers the lamp's controller.",
+        "description": "Light type {stage}. A plain on/off light has no sunrise/sunset. Lamps that Home Assistant can dim also get a ramp; the optional socket powers the lamp's controller. Moonlight: a dim colour in its own times, only while the day light is off. Use an own lamp (or a WLED segment that is not part of the wave), or the main lamp itself if it is dimmable and has no light wave. It goes off with the overheat protection, and stays off when you switched the light off by hand.",
         "data": {
           "entity": "Light",
           "socket": "Power socket (optional)",
@@ -42,7 +42,12 @@
           "day_rgb": "Own colour (day)",
           "day_white_pct": "White channel (day)",
           "wave_lights": "Light wave: lamps or segments (optional, left to right)",
-          "wave_reverse_sunset": "Sunset runs back (right to left)"
+          "wave_reverse_sunset": "Sunset runs back (right to left)",
+          "moon_entity": "Moonlight (optional): own lamp or the main lamp",
+          "moon_on_time": "Moonlight on",
+          "moon_off_time": "Moonlight off",
+          "moon_brightness_pct": "Moonlight brightness",
+          "moon_rgb": "Moonlight colour"
         },
         "data_description": {
           "overheat_above": "Needs an air temperature sensor (module Sensors). Above this air temperature for 2 minutes the light goes off, 1 °C below it comes back. 0 = off.",
@@ -292,6 +297,19 @@
           "topup_overflow_sensor": "Overflow sensor (optional, on = too high)",
           "topup_leak_sensors": "Leak sensors (optional, on = wet)"
         }
+      },
+      "co2": {
+        "title": "CO2",
+        "description": "The CO2 valve opens the set minutes before the light comes on and closes the set minutes before the light goes off, never at night. Without the light module you enter the light times here. With a pH sensor the valve also closes below the pH limit (too much CO2) and opens again only 0.2 above it; when the pH sensor gives no valid reading the valve stays closed.",
+        "data": {
+          "co2_valve": "CO2 solenoid valve",
+          "co2_lead_min": "Open before light on",
+          "co2_early_off_min": "Close before light off",
+          "co2_on_time": "Light on",
+          "co2_off_time": "Light off",
+          "co2_ph_sensor": "pH sensor (optional)",
+          "co2_ph_min": "Close below pH"
+        }
       }
     },
     "error": {
@@ -299,7 +317,9 @@
       "name_empty": "Please enter a name.",
       "bad_times": "Please enter times like 08:00, 12:00, 16:00.",
       "level_limits": "A level sensor with a number needs \"fill below\", and \"full from\" must not be lower.",
-      "day_below_run": "The daily maximum must be at least the maximum per fill."
+      "day_below_run": "The daily maximum must be at least the maximum per fill.",
+      "co2_times": "Without the light module, enter when the light is on and off.",
+      "moon_conflict": "The moonlight cannot be a lamp of the light wave, nor the main lamp when it has a wave or only switches on and off."
     },
     "abort": {
       "already_configured": "A tank with this name is already set up."
@@ -326,7 +346,8 @@
         "additives": "Additives",
         "water_values": "Water values",
         "filters": "Filter care",
-        "topup": "Water level / top-up"
+        "topup": "Water level / top-up",
+        "co2": "CO2"
       }
     },
     "light_stage": {
@@ -367,7 +388,8 @@
         "additives": "Additives",
         "water_values": "Water values",
         "filters": "Filter care",
-        "topup": "Water level / top-up"
+        "topup": "Water level / top-up",
+        "co2": "CO2"
       }
     },
     "water_value": {
@@ -500,6 +522,9 @@
       },
       "topup_reset": {
         "name": "Release top-up"
+      },
+      "light_preview": {
+        "name": "Light preview (time-lapse)"
       }
     },
     "light": {
@@ -536,7 +561,7 @@
       },
       "light_setup": {
         "title": "Light setup",
-        "description": "Light type {stage}. A plain on/off light has no sunrise/sunset. Lamps that Home Assistant can dim also get a ramp; the optional socket powers the lamp's controller.",
+        "description": "Light type {stage}. A plain on/off light has no sunrise/sunset. Lamps that Home Assistant can dim also get a ramp; the optional socket powers the lamp's controller. Moonlight: a dim colour in its own times, only while the day light is off. Use an own lamp (or a WLED segment that is not part of the wave), or the main lamp itself if it is dimmable and has no light wave. It goes off with the overheat protection, and stays off when you switched the light off by hand.",
         "data": {
           "entity": "Light",
           "socket": "Power socket (optional)",
@@ -554,7 +579,12 @@
           "day_rgb": "Own colour (day)",
           "day_white_pct": "White channel (day)",
           "wave_lights": "Light wave: lamps or segments (optional, left to right)",
-          "wave_reverse_sunset": "Sunset runs back (right to left)"
+          "wave_reverse_sunset": "Sunset runs back (right to left)",
+          "moon_entity": "Moonlight (optional): own lamp or the main lamp",
+          "moon_on_time": "Moonlight on",
+          "moon_off_time": "Moonlight off",
+          "moon_brightness_pct": "Moonlight brightness",
+          "moon_rgb": "Moonlight colour"
         },
         "data_description": {
           "overheat_above": "Needs an air temperature sensor (module Sensors). Above this air temperature for 2 minutes the light goes off, 1 °C below it comes back. 0 = off.",
@@ -804,12 +834,27 @@
           "topup_overflow_sensor": "Overflow sensor (optional, on = too high)",
           "topup_leak_sensors": "Leak sensors (optional, on = wet)"
         }
+      },
+      "co2": {
+        "title": "CO2",
+        "description": "The CO2 valve opens the set minutes before the light comes on and closes the set minutes before the light goes off, never at night. Without the light module you enter the light times here. With a pH sensor the valve also closes below the pH limit (too much CO2) and opens again only 0.2 above it; when the pH sensor gives no valid reading the valve stays closed.",
+        "data": {
+          "co2_valve": "CO2 solenoid valve",
+          "co2_lead_min": "Open before light on",
+          "co2_early_off_min": "Close before light off",
+          "co2_on_time": "Light on",
+          "co2_off_time": "Light off",
+          "co2_ph_sensor": "pH sensor (optional)",
+          "co2_ph_min": "Close below pH"
+        }
       }
     },
     "error": {
       "bad_times": "Please enter times like 08:00, 12:00, 16:00.",
       "level_limits": "A level sensor with a number needs \"fill below\", and \"full from\" must not be lower.",
-      "day_below_run": "The daily maximum must be at least the maximum per fill."
+      "day_below_run": "The daily maximum must be at least the maximum per fill.",
+      "co2_times": "Without the light module, enter when the light is on and off.",
+      "moon_conflict": "The moonlight cannot be a lamp of the light wave, nor the main lamp when it has a wave or only switches on and off."
     }
   }
 }

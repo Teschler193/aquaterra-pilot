@@ -21,11 +21,12 @@ from .fan_logic import decide_fan
 from .fixed_times import active_slot, parse_times
 from .heater_logic import decide_heater
 from .light_control import Action, LightControl, Obs, _switch_action
-from .light_logic import DAY, OFF, LightState, evaluate, socket_window
+from .light_logic import DAY, OFF, SUNRISE, SUNSET, LightState, evaluate, socket_window
 from .messages import notification, restored
 from .mister_logic import decide_mister
 from .pump_logic import pump_wanted
 from .topup_logic import TopUp, level_reading
+from .co2_logic import decide_co2, ph_value
 from .watchdog_logic import (
     DEFAULT_STALE_MIN, FAN_MIN_POWER_W, SENSOR_DIFF_LIMIT, ReportGaps, limit_breached, overheat_active,
     pump_no_power, sensor_alarms, sensor_difference, sensor_stale, water_temp_plausible,
@@ -35,6 +36,10 @@ OVERRIDE_MIN = 30  # hand switching pauses the automatic control of that device 
 RESTORE_NOTE_MIN = 10  # a device switched back on later than this after the pause ended gets no message
 OVERHEAT_DELAY_MIN = 2  # air above the overheat limit for this long switches the light off
 OVERHEAT_HYSTERESIS = 1.0  # the light comes back once the air is this much below the limit
+PREVIEW_DEFAULT_S = 60  # light preview in time-lapse: length of the whole day
+PREVIEW_MIN_S = 20
+PREVIEW_MAX_S = 600
+PREVIEW_STEP_S = 1  # the lamps get a new value every second during the preview
 PREVIEW_KEEP = 2000  # what Control would have switched: kept over restarts, see export_state()
 RESTART_OFF_S = 5
 
@@ -118,11 +123,14 @@ class TankController:
         self._manual_phase: str | None = None
         self._light_direct = False
         self.channels: dict[str, Any] | None = None  # white light / plant light by hand, see set_channels()
+        self._lp: dict[str, Any] | None = None  # light preview in time-lapse, see start_light_preview()
+        self.preview_ended = False  # the runtime restores the lamps after a preview while Control was off
 
         self.topup: TopUp | None = None
         tu = data.get("topup") or {}
         if "topup" in mods and tu.get("topup_level_sensor"):
             self.topup = TopUp(tu)
+        self._co2_ph_low = False
         self.wake_at: datetime | None = None  # the runtime ticks again at this time (end of a top-up run)
 
         self.light_ctl: LightControl | None = None
@@ -136,6 +144,16 @@ class TankController:
                 light.get("day_color_mode"), light.get("day_kelvin"), light.get("day_rgb"), light.get("day_white_pct"))
             self.light_ctl.set_wave(light.get("wave_lights"), light.get("wave_reverse_sunset", True))
             self.light_cfg = light
+            moon = light.get("moon_entity")
+            if moon:
+                lc = self.light_ctl
+                lc.moon_on_main = moon == lc.light
+                lc.moon_pct = max(1, min(100, int(light.get("moon_brightness_pct") or 5)))
+                rgb = light.get("moon_rgb") or [60, 90, 255]
+                lc.moon_rgb = tuple(max(0, min(255, int(v))) for v in list(rgb)[:3])
+        self.moon: str | None = None  # a separate moonlight lamp (the main lamp is handled by LightControl)
+        if self.light_ctl and light.get("moon_entity") and light.get("moon_entity") != self.light_ctl.light:
+            self.moon = light["moon_entity"]
 
     # ------------------------------------------------------------ plumbing
     @staticmethod
@@ -145,6 +163,8 @@ class TankController:
 
     def set_enabled(self, value: bool) -> None:
         if value != self.enabled:
+            if self._lp is not None:
+                self.stop_light_preview()
             if not value:
                 self._preview_sig.clear()  # a new comparison run starts
             # start clean: no pauses from switching that happened while Control was off (or before it was off)
@@ -228,6 +248,8 @@ class TankController:
         The toggle also works while Control is off, because somebody asked for it."""
         if not self.light_ctl:
             return None
+        if self._lp is not None:
+            self.stop_light_preview()
         self.channels = None
         self.light_ctl.set_hand_mix(0, 0)
         if self.light_is_on():
@@ -313,6 +335,67 @@ class TankController:
         self._manual_phase = self.snapshot.light_phase
         lc._last_key = None
 
+    # ------------------------------------------------------------ light preview
+    def start_light_preview(self, now: datetime, seconds: float = PREVIEW_DEFAULT_S) -> bool:
+        """Play the light day on the real lamps in `seconds`: dark, sunrise (with the wave), day, sunset, dark.
+
+        Asked for by hand, so it also runs while Control is off. Not while the light is off for overheating.
+        Afterwards the light goes back to the schedule (Control on) or to how it was before (Control off, the
+        runtime restores a snapshot)."""
+        if not self.light_ctl or self._overheat:
+            return False
+        seconds = max(PREVIEW_MIN_S, min(PREVIEW_MAX_S, float(seconds or PREVIEW_DEFAULT_S)))
+        self._lp = {"start": now, "seconds": seconds}
+        self.preview_ended = False
+        lc = self.light_ctl
+        lc.paused = False
+        lc.last_phase = None
+        lc._last_key = None
+        return True
+
+    def stop_light_preview(self) -> None:
+        if self._lp is None:
+            return
+        self._lp = None
+        self.preview_ended = True
+        lc = self.light_ctl
+        if lc:
+            lc.tick_transition_s = None
+        self.resume_light()
+
+    def preview_state(self, now: datetime) -> tuple[LightState, float] | None:
+        """Where the preview is: (light state, fraction of the preview done), or None when it is over."""
+        lp = self._lp
+        if lp is None:
+            return None
+        f = (now - lp["start"]).total_seconds() / lp["seconds"]
+        if f >= 1 or f < 0:
+            return None
+        # 5 % dark, 40 % sunrise, 10 % day, 40 % sunset, 5 % dark
+        if f < 0.05 or f >= 0.95:
+            return LightState(OFF, 0.0), f
+        if f < 0.45:
+            return LightState(SUNRISE, (f - 0.05) / 0.4), f
+        if f < 0.55:
+            return LightState(DAY, 1.0), f
+        return LightState(SUNSET, (f - 0.55) / 0.4), f
+
+    async def _preview_tick(self, now: datetime, lamp: Obs | None, sock: Obs | None, get: Any) -> bool:
+        lc = self.light_ctl
+        ps = self.preview_state(now)
+        if ps is None or lc is None:
+            self.stop_light_preview()
+            return False
+        st, f = ps
+        self.snapshot.light_phase, self.snapshot.light_progress = st.phase, st.progress
+        lc.ramp_s = self._lp["seconds"] * 0.4  # wave fades fit the shortened sunrise
+        lc.tick_transition_s = 1
+        lc.paused = False
+        for a in lc.step(st, lamp, sock, True, get):  # asked for by hand: switched even while Control is off
+            await self.io.call(a.domain, a.service, a.data)
+        self.wake_at = now + timedelta(seconds=PREVIEW_STEP_S)
+        return True
+
     def resume_light(self) -> None:
         """Back to the schedule now: ends a hand toggle and a pause after a change outside the integration."""
         self.light_manual = None
@@ -374,7 +457,8 @@ class TankController:
         d = self.data
         ids: list[str] = []
         light = d.get("light") or {}
-        ids += [light.get("entity"), light.get("socket"), light.get("power_sensor")] + _list(light.get("wave_lights"))
+        ids += [light.get("entity"), light.get("socket"), light.get("power_sensor"), light.get("moon_entity")]
+        ids += _list(light.get("wave_lights"))
         for p in d.get("pumps") or []:
             ids += [p.get("pump_entity"), p.get("pump_power_sensor")]
         for key in ("fan", "heater", "mister"):
@@ -389,17 +473,22 @@ class TankController:
             tu = d.get("topup") or {}
             ids += [tu.get("topup_level_sensor"), tu.get("topup_pump"), tu.get("topup_overflow_sensor")]
             ids += _list(tu.get("topup_leak_sensors"))
+        if "co2" in self.mods:
+            co = d.get("co2") or {}
+            ids += [co.get("co2_valve"), co.get("co2_ph_sensor")]
         return sorted({i for i in ids if i})
 
     def controlled_entities(self) -> list[str]:
         d = self.data
         ids: list[str] = []
         if self.light_ctl:
-            ids += [self.light_ctl.light, self.light_ctl.socket] + list(self.light_ctl.wave)
+            ids += [self.light_ctl.light, self.light_ctl.socket] + list(self.light_ctl.wave) + [self.moon]
         ids += [p.get("pump_entity") for p in d.get("pumps") or []]
         ids += [(d.get(k) or {}).get("entity") for k in ("fan", "heater", "mister")]
         if self.topup:
             ids.append((d.get("topup") or {}).get("topup_pump"))
+        if "co2" in self.mods:
+            ids.append((d.get("co2") or {}).get("co2_valve"))
         return [i for i in ids if i]
 
     def _free(self, entity_id: str, now: datetime) -> bool:
@@ -444,6 +533,70 @@ class TankController:
     async def _switch(self, entity_id: str, on: bool) -> None:
         await self._apply([_switch_action(entity_id, on)])
 
+    async def _tick_co2(self, now: datetime, co: dict[str, Any], alarms: dict[str, dict[str, Any]]) -> None:
+        get = self.io.get
+        eid = co["co2_valve"]
+        light = self.data.get("light") or {}
+        if self.light_ctl:  # the light's own times (also when changed on the dashboard)
+            on_raw, off_raw = self.light_cfg.get("on_time"), self.light_cfg.get("off_time")
+        else:
+            on_raw, off_raw = co.get("co2_on_time"), co.get("co2_off_time")
+        on_t = _t(on_raw, "") if on_raw else None
+        off_t = _t(off_raw, "") if off_raw else None
+        ph_id = co.get("co2_ph_sensor")
+        po = get(ph_id) if ph_id else None
+        ph = ph_value(po.state if po else None, bool(po and po.available)) if ph_id else None
+        dec = decide_co2(now, light_on=on_t, light_off=off_t, lead_min=float(co.get("co2_lead_min") or 0),
+                         early_off_min=float(co.get("co2_early_off_min") or 0), ph_configured=bool(ph_id), ph=ph,
+                         ph_min=float(co.get("co2_ph_min") or 0), was_ph_low=self._co2_ph_low)
+        self._co2_ph_low = dec.reason == "ph_low"
+        lost_min = self.timers.minutes("co2_ph_lost", dec.reason == "ph_lost", now)
+        if "co2_ph_lost" in dec.alarms:
+            if lost_min >= self.delay:
+                alarms["co2_ph_lost"] = {"entity": ph_id}
+        alarms.update({k: v for k, v in dec.alarms.items() if k != "co2_ph_lost"})
+        o = get(eid)
+        is_on = o.is_on if o and o.available else None
+        if is_on is None:
+            return
+        if dec.want and not is_on and self._free(eid, now):
+            await self._switch(eid, True)
+        elif not dec.want and is_on:
+            # night, low pH or no pH reading: closed also against a hand override (fish safety); in the window a
+            # hand override is respected for its pause
+            if dec.reason in ("night", "ph_low", "ph_lost", "invalid") or self._free(eid, now):
+                await self._switch(eid, False)
+
+    def _moon_window(self, now: datetime, phase: str) -> bool:
+        """Moonlight wanted now: inside its own times, and only while the day light is off."""
+        cfg = self.light_cfg if self.light_ctl else {}
+        if not cfg.get("moon_entity") or phase != OFF:
+            return False
+        on, off = cfg.get("moon_on_time"), cfg.get("moon_off_time")
+        if not on or not off:
+            return False
+        return evaluate(now, _t(on, "20:30:00"), _t(off, "23:00:00"), 0).phase != OFF
+
+    async def _tick_moon(self, now: datetime, phase: str) -> None:
+        """A separate moonlight lamp: on (dim, coloured if it can) in its window, off outside, never while overheating."""
+        eid = self.moon
+        o = self.io.get(eid)
+        if o is None or not o.available:
+            return
+        want = self._moon_window(now, phase) and not self._overheat and self._lp is None
+        lc = self.light_ctl
+        if want and not o.is_on and self._free(eid, now):
+            if eid.startswith("light."):
+                data: dict[str, Any] = {"entity_id": eid, "brightness_pct": lc.moon_pct}
+                modes = o.attrs.get("supported_color_modes") or []
+                if any(m in modes for m in ("rgb", "rgbw", "rgbww", "hs", "xy")):
+                    data["rgb_color"] = list(lc.moon_rgb)
+                await self._apply([Action("light", "turn_on", data)])
+            else:
+                await self._switch(eid, True)
+        elif not want and o.is_on and (self._overheat or self._free(eid, now)):
+            await self._switch(eid, False)
+
     def reset_topup(self) -> None:
         """Release the top-up after a lock (no rise, overflow, leak), once the cause was checked."""
         if self.topup:
@@ -487,7 +640,7 @@ class TankController:
         if pump and dec.action:
             if dec.forced or dec.action == "off" or self._free(pump, now):
                 await self._switch(pump, dec.action == "on")
-        if dec.wake_at:
+        if dec.wake_at and (self.wake_at is None or dec.wake_at < self.wake_at):
             self.wake_at = dec.wake_at
         if self.day_tick(now):
             self.state_dirty = True
@@ -529,6 +682,10 @@ class TankController:
                 devices.append(("device_unavailable", m["entity"], m.get("name") or ""))
         if self.topup and (d.get("topup") or {}).get("topup_pump"):
             devices.append(("device_unavailable", d["topup"]["topup_pump"], ""))
+        if self.moon:
+            devices.append(("device_unavailable", self.moon, ""))
+        if "co2" in self.mods and (d.get("co2") or {}).get("co2_valve"):
+            devices.append(("device_unavailable", d["co2"]["co2_valve"], ""))
         out: dict[str, dict[str, Any]] = {}
         seen: set[str] = set()
         for kind, eid, name in devices:
@@ -547,6 +704,7 @@ class TankController:
     async def tick(self, now: datetime) -> None:
         alarms: dict[str, dict[str, Any]] = {}
         self._now = now
+        self.wake_at = None
         snap = self.snapshot
         snap.enabled = self.enabled
         d = self.data
@@ -571,8 +729,10 @@ class TankController:
             self._overheat = hot_now and (was or hot_min >= OVERHEAT_DELAY_MIN)
             snap.overheat = self._overheat
             if self._overheat:
+                if self._lp is not None:
+                    self.stop_light_preview()  # too warm: the light goes off, no preview
                 alarms["light_overheat"] = {"value": air if air is not None else limit, "limit": limit}
-                for eid in [lc.light] + [w for w in lc.wave if w != lc.light]:
+                for eid in [lc.light] + [w for w in lc.wave if w != lc.light] + ([self.moon] if self.moon else []):
                     lamp = get(eid)
                     if lamp is not None and lamp.available and lamp.is_on:
                         await self._apply([_switch_action(eid, False)])
@@ -582,6 +742,11 @@ class TankController:
                 on_t, off_t = _t(cfg.get("on_time"), "08:00:00"), _t(cfg.get("off_time"), "16:00:00")
                 wanted = socket_window(
                     now, on_t, off_t, float(cfg.get("socket_lead_min") or 0), float(cfg.get("socket_lag_min") or 0))
+                moon_now = self._moon_window(now, st.phase)
+                # moonlight on the main lamp: not while it is off by hand, not during a preview
+                lc.moon_active = moon_now and lc.moon_on_main and self.light_manual != "off" and self._lp is None
+                if lc.moon_active:
+                    wanted = True  # the socket stays on for the moonlight
                 lamp = get(lc.light)
                 sock = get(lc.socket) if lc.socket else None
                 # self-heal: the socket is on in its window, but the lamp's controller does not answer
@@ -590,9 +755,12 @@ class TankController:
                 if lamp is not None and lamp.available:
                     self._lamp_cycled = False
                 restart_min = float(cfg.get("controller_restart_min") or 0)
-                if self.light_manual and self._manual_over(st.phase):
+                previewing = self._lp is not None and await self._preview_tick(now, lamp, sock, get)
+                if not previewing and self.light_manual and self._manual_over(st.phase):
                     self.resume_light()
-                if restart_min and dead and dead_min >= restart_min and not self._lamp_cycled:
+                if previewing:
+                    pass  # the time-lapse drives the lamps, see start_light_preview()
+                elif restart_min and dead and dead_min >= restart_min and not self._lamp_cycled:
                     self._lamp_cycled = True
                     # socket off now; the next tick switches it on again (about 30 seconds without power)
                     await self._apply([_switch_action(lc.socket, False)])
@@ -617,6 +785,8 @@ class TankController:
                         alarms["light_still_unreachable"] = {"minutes": int(dead_min)}
 
             snap.light_manual = self.light_manual or ("hand" if lc.paused else None)
+            if self.moon:
+                await self._tick_moon(now, st.phase)
 
         # ---- sensors
         water_ids = _list(s.get("water_temp_sensors")) or _list((d.get("heater") or {}).get("temp_sensors"))
@@ -837,9 +1007,13 @@ class TankController:
                     self._mister_on_since = now
 
         # ---- water level and top-up
-        self.wake_at = None
         if self.topup:
             await self._tick_topup(now, alarms)
+
+        # ---- CO2 valve with the light period
+        co = d.get("co2") or {}
+        if "co2" in self.mods and co.get("co2_valve"):
+            await self._tick_co2(now, co, alarms)
 
         # ---- warnings
         snap.alarms = sorted(alarms)

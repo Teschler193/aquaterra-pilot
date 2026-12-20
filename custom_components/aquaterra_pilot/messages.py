@@ -104,6 +104,14 @@ _ALARMS: dict[str, tuple[str, str]] = {
         "Die Nachfüllpumpe hat ihre Tageshöchstzeit ({seconds} Sekunden) erreicht und wartet bis morgen. Wasser verliert sich ungewöhnlich schnell?",
         "The top-up pump reached its daily maximum ({seconds} seconds) and waits until tomorrow. Is the tank losing water unusually fast?",
     ),
+    "co2_ph_low": (
+        "pH {value:.2f} ist unter {limit:.2f} (zu viel CO2?). Das CO2-Ventil ist zu, bis der pH wieder steigt.",
+        "pH {value:.2f} is below {limit:.2f} (too much CO2?). The CO2 valve is closed until the pH rises again.",
+    ),
+    "co2_ph_lost": (
+        "pH-Sensor {entity} liefert keinen gültigen Wert. Das CO2-Ventil bleibt zu.",
+        "pH sensor {entity} gives no valid reading. The CO2 valve stays closed.",
+    ),
     "level_sensor_lost": (
         "Wasserstandssensor {entity} liefert keinen Wert. Die Nachfüllpumpe bleibt aus.",
         "Water level sensor {entity} gives no reading. The top-up pump stays off.",
