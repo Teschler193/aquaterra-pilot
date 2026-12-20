@@ -31,7 +31,7 @@ Du legst ein **virtuelles Becken** an, wählst die Module, die du hast, und ordn
 - **Licht-Steckdose:** Steckdose vor dem Licht an und danach aus, automatischer Neustart eines LED-Controllers, der nicht mehr antwortet, Überhitzungsschutz (Licht aus, wenn die Luft zu warm wird).
 - **Pumpen und Filter:** beliebig viele Pumpen, dauerhaft oder im Intervall, Fütterungsmodus zum Pausieren, Leistungsüberwachung mit automatischem Neustart.
 - **Heizung:** drei Stufen vom einfachen Schalter bis zur Temperaturregelung mit harter Abschaltung.
-- **Nebler und Lüfter:** Feuchtefenster für Tag und Nacht, maximale Laufzeit und Pause; Lüfter nach Feuchte oder Temperatur. Beide laufen auf Wunsch zusätzlich zu **festen Uhrzeiten** ein paar Minuten (zum Beispiel für Moos im Landteil, regelmäßig Frischluft gegen Schimmel), egal was der Sensor sagt.
+- **Nebler und Lüfter:** Feuchtefenster für Tag und Nacht, maximale Laufzeit und Pause; Lüfter nach Feuchte oder Temperatur. Beide laufen auf Wunsch zusätzlich zu **festen Uhrzeiten** ein paar Minuten (zum Beispiel damit Moos im Landteil feucht bleibt und alle Pflanzen genug Wasser bekommen, dazu regelmäßig Frischluft gegen Schimmel), egal was der Sensor sagt.
 - **Warnungen:** Wasser- und Lufttemperatur, Luftfeuchte, ausgefallene oder stumme Sensoren, Wassersensoren, die sich widersprechen, Geräte, die nicht erreichbar sind oder keinen Strom ziehen. An die gewählten Handys, nach einer einstellbaren Verzögerung.
 - **Logbuch und Erinnerungen:** Futterplan, Wasserwechsel, Beigaben, Filterpflege, Wassertests mit Diagramm; Einträge lassen sich löschen und korrigieren.
 - **Selbsttest:** prüft, ob jede Entität der Einrichtung existiert und antwortet.

@@ -31,7 +31,7 @@ You set up a **virtual tank**, pick the modules you have and assign your own ent
 - **Light socket:** socket on before and off after the light, automatic restart of a lamp controller that stops answering, overheat protection (light off when the air gets too warm).
 - **Pumps and filter:** any number of pumps, always on or in an interval cycle, feeding mode that pauses them, power watchdog with automatic restart.
 - **Heater:** three stages from a plain switch up to temperature control with a hard cut-off.
-- **Mister and fan:** humidity windows for day and night, maximum run time and pause; fan by humidity or temperature. Both can also run at **fixed times** for a few minutes (for example moss on the land part, regular fresh air against mould), whatever the sensor says.
+- **Mister and fan:** humidity windows for day and night, maximum run time and pause; fan by humidity or temperature. Both can also run at **fixed times** for a few minutes (for example to keep moss on the land part damp and give all plants enough water, plus regular fresh air against mould), whatever the sensor says.
 - **Warnings:** water and air temperature, humidity, sensors that fail or go silent, water sensors that disagree, devices that are unavailable or draw no power. Sent to the phones you choose, after a delay you set.
 - **Logbook and reminders:** feeding plan, water changes, additives, filter care, water value tests with a chart; entries can be deleted and corrected.
 - **Self-test:** checks that every entity of the setup exists and answers.
