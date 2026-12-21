@@ -157,7 +157,7 @@ Warnungen gehen nach der Alarmverzögerung (Standard 15 Minuten) an die gewählt
 - Lufttemperatur zu niedrig oder zu hoch, Luftfeuchte zu niedrig (Grenzen im Modul Sensoren, 0 = keine Warnung),
 - Wassertemperatur über einer Grenze, die du einstellst (Modul Sensoren, getrennt vom harten Notaus der Heizung),
 - eine Pumpe, die Steckdose oder Lampe des Lichts, Heizung, Nebler oder Lüfter, die nicht erreichbar sind und nicht geschaltet werden können,
-- Pumpen, Heizung oder Lüfter, die an sind, aber keinen Strom ziehen (ein Lüfter zählt erst, wenn seine Leistung schon einmal über der Grenze gemessen wurde; kleine Lüfter, die eine Steckdose nicht messen kann, lösen so nie einen Fehlalarm aus), ein Nebler, der die Feuchte nicht erreicht.
+- Pumpen, Heizung oder Lüfter, die an sind, aber keinen Strom ziehen (ein Lüfter zählt erst, wenn seine Leistung schon einmal ein paar Minuten am Stück über der Grenze gemessen wurde; kleine Lüfter (und der kurze Ausschlag beim Anlaufen), die eine Steckdose nicht messen kann, lösen so nie einen Fehlalarm aus), ein Nebler, der die Feuchte nicht erreicht.
 
 **Langsame Sensoren:** Ein Sensor, der nur bei einer Änderung meldet (oft stundenlang nichts), ist kein Fehler. Nach einem Tag Beobachtung bekommt jeder Sensor seine eigene Grenze für die Warnung „meldet keine Werte“: das Dreifache seiner längsten Pause der letzten 7 Tage (30 Minuten bis 24 Stunden). Bis dahin gilt die Grenze aus dem Modul Warnungen.
 

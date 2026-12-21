@@ -157,7 +157,7 @@ Warnings go to the phones chosen in the setup, after the alarm delay (default 15
 - air temperature too low or too high, air humidity too low (limits in the Sensors module, 0 = no warning),
 - water temperature above a limit you set (Sensors module, separate from the heater's hard cut-off),
 - a pump, the light's socket or lamp, the heater, mister or fan that is unavailable and cannot be switched,
-- pumps, heater or fan that are on but draw no power (a fan only counts once its power was measured above the limit, so small fans that a socket cannot measure never cause a false alarm), a mister that does not reach the humidity.
+- pumps, heater or fan that are on but draw no power (a fan only counts once its power was measured above the limit for a few minutes in a row, so small fans (and the short spike when they start) that a socket cannot measure never cause a false alarm), a mister that does not reach the humidity.
 
 **Slow sensors:** a sensor that only reports on a change (often nothing for hours) is not a fault. After a day of watching, each sensor gets its own limit for the "no readings" warning: three times its longest pause of the last 7 days (30 minutes to 24 hours). Until then the limit from the Warnings module applies.
 

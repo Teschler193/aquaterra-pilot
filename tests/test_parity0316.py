@@ -191,3 +191,29 @@ def test_water_too_warm_warning():
     io.states["sensor.w"] = Obs("26.4", {}, NOW + timedelta(minutes=15))
     run(c, NOW + timedelta(minutes=15))
     assert "water_temp_high" in c.snapshot.alarms
+
+
+def test_fan_start_spike_is_not_learned():
+    """A small fan shows one short spike when it starts (5.7 W for 10 s, then 0.6 W): no alarm afterwards."""
+    data = {"modules": ["fan"], "fan": {"entity": "switch.f", "power_sensor": "sensor.fp"},
+            "notifications": {"alarm_delay_min": 5}}
+    io = FakeIo({"switch.f": Obs("on"), "sensor.fp": Obs("5.7")})
+    c = ctl.TankController(data, io)
+    run(c, NOW)
+    io.states["sensor.fp"] = Obs("0.6")
+    run(c, *[NOW + timedelta(minutes=i) for i in range(1, 60)])
+    assert "fan_no_power" not in c.snapshot.alarms
+    assert c.export_state()["fan_power_learned"] is False
+
+
+def test_fan_flag_from_old_version_is_not_taken_over():
+    data = {"modules": ["fan"], "fan": {"entity": "switch.f", "power_sensor": "sensor.fp"},
+            "notifications": {"alarm_delay_min": 5}}
+    io = FakeIo({"switch.f": Obs("on"), "sensor.fp": Obs("0.6")})
+    c = ctl.TankController(data, io)
+    c.import_state({"fan_power_seen": True})
+    run(c, *[NOW + timedelta(minutes=i) for i in range(60)])
+    assert "fan_no_power" not in c.snapshot.alarms
+    c.import_state({"fan_power_learned": True})
+    run(c, *[NOW + timedelta(minutes=i) for i in range(60, 120)])
+    assert "fan_no_power" in c.snapshot.alarms

@@ -2,6 +2,11 @@
 
 All notable changes per version, written for people who use the integration. Newest first. Planned work is in the [roadmap](#roadmap) below.
 
+## 0.4.2
+Fewer false fan alarms.
+- **Fixed: "fan is on but not running" for small fans.** Many small fans draw less than their socket can measure, so the fan check only starts once the fan's power was really seen. A single short reading when the fan starts (a few watts for some seconds) was enough for that, and from then on every longer fan run raised the warning, followed by "resolved" when the fan switched off. Now the power has to show for at least 3 minutes in a row. What was learned by older versions is not taken over; a fan whose power can really be measured is learned again at its next run.
+- **After updating:** nothing is required.
+
 ## 0.4.1
 First stable release of the 0.4 update: everything from the betas 0.4.0b1 and 0.4.0b2, plus the following. Everything new is off until you set it up.
 - **New: the light preview ends with the moon.** With moonlight set up, the time-lapse finishes with the moon wandering once over the light wave (or the moon lamp shining briefly).

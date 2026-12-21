@@ -29,7 +29,7 @@ from .pump_logic import pump_wanted
 from .topup_logic import TopUp, level_reading
 from .co2_logic import decide_co2, ph_value
 from .watchdog_logic import (
-    DEFAULT_STALE_MIN, FAN_MIN_POWER_W, SENSOR_DIFF_LIMIT, ReportGaps, limit_breached, overheat_active,
+    DEFAULT_STALE_MIN, FAN_LEARN_MIN, FAN_MIN_POWER_W, SENSOR_DIFF_LIMIT, ReportGaps, limit_breached, overheat_active,
     pump_no_power, sensor_alarms, sensor_difference, sensor_stale, water_temp_plausible,
 )
 
@@ -197,7 +197,7 @@ class TankController:
             "preview": list(self.preview),
             "preview_sig": dict(self._preview_sig),
             "gaps": self.gaps.data,
-            "fan_power_seen": self._fan_power_seen,
+            "fan_power_learned": self._fan_power_seen,
             "topup": self.topup.export() if self.topup else None,
             "uvb_hours": round(self.uvb_hours, 3),
             "uvb_start": self.uvb_start,
@@ -210,7 +210,9 @@ class TankController:
         self.preview.extend(e for e in saved.get("preview") or [] if isinstance(e, dict) and "ts" in e)
         self._preview_sig = dict(saved.get("preview_sig") or {})
         self.gaps = ReportGaps(saved.get("gaps") or {})
-        self._fan_power_seen = bool(saved.get("fan_power_seen"))
+        # "fan_power_seen" (up to 0.4.1) could be set by one short start spike, so it is not taken over: a fan
+        # that really is measurable is learned again at its next steady run
+        self._fan_power_seen = bool(saved.get("fan_power_learned"))
         if self.topup:
             self.topup.restore(saved.get("topup"))
         # the hours carry on, unless the start value in the setup was changed (a lamp with known hours)
@@ -1090,14 +1092,17 @@ class TankController:
             min_w = float(f.get("min_power_w", FAN_MIN_POWER_W) or 0)
             if f.get("power_sensor") and min_w:
                 fpower = _num(get(f["power_sensor"]))
-                if is_on and fpower is not None and fpower >= min_w and not self._fan_power_seen:
+                # learn only from a steady reading: the short spike when the fan starts (a single 5 W reading on a
+                # fan that runs on less than 1 W) must not make the check think the fan is measurable
+                strong = bool(is_on) and fpower is not None and fpower >= min_w
+                if self.timers.minutes("fan_power_learn", strong, now) >= FAN_LEARN_MIN and not self._fan_power_seen:
                     self._fan_power_seen = True
                     self.state_dirty = True
                 fweak = bool(is_on) and fpower is not None and fpower < min_w
                 low_min = self.timers.minutes("fan_power", fweak, now)
                 # small fans draw less than many sockets can measure: only a fan whose power was seen before can
                 # be said to have stopped
-                if self._fan_power_seen and pump_no_power(is_on, fpower, low_min, self.delay):
+                if self._fan_power_seen and pump_no_power(is_on, fpower, low_min, self.delay, min_w):
                     alarms["fan_no_power"] = {"name": f.get("name", f["entity"]), "power": fpower or 0.0}
 
         # ---- mister
