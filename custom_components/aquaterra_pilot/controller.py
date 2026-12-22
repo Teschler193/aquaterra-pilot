@@ -1073,6 +1073,17 @@ class TankController:
             if m_eid:
                 mo = get(m_eid)
                 mister_on = bool(mo and mo.available and mo.is_on)
+            # the sensor rule waits while the mister runs and for the set time after it, else the fan blows the
+            # fresh mist away (the mister itself drives the humidity over "on above"); fixed times are not affected
+            wait_min = float(f.get("pause_after_mister_min") or 0)
+            mister_lock = False
+            if m_eid and wait_min > 0:
+                # the mister part below updates these times after the fan; a mister that ran until the last check
+                # has just gone off
+                since = now if self._mister_on_since is not None else self._mister_off_since
+                mister_lock = mister_on or (since is not None and (now - since).total_seconds() / 60 < wait_min)
+            if act == "on" and mister_lock:
+                act = None
             if slot and self._fixed_done.get("fan") != slot:
                 if mister_on:
                     act = None  # wait until the mister is done, else the mist is blown away at once
@@ -1085,7 +1096,9 @@ class TankController:
                     act = None  # a fixed run is not ended by the sensor
                 else:
                     self._fixed_on.discard("fan")
-                    wanted_by_sensor = value is not None and value >= float(f.get("on_above", 80))
+                    wanted_by_sensor = (
+                        value is not None and value >= float(f.get("on_above", 80)) and not mister_lock
+                    )
                     act = "off" if is_on and not wanted_by_sensor else None
             if act and self._free(f["entity"], now):
                 await self._switch(f["entity"], act == "on")

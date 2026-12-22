@@ -111,6 +111,9 @@ def build_summary(d: dict[str, Any], lang: str) -> str:
         if x.get("trigger_sensor"):
             t.append(tr(f"an ab {_num(x.get('on_above'))}, aus unter {_num(x.get('off_below'))} ({x['trigger_sensor']})",
                         f"on above {_num(x.get('on_above'))}, off below {_num(x.get('off_below'))} ({x['trigger_sensor']})"))
+            if x.get("pause_after_mister_min"):
+                w = _num(x["pause_after_mister_min"])
+                t.append(tr(f"nicht während und {w} min nach dem Nebler", f"not during and {w} min after the mister"))
         if x.get("fixed_times"):
             t.append(tr(f"zusätzlich um {x['fixed_times']} Uhr je {_num(x.get('fixed_run_min') or 0)} min",
                         f"also at {x['fixed_times']} for {_num(x.get('fixed_run_min') or 0)} min each"))
