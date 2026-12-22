@@ -56,7 +56,7 @@ Only stage 1 is required to work; the richer stages are never the default.
 
 ## Requirements added later
 - **Logo/icon** in `custom_components/aquaterra_pilot/brand/` (icon, logo, dark variants).
-- **Dashboard in two forms:** (a) the card `aquaterra-pilot-card` for existing dashboards, (b) an own sidebar page (panel) per tank. Both show the same scene.
+- **Dashboard in two forms:** (a) the card `aquaterra-pilot-card` for existing dashboards, (b) an own sidebar page, a normal storage dashboard registered by the integration (`dashboard.py`). A dashboard strategy (`frontend/aquaterra-pilot-dashboard.js`) builds one view per tank until the user takes control. If registering it fails, the fixed panel `aquaterra-pilot-panel.js` is shown instead. Both show the same scene.
 - **Light:** the socket is optional on every light type; with a power sensor the socket gets measurement (and, later, a watchdog). The light entity and the socket are two separate things.
 - **Pumps:** any number of pumps, each with a name, a type (water pump, air pump, internal filter pump, external filter pump, other), a switch and an optional power sensor.
 - **Warnings and phone notifications:** notify services chosen at setup, alarms with a delay, later per-alarm switches.

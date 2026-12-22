@@ -2,6 +2,13 @@
 
 All notable changes per version, written for people who use the integration. Newest first. Planned work is in the [roadmap](#roadmap) below.
 
+## 0.4.3
+The Aquaterra page in the sidebar can now be edited.
+- **New: edit the Aquaterra page like any other dashboard.** The page now has Home Assistant's pencil at the top right. **Take control** turns it into your own version: add cards for any device, move, resize or remove what is there, add views. Until then the page keeps building itself from your tanks, as before. Editing needs an administrator account.
+- **New: two cards for every dashboard.** *Aquaterra warnings* and *Aquaterra logbook* (number of entries selectable) show the two boxes of the page and can be added to any dashboard.
+- **New: choose the tank in the card editor.** With several tanks, the card *Aquaterra Pilot* has a field *Tank*; before, this only worked in the code editor.
+- **After updating:** restart Home Assistant and reload the browser page once. Nothing else is required. After **Take control** the page belongs to you: a tank that is set up later does not appear on it by itself. To get the automatic page back, open the raw configuration editor of the page and replace everything with the two lines `strategy:` and `  type: custom:aquaterra-pilot`.
+
 ## 0.4.2
 Fewer false fan alarms.
 - **Fixed: "fan is on but not running" for small fans.** Many small fans draw less than their socket can measure, so the fan check only starts once the fan's power was really seen. A single short reading when the fan starts (a few watts for some seconds) was enough for that, and from then on every longer fan run raised the warning, followed by "resolved" when the fan switched off. Now the power has to show for at least 3 minutes in a row. What was learned by older versions is not taken over; a fan whose power can really be measured is learned again at its next run.
