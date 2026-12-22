@@ -2,6 +2,13 @@
 
 All notable changes per version, written for people who use the integration. Newest first. Planned work is in the [roadmap](#roadmap) below.
 
+## 0.4.3
+The Aquaterra page in the sidebar can now be edited.
+- **New: edit the Aquaterra page like any other dashboard.** The page now has Home Assistant's pencil at the top right. **Take control** turns it into your own version: add cards for any device, move, resize or remove what is there, add views. Until then the page keeps building itself from your tanks, as before. Editing needs an administrator account.
+- **New: two cards for every dashboard.** *Aquaterra warnings* and *Aquaterra logbook* (number of entries selectable) show the two boxes of the page and can be added to any dashboard.
+- **New: choose the tank in the card editor.** With several tanks, the card *Aquaterra Pilot* has a field *Tank*; before, this only worked in the code editor.
+- **After updating:** restart Home Assistant and reload the browser page once. Nothing else is required. After **Take control** the page belongs to you: a tank that is set up later does not appear on it by itself. To get the automatic page back, open the raw configuration editor of the page and replace everything with the two lines `strategy:` and `  type: custom:aquaterra-pilot`.
+
 ## 0.4.2
 The fan leaves the mist alone, and fewer false fan alarms.
 - **New: the fan waits after the mister.** The mister itself pushes the humidity over the fan's *on above*, so the fan started a few minutes into each misting and blew the fresh mist away. In the fan setup, *Sensor rule waits after the mister* (minutes, default 0 = as before) keeps the fan's sensor rule from switching it on while the mister runs and for that long after it switched off. Fixed fan times are not affected.

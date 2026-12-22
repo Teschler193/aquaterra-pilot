@@ -18,6 +18,7 @@ from homeassistant.helpers import restore_state
 from homeassistant.helpers.typing import ConfigType
 
 from .card_entities import card_entities
+from .dashboard import ICON, TITLE, URL_PATH, register_dashboard
 from .messages import alarm_text
 from .summary import build_summary
 from .const import DOMAIN
@@ -34,8 +35,8 @@ PLATFORMS = [
 
 FRONTEND_URL = f"/{DOMAIN}"
 CARD_FILE = "aquaterra-pilot-card.js"
+DASHBOARD_FILE = "aquaterra-pilot-dashboard.js"
 PANEL_FILE = "aquaterra-pilot-panel.js"
-PANEL_PATH = "aquaterra-pilot"
 
 
 def _version() -> str:
@@ -253,22 +254,29 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     websocket_api.async_register_command(hass, ws_water_history)
     version = await hass.async_add_executor_job(_version)
     add_extra_js_url(hass, f"{FRONTEND_URL}/{CARD_FILE}?v={version}")
-    await _register_panel(hass, version)
+    add_extra_js_url(hass, f"{FRONTEND_URL}/{DASHBOARD_FILE}?v={version}")
+    await _register_page(hass, version)
     return True
 
 
-async def _register_panel(hass: HomeAssistant, version: str) -> None:
-    """Own page in the sidebar: every tank with its card, warnings, setup and latest logbook entries.
+async def _register_page(hass: HomeAssistant, version: str) -> None:
+    """Own page in the sidebar: every tank with its card, warnings and latest logbook entries, editable like any dashboard.
+    If Home Assistant does not allow that (its internals changed), the fixed page is shown instead.
     A failure here must never stop the tanks: they work without the page."""
+    try:
+        register_dashboard(hass)
+        return
+    except Exception:  # noqa: BLE001 - fall back to the fixed page
+        _LOGGER.warning("Could not add the editable Aquaterra page, showing the fixed one", exc_info=True)
     try:
         from homeassistant.components import panel_custom
 
         await panel_custom.async_register_panel(
             hass,
             webcomponent_name="aquaterra-pilot-panel",
-            frontend_url_path=PANEL_PATH,
-            sidebar_title="Aquaterra",
-            sidebar_icon="mdi:fishbowl-outline",
+            frontend_url_path=URL_PATH,
+            sidebar_title=TITLE,
+            sidebar_icon=ICON,
             module_url=f"{FRONTEND_URL}/{PANEL_FILE}?v={version}",
             require_admin=False,
             embed_iframe=False,

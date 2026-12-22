@@ -37,7 +37,7 @@ You set up a **virtual tank**, pick the modules you have and assign your own ent
 - **Logbook and reminders:** feeding plan, water changes, additives, filter care, water value tests with a chart; entries can be deleted and corrected.
 - **Self-test:** checks that every entity of the setup exists and answers.
 - **Dashboard card:** animated tank scene with night mode, buttons and the logbook, set up automatically.
-- **Tank page in the sidebar** *(0.4)*: every tank on its own page with the card, the warnings and the latest logbook entries.
+- **Tank page in the sidebar** *(0.4)*: every tank on its own page with the card, the warnings and the latest logbook entries; editable like any other dashboard since 0.4.3.
 - **Setup by tank type** *(0.4)*: aquarium, paludarium and terrarium tick the modules that usually fit, leave out the ones that do not and suggest matching starting values.
 - **Light preview in time-lapse** *(0.4)*: the whole light day on the real lamps in one minute.
 - **Moonlight** *(0.4)*: a dim colour at night, on its own lamp or the main lamp, in own times or following the real moon.
@@ -186,6 +186,12 @@ All of these are off until you set them up. A tank that does not use them behave
 - **UVB lamp** *(0.4.1, module UVB lamp; not offered for aquariums)*: a switch or light. Counts the hours it is on (kept over restarts) and warns when the set limit is reached (default 3000 hours; UVB lamps lose most of their UVB long before they stop shining, check the maker's advice). For a lamp that is not new, enter the hours it already ran. **UVB lamp replaced** starts the count again and writes it to the logbook. The sensor *UVB lamp hours* shows the count.
 - **Night setback** *(0.4.1, heater stage 3, terrariums only)*: in the set night window (default 22:00 to 07:00) *on below*, *off from* and *alarm below* are lower by the set degrees (at most 5 °C, default off). The hard cut-off stays. Never used for water: aquariums and paludariums keep their water temperature constant.
 - **Tank page:** *Aquaterra* in the sidebar shows every tank with its card (all buttons), the current warnings, the latest 20 logbook entries (with Control off: what it would have switched). Several tanks get tabs.
+- **Edit the tank page** *(0.4.3)*: the pencil at the top right, then **Take control**. From then on it is your own dashboard: add any card, move or remove the existing ones, add views. The boxes are normal cards (*Aquaterra Pilot*, *Aquaterra warnings*, *Aquaterra logbook*) and work on every other dashboard too. Editing needs an administrator account. After taking control, tanks set up later do not appear by themselves. To return to the automatic page, open *Edit → ⋮ → Raw configuration editor* and replace everything with:
+
+  ```yaml
+  strategy:
+    type: custom:aquaterra-pilot
+  ```
 
 ## Heater stages
 1. **On/off only.** A plain switch; with a temperature sensor it switches by on/off thresholds.
