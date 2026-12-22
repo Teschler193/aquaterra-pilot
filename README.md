@@ -37,7 +37,7 @@ You set up a **virtual tank**, pick the modules you have and assign your own ent
 - **Logbook and reminders:** feeding plan, water changes, additives, filter care, water value tests with a chart; entries can be deleted and corrected.
 - **Self-test:** checks that every entity of the setup exists and answers.
 - **Dashboard card:** animated tank scene with night mode, buttons and the logbook, set up automatically.
-- **Tank page in the sidebar** *(0.4)*: every tank on its own page with the card, the warnings and the latest logbook entries.
+- **Tank page in the sidebar** *(0.4)*: every tank on its own page with the card, the warnings and the latest logbook entries; editable like any other dashboard since 0.4.2.
 - **Setup by tank type** *(0.4)*: aquarium, paludarium and terrarium tick the modules that usually fit, leave out the ones that do not and suggest matching starting values.
 - **Light preview in time-lapse** *(0.4)*: the whole light day on the real lamps in one minute.
 - **Moonlight** *(0.4)*: a dim colour at night, on its own lamp or the main lamp, in own times or following the real moon.
@@ -157,11 +157,13 @@ Warnings go to the phones chosen in the setup, after the alarm delay (default 15
 - air temperature too low or too high, air humidity too low (limits in the Sensors module, 0 = no warning),
 - water temperature above a limit you set (Sensors module, separate from the heater's hard cut-off),
 - a pump, the light's socket or lamp, the heater, mister or fan that is unavailable and cannot be switched,
-- pumps, heater or fan that are on but draw no power (a fan only counts once its power was measured above the limit, so small fans that a socket cannot measure never cause a false alarm), a mister that does not reach the humidity.
+- pumps, heater or fan that are on but draw no power (a fan only counts once its power was measured above the limit for a few minutes in a row, so small fans (and the short spike when they start) that a socket cannot measure never cause a false alarm), a mister that does not reach the humidity.
 
 **Slow sensors:** a sensor that only reports on a change (often nothing for hours) is not a fault. After a day of watching, each sensor gets its own limit for the "no readings" warning: three times its longest pause of the last 7 days (30 minutes to 24 hours). Until then the limit from the Warnings module applies.
 
 **Fixed times for mister and fan:** in the setup of the mister and the fan, enter times such as `08:00, 12:00, 16:00` and a run time. At these times the device runs, even when the sensor says the air is fine. The fan waits while the mister runs, and a fixed run is not cut short by the humidity target or the run-time limit.
+
+**Fan waits after the mister** *(0.4.2, fan setup)*: the mister itself pushes the humidity over the fan's *on above*, so without a wait the fan starts a few minutes into each misting and blows the fresh mist away. With *Sensor rule waits after the mister* (minutes, 0 = off) the fan's sensor rule does not switch it on while the mister runs and for that long after the mister switched off. Fixed fan times are not affected.
 
 **While Control is off,** the integration only writes what it would have switched (list in the card's logbook dialog, kept over restarts, up to 2000 entries). Switching by other automations does not pause anything then, so the list can be compared with an existing automation.
 
@@ -184,6 +186,12 @@ All of these are off until you set them up. A tank that does not use them behave
 - **UVB lamp** *(0.4.1, module UVB lamp; not offered for aquariums)*: a switch or light. Counts the hours it is on (kept over restarts) and warns when the set limit is reached (default 3000 hours; UVB lamps lose most of their UVB long before they stop shining, check the maker's advice). For a lamp that is not new, enter the hours it already ran. **UVB lamp replaced** starts the count again and writes it to the logbook. The sensor *UVB lamp hours* shows the count.
 - **Night setback** *(0.4.1, heater stage 3, terrariums only)*: in the set night window (default 22:00 to 07:00) *on below*, *off from* and *alarm below* are lower by the set degrees (at most 5 °C, default off). The hard cut-off stays. Never used for water: aquariums and paludariums keep their water temperature constant.
 - **Tank page:** *Aquaterra* in the sidebar shows every tank with its card (all buttons), the current warnings, the latest 20 logbook entries (with Control off: what it would have switched). Several tanks get tabs.
+- **Edit the tank page** *(0.4.2)*: the pencil at the top right, then **Take control**. From then on it is your own dashboard: add any card, move or remove the existing ones, add views. The boxes are normal cards (*Aquaterra Pilot*, *Aquaterra warnings*, *Aquaterra logbook*) and work on every other dashboard too. Editing needs an administrator account. After taking control, tanks set up later do not appear by themselves. To return to the automatic page, open *Edit → ⋮ → Raw configuration editor* and replace everything with:
+
+  ```yaml
+  strategy:
+    type: custom:aquaterra-pilot
+  ```
 
 ## Heater stages
 1. **On/off only.** A plain switch; with a temperature sensor it switches by on/off thresholds.

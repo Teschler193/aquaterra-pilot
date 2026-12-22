@@ -763,8 +763,8 @@ class AquaterraPilotCard extends HTMLElement {
 }
 
 const LABELS = {
-  de: { light: "Licht", pump: "Wasser-/Filterpumpe", air_pump: "Luftpumpe", fan: "L\u00fcfter", heater: "Heizung", mister: "Nebler", water_temp: "Wassertemperatur", air_temp: "Lufttemperatur", humidity: "Luftfeuchtigkeit", tap: "Antippen in der Szene schaltet Lampe, Pumpe, L\u00fcfter, Heizung und Nebler", buttons: "Kn\u00f6pfe unter dem Bild", water_values: "Wasserwerte im Infokasten (leer = alle)", night: "Nachtmodus (auto = folgt Sonnenstand)", control: "Steuerung (Automatik-Schalter)", scene: "Szene (auto = nach Beckentyp)", lamp: "Lampe im Bild", fish: "Fische im Bild (leer = passend zur Szene)", animal: "Tier im Bild (Terrarium, Paludarium)", tank_style: "Becken und Schrank" },
-  en: { light: "Light", pump: "Water / filter pump", air_pump: "Air pump", fan: "Fan", heater: "Heater", mister: "Mister", water_temp: "Water temperature", air_temp: "Air temperature", humidity: "Air humidity", tap: "Tapping the scene switches lamp, pump, fan, heater and mister", buttons: "Buttons below the picture", water_values: "Water values in the info box (empty = all)", night: "Night mode (auto = follows the sun)", control: "Control switch", scene: "Scene (auto = by tank type)", lamp: "Lamp in the picture", fish: "Fish in the picture (empty = to suit the scene)", animal: "Animal in the picture (terrarium, paludarium)", tank_style: "Tank and cabinet" },
+  de: { tank: "Becken (leer = das erste)", light: "Licht", pump: "Wasser-/Filterpumpe", air_pump: "Luftpumpe", fan: "L\u00fcfter", heater: "Heizung", mister: "Nebler", water_temp: "Wassertemperatur", air_temp: "Lufttemperatur", humidity: "Luftfeuchtigkeit", tap: "Antippen in der Szene schaltet Lampe, Pumpe, L\u00fcfter, Heizung und Nebler", buttons: "Kn\u00f6pfe unter dem Bild", water_values: "Wasserwerte im Infokasten (leer = alle)", night: "Nachtmodus (auto = folgt Sonnenstand)", control: "Steuerung (Automatik-Schalter)", scene: "Szene (auto = nach Beckentyp)", lamp: "Lampe im Bild", fish: "Fische im Bild (leer = passend zur Szene)", animal: "Tier im Bild (Terrarium, Paludarium)", tank_style: "Becken und Schrank" },
+  en: { tank: "Tank (empty = the first one)", light: "Light", pump: "Water / filter pump", air_pump: "Air pump", fan: "Fan", heater: "Heater", mister: "Mister", water_temp: "Water temperature", air_temp: "Air temperature", humidity: "Air humidity", tap: "Tapping the scene switches lamp, pump, fan, heater and mister", buttons: "Buttons below the picture", water_values: "Water values in the info box (empty = all)", night: "Night mode (auto = follows the sun)", control: "Control switch", scene: "Scene (auto = by tank type)", lamp: "Lamp in the picture", fish: "Fish in the picture (empty = to suit the scene)", animal: "Animal in the picture (terrarium, paludarium)", tank_style: "Tank and cabinet" },
 };
 
 const opts = (pairs) => pairs.map(([value, label]) => ({ value, label }));
@@ -813,6 +813,8 @@ class AquaterraPilotEditor extends HTMLElement {
       const want = this._config?.tank;
       const tank = (want && tanks.find((t) => t.name === want || t.entry_id === want)) || tanks[0];
       this._auto = tank ? tank.entities : null;
+      this._tanks = tanks;
+      if (this._config) this._draw();
     } catch (e) {
       window.__aquaterraTanks = undefined;
       this._auto = null;
@@ -860,9 +862,14 @@ class AquaterraPilotEditor extends HTMLElement {
       this._form = form;
       this.appendChild(form);
     }
-    this._form.schema = SCHEMA;
+    // with several tanks: choose which one this card shows
+    const tanks = this._tanks || [];
+    const tankField = { name: "tank", selector: { select: { mode: "dropdown", options: tanks.map((t) => ({ value: t.entry_id, label: t.name })) } } };
+    this._form.schema = tanks.length > 1 ? [tankField, ...SCHEMA] : SCHEMA;
     const { tap_toggle, show_controls, ...rest } = this._config;
     this._form.data = { scene: "auto", lamp: "auto", animal: "auto", tank_style: "wood", tap: true, buttons: this._config.show_controls === false ? "none" : "compact", night: "auto", ...rest };
+    const named = tanks.find((t) => t.name === rest.tank);
+    if (named) this._form.data.tank = named.entry_id;
     if (this._hass) this._form.hass = this._hass;
   }
 }

@@ -37,7 +37,7 @@ Du legst ein **virtuelles Becken** an, wählst die Module, die du hast, und ordn
 - **Logbuch und Erinnerungen:** Futterplan, Wasserwechsel, Beigaben, Filterpflege, Wassertests mit Diagramm; Einträge lassen sich löschen und korrigieren.
 - **Selbsttest:** prüft, ob jede Entität der Einrichtung existiert und antwortet.
 - **Dashboard-Karte:** animierte Beckenszene mit Nachtmodus, Knöpfen und Logbuch, richtet sich selbst ein.
-- **Beckenseite in der Seitenleiste** *(0.4)*: jedes Becken auf einer eigenen Seite mit Karte, Warnungen und den neuesten Logbuch-Einträgen.
+- **Beckenseite in der Seitenleiste** *(0.4)*: jedes Becken auf einer eigenen Seite mit Karte, Warnungen und den neuesten Logbuch-Einträgen; seit 0.4.2 bearbeitbar wie jedes andere Dashboard.
 - **Einrichtung nach Beckentyp** *(0.4)*: Aquarium, Paludarium und Terrarium haken die passenden Module vor, lassen unpassende weg und schlagen passende Startwerte vor.
 - **Licht-Vorschau im Zeitraffer** *(0.4)*: der ganze Lichttag an den echten Lampen in einer Minute.
 - **Mondlicht** *(0.4)*: ein schwaches Licht in der Nacht, an einer eigenen Lampe oder der Hauptlampe, zu eigenen Zeiten oder nach dem echten Mond.
@@ -157,11 +157,13 @@ Warnungen gehen nach der Alarmverzögerung (Standard 15 Minuten) an die gewählt
 - Lufttemperatur zu niedrig oder zu hoch, Luftfeuchte zu niedrig (Grenzen im Modul Sensoren, 0 = keine Warnung),
 - Wassertemperatur über einer Grenze, die du einstellst (Modul Sensoren, getrennt vom harten Notaus der Heizung),
 - eine Pumpe, die Steckdose oder Lampe des Lichts, Heizung, Nebler oder Lüfter, die nicht erreichbar sind und nicht geschaltet werden können,
-- Pumpen, Heizung oder Lüfter, die an sind, aber keinen Strom ziehen (ein Lüfter zählt erst, wenn seine Leistung schon einmal über der Grenze gemessen wurde; kleine Lüfter, die eine Steckdose nicht messen kann, lösen so nie einen Fehlalarm aus), ein Nebler, der die Feuchte nicht erreicht.
+- Pumpen, Heizung oder Lüfter, die an sind, aber keinen Strom ziehen (ein Lüfter zählt erst, wenn seine Leistung schon einmal ein paar Minuten am Stück über der Grenze gemessen wurde; kleine Lüfter (und der kurze Ausschlag beim Anlaufen), die eine Steckdose nicht messen kann, lösen so nie einen Fehlalarm aus), ein Nebler, der die Feuchte nicht erreicht.
 
 **Langsame Sensoren:** Ein Sensor, der nur bei einer Änderung meldet (oft stundenlang nichts), ist kein Fehler. Nach einem Tag Beobachtung bekommt jeder Sensor seine eigene Grenze für die Warnung „meldet keine Werte“: das Dreifache seiner längsten Pause der letzten 7 Tage (30 Minuten bis 24 Stunden). Bis dahin gilt die Grenze aus dem Modul Warnungen.
 
 **Feste Zeiten für Nebler und Lüfter:** In der Einrichtung von Nebler und Lüfter trägst du Uhrzeiten wie `08:00, 12:00, 16:00` und eine Laufzeit ein. Zu diesen Zeiten läuft das Gerät, auch wenn der Sensor sagt, die Luft sei in Ordnung. Der Lüfter wartet, solange der Nebler läuft, und ein fester Lauf wird weder vom Feuchteziel noch von der maximalen Laufzeit gekürzt.
+
+**Lüfter wartet nach dem Nebler** *(0.4.2, Lüfter-Einrichtung)*: Der Nebler selbst treibt die Feuchte über das *Lüfter an über* des Lüfters. Ohne Wartezeit springt der Lüfter darum ein paar Minuten nach jedem Nebeln an und bläst den frischen Nebel weg. Mit *Sensor-Regel wartet nach dem Nebler* (Minuten, 0 = aus) schaltet die Sensor-Regel den Lüfter nicht ein, solange der Nebler läuft und so lange, nachdem er ausgegangen ist. Feste Lüfterzeiten sind davon nicht betroffen.
 
 **Solange die Steuerung aus ist,** schreibt die Integration nur auf, was sie geschaltet hätte (Liste im Logbuch-Fenster der Karte, bleibt nach Neustarts erhalten, bis zu 2000 Einträge). Schalten durch andere Automationen pausiert dann nichts, die Liste lässt sich also mit einer bestehenden Automation vergleichen.
 
@@ -184,6 +186,12 @@ Alles davon ist aus, bis du es einrichtest. Ein Becken, das es nicht nutzt, verh
 - **UVB-Lampe** *(0.4.1, Modul UVB-Lampe; nicht beim Aquarium)*: ein Schalter oder Licht. Zählt die Stunden, die sie an ist (bleibt über Neustarts erhalten), und warnt, wenn die eingestellte Grenze erreicht ist (Standard 3000 Stunden; UVB-Lampen verlieren den Großteil ihres UVB lange bevor sie dunkel werden, beachte die Angabe des Herstellers). Für eine Lampe, die nicht neu ist, trägst du die bisherigen Stunden ein. **UVB-Lampe getauscht** startet die Zählung neu und schreibt es ins Logbuch. Der Sensor *UVB-Lampe Stunden* zeigt den Stand.
 - **Nachtabsenkung** *(0.4.1, Heizungsstufe 3, nur Terrarium)*: im eingestellten Nachtfenster (Standard 22:00 bis 07:00) liegen *an unter*, *aus ab* und *Alarm unter* um die eingestellten Grad tiefer (höchstens 5 °C, Standard aus). Hart AUS bleibt gleich. Nie für Wasser: Aquarien und Paludarien halten ihre Wassertemperatur konstant.
 - **Beckenseite:** *Aquaterra* in der Seitenleiste zeigt jedes Becken mit seiner Karte (alle Knöpfe), den aktuellen Warnungen, den neuesten 20 Logbuch-Einträgen (bei ausgeschalteter Steuerung: was sie geschaltet hätte). Mehrere Becken bekommen Reiter.
+- **Beckenseite bearbeiten** *(0.4.2)*: Stift oben rechts, dann **Kontrolle übernehmen**. Ab da ist es dein eigenes Dashboard: beliebige Karten hinzufügen, vorhandene verschieben oder entfernen, Ansichten ergänzen. Die Kästen sind normale Karten (*Aquaterra Pilot*, *Aquaterra Warnungen*, *Aquaterra Logbuch*) und funktionieren auch auf jedem anderen Dashboard. Zum Bearbeiten braucht es ein Administrator-Konto. Nach dem Übernehmen erscheinen später eingerichtete Becken nicht mehr von selbst. Zurück zur automatischen Seite: *Bearbeiten → ⋮ → Raw-Konfigurationseditor* öffnen und alles ersetzen durch:
+
+  ```yaml
+  strategy:
+    type: custom:aquaterra-pilot
+  ```
 
 ## Heizungsstufen
 1. **Nur an/aus.** Ein einfacher Schalter; mit Temperatursensor schaltet er nach Ein-/Ausschaltgrenze.

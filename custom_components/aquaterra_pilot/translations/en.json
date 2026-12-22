@@ -102,6 +102,7 @@
           "trigger_sensor": "Sensor that controls the fan (optional)",
           "on_above": "Fan on above",
           "off_below": "Fan off below",
+          "pause_after_mister_min": "Sensor rule waits after the mister (min, 0 = no)",
           "min_power_w": "Counts as running above (W)",
           "fixed_times": "Also run at these times (optional, e.g. 08:00, 12:00, 16:00)",
           "fixed_run_min": "Run time at these times"
@@ -684,6 +685,7 @@
           "trigger_sensor": "Sensor that controls the fan (optional)",
           "on_above": "Fan on above",
           "off_below": "Fan off below",
+          "pause_after_mister_min": "Sensor rule waits after the mister (min, 0 = no)",
           "min_power_w": "Counts as running above (W)",
           "fixed_times": "Also run at these times (optional, e.g. 08:00, 12:00, 16:00)",
           "fixed_run_min": "Run time at these times"

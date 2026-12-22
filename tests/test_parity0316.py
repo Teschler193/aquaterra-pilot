@@ -191,3 +191,87 @@ def test_water_too_warm_warning():
     io.states["sensor.w"] = Obs("26.4", {}, NOW + timedelta(minutes=15))
     run(c, NOW + timedelta(minutes=15))
     assert "water_temp_high" in c.snapshot.alarms
+
+
+def test_fan_start_spike_is_not_learned():
+    """A small fan shows one short spike when it starts (5.7 W for 10 s, then 0.6 W): no alarm afterwards."""
+    data = {"modules": ["fan"], "fan": {"entity": "switch.f", "power_sensor": "sensor.fp"},
+            "notifications": {"alarm_delay_min": 5}}
+    io = FakeIo({"switch.f": Obs("on"), "sensor.fp": Obs("5.7")})
+    c = ctl.TankController(data, io)
+    run(c, NOW)
+    io.states["sensor.fp"] = Obs("0.6")
+    run(c, *[NOW + timedelta(minutes=i) for i in range(1, 60)])
+    assert "fan_no_power" not in c.snapshot.alarms
+    assert c.export_state()["fan_power_learned"] is False
+
+
+def test_fan_flag_from_old_version_is_not_taken_over():
+    data = {"modules": ["fan"], "fan": {"entity": "switch.f", "power_sensor": "sensor.fp"},
+            "notifications": {"alarm_delay_min": 5}}
+    io = FakeIo({"switch.f": Obs("on"), "sensor.fp": Obs("0.6")})
+    c = ctl.TankController(data, io)
+    c.import_state({"fan_power_seen": True})
+    run(c, *[NOW + timedelta(minutes=i) for i in range(60)])
+    assert "fan_no_power" not in c.snapshot.alarms
+    c.import_state({"fan_power_learned": True})
+    run(c, *[NOW + timedelta(minutes=i) for i in range(60, 120)])
+    assert "fan_no_power" in c.snapshot.alarms
+
+
+# ---------------------------------------------------------------- fan waits after the mister
+def _fan_mister(wait):
+    data = {"modules": ["fan", "mister"],
+            "fan": {"entity": "switch.f", "trigger_sensor": "sensor.h", "on_above": 92, "off_below": 85,
+                    "pause_after_mister_min": wait, "fixed_times": "10:30", "fixed_run_min": 10},
+            "mister": {"entity": "switch.m", "humidity_sensor": "sensor.h", "day_on_below": 60, "day_off_above": 75,
+                       "night_on_below": 75, "night_off_above": 85, "max_runtime_min": 10, "min_pause_min": 10,
+                       "fixed_times": "09:00", "fixed_run_min": 15}}
+    io = FakeIo({"switch.f": Obs("off"), "switch.m": Obs("off"), "sensor.h": Obs("88")})
+    c = ctl.TankController(data, io); c.set_enabled(True)
+    return c, io
+
+
+def _fan_calls(io):
+    return [c for c in io.calls if c[2].get("entity_id") == "switch.f"]
+
+
+def _sim(c, io, start, minutes, hum):
+    """Runs the controller minute by minute; the switches follow the calls, humidity from hum(t)."""
+    for i in range(minutes):
+        t = start + timedelta(minutes=i)
+        io.states["sensor.h"] = Obs(str(hum(t)))
+        run(c, t)
+
+
+def test_fan_sensor_rule_waits_after_mister():
+    c, io = _fan_mister(90)
+    start = datetime(2026, 12, 22, 8, 55)
+    # the fixed misting at 09:00 drives the humidity over 92 % until well after it stopped
+    _sim(c, io, start, 80, lambda t: 95 if t >= datetime(2026, 12, 22, 9, 3) else 88)
+    assert [x for x in io.calls if x[2].get("entity_id") == "switch.m" and x[1] == "turn_on"]  # it did mist
+    assert not [x for x in _fan_calls(io) if x[1] == "turn_on"]  # 09:00 to 10:15: the fan stayed off
+    assert not io.states["switch.m"].is_on
+
+
+def test_fan_sensor_rule_runs_after_the_wait():
+    c, io = _fan_mister(30)
+    start = datetime(2026, 12, 22, 8, 55)
+    _sim(c, io, start, 60, lambda t: 95 if t >= datetime(2026, 12, 22, 9, 3) else 88)
+    on = [x for x in _fan_calls(io) if x[1] == "turn_on"]
+    assert on  # mister off at 09:15, plus 30 min: the fan may run from 09:45
+
+
+def test_fan_without_wait_behaves_as_before():
+    c, io = _fan_mister(0)
+    start = datetime(2026, 12, 22, 8, 55)
+    _sim(c, io, start, 15, lambda t: 95 if t >= datetime(2026, 12, 22, 9, 3) else 88)
+    assert [x for x in _fan_calls(io) if x[1] == "turn_on"]
+
+
+def test_fan_fixed_time_not_blocked_by_wait():
+    c, io = _fan_mister(240)
+    start = datetime(2026, 12, 22, 8, 55)
+    _sim(c, io, start, 100, lambda t: 80)
+    on = [x for x in _fan_calls(io) if x[1] == "turn_on"]
+    assert on  # the fixed run at 10:30 still happens

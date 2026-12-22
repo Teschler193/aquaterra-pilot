@@ -16,9 +16,11 @@ def water_temp_plausible(value: float | None) -> bool:
     return value is not None and WATER_TEMP_MIN < value < WATER_TEMP_MAX
 
 
-def pump_no_power(is_on: bool | None, power: float | None, low_min: float, delay_min: float) -> bool:
-    """A pump that is switched on but draws (almost) nothing, for longer than the delay."""
-    return bool(is_on) and power is not None and power < PUMP_MIN_POWER_W and low_min >= delay_min
+def pump_no_power(
+    is_on: bool | None, power: float | None, low_min: float, delay_min: float, min_w: float = PUMP_MIN_POWER_W
+) -> bool:
+    """A pump (or fan) that is switched on but draws less than min_w, for longer than the delay."""
+    return bool(is_on) and power is not None and power < min_w and low_min >= delay_min
 
 
 def sensor_difference(values: list[float]) -> float | None:
@@ -38,6 +40,7 @@ def sensor_alarms(unavailable_min: dict[str, float], delay_min: float) -> dict[s
 
 DEFAULT_STALE_MIN = 360  # used until a sensor's own rhythm is known; 0 = no "no readings" check
 FAN_MIN_POWER_W = 1.0
+FAN_LEARN_MIN = 3  # the fan must show its power this many minutes in a row before a missing power counts
 STALE_LEARN_MIN = 24 * 60  # watch a sensor this long before its own rhythm counts
 STALE_FACTOR = 3  # "no readings" = three times the longest normal pause of this sensor
 STALE_FLOOR_MIN = 30

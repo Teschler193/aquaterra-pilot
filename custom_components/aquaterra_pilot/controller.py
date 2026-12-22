@@ -29,7 +29,7 @@ from .pump_logic import pump_wanted
 from .topup_logic import TopUp, level_reading
 from .co2_logic import decide_co2, ph_value
 from .watchdog_logic import (
-    DEFAULT_STALE_MIN, FAN_MIN_POWER_W, SENSOR_DIFF_LIMIT, ReportGaps, limit_breached, overheat_active,
+    DEFAULT_STALE_MIN, FAN_LEARN_MIN, FAN_MIN_POWER_W, SENSOR_DIFF_LIMIT, ReportGaps, limit_breached, overheat_active,
     pump_no_power, sensor_alarms, sensor_difference, sensor_stale, water_temp_plausible,
 )
 
@@ -197,7 +197,7 @@ class TankController:
             "preview": list(self.preview),
             "preview_sig": dict(self._preview_sig),
             "gaps": self.gaps.data,
-            "fan_power_seen": self._fan_power_seen,
+            "fan_power_learned": self._fan_power_seen,
             "topup": self.topup.export() if self.topup else None,
             "uvb_hours": round(self.uvb_hours, 3),
             "uvb_start": self.uvb_start,
@@ -210,7 +210,9 @@ class TankController:
         self.preview.extend(e for e in saved.get("preview") or [] if isinstance(e, dict) and "ts" in e)
         self._preview_sig = dict(saved.get("preview_sig") or {})
         self.gaps = ReportGaps(saved.get("gaps") or {})
-        self._fan_power_seen = bool(saved.get("fan_power_seen"))
+        # "fan_power_seen" (up to 0.4.1) could be set by one short start spike, so it is not taken over: a fan
+        # that really is measurable is learned again at its next steady run
+        self._fan_power_seen = bool(saved.get("fan_power_learned"))
         if self.topup:
             self.topup.restore(saved.get("topup"))
         # the hours carry on, unless the start value in the setup was changed (a lamp with known hours)
@@ -1071,6 +1073,17 @@ class TankController:
             if m_eid:
                 mo = get(m_eid)
                 mister_on = bool(mo and mo.available and mo.is_on)
+            # the sensor rule waits while the mister runs and for the set time after it, else the fan blows the
+            # fresh mist away (the mister itself drives the humidity over "on above"); fixed times are not affected
+            wait_min = float(f.get("pause_after_mister_min") or 0)
+            mister_lock = False
+            if m_eid and wait_min > 0:
+                # the mister part below updates these times after the fan; a mister that ran until the last check
+                # has just gone off
+                since = now if self._mister_on_since is not None else self._mister_off_since
+                mister_lock = mister_on or (since is not None and (now - since).total_seconds() / 60 < wait_min)
+            if act == "on" and mister_lock:
+                act = None
             if slot and self._fixed_done.get("fan") != slot:
                 if mister_on:
                     act = None  # wait until the mister is done, else the mist is blown away at once
@@ -1083,21 +1096,26 @@ class TankController:
                     act = None  # a fixed run is not ended by the sensor
                 else:
                     self._fixed_on.discard("fan")
-                    wanted_by_sensor = value is not None and value >= float(f.get("on_above", 80))
+                    wanted_by_sensor = (
+                        value is not None and value >= float(f.get("on_above", 80)) and not mister_lock
+                    )
                     act = "off" if is_on and not wanted_by_sensor else None
             if act and self._free(f["entity"], now):
                 await self._switch(f["entity"], act == "on")
             min_w = float(f.get("min_power_w", FAN_MIN_POWER_W) or 0)
             if f.get("power_sensor") and min_w:
                 fpower = _num(get(f["power_sensor"]))
-                if is_on and fpower is not None and fpower >= min_w and not self._fan_power_seen:
+                # learn only from a steady reading: the short spike when the fan starts (a single 5 W reading on a
+                # fan that runs on less than 1 W) must not make the check think the fan is measurable
+                strong = bool(is_on) and fpower is not None and fpower >= min_w
+                if self.timers.minutes("fan_power_learn", strong, now) >= FAN_LEARN_MIN and not self._fan_power_seen:
                     self._fan_power_seen = True
                     self.state_dirty = True
                 fweak = bool(is_on) and fpower is not None and fpower < min_w
                 low_min = self.timers.minutes("fan_power", fweak, now)
                 # small fans draw less than many sockets can measure: only a fan whose power was seen before can
                 # be said to have stopped
-                if self._fan_power_seen and pump_no_power(is_on, fpower, low_min, self.delay):
+                if self._fan_power_seen and pump_no_power(is_on, fpower, low_min, self.delay, min_w):
                     alarms["fan_no_power"] = {"name": f.get("name", f["entity"]), "power": fpower or 0.0}
 
         # ---- mister

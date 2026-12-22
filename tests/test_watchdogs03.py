@@ -36,9 +36,11 @@ def test_stale_sensor_alarm():
 def test_fan_without_trigger_still_watched():
     data = {"modules": ["fan"], "fan": {"entity": "switch.f", "power_sensor": "sensor.fp"}, "notifications": {"alarm_delay_min": 5}}
     io = FakeIo({"switch.f": Obs("on"), "sensor.fp": Obs("3.0")})
-    c = ctl.TankController(data, io); run(c, NOW)  # its power was measured once
+    c = ctl.TankController(data, io)
+    for i in range(4):  # its power was measured steadily for a few minutes
+        run(c, NOW + timedelta(minutes=i))
     io.states["sensor.fp"] = Obs("0.0")
-    run(c, NOW + timedelta(minutes=1)); run(c, NOW + timedelta(minutes=7))
+    run(c, NOW + timedelta(minutes=4)); run(c, NOW + timedelta(minutes=10))
     assert "fan_no_power" in c.snapshot.alarms
-    io.states["sensor.fp"] = Obs("12.0"); run(c, NOW + timedelta(minutes=8))
+    io.states["sensor.fp"] = Obs("12.0"); run(c, NOW + timedelta(minutes=11))
     assert "fan_no_power" not in c.snapshot.alarms
