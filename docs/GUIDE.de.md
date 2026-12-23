@@ -39,7 +39,7 @@ Fett gedruckte Namen stehen genau so in Home Assistant. Einrichten und Ändern g
 | Meldungen auf ein anderes Handy schicken | Modul Warnungen / Benachrichtigungen → **Handys (notify-Dienste)** |
 | ein Modul dazunehmen oder weglassen | Zahnrad → **Ganz von vorn beginnen**, siehe [Module hinzufügen oder entfernen](#module-hinzufügen-oder-entfernen) |
 | die Pumpen zum Füttern anhalten | Schalter **Fütterungsmodus** (10 Minuten) |
-| am Becken arbeiten, ohne dass etwas schaltet | **Steuerung** ausschalten, danach wieder einschalten |
+| am Becken arbeiten, ohne dass etwas angeht | Karte → **Wartung** → Dauer wählen, siehe [Wartung](#wartung-reinigung-wasserwechsel) |
 | einen falschen Wasserwert berichtigen | Karte → **Logbuch** → Stift neben dem Eintrag |
 | ein zweites Becken anlegen | Einstellungen → Geräte & Dienste → **Aquaterra Pilot** → **Dienst hinzufügen** |
 | die Seite Aquaterra umbauen | Seite öffnen → Stift oben rechts → **Kontrolle übernehmen** |
@@ -99,6 +99,13 @@ Der Schalter **Steuerung** (Knopf auf der Karte) entscheidet, ob die Integration
 **So stellst du um:** Lass die Steuerung ein paar Tage aus und vergleiche das Logbuch mit deinen bisherigen Automationen. Schalte dann erst die alten Automationen aus und danach die Steuerung ein. Zwei Steuerungen dürfen nie dasselbe Gerät schalten. Ausführlich: [MIGRATION.md](MIGRATION.md) (Englisch).
 
 **Wenn du ein Gerät von Hand schaltest,** lässt die Integration es eine Weile in Ruhe (Standard 30 Minuten, einstellbar unter [Warnungen](#warnungen)). Sicherheitsabschaltungen gelten trotzdem. Für die Lampe gelten eigene Regeln, siehe [Licht von Hand](#licht-von-hand).
+
+### Wartung: Reinigung, Wasserwechsel
+1. Auf der Karte **Wartung** antippen und die Dauer wählen.
+2. Ausschalten, was aus sein soll, in der Liste oder im Bild. Es bleibt aus. Die Heizung ausschalten, bevor sie aus dem Wasser kommt.
+3. Früher fertig? **Wartung beenden**. Sonst endet sie von selbst, mit einer Meldung aufs Handy 5 Minuten vorher.
+
+Bis dahin geht nichts von selbst an, weder Pumpe, Heizung, Nebler, Lüfter noch Licht. Sicherheitsabschaltungen gelten trotzdem. Danach läuft alles wieder nach deinen Einstellungen, die Heizung muss dann also wieder unter Wasser sein. Das geht auch bei ausgeschalteter Steuerung; dann gehen am Ende nur die Pumpen wieder an, die beim Start liefen. Fische brauchen Sauerstoff: Pumpen nur so lange wie nötig aus lassen.
 
 ## Die Module und ihre Felder
 „Standard“ ist der Wert, der bei einem neuen Becken eingetragen ist. Felder ohne Standard sind leer.
@@ -365,7 +372,7 @@ Besteht ein Problem weiter, kommt alle 6 Stunden eine neue Meldung. Ist es behob
 **Aquaterra** in der Seitenleiste zeigt für jedes Becken die Karte, die aktuellen Warnungen und die neuesten Einträge im Logbuch. Mehrere Becken bekommen Reiter.
 
 **Auf der Karte**
-- **Gerät im Bild antippen** schaltet es: Lampe, Filter, Luftpumpe, Lüfter, Heizung, Nebler. Nur bei eingeschalteter Steuerung.
+- **Gerät im Bild antippen** schaltet es: Lampe, Filter, Luftpumpe, Lüfter, Heizung, Nebler. Nur bei eingeschalteter Steuerung oder während einer Wartung.
 - **Wert im Infokasten antippen** zeigt seinen Verlauf.
 - **Knöpfe unter dem Bild:** Farbig heißt an. **Licht: Zeitplan** erscheint nur, wenn das Licht von Hand geschaltet ist.
 
@@ -395,6 +402,7 @@ Jedes Becken ist in Home Assistant ein Gerät mit diesen Entitäten. Es erschein
 | Entität | Wofür |
 |---|---|
 | **Steuerung** | Automatik ein und aus |
+| **Wartungsmodus** | 60 Minuten geht nichts von selbst an, siehe [Wartung](#wartung-reinigung-wasserwechsel) |
 | **Fütterungsmodus** | Pumpen 10 Minuten pausieren, sie starten von selbst wieder |
 | **Licht an**, **Licht aus**, **Tageshelligkeit** | Lichtzeiten und Helligkeit ändern, gilt sofort |
 | **Licht umschalten**, **Licht: zurück zum Zeitplan** | Licht von Hand und zurück |
@@ -414,7 +422,8 @@ Die Aktionen für eigene Automationen (zum Beispiel `aquaterra_pilot.feeding_mod
 | Beobachtung | Ursache und Lösung |
 |---|---|
 | Es wird nichts geschaltet | Die **Steuerung** ist aus. Einschalten |
-| Antippen in der Karte tut nichts | Ebenfalls: Die Steuerung ist aus |
+| Antippen in der Karte tut nichts | Ebenfalls: Die Steuerung ist aus. Für Arbeiten am Becken **Wartung** starten |
+| Ein Gerät geht wieder an, während du am Becken arbeitest | Erst **Wartung** starten, dann ausschalten |
 | Eine Änderung ist wieder weg | Am Ende nicht **Passt, anlegen** getippt |
 | Ein Feld ist nicht zu finden | Im Formular weiter nach unten scrollen. Sonst passt es nicht zur gewählten Licht- oder Heizungsart oder zum Beckentyp |
 | Ein Modul fehlt in der Auswahl | Es ist nicht eingeschaltet, siehe [Module hinzufügen oder entfernen](#module-hinzufügen-oder-entfernen) |

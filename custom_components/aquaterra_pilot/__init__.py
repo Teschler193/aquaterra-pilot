@@ -17,8 +17,9 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import restore_state
 from homeassistant.helpers.typing import ConfigType
 
-from .card_entities import card_entities
+from .card_entities import card_devices, card_entities
 from .dashboard import ICON, TITLE, URL_PATH, register_dashboard
+from .maintenance import MAX_MIN, MIN_MIN
 from .messages import alarm_text
 from .summary import build_summary
 from .const import DOMAIN
@@ -183,6 +184,9 @@ def ws_tanks(hass: HomeAssistant, connection: websocket_api.ActiveConnection, ms
         control = registry.async_get_entity_id("switch", DOMAIN, f"{entry.entry_id}_control")
         if control:
             entities["control"] = control
+        maintenance = registry.async_get_entity_id("switch", DOMAIN, f"{entry.entry_id}_maintenance")
+        if maintenance:
+            entities["maintenance"] = maintenance
         phase = registry.async_get_entity_id("sensor", DOMAIN, f"{entry.entry_id}_light_phase")
         if phase:
             entities["light_phase"] = phase
@@ -196,6 +200,7 @@ def ws_tanks(hass: HomeAssistant, connection: websocket_api.ActiveConnection, ms
                 "name": entry.data.get("name", entry.title),
                 "tank_type": entry.data.get("tank_type", ""),
                 "entities": entities,
+                "devices": card_devices(dict(entry.data)),
             }
         )
     connection.send_result(msg["id"], tanks)
@@ -226,6 +231,18 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
     hass.services.async_register(DOMAIN, "feeding_mode", _feeding_mode, schema=vol.Schema({
         vol.Optional("enabled"): bool, vol.Optional("minutes"): vol.Coerce(float), vol.Optional("entry_id"): str}))
+
+    async def _maintenance(call) -> None:
+        for entry in hass.config_entries.async_entries(DOMAIN):
+            rt = getattr(entry, "runtime_data", None)
+            if rt is not None and call.data.get("entry_id") in (None, entry.entry_id):
+                await rt.async_set_maintenance(call.data.get("enabled", True), call.data.get("minutes"))
+
+    hass.services.async_register(DOMAIN, "maintenance", _maintenance, schema=vol.Schema({
+        vol.Optional("enabled"): bool,
+        vol.Optional("minutes"): vol.All(vol.Coerce(float), vol.Range(min=MIN_MIN, max=MAX_MIN)),
+        vol.Optional("entry_id"): str}))
+
     def _light_service(method: str):
         async def _handler(call) -> None:
             for entry in hass.config_entries.async_entries(DOMAIN):

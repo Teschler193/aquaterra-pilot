@@ -15,7 +15,7 @@ FEED_WINDOW_H = 3  # a feeding reminder is only sent within this time after its 
 DEFAULT_REMINDER_TIME = time(18, 0)
 EXTRA_REMINDER_TIME = time(10, 0)
 
-KINDS = ("feeding", "water_change", "additive", "water_values", "filter", "uvb", "note")
+KINDS = ("feeding", "water_change", "additive", "water_values", "filter", "uvb", "maintenance", "note")
 
 _TEXT = {
     "feeding": ("Fütterungszeit: {foods}.", "Feeding time: {foods}."),
@@ -33,7 +33,7 @@ _TITLE = {"feeding": ("{tank}: Füttern", "{tank}: Feeding"),
 _KIND_LABEL = {"feeding": ("Gefüttert", "Fed"), "water_change": ("Wasserwechsel", "Water change"),
                "additive": ("Zusatz", "Additive"), "water_values": ("Wasserwerte", "Water values"),
                "filter": ("Filter gereinigt", "Filter cleaned"), "uvb": ("UVB-Lampe getauscht", "UVB lamp replaced"),
-               "note": ("Notiz", "Note")}
+               "maintenance": ("Wartung", "Maintenance"), "note": ("Notiz", "Note")}
 
 
 def _i(lang: str) -> int:

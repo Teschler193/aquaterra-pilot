@@ -109,7 +109,7 @@ Die Integration bringt die Karte `aquaterra-pilot-card` mit und lädt sie selbst
 
 **Keine Entitäten eintragen nötig:** die Karte nimmt Licht, Pumpen, Lüfter, Heizung, Nebler und Sensoren aus der Einrichtung deines Beckens. Was du von Hand einträgst, hat Vorrang. Bei mehreren Becken `tank: <Name>` angeben (sonst das erste). Ein visueller Editor bietet die Entitäten in Auswahllisten an.
 
-Die Szene zeigt nur, was du eingerichtet hast (Filter und Rohre, Luftpumpe mit Blasen, Lüfter, Heizung, Nebler). **Tippe ein Gerät in der Szene an**, um es zu schalten: die Lampe (siehe „Licht von Hand“ oben), Filter und Rohre, Luftpumpe, Lüfter, Heizung und Nebler. Um jedes Gerät liegt eine fingergroße Tippfläche, das klappt also auch auf Wand-Tablets und Handys. Solange die **Steuerung** aus ist, schalten Antippen der Szene und die Geräteknöpfe der Karte nichts; ein kurzer Hinweis sagt das. Erst die Steuerung einschalten. Unter dem Bild liegen die Knöpfe **Steuerung**, **Logbuch** und, solange das Licht von Hand geschaltet ist, **Licht: Zeitplan**. Mit `buttons: all` bekommst du wie früher für jedes Gerät einen Knopf. Der Infokasten zeigt Wasser- und Lufttemperatur, Luftfeuchte und in einer kleineren Zeile die letzten Wasserwerte; ein Tipp auf einen Wert zeigt seinen Verlauf. Mit `water_values` wählst du, welche Werte dort stehen; die übrigen bleiben im Logbuch.
+Die Szene zeigt nur, was du eingerichtet hast (Filter und Rohre, Luftpumpe mit Blasen, Lüfter, Heizung, Nebler). **Tippe ein Gerät in der Szene an**, um es zu schalten: die Lampe (siehe „Licht von Hand“ oben), Filter und Rohre, Luftpumpe, Lüfter, Heizung und Nebler. Um jedes Gerät liegt eine fingergroße Tippfläche, das klappt also auch auf Wand-Tablets und Handys. Solange die **Steuerung** aus ist, schalten Antippen der Szene und die Geräteknöpfe der Karte nichts; ein kurzer Hinweis sagt das. Erst die Steuerung einschalten oder eine **Wartung** starten. Unter dem Bild liegen die Knöpfe **Steuerung**, **Wartung**, **Logbuch** und, solange das Licht von Hand geschaltet ist, **Licht: Zeitplan**. Mit `buttons: all` bekommst du wie früher für jedes Gerät einen Knopf. Der Infokasten zeigt Wasser- und Lufttemperatur, Luftfeuchte und in einer kleineren Zeile die letzten Wasserwerte; ein Tipp auf einen Wert zeigt seinen Verlauf. Mit `water_values` wählst du, welche Werte dort stehen; die übrigen bleiben im Logbuch.
 
 ![Aquaterra-Pilot-Karte bei Nacht](https://raw.githubusercontent.com/Teschler193/aquaterra-pilot/main/docs/img/scene-night.png)
 
@@ -169,7 +169,14 @@ Warnungen gehen nach der Alarmverzögerung (Standard 15 Minuten) an die gewählt
 
 **Solange die Steuerung aus ist,** schreibt die Integration nur auf, was sie geschaltet hätte (Liste im Logbuch-Fenster der Karte, bleibt nach Neustarts erhalten, bis zu 2000 Einträge). Schalten durch andere Automationen pausiert dann nichts, die Liste lässt sich also mit einer bestehenden Automation vergleichen.
 
-**Von Hand geschaltet:** schaltest du (oder eine andere App) eine Pumpe, die Heizung, den Lüfter, den Nebler oder die Steckdose des Lichts, lässt die Integration dieses Gerät eine Weile in Ruhe (**Von Hand ausgeschaltetes Gerät wieder einschalten nach…**, Modul Warnungen, Standard 30 Minuten). Ein ausgeschaltetes Gerät geht danach wieder an, und die Handys bekommen eine Meldung wie *»Pumpe« war 30 Minuten aus und wurde wieder eingeschaltet.* Für einen Wasserwechsel nimm den Fütterungsmodus oder schalte die Steuerung aus. Für die Lampe selbst gilt „Licht von Hand“.
+**Von Hand geschaltet:** schaltest du (oder eine andere App) eine Pumpe, die Heizung, den Lüfter, den Nebler oder die Steckdose des Lichts, lässt die Integration dieses Gerät eine Weile in Ruhe (**Von Hand ausgeschaltetes Gerät wieder einschalten nach…**, Modul Warnungen, Standard 30 Minuten). Ein ausgeschaltetes Gerät geht danach wieder an, und die Handys bekommen eine Meldung wie *»Pumpe« war 30 Minuten aus und wurde wieder eingeschaltet.* Für Wasserwechsel oder Reinigung nimm die **Wartung** (nächster Absatz). Für die Lampe selbst gilt „Licht von Hand“.
+
+**Wartung** *(0.4.3)*: zum Filterreinigen, für einen Wasserwechsel oder andere Arbeiten am Becken. Tippe in der Karte auf **Wartung** und wähle 30 Minuten, 60 Minuten, 2 oder 4 Stunden (oder nimm den Schalter *Wartungsmodus* oder die Aktion `aquaterra_pilot.maintenance`).
+- Bis zum Ende **geht nichts von selbst an**: Pumpen, Heizung, Nebler, Lüfter, Licht, Mondlicht, Nachfüllen, CO2 und Futterautomat. Was du ausschaltest, bleibt aus. Im Fenster steht jedes Gerät mit einem Schalter, und auch das Antippen im Bild geht, selbst bei ausgeschalteter Steuerung.
+- **Ausschalten geht weiter:** Notabschaltung und Zieltemperatur der Heizung, Grenzen von Nebler, Nachfüllen und CO2, Überhitzungsschutz und das Ende der Lichtzeit. Ein Licht, das an ist, folgt seinem Zeitplan.
+- **Sie endet immer von selbst,** auch nach einem Neustart von Home Assistant. Fünf Minuten vorher bekommen die Handys eine Meldung, damit du prüfen kannst, ob die Heizung wieder unter Wasser ist, oder verlängern kannst. Danach läuft alles wieder nach der Einrichtung.
+- **Warnungen** zu ausgeschalteten oder ausgesteckten Geräten und Sensoren pausieren, danach noch für die Dauer der Alarmverzögerung. Lecks, zu große Wärme und ein zu niedriger pH-Wert werden weiter gemeldet.
+- **Bei ausgeschalteter Steuerung** würde niemand etwas wieder einschalten. Deshalb gehen am Ende die Pumpen wieder an, die beim Start liefen; alles andere bleibt, wie es ist.
 
 Die Entitäten der Integration haben eine Entitätskategorie, damit Home Assistant sie nicht automatisch an Alexa, Google oder Assist gibt.
 
@@ -216,6 +223,7 @@ Der Knopf **Logbuch** auf der Karte öffnet einen Dialog für Fütterung, Wasser
 |---|---|
 | `aquaterra_pilot.self_test` | Prüft jede Entität der Einrichtung und schreibt das Ergebnis ins Logbuch |
 | `aquaterra_pilot.feeding_mode` | Pausiert die dafür markierten Pumpen (Standard 10 Minuten); sie starten von selbst wieder |
+| `aquaterra_pilot.maintenance` | `minutes` lang (5 bis 240, Standard 60) geht nichts von selbst an; `enabled: false` beendet es sofort |
 | `aquaterra_pilot.light_toggle` | Licht von Hand: aus, wenn es an ist; wenn es aus ist, zurück zum Zeitplan (in der Lichtzeit) oder an (außerhalb) |
 | `aquaterra_pilot.light_resume` | Licht sofort wieder nach Zeitplan (beendet auch eine Licht-Vorschau) |
 | `aquaterra_pilot.light_preview` | Lichttag im Zeitraffer an den echten Lampen (`seconds`, 20 bis 600, Standard 60) |

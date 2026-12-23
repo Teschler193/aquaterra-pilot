@@ -124,6 +124,7 @@ class TankRuntime:
             self.controller.stop_light_preview()
         else:
             self.controller.resume_light()
+            self.controller._maint_light = True  # asked for by hand: also during a maintenance
         await self.tick()
 
     async def async_light_preview(self, seconds: float | None = None) -> bool:
@@ -162,6 +163,14 @@ class TankRuntime:
             self.controller.start_feeding(dt_util.now(), minutes or FEEDING_MODE_MIN)
         else:
             self.controller.stop_feeding()
+        await self.tick()
+
+    async def async_set_maintenance(self, on: bool, minutes: float | None = None) -> None:
+        """Maintenance: nothing is switched on until the time is over (default 60 minutes) or it is ended."""
+        if on:
+            self.controller.start_maintenance(dt_util.now(), minutes)
+        else:
+            self.controller.stop_maintenance()
         await self.tick()
 
     async def async_start(self) -> None:
@@ -231,9 +240,15 @@ class TankRuntime:
                 old.state == "on" and new.state == "on"
                 and old.attributes.get("brightness") != new.attributes.get("brightness")
             )
-            foreign = event.context.id not in self.io.own_contexts
+            ctx = event.context
+            foreign = ctx.id not in self.io.own_contexts
+            # A device may report back late after our own command, so a change without a known origin is ignored for a
+            # moment. One made by a person or an automation is never such an echo: it always counts, else somebody
+            # who switches a device off right after we switched it on would be overruled at once, again and again.
+            parent = getattr(ctx, "parent_id", None)  # an automation or script, unless it only passed our command on
+            deliberate = bool(getattr(ctx, "user_id", None) or (parent and parent not in self.io.own_contexts))
             if foreign and (
-                (onoff and not self.io.recently_commanded(eid, ONOFF_GRACE_S))
+                (onoff and (deliberate or not self.io.recently_commanded(eid, ONOFF_GRACE_S)))
                 or (dimmed and not self.io.recently_commanded(eid, BRIGHTNESS_GRACE_S))
             ):
                 self.controller.note_external(eid, dt_util.now())
@@ -257,6 +272,9 @@ class TankRuntime:
             except Exception:
                 _LOGGER.exception("Aquaterra Pilot light preview restore failed")
             self._schedule_wake(now)
+            notes, self.controller.log_notes = self.controller.log_notes, []
+            for kind, text in notes:
+                add_entry(self.log["entries"], kind, now, text)
             if self.controller.state_dirty:
                 try:
                     self.log["controller"] = self.controller.export_state()
@@ -304,6 +322,8 @@ class TankRuntime:
         due = feeder_logic.due_slot(feeding, data.get("modules") or [], now, self.log["entries"])
         if due is None:
             return
+        if self.controller.maintenance:
+            return  # hands in the tank: a feeding that is still due is made up for afterwards, else the reminder comes
         slot_id, foods = due
         sent: dict[str, str] = self.log["sent"]
         if slot_id in sent:

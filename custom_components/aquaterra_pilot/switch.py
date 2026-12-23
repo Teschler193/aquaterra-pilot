@@ -14,7 +14,7 @@ from .entity import AquaterraEntity
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback) -> None:
     rt = entry.runtime_data
-    entities = [ControlSwitch(rt, "control")]
+    entities = [ControlSwitch(rt, "control"), MaintenanceSwitch(rt, "maintenance")]
     if entry.data.get("pumps"):
         entities.append(FeedingSwitch(rt, "feeding"))
     async_add_entities(entities)
@@ -46,6 +46,30 @@ class ControlSwitch(AquaterraEntity, SwitchEntity, RestoreEntity):
         self.runtime.controller.set_enabled(False)
         self.async_write_ha_state()
         await self.runtime.tick()
+
+
+class MaintenanceSwitch(AquaterraEntity, SwitchEntity):
+    """Maintenance: for an hour nothing is switched on, so devices switched off by hand stay off. Ends by itself.
+    Another length: action aquaterra_pilot.maintenance or the card."""
+
+    _attr_icon = "mdi:wrench-clock"
+    _attr_entity_category = EntityCategory.CONFIG
+
+    @property
+    def is_on(self) -> bool:
+        return self.runtime.controller.maintenance
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        return {"until": self.runtime.controller.maint.until.isoformat()} if self.is_on else {}
+
+    async def async_turn_on(self, **kwargs) -> None:
+        await self.runtime.async_set_maintenance(True)
+        self.async_write_ha_state()
+
+    async def async_turn_off(self, **kwargs) -> None:
+        await self.runtime.async_set_maintenance(False)
+        self.async_write_ha_state()
 
 
 class FeedingSwitch(AquaterraEntity, SwitchEntity):

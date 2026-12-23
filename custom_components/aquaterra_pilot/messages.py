@@ -1,6 +1,7 @@
 """Texts of warnings (German and English), pure Python."""
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Any
 
 _ALARMS: dict[str, tuple[str, str]] = {
@@ -142,6 +143,25 @@ def restored(name: str, minutes: int, tank: str, lang: str) -> tuple[str, str]:
     if _lang(lang) == 0:
         return f"{tank}: wieder eingeschaltet", f"»{name}« war {minutes} Minuten aus und wurde wieder eingeschaltet."
     return f"{tank}: switched back on", f"\"{name}\" was off for {minutes} minutes and was switched back on."
+
+
+_MAINTENANCE = {
+    "title": ("{tank}: Wartung", "{tank}: Maintenance"),
+    "start": ("Bis {until} Uhr. So lange geht nichts von selbst an.",
+              "Until {until}. Nothing comes on by itself until then."),
+    "soon": ("Die Wartung endet um {until} Uhr. Danach gehen Pumpe, Heizung und die anderen Geräte wieder an. Ist die Heizung unter Wasser und alles angeschlossen? Mehr Zeit gibt es über „Wartung“ in der Karte.",
+             "Maintenance ends at {until}. Then the pump, heater and other devices come back on. Is the heater under water and everything connected? For more time use \"Maintenance\" on the card."),
+    "soon_control_off": ("Die Wartung endet um {until} Uhr. Danach gehen die Pumpen wieder an, die vorher liefen. Alles andere bleibt, wie es ist, weil die Steuerung aus ist.",
+                         "Maintenance ends at {until}. Then the pumps that ran before come back on. Everything else stays as it is, because Control is off."),
+    "end": ("Beendet. Alle Geräte laufen wieder nach deinen Einstellungen.",
+            "Over. All devices follow your settings again."),
+    "end_control_off": ("Beendet. Die Pumpen, die vorher liefen, sind wieder an. Die Steuerung ist aus: Bitte prüfe Heizung und die anderen Geräte selbst.",
+                        "Over. The pumps that ran before are on again. Control is off: please check the heater and the other devices yourself."),
+}
+
+
+def maintenance_text(key: str, lang: str, until: datetime | None = None, tank: str = "") -> str:
+    return _MAINTENANCE[key][_lang(lang)].format(until=until.strftime("%H:%M") if until else "", tank=tank)
 
 
 def alarm_text(key: str, params: dict[str, Any], lang: str) -> str:
