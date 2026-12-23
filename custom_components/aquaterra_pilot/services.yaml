@@ -40,6 +40,37 @@ feeding_mode:
       selector:
         text:
 
+maintenance:
+  name: Maintenance
+  description: >-
+    Until the end pumps, heater, mister and fan are not switched on, so what you switch off by hand stays off. The
+    light follows its schedule. Safety cut-offs still
+    apply. Ends by itself, then everything follows the setup again. Also works while Control is off.
+  fields:
+    enabled:
+      name: "On"
+      description: true = start or extend (default), false = end it now.
+      required: false
+      default: true
+      selector:
+        boolean:
+    minutes:
+      name: Minutes
+      description: How long from now (5 to 240, default 60).
+      required: false
+      example: 60
+      selector:
+        number:
+          min: 5
+          max: 240
+          unit_of_measurement: min
+    entry_id:
+      name: Tank
+      description: Config entry id (empty = all tanks).
+      required: false
+      selector:
+        text:
+
 light_toggle:
   name: Toggle light
   description: >-

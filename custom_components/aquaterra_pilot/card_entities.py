@@ -42,3 +42,17 @@ def card_entities(data: dict[str, Any]) -> dict[str, str]:
     out["humidity"] = _first(sensors.get("air_humidity_sensor")) or _first(mister.get("humidity_sensor"))
 
     return {k: v for k, v in out.items() if v}
+
+
+def card_devices(data: dict[str, Any]) -> list[dict[str, str]]:
+    """Every device that can be switched by hand in the card's maintenance dialog, also a second or third pump."""
+    out: list[dict[str, str]] = []
+    for p in data.get("pumps") or []:
+        if p.get("pump_entity"):
+            kind = "air_pump" if p.get("pump_type") == "air" else "pump"
+            out.append({"key": kind, "entity": p["pump_entity"], "name": p.get("pump_name") or ""})
+    for key in ("heater", "mister", "fan"):
+        eid = (data.get(key) or {}).get("entity")
+        if eid:
+            out.append({"key": key, "entity": eid, "name": ""})
+    return out

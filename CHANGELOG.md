@@ -2,6 +2,14 @@
 
 All notable changes per version, written for people who use the integration. Newest first. Planned work is in the [roadmap](#roadmap) below.
 
+## 0.4.3
+Maintenance for pumps, heater, mister and fan, and switching off by hand that is always respected.
+- **New: maintenance.** The button **Maintenance** on the card (30 minutes to 4 hours), the switch *Maintenance mode* (60 minutes) or the action `aquaterra_pilot.maintenance`. Until the end pumps, heater, mister and fan do not come on by themselves, nor do top-up, CO2 and feeder. The light is not affected and follows its schedule. What is switched off by hand stays off, and the dialog lists every device with a switch, also a second pump. It works while Control is off, too.
+- **It always ends by itself,** also after a restart of Home Assistant, with a message to the phones 5 minutes before and at the end. Then everything follows the setup again. With Control off, the pumps that ran at the start come back on.
+- **Safety stays:** the heater's hard cut-off, the limits of mister, top-up and CO2 still switch off. Warnings about switched-off or unplugged devices pause; leaks and too much heat are still reported.
+- **Fixed: a device switched off by hand came back on at once.** For 20 seconds after the integration had switched a device itself, switching by hand was taken for a late report of the device and undone, again and again. Switching by a person or another automation now always counts, and the device stays as it is for the set time (default 30 minutes).
+- **After updating:** restart Home Assistant and reload the browser page once. When maintenance ends, the heater can come on: it must be under water by then.
+
 ## 0.4.2
 An editable Aquaterra page, a fan that leaves the mist alone, and fewer false fan alarms.
 - **New: edit the Aquaterra page like any other dashboard.** The page now has Home Assistant's pencil at the top right. **Take control** turns it into your own version: add cards for any device, move, resize or remove what is there, add views. Until then the page keeps building itself from your tanks, as before. Editing needs an administrator account.

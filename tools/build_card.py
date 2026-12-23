@@ -69,6 +69,7 @@ class AquaterraPilotCard extends HTMLElement {
       this._autoTank = !!tank;
       this._tankType = tank ? tank.tank_type : null;
       this._entryId = tank ? tank.entry_id : null;
+      this._devices = tank?.devices || [];
       if (this.shadowRoot) this._render();
     } catch (e) {
       window.__aquaterraTanks = undefined;
@@ -303,15 +304,41 @@ class AquaterraPilotCard extends HTMLElement {
   }
 
   // Control off = hands off: taps in the card switch nothing until Control is on again
-  _locked() {
-    return !!this._cfg().control && this._state("control") === "off";
+  // (maintenance unlocks the devices, but not the light: it is not part of it)
+  _locked(key) {
+    return !!this._cfg().control && this._state("control") === "off" && (key === "light" || !this._maintUntil());
+  }
+
+  // maintenance is running: when it ends ("14:35"), else null
+  _maintUntil() {
+    const st = this._hass?.states?.[this._auto?.maintenance];
+    if (st?.state !== "on") return null;
+    const end = new Date(st.attributes?.until);
+    return isNaN(end) ? "?" : end.toLocaleTimeString(this._hass?.language || "de", { hour: "2-digit", minute: "2-digit" });
+  }
+
+  // Switch one device by hand (tap in the scene, button, maintenance dialog).
+  _switchByHand(key, entity) {
+    if (!this._hass) return;
+    if (key === "light" && this._lightByTank()) {
+      // the tank switches its light itself: day colour, socket first, and back to the schedule later
+      this._hass.callService("aquaterra_pilot", "light_toggle", { entry_id: this._entryId });
+      return;
+    }
+    let id = entity || this._cfg()[key];
+    if (key === "light") {
+      const c = this._cfg();
+      const ls = this._hass.states[c.light]?.state;
+      id = c.light && ls && ls !== "unavailable" && ls !== "unknown" ? c.light : c.light_socket || c.light;
+    }
+    if (id) this._toggle(key, id);
   }
 
   _flashLocked() {
     const hint = this._q("hint");
     if (!hint) return;
     const de = (this._hass?.language || "en").startsWith("de");
-    hint.textContent = de ? "Die Steuerung ist aus \u2013 Antippen ist gesperrt. Erst \u201eSteuerung\u201c einschalten." : "Control is off \u2013 tapping is locked. Switch \u201cControl\u201d on first.";
+    hint.textContent = de ? "Die Steuerung ist aus \u2013 Antippen ist gesperrt. Erst \u201eSteuerung\u201c einschalten oder \u201eWartung\u201c starten." : "Control is off \u2013 tapping is locked. Switch \u201cAutomation\u201d on or start \u201cMaintenance\u201d first.";
     hint.classList.add("flash");
     clearTimeout(this._flashT);
     this._flashT = setTimeout(() => {
@@ -337,7 +364,7 @@ class AquaterraPilotCard extends HTMLElement {
     const has = (k) => c[k] || (k === "light" && c.light_socket);
     // compact: the scene is tapped to switch; below it only Control, the way back to the schedule and the logbook
     const keys = (mode === "all" ? ["control", "light", "pump", "air_pump", "fan", "heater", "mister"] : mode === "compact" ? ["control"] : []).filter(has);
-    const sig = keys.join(",") + mode + (this._entryId || "");
+    const sig = keys.join(",") + mode + (this._entryId || "") + (this._auto?.maintenance || "");
     if (this._ctlSig !== sig) {
       this._ctlSig = sig;
       box.textContent = "";
@@ -348,18 +375,8 @@ class AquaterraPilotCard extends HTMLElement {
         b.textContent = names[k];
         if (k === "control") b.className = "ctrl";
         b.addEventListener("click", () => {
-          if (k !== "control" && this._locked()) return this._flashLocked();
-          let id = this._cfg()[k];
-          if (k === "light" && this._lightByTank()) {
-            // the tank switches its light itself: day colour, socket first, and back to the schedule later
-            this._hass.callService("aquaterra_pilot", "light_toggle", { entry_id: this._entryId });
-            return;
-          }
-          if (k === "light") {
-            const ls = this._hass.states[c.light]?.state;
-            id = c.light && ls && ls !== "unavailable" && ls !== "unknown" ? c.light : c.light_socket || c.light;
-          }
-          if (id) this._toggle(k, id);
+          if (k !== "control" && this._locked(k)) return this._flashLocked();
+          this._switchByHand(k);
         });
         box.appendChild(b);
       }
@@ -369,7 +386,7 @@ class AquaterraPilotCard extends HTMLElement {
         rb.textContent = de ? "Licht: Zeitplan" : "Light: schedule";
         rb.title = de ? "Licht wieder nach Zeitplan" : "Light back to the schedule";
         rb.style.display = "none";
-        rb.addEventListener("click", () => (this._locked() ? this._flashLocked() : this._hass.callService("aquaterra_pilot", "light_resume", { entry_id: this._entryId })));
+        rb.addEventListener("click", () => (this._locked("light") ? this._flashLocked() : this._hass.callService("aquaterra_pilot", "light_resume", { entry_id: this._entryId })));
         box.appendChild(rb);
       }
       if (mode !== "none" && this._lightByTank()) {
@@ -379,11 +396,18 @@ class AquaterraPilotCard extends HTMLElement {
         pb.style.display = this._config.preview_button ? "" : "none";
         pb.title = de ? "Den ganzen Lichttag in einer Minute an den echten Lampen zeigen" : "Play the whole light day on the real lamps in one minute";
         pb.addEventListener("click", () => {
-          if (this._locked()) return this._flashLocked();
+          if (this._locked("light")) return this._flashLocked();
           const running = this._lightPreview();
           this._hass.callService("aquaterra_pilot", running ? "light_resume" : "light_preview", { entry_id: this._entryId });
         });
         box.appendChild(pb);
+      }
+      if (this._auto?.maintenance && mode !== "none") {
+        const mb = document.createElement("button");
+        mb.dataset.k = "maintenance";
+        mb.textContent = de ? "Wartung" : "Maintenance";
+        mb.addEventListener("click", () => this._openMaintenance());
+        box.appendChild(mb);
       }
       if (this._entryId && mode !== "none") {
         const lb = document.createElement("button");
@@ -396,10 +420,13 @@ class AquaterraPilotCard extends HTMLElement {
     }
     const manual = this._lightManual();
     const previewing = this._lightPreview();
+    const maint = this._maintUntil();
     const hint = this._q("hint");
     if (hint && !hint.classList.contains("flash")) {
       const cs = this._state("control");
       hint.textContent = mode === "none" ? ""
+        : maint
+          ? (de ? `Wartung bis ${maint} Uhr \u2013 Pumpe, Heizung, Nebler und L\u00fcfter gehen nicht von selbst an. Im Bild antippen, um sie zu schalten.` : `Maintenance until ${maint} \u2013 pump, heater, mister and fan do not come on by themselves. Tap them in the picture to switch them.`)
         : c.control && this._state("control") === "off"
           ? (de ? "Die Steuerung ist aus \u2013 es wird nichts geschaltet, auch Antippen ist gesperrt. Das Logbuch zeigt, was sie geschaltet h\u00e4tte." : "Control is off \u2013 nothing is switched, tapping is locked too. The logbook shows what it would have switched.")
           : previewing
@@ -411,6 +438,10 @@ class AquaterraPilotCard extends HTMLElement {
     for (const b of box.querySelectorAll("button")) {
       const k = b.dataset.k;
       if (k === "logbook") continue;
+      if (k === "maintenance") {
+        b.setAttribute("aria-pressed", maint ? "true" : "false");
+        continue;
+      }
       if (k === "resume") {
         b.style.display = manual && !previewing ? "" : "none";
         continue;
@@ -425,6 +456,88 @@ class AquaterraPilotCard extends HTMLElement {
       const st = k === "light" ? (this._state("light") !== undefined ? this._state("light") : this._state("light_socket")) : this._state(k);
       b.setAttribute("aria-pressed", ON(st) ? "true" : "false");
     }
+    if (this._maintOpen) this._maintDraw();
+  }
+
+  _openMaintenance() {
+    if (!this._entryId || !this._hass) return;
+    this._mask();
+    this._maintOpen = true;
+    this._maintSig = null;
+    this._maintDraw();
+  }
+
+  // Maintenance dialog: start with a length, switch every device by hand, end it. Follows the live states.
+  _maintDraw() {
+    const mask = this._q("lbmask");
+    if (!mask) {
+      this._maintOpen = false;
+      return;
+    }
+    const lang = this._hass?.language || "en";
+    const de = lang.startsWith("de");
+    const until = this._maintUntil();
+    const devices = (this._devices || []).map((d) => ({ ...d, state: this._hass.states[d.entity]?.state }));
+    const controlOff = this._state("control") === "off";
+    const sig = JSON.stringify([until, lang, controlOff, devices]);
+    if (sig === this._maintSig) return; // nothing changed: do not rebuild under the finger
+    this._maintSig = sig;
+    const names = de
+      ? { pump: "Pumpe", air_pump: "Luftpumpe", fan: "L\u00fcfter", heater: "Heizung", mister: "Nebler" }
+      : { pump: "Pump", air_pump: "Air pump", fan: "Fan", heater: "Heater", mister: "Mister" };
+    const add = (parent, tag, text, cls) => {
+      const n = document.createElement(tag);
+      if (text) n.textContent = text;
+      if (cls) n.className = cls;
+      parent.append(n);
+      return n;
+    };
+    const service = (data) => this._hass.callService("aquaterra_pilot", "maintenance", { entry_id: this._entryId, ...data });
+    const close = () => {
+      this._maintOpen = false;
+      mask.remove();
+    };
+    const panel = document.createElement("div");
+    panel.className = "lb";
+    const head = add(panel, "h3");
+    add(head, "span", de ? "Wartung" : "Maintenance");
+    add(head, "button", "\u2715").addEventListener("click", close);
+    add(panel, "div", until
+      ? (de ? `L\u00e4uft bis ${until} Uhr. Was du ausschaltest, bleibt bis dahin aus.` : `Running until ${until}. What you switch off stays off until then.`)
+      : (de ? "Solange die Wartung l\u00e4uft, gehen Pumpe, Heizung, Nebler und L\u00fcfter nicht von selbst an. Das Licht l\u00e4uft normal weiter." : "While maintenance runs, pump, heater, mister and fan do not come on by themselves. The light carries on as usual."));
+    add(panel, "div", controlOff
+      ? (de ? "Danach gehen die Pumpen wieder an, die beim Start liefen. Alles andere bleibt, wie es ist, weil die Steuerung aus ist." : "Afterwards the pumps that ran at the start come back on. Everything else stays as it is, because Control is off.")
+      : (de ? "Danach l\u00e4uft alles wieder nach deinen Einstellungen." : "Afterwards everything follows your settings again."));
+    add(panel, "div", until ? (de ? "Dauer ab jetzt neu setzen:" : "Set a new length from now:") : (de ? "Starten f\u00fcr:" : "Start for:"), "row");
+    const row = add(panel, "div", null, "row");
+    for (const m of [30, 60, 120, 240]) {
+      add(row, "button", m < 120 ? `${m} min` : `${m / 60} h`).addEventListener("click", () => service({ enabled: true, minutes: m }));
+    }
+    if (until) {
+      const end = add(add(panel, "div", null, "row"), "button", de ? "Wartung beenden" : "End maintenance");
+      end.addEventListener("click", () => {
+        service({ enabled: false });
+        close();
+      });
+      const ul = add(panel, "ul");
+      for (const d of devices) {
+        const li = add(ul, "li");
+        li.style.alignItems = "center";
+        add(li, "div", d.name || names[d.key] || d.entity, "tx");
+        const gone = d.state === undefined || d.state === "unavailable" || d.state === "unknown";
+        const b = add(add(li, "div", null, "act chips"), "button", gone ? (de ? "nicht erreichbar" : "unavailable") : ON(d.state) ? (de ? "an" : "on") : (de ? "aus" : "off"));
+        b.setAttribute("aria-pressed", ON(d.state) ? "true" : "false");
+        b.dataset.entity = d.entity;
+        b.style.cssText = "min-width:76px;min-height:44px;font-size:15px"; // wet fingers, wall tablets
+        b.disabled = gone;
+        b.addEventListener("click", () => this._switchByHand(d.key, d.entity));
+      }
+    }
+    add(panel, "small", de
+      ? "Fische brauchen Sauerstoff: Pumpen nur so lange wie n\u00f6tig aus lassen. Heizung ausschalten, bevor sie aus dem Wasser kommt. Vor dem Ende pr\u00fcfen, ob sie wieder unter Wasser ist."
+      : "Fish need oxygen: keep pumps off only as long as needed. Switch the heater off before it leaves the water, and check that it is under water again before the end.");
+    mask.textContent = "";
+    mask.append(panel);
   }
 
   async _openLog() {
@@ -434,6 +547,7 @@ class AquaterraPilotCard extends HTMLElement {
   }
 
   _mask() {
+    this._maintOpen = false; // one dialog at a time
     let mask = this._q("lbmask");
     if (!mask) {
       mask = document.createElement("div");
@@ -570,7 +684,7 @@ class AquaterraPilotCard extends HTMLElement {
     const T = de
       ? { title: "Logbuch", uvb: "UVB-Lampe getauscht", flt: "Filter gereinigt", fed: "Gef\u00fcttert", wc: "Wasserwechsel", add: "Zusatz", wv: "Wasserwerte", save: "Speichern", note: "Notiz", noteph: "Notiz schreiben \u2026", empty: "Noch keine Eintr\u00e4ge.", edit: "Werte korrigieren", del: "Eintrag l\u00f6schen", delq: "L\u00f6schen?", edithint: "Leeres Feld = Wert entfernen. Korrigierte oder gel\u00f6schte Werte verschwinden auch aus dem Verlauf.", hist: "Verlauf", drops: "Bei Tropfentests: 1 Tropfen = 1 \u00b0dH (\u00fcbliche Sets).", unit: { gh: "\u00b0dH", kh: "\u00b0dH" } }
       : { title: "Logbook", uvb: "UVB lamp replaced", flt: "Filter cleaned", fed: "Fed", wc: "Water change", add: "Additive", wv: "Water values", save: "Save", note: "Note", noteph: "Write a note \u2026", empty: "No entries yet.", edit: "Correct values", del: "Delete entry", delq: "Delete?", edithint: "Empty field = remove the value. Corrected or deleted values also disappear from the history.", hist: "History", drops: "Drop tests: 1 drop = 1 \u00b0dH (usual kits).", unit: { gh: "\u00b0dH", kh: "\u00b0dH" } };
-    const kinds = { feeding: T.fed, water_change: T.wc, additive: T.add, water_values: T.wv, filter: T.flt, uvb: T.uvb, note: T.note };
+    const kinds = { feeding: T.fed, water_change: T.wc, additive: T.add, water_values: T.wv, filter: T.flt, uvb: T.uvb, maintenance: de ? "Wartung" : "Maintenance", note: T.note };
     const mods = info.modules || [];
     const el = (tag, props = {}, kids = []) => {
       const n = document.createElement(tag);
@@ -744,19 +858,8 @@ class AquaterraPilotCard extends HTMLElement {
       el.classList.add("tap");
       el.addEventListener("click", () => {
         if (!this._tapOn()) return;
-        if (this._locked()) return this._flashLocked();
-        if (key === "light" && this._lightByTank()) {
-          this._hass.callService("aquaterra_pilot", "light_toggle", { entry_id: this._entryId });
-          return;
-        }
-        let id = this._cfg()[key];
-        if (key === "light") {
-          const c = this._cfg();
-          const ls = this._hass?.states[c.light]?.state;
-          id = c.light && ls && ls !== "unavailable" && ls !== "unknown" ? c.light : c.light_socket || c.light;
-        }
-        if (!id) return;
-        this._toggle(key, id);
+        if (this._locked(key)) return this._flashLocked();
+        this._switchByHand(key);
       });
     }
   }

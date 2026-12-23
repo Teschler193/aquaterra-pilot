@@ -39,7 +39,7 @@ Names in bold appear exactly like this in Home Assistant. Setting up and changin
 | send messages to another phone | Module Warnings / notifications → **Phones (notify services)** |
 | add or remove a module | Gear → **Start over**, see [Adding or removing modules](#adding-or-removing-modules) |
 | stop the pumps for feeding | Switch **Feeding mode** (10 minutes) |
-| work on the tank without anything switching | Switch **Control** off, and on again afterwards |
+| work on the tank without devices coming on | Card → **Maintenance** → choose how long, see [Maintenance](#maintenance-cleaning-water-change) |
 | correct a wrong water value | Card → **Logbook** → pencil next to the entry |
 | set up a second tank | Settings → Devices & services → **Aquaterra Pilot** → **Add service** |
 | rearrange the Aquaterra page | Open the page → pencil at the top right → **Take control** |
@@ -99,6 +99,13 @@ The switch **Control** decides whether the integration switches your devices. On
 **How to switch over:** leave Control off for a few days and compare the logbook with your existing automations. Then switch the old automations off first, and Control on after that. Two controls must never switch the same device. In detail: [MIGRATION.md](MIGRATION.md).
 
 **When you switch a device by hand,** the integration leaves it alone for a while (default 30 minutes, set under [Warnings](#warnings)). Safety cut-offs still apply. The lamp has its own rules, see [Light by hand](#light-by-hand).
+
+### Maintenance: cleaning, water change
+1. On the card tap **Maintenance** and choose how long.
+2. Switch off what you need off, in the list or in the picture. It stays off. Switch the heater off before it leaves the water.
+3. Done earlier? **End maintenance**. Otherwise it ends by itself, with a message to the phones 5 minutes before.
+
+Until then pumps, heater, mister and fan do not come on by themselves. The light is not affected and follows its schedule. Safety cut-offs still apply. Afterwards everything follows your settings again, so the heater must be under water by then. This also works while Control is off; then only the pumps that ran at the start come back on. Fish need oxygen: keep pumps off only as long as needed.
 
 ## The modules and their fields
 "Default" is the value a new tank starts with. Fields without a default are empty.
@@ -365,7 +372,7 @@ If a problem lasts, you get a new message every 6 hours. Once it is solved you g
 **Aquaterra** in the sidebar shows the card, the current warnings and the latest logbook entries of each tank. Several tanks get tabs.
 
 **On the card**
-- **Tap a device in the picture** to switch it: lamp, filter, air pump, fan, heater, mister. Only while Control is on.
+- **Tap a device in the picture** to switch it: lamp, filter, air pump, fan, heater, mister. Only while Control is on or during maintenance.
 - **Tap a value in the info box** to see its history.
 - **Buttons below the picture:** coloured means on. **Automation** is the switch Control. **Light: schedule** only appears while the light is switched by hand.
 
@@ -395,6 +402,7 @@ Each tank is a device in Home Assistant with these entities. Only those that fit
 | Entity | What for |
 |---|---|
 | **Control** | Automatic control on and off |
+| **Maintenance mode** | Pumps, heater, mister and fan do not come on by themselves for 60 minutes, see [Maintenance](#maintenance-cleaning-water-change) |
 | **Feeding mode** | Pause the pumps for 10 minutes, they start again by themselves |
 | **Light on**, **Light off**, **Day brightness** | Change light times and brightness, applies at once |
 | **Toggle light**, **Light: back to schedule** | Light by hand and back |
@@ -414,7 +422,8 @@ The actions for your own automations (for example `aquaterra_pilot.feeding_mode`
 | What you see | Cause and solution |
 |---|---|
 | Nothing is switched | **Control** is off. Switch it on |
-| Tapping the card does nothing | The same: Control is off |
+| Tapping the card does nothing | The same: Control is off. For work on the tank start **Maintenance** |
+| A device comes back on while you work on the tank | Start **Maintenance** first, then switch it off |
 | A change is gone again | **Looks good, create it** was not tapped at the end |
 | A field cannot be found | Scroll further down in the form. Otherwise it does not fit the chosen light or heater type or the tank type |
 | A module is missing in the list | It is not switched on, see [Adding or removing modules](#adding-or-removing-modules) |
