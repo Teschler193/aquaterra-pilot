@@ -10,7 +10,9 @@
 
 Du legst ein **virtuelles Becken** an, wählst die Module, die du hast, und ordnest deine eigenen Entitäten zu. Jede schaltbare oder messende Steckdose, jede Lampe, die Home Assistant kennt: keine bestimmten Marken, keine Zusatzhardware.
 
-> **Stand: frühe Entwicklung (0.3.x; 0.4 als Beta).** Alles hier Beschriebene funktioniert, ist aber junge Software. Nach der Einrichtung ist der Schalter **Steuerung** aus, es wird also nichts geschaltet, bis du ihn einschaltest. Solange er aus ist, zeigt das Logbuch, was die Integration geschaltet *hätte*. So kannst du erst mit deinen bisherigen Automationen vergleichen.
+> **Stand: frühe Entwicklung (0.4.x).** Alles hier Beschriebene funktioniert, ist aber junge Software. Nach der Einrichtung ist der Schalter **Steuerung** aus, es wird also nichts geschaltet, bis du ihn einschaltest. Solange er aus ist, zeigt das Logbuch, was die Integration geschaltet *hätte*. So kannst du erst mit deinen bisherigen Automationen vergleichen.
+
+📖 **[Anleitung](https://github.com/Teschler193/aquaterra-pilot/blob/main/docs/GUIDE.de.md):** wo du was findest, Klickwege mit Bildern und jedes Feld der Einrichtung erklärt.
 
 ## Inhalt
 - [Funktionen](#funktionen)
@@ -66,7 +68,7 @@ Bei Home Assistant vor 2026.11 nimmst du HACS: drei Punkte → Custom repositori
 4. **Ein paar Tage vergleichen.** Die Steuerung ist aus, deine alten Automationen laufen weiter. Das **Logbuch** der Karte listet, was Aquaterra Pilot geschaltet hätte, jede Änderung einmal.
 5. **Umstellen.** Alte Automationen ausschalten, dann **Steuerung** einschalten. Nie beide dasselbe Gerät schalten lassen.
 
-Die Schritt-für-Schritt-Anleitung mit einer Tabelle typischer Automationswerte steht in [docs/MIGRATION.md](https://github.com/Teschler193/aquaterra-pilot/blob/main/docs/MIGRATION.md) (Englisch).
+Alle Schritte, Felder und Klickwege erklärt die [Anleitung](https://github.com/Teschler193/aquaterra-pilot/blob/main/docs/GUIDE.de.md). Wie du bestehende Automationen ablöst, mit einer Tabelle typischer Werte, steht in [docs/MIGRATION.md](https://github.com/Teschler193/aquaterra-pilot/blob/main/docs/MIGRATION.md) (Englisch).
 
 Später änderst du alles über **Konfigurieren** an der Integration: ein einzelnes Modul (oder die Warnungen) neu einrichten, Module an- oder abschalten oder neu anfangen, ohne den Rest zu verlieren. **Zeitplan** im selben Menü zeigt alle Zeiten des Beckens in einem Formular: Licht an und aus, Dauer von Sonnenauf- und -untergang, Tag und Nacht des Neblers, Pumpen-Intervalle, Fütterungszeiten und die Erinnerung zum Wasserwechsel.
 
@@ -194,7 +196,7 @@ Alles davon ist aus, bis du es einrichtest. Ein Becken, das es nicht nutzt, verh
   ```
 
 ## Heizungsstufen
-1. **Nur an/aus.** Ein einfacher Schalter; mit Temperatursensor schaltet er nach Ein-/Ausschaltgrenze.
+1. **Nur an/aus.** Hält die Steckdose dauerhaft an; die Heizung regelt mit ihrem eigenen Thermostat.
 2. **Mit Leistungsmessung.** Erkennt zusätzlich eine Heizung, die an ist, aber keinen Strom zieht (defekt oder Thermostat ausgelöst).
 3. **Mit Temperatursensor und harter Abschaltung.** Schaltet nach Wassertemperatur (mehrere Sensoren werden gemittelt), hart aus über einer Grenze, Warnungen darunter und darüber. Fällt einer von mehreren Sensoren aus oder meldet er einen unmöglichen Wert (unter 0 oder über 50 °C, etwa die 85 °C oder -127 °C, die manche Sensoren bei einem Fehler senden), wird er weggelassen: Die Heizung regelt mit den übrigen Sensoren normal weiter und du bekommst eine Warnung. Erst wenn länger als die Alarmverzögerung kein Sensor einen brauchbaren Wert liefert, geht die Heizung aus, mit einem Alarm, sofort das Wasser zu prüfen. Ein träger Sensor, der nur bei einer Änderung sendet, zählt nie als ausgefallen. Der eigene Thermostat der Heizung bleibt die letzte Sicherung.
 
@@ -231,6 +233,7 @@ Was jede Version geändert hat, steht im [CHANGELOG](https://github.com/Teschler
 Dieses Projekt ist "vibe-coded": der Maintainer beschreibt, was gebraucht wird, und testet es an einem echten Paludarium; den Code schreibt der KI-Assistent Claude (Anthropic). Jede Änderung läuft vor dem Release durch automatische Tests und die Prüfungen von Home Assistant und Marketplace. Trotzdem: Steuerung erst aus lassen und das Logbuch mit dem vergleichen, was dein Becken tut.
 
 ## Hilfe und Rückmeldungen
+- Du findest etwas nicht oder etwas klappt nicht? Schau zuerst in die [Anleitung](https://github.com/Teschler193/aquaterra-pilot/blob/main/docs/GUIDE.de.md#wenn-etwas-nicht-klappt).
 - Fehler gefunden oder einen Wunsch? Öffne ein [Issue](https://github.com/Teschler193/aquaterra-pilot/issues). Bitte ohne persönliche Daten wie echte Entitäts-IDs oder Handynamen.
 - Aufbau: [docs/architecture.md](https://github.com/Teschler193/aquaterra-pilot/blob/main/docs/architecture.md) (Englisch).
 
