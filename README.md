@@ -10,7 +10,9 @@
 
 You set up a **virtual tank**, pick the modules you have and assign your own entities. Any switchable or measuring socket, any lamp Home Assistant knows: no specific brands, no extra hardware.
 
-> **Status: early development (0.3.x; 0.4 in beta).** Everything below works today, but treat it as young software. After setup the **Control** switch is off, so nothing is switched until you turn it on. While it is off, the logbook shows what the integration *would* have switched, so you can compare it with your existing automations first.
+> **Status: early development (0.4.x).** Everything below works today, but treat it as young software. After setup the **Control** switch is off, so nothing is switched until you turn it on. While it is off, the logbook shows what the integration *would* have switched, so you can compare it with your existing automations first.
+
+📖 **[User guide](https://github.com/Teschler193/aquaterra-pilot/blob/main/docs/GUIDE.md):** where to find things, click paths with pictures and every field of the setup explained.
 
 ## Contents
 - [Features](#features)
@@ -66,7 +68,7 @@ On Home Assistant versions before 2026.11, use HACS instead: three dots → Cust
 4. **Compare for a few days.** Control is off, your old automations keep running. The card's **Logbook** lists what Aquaterra Pilot would have switched, each change once.
 5. **Switch over.** Turn your old automations off, then turn **Control** on. Never let both switch the same device.
 
-The step-by-step guide with a table of typical automation values is in [docs/MIGRATION.md](https://github.com/Teschler193/aquaterra-pilot/blob/main/docs/MIGRATION.md).
+All steps, fields and click paths are explained in the [user guide](https://github.com/Teschler193/aquaterra-pilot/blob/main/docs/GUIDE.md). How to replace existing automations, with a table of typical values, is in [docs/MIGRATION.md](https://github.com/Teschler193/aquaterra-pilot/blob/main/docs/MIGRATION.md).
 
 To change something later, open **Configure** on the integration. You can redo a single module (or the warnings), switch modules on or off, or start over, without losing the rest. **Schedule** in the same menu shows every time of the tank in one form: light on and off, sunrise/sunset duration, mister day and night, pump intervals, feeding times and the water change reminder.
 
@@ -194,7 +196,7 @@ All of these are off until you set them up. A tank that does not use them behave
   ```
 
 ## Heater stages
-1. **On/off only.** A plain switch; with a temperature sensor it switches by on/off thresholds.
+1. **On/off only.** Keeps the socket on all the time; the heater regulates with its own thermostat.
 2. **With power measurement.** Also detects a heater that is on but draws no power (defect or tripped thermostat).
 3. **With temperature sensor and hard cut-off.** Switches on the water temperature (several sensors are averaged), hard off above a limit, warnings below and above. If one of several sensors fails or reports an impossible value (below 0 or above 50 °C, such as the 85 °C or -127 °C that some sensors send on a fault), it is left out: the heater keeps regulating on the remaining sensors and you get a warning. Only when no sensor delivers a usable value for longer than the alarm delay does the heater go off, with an alarm to check the water at once. A slow sensor that only reports on a change never counts as failed. The heater's own thermostat stays the last line of defence.
 
@@ -231,6 +233,7 @@ What each version changed is in the [CHANGELOG](https://github.com/Teschler193/a
 This project is vibe-coded: the maintainer describes what is wanted and tests it on a real paludarium; the code is written by the AI assistant Claude (Anthropic). Every change runs through automatic tests and the Home Assistant and Marketplace checks before release. Still, keep Control off at first and compare the logbook with what your tank does.
 
 ## Help and feedback
+- Cannot find something, or something does not work? Look in the [user guide](https://github.com/Teschler193/aquaterra-pilot/blob/main/docs/GUIDE.md#when-something-does-not-work) first.
 - Found a bug or have a wish? Open an [issue](https://github.com/Teschler193/aquaterra-pilot/issues). Please leave out personal data such as real entity ids or phone names.
 - How it is built: [docs/architecture.md](https://github.com/Teschler193/aquaterra-pilot/blob/main/docs/architecture.md).
 
