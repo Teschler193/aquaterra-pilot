@@ -39,7 +39,7 @@ Fett gedruckte Namen stehen genau so in Home Assistant. Einrichten und Ändern g
 | Meldungen auf ein anderes Handy schicken | Modul Warnungen / Benachrichtigungen → **Handys (notify-Dienste)** |
 | ein Modul dazunehmen oder weglassen | Zahnrad → **Ganz von vorn beginnen**, siehe [Module hinzufügen oder entfernen](#module-hinzufügen-oder-entfernen) |
 | die Pumpen zum Füttern anhalten | Schalter **Fütterungsmodus** (10 Minuten) |
-| am Becken arbeiten, ohne dass etwas angeht | Karte → **Wartung** → Dauer wählen, siehe [Wartung](#wartung-reinigung-wasserwechsel) |
+| am Becken arbeiten, ohne dass Geräte angehen | Karte → **Wartung** → Dauer wählen, siehe [Wartung](#wartung-reinigung-wasserwechsel) |
 | einen falschen Wasserwert berichtigen | Karte → **Logbuch** → Stift neben dem Eintrag |
 | ein zweites Becken anlegen | Einstellungen → Geräte & Dienste → **Aquaterra Pilot** → **Dienst hinzufügen** |
 | die Seite Aquaterra umbauen | Seite öffnen → Stift oben rechts → **Kontrolle übernehmen** |
@@ -105,7 +105,7 @@ Der Schalter **Steuerung** (Knopf auf der Karte) entscheidet, ob die Integration
 2. Ausschalten, was aus sein soll, in der Liste oder im Bild. Es bleibt aus. Die Heizung ausschalten, bevor sie aus dem Wasser kommt.
 3. Früher fertig? **Wartung beenden**. Sonst endet sie von selbst, mit einer Meldung aufs Handy 5 Minuten vorher.
 
-Bis dahin geht nichts von selbst an, weder Pumpe, Heizung, Nebler, Lüfter noch Licht. Sicherheitsabschaltungen gelten trotzdem. Danach läuft alles wieder nach deinen Einstellungen, die Heizung muss dann also wieder unter Wasser sein. Das geht auch bei ausgeschalteter Steuerung; dann gehen am Ende nur die Pumpen wieder an, die beim Start liefen. Fische brauchen Sauerstoff: Pumpen nur so lange wie nötig aus lassen.
+Bis dahin gehen Pumpen, Heizung, Nebler und Lüfter nicht von selbst an. Das Licht ist nicht betroffen und folgt seinem Zeitplan. Sicherheitsabschaltungen gelten trotzdem. Danach läuft alles wieder nach deinen Einstellungen, die Heizung muss dann also wieder unter Wasser sein. Das geht auch bei ausgeschalteter Steuerung; dann gehen am Ende nur die Pumpen wieder an, die beim Start liefen. Fische brauchen Sauerstoff: Pumpen nur so lange wie nötig aus lassen.
 
 ## Die Module und ihre Felder
 „Standard“ ist der Wert, der bei einem neuen Becken eingetragen ist. Felder ohne Standard sind leer.
@@ -402,7 +402,7 @@ Jedes Becken ist in Home Assistant ein Gerät mit diesen Entitäten. Es erschein
 | Entität | Wofür |
 |---|---|
 | **Steuerung** | Automatik ein und aus |
-| **Wartungsmodus** | 60 Minuten geht nichts von selbst an, siehe [Wartung](#wartung-reinigung-wasserwechsel) |
+| **Wartungsmodus** | 60 Minuten gehen Pumpen, Heizung, Nebler und Lüfter nicht von selbst an, siehe [Wartung](#wartung-reinigung-wasserwechsel) |
 | **Fütterungsmodus** | Pumpen 10 Minuten pausieren, sie starten von selbst wieder |
 | **Licht an**, **Licht aus**, **Tageshelligkeit** | Lichtzeiten und Helligkeit ändern, gilt sofort |
 | **Licht umschalten**, **Licht: zurück zum Zeitplan** | Licht von Hand und zurück |

@@ -124,7 +124,6 @@ class TankRuntime:
             self.controller.stop_light_preview()
         else:
             self.controller.resume_light()
-            self.controller._maint_light = True  # asked for by hand: also during a maintenance
         await self.tick()
 
     async def async_light_preview(self, seconds: float | None = None) -> bool:
@@ -166,7 +165,7 @@ class TankRuntime:
         await self.tick()
 
     async def async_set_maintenance(self, on: bool, minutes: float | None = None) -> None:
-        """Maintenance: nothing is switched on until the time is over (default 60 minutes) or it is ended."""
+        """Maintenance: no device except the light is switched on until the time is over (default 60 minutes) or it is ended."""
         if on:
             self.controller.start_maintenance(dt_util.now(), minutes)
         else:

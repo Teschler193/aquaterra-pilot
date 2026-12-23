@@ -1,4 +1,4 @@
-"""Maintenance: hands in the tank, nothing comes on by itself, and it always ends (pure Python).
+"""Maintenance: no device except the light comes on by itself, and it always ends (pure Python).
 
 This part only keeps the time. What it means for each device is in controller.py.
 """

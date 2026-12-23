@@ -172,8 +172,8 @@ Warnings go to the phones chosen in the setup, after the alarm delay (default 15
 **Switched by hand:** if you (or another app) switch a pump, the heater, fan, mister or the light's socket, the integration leaves that device alone for a while (**Switch a device back on after…**, module Warnings, default 30 minutes). A device that was switched off then comes back on, and the phones get a message such as *"Pump" was off for 30 minutes and was switched back on.* For a water change or cleaning, use **Maintenance** (below). The lamp itself is different: see "Light by hand".
 
 **Maintenance** *(0.4.3)*: for cleaning the filter, a water change or any other work on the tank. Tap **Maintenance** on the card and choose 30 minutes, 60 minutes, 2 hours or 4 hours (or use the switch *Maintenance mode* or the action `aquaterra_pilot.maintenance`).
-- Until the end **nothing comes on by itself**: pumps, heater, mister, fan, light, moonlight, top-up, CO2 and the automatic feeder. What you switch off stays off. The dialog lists every device with a switch, and tapping the scene works too, even while Control is off.
-- **Switching off goes on:** hard cut-off and target of the heater, limits of the mister, top-up and CO2, overheat protection and the end of the light period. A light that is on follows its schedule.
+- Until the end **pumps, heater, mister and fan do not come on by themselves**, nor do top-up, CO2 and the automatic feeder. What you switch off stays off. **The light is not affected:** it follows its schedule. The dialog lists every device with a switch, and tapping the scene works too, even while Control is off.
+- **Switching off goes on:** hard cut-off and target of the heater, limits of the mister, top-up and CO2.
 - **It always ends by itself,** also after a restart of Home Assistant. Five minutes before, the phones get a message, so you can check that the heater is under water again or extend. Then everything follows the setup again.
 - **Warnings** about devices or sensors that are off or unplugged pause, and for the alarm delay afterwards. Leaks, too much heat and a low pH are still reported.
 - **With Control off** nobody would switch anything back on. Therefore the pumps that ran at the start come back on at the end; everything else stays as it is.
@@ -223,7 +223,7 @@ The **Logbook** button on the card opens a dialog to log feeding, water changes,
 |---|---|
 | `aquaterra_pilot.self_test` | Checks every entity of the setup and writes the result to the logbook |
 | `aquaterra_pilot.feeding_mode` | Pauses the pumps marked for it (default 10 minutes); they start again by themselves |
-| `aquaterra_pilot.maintenance` | Nothing is switched on for `minutes` (5 to 240, default 60); `enabled: false` ends it now |
+| `aquaterra_pilot.maintenance` | Pumps, heater, mister and fan are not switched on for `minutes` (5 to 240, default 60); `enabled: false` ends it now |
 | `aquaterra_pilot.light_toggle` | Light by hand: off if it is on; if it is off, back to the schedule (in the light period) or on (outside it) |
 | `aquaterra_pilot.light_resume` | Light back to the schedule now (also ends a light preview) |
 | `aquaterra_pilot.light_preview` | Light day in time-lapse on the real lamps (`seconds`, 20 to 600, default 60) |

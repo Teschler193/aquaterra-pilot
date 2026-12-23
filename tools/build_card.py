@@ -304,8 +304,9 @@ class AquaterraPilotCard extends HTMLElement {
   }
 
   // Control off = hands off: taps in the card switch nothing until Control is on again
-  _locked() {
-    return !!this._cfg().control && this._state("control") === "off" && !this._maintUntil();
+  // (maintenance unlocks the devices, but not the light: it is not part of it)
+  _locked(key) {
+    return !!this._cfg().control && this._state("control") === "off" && (key === "light" || !this._maintUntil());
   }
 
   // maintenance is running: when it ends ("14:35"), else null
@@ -374,7 +375,7 @@ class AquaterraPilotCard extends HTMLElement {
         b.textContent = names[k];
         if (k === "control") b.className = "ctrl";
         b.addEventListener("click", () => {
-          if (k !== "control" && this._locked()) return this._flashLocked();
+          if (k !== "control" && this._locked(k)) return this._flashLocked();
           this._switchByHand(k);
         });
         box.appendChild(b);
@@ -385,7 +386,7 @@ class AquaterraPilotCard extends HTMLElement {
         rb.textContent = de ? "Licht: Zeitplan" : "Light: schedule";
         rb.title = de ? "Licht wieder nach Zeitplan" : "Light back to the schedule";
         rb.style.display = "none";
-        rb.addEventListener("click", () => (this._locked() ? this._flashLocked() : this._hass.callService("aquaterra_pilot", "light_resume", { entry_id: this._entryId })));
+        rb.addEventListener("click", () => (this._locked("light") ? this._flashLocked() : this._hass.callService("aquaterra_pilot", "light_resume", { entry_id: this._entryId })));
         box.appendChild(rb);
       }
       if (mode !== "none" && this._lightByTank()) {
@@ -395,7 +396,7 @@ class AquaterraPilotCard extends HTMLElement {
         pb.style.display = this._config.preview_button ? "" : "none";
         pb.title = de ? "Den ganzen Lichttag in einer Minute an den echten Lampen zeigen" : "Play the whole light day on the real lamps in one minute";
         pb.addEventListener("click", () => {
-          if (this._locked()) return this._flashLocked();
+          if (this._locked("light")) return this._flashLocked();
           const running = this._lightPreview();
           this._hass.callService("aquaterra_pilot", running ? "light_resume" : "light_preview", { entry_id: this._entryId });
         });
@@ -425,7 +426,7 @@ class AquaterraPilotCard extends HTMLElement {
       const cs = this._state("control");
       hint.textContent = mode === "none" ? ""
         : maint
-          ? (de ? `Wartung bis ${maint} Uhr \u2013 nichts geht von selbst an. Ger\u00e4te im Bild antippen, um sie zu schalten.` : `Maintenance until ${maint} \u2013 nothing comes on by itself. Tap devices in the picture to switch them.`)
+          ? (de ? `Wartung bis ${maint} Uhr \u2013 Pumpe, Heizung, Nebler und L\u00fcfter gehen nicht von selbst an. Im Bild antippen, um sie zu schalten.` : `Maintenance until ${maint} \u2013 pump, heater, mister and fan do not come on by themselves. Tap them in the picture to switch them.`)
         : c.control && this._state("control") === "off"
           ? (de ? "Die Steuerung ist aus \u2013 es wird nichts geschaltet, auch Antippen ist gesperrt. Das Logbuch zeigt, was sie geschaltet h\u00e4tte." : "Control is off \u2013 nothing is switched, tapping is locked too. The logbook shows what it would have switched.")
           : previewing
@@ -482,8 +483,8 @@ class AquaterraPilotCard extends HTMLElement {
     if (sig === this._maintSig) return; // nothing changed: do not rebuild under the finger
     this._maintSig = sig;
     const names = de
-      ? { light: "Licht", pump: "Pumpe", air_pump: "Luftpumpe", fan: "L\u00fcfter", heater: "Heizung", mister: "Nebler" }
-      : { light: "Light", pump: "Pump", air_pump: "Air pump", fan: "Fan", heater: "Heater", mister: "Mister" };
+      ? { pump: "Pumpe", air_pump: "Luftpumpe", fan: "L\u00fcfter", heater: "Heizung", mister: "Nebler" }
+      : { pump: "Pump", air_pump: "Air pump", fan: "Fan", heater: "Heater", mister: "Mister" };
     const add = (parent, tag, text, cls) => {
       const n = document.createElement(tag);
       if (text) n.textContent = text;
@@ -503,7 +504,7 @@ class AquaterraPilotCard extends HTMLElement {
     add(head, "button", "\u2715").addEventListener("click", close);
     add(panel, "div", until
       ? (de ? `L\u00e4uft bis ${until} Uhr. Was du ausschaltest, bleibt bis dahin aus.` : `Running until ${until}. What you switch off stays off until then.`)
-      : (de ? "Solange die Wartung l\u00e4uft, geht nichts von selbst an." : "While maintenance runs, nothing comes on by itself."));
+      : (de ? "Solange die Wartung l\u00e4uft, gehen Pumpe, Heizung, Nebler und L\u00fcfter nicht von selbst an. Das Licht l\u00e4uft normal weiter." : "While maintenance runs, pump, heater, mister and fan do not come on by themselves. The light carries on as usual."));
     add(panel, "div", controlOff
       ? (de ? "Danach gehen die Pumpen wieder an, die beim Start liefen. Alles andere bleibt, wie es ist, weil die Steuerung aus ist." : "Afterwards the pumps that ran at the start come back on. Everything else stays as it is, because Control is off.")
       : (de ? "Danach l\u00e4uft alles wieder nach deinen Einstellungen." : "Afterwards everything follows your settings again."));
@@ -528,7 +529,7 @@ class AquaterraPilotCard extends HTMLElement {
         b.setAttribute("aria-pressed", ON(d.state) ? "true" : "false");
         b.dataset.entity = d.entity;
         b.style.cssText = "min-width:76px;min-height:44px;font-size:15px"; // wet fingers, wall tablets
-        b.disabled = gone && d.key !== "light";
+        b.disabled = gone;
         b.addEventListener("click", () => this._switchByHand(d.key, d.entity));
       }
     }
@@ -857,7 +858,7 @@ class AquaterraPilotCard extends HTMLElement {
       el.classList.add("tap");
       el.addEventListener("click", () => {
         if (!this._tapOn()) return;
-        if (this._locked()) return this._flashLocked();
+        if (this._locked(key)) return this._flashLocked();
         this._switchByHand(key);
       });
     }

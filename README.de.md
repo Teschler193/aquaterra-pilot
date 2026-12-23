@@ -172,8 +172,8 @@ Warnungen gehen nach der Alarmverzögerung (Standard 15 Minuten) an die gewählt
 **Von Hand geschaltet:** schaltest du (oder eine andere App) eine Pumpe, die Heizung, den Lüfter, den Nebler oder die Steckdose des Lichts, lässt die Integration dieses Gerät eine Weile in Ruhe (**Von Hand ausgeschaltetes Gerät wieder einschalten nach…**, Modul Warnungen, Standard 30 Minuten). Ein ausgeschaltetes Gerät geht danach wieder an, und die Handys bekommen eine Meldung wie *»Pumpe« war 30 Minuten aus und wurde wieder eingeschaltet.* Für Wasserwechsel oder Reinigung nimm die **Wartung** (nächster Absatz). Für die Lampe selbst gilt „Licht von Hand“.
 
 **Wartung** *(0.4.3)*: zum Filterreinigen, für einen Wasserwechsel oder andere Arbeiten am Becken. Tippe in der Karte auf **Wartung** und wähle 30 Minuten, 60 Minuten, 2 oder 4 Stunden (oder nimm den Schalter *Wartungsmodus* oder die Aktion `aquaterra_pilot.maintenance`).
-- Bis zum Ende **geht nichts von selbst an**: Pumpen, Heizung, Nebler, Lüfter, Licht, Mondlicht, Nachfüllen, CO2 und Futterautomat. Was du ausschaltest, bleibt aus. Im Fenster steht jedes Gerät mit einem Schalter, und auch das Antippen im Bild geht, selbst bei ausgeschalteter Steuerung.
-- **Ausschalten geht weiter:** Notabschaltung und Zieltemperatur der Heizung, Grenzen von Nebler, Nachfüllen und CO2, Überhitzungsschutz und das Ende der Lichtzeit. Ein Licht, das an ist, folgt seinem Zeitplan.
+- Bis zum Ende **gehen Pumpen, Heizung, Nebler und Lüfter nicht von selbst an**, auch Nachfüllen, CO2 und Futterautomat nicht. Was du ausschaltest, bleibt aus. **Das Licht ist nicht betroffen:** Es folgt seinem Zeitplan. Im Fenster steht jedes Gerät mit einem Schalter, und auch das Antippen im Bild geht, selbst bei ausgeschalteter Steuerung.
+- **Ausschalten geht weiter:** Notabschaltung und Zieltemperatur der Heizung, Grenzen von Nebler, Nachfüllen und CO2.
 - **Sie endet immer von selbst,** auch nach einem Neustart von Home Assistant. Fünf Minuten vorher bekommen die Handys eine Meldung, damit du prüfen kannst, ob die Heizung wieder unter Wasser ist, oder verlängern kannst. Danach läuft alles wieder nach der Einrichtung.
 - **Warnungen** zu ausgeschalteten oder ausgesteckten Geräten und Sensoren pausieren, danach noch für die Dauer der Alarmverzögerung. Lecks, zu große Wärme und ein zu niedriger pH-Wert werden weiter gemeldet.
 - **Bei ausgeschalteter Steuerung** würde niemand etwas wieder einschalten. Deshalb gehen am Ende die Pumpen wieder an, die beim Start liefen; alles andere bleibt, wie es ist.
@@ -223,7 +223,7 @@ Der Knopf **Logbuch** auf der Karte öffnet einen Dialog für Fütterung, Wasser
 |---|---|
 | `aquaterra_pilot.self_test` | Prüft jede Entität der Einrichtung und schreibt das Ergebnis ins Logbuch |
 | `aquaterra_pilot.feeding_mode` | Pausiert die dafür markierten Pumpen (Standard 10 Minuten); sie starten von selbst wieder |
-| `aquaterra_pilot.maintenance` | `minutes` lang (5 bis 240, Standard 60) geht nichts von selbst an; `enabled: false` beendet es sofort |
+| `aquaterra_pilot.maintenance` | `minutes` lang (5 bis 240, Standard 60) gehen Pumpen, Heizung, Nebler und Lüfter nicht von selbst an; `enabled: false` beendet es sofort |
 | `aquaterra_pilot.light_toggle` | Licht von Hand: aus, wenn es an ist; wenn es aus ist, zurück zum Zeitplan (in der Lichtzeit) oder an (außerhalb) |
 | `aquaterra_pilot.light_resume` | Licht sofort wieder nach Zeitplan (beendet auch eine Licht-Vorschau) |
 | `aquaterra_pilot.light_preview` | Lichttag im Zeitraffer an den echten Lampen (`seconds`, 20 bis 600, Standard 60) |

@@ -17,7 +17,7 @@ def on_calls(io):
     return [c[2]["entity_id"] for c in io.calls if c[1] == "turn_on"]
 
 
-ALL = ("light.lamp", "switch.sock", "switch.pump", "switch.fan", "switch.heat", "switch.mist")
+ALL = ("switch.pump", "switch.fan", "switch.heat", "switch.mist")
 
 
 def test_every_device_stays_off_and_everything_comes_back():
@@ -32,12 +32,12 @@ def test_every_device_stays_off_and_everything_comes_back():
     for hum in (50, 95):
         io.set("sensor.hum", hum)
         run(c, *at(D(12, 4 if hum == 50 else 35), *range(0, 28)))
-    assert on_calls(io) == []
+    assert not set(on_calls(io)) & set(ALL)
     assert c.wake_at == D(13, 3)
     io.set("sensor.hum", 60)
     run(c, *at(D(13, 3), 0, 1, 2))
     assert not c.maintenance
-    for eid in ("switch.pump", "switch.heat", "switch.mist", "switch.sock", "light.lamp"):
+    for eid in ("switch.pump", "switch.heat", "switch.mist"):
         assert io.get(eid).is_on, eid
 
 
@@ -179,29 +179,41 @@ def test_survives_a_restart_and_ends_on_time():
     assert not c3.maintenance and io.get("switch.pump").is_on
 
 
-def test_light_stays_dark_at_light_on_but_can_be_switched_by_hand():
-    c, io = make()
-    run(c, D(7, 30))
-    c.start_maintenance(D(7, 30), 120)
-    run(c, *at(D(7, 31), *range(0, 60)))
-    assert on_calls(io).count("light.lamp") == 0 and not io.get("light.lamp").is_on
-    c.toggle_light()
-    run(c, *at(D(8, 40), 0, 1, 2))
-    assert io.get("light.lamp").is_on and io.get("switch.sock").is_on
-    c.toggle_light()
-    run(c, *at(D(8, 44), *range(0, 20)))
-    assert not io.get("light.lamp").is_on
-    run(c, D(9, 30), D(9, 31))
-    assert io.get("light.lamp").is_on  # over: back to the schedule
+def test_light_is_not_affected():
+    """The whole light day gives exactly the same light commands with and without a maintenance."""
+    data = {**FULL, "light": {**FULL["light"], "moon_entity": "switch.moon", "moon_on_time": "20:00:00", "moon_off_time": "22:00:00"}}
+    light = {"light.lamp", "switch.sock", "switch.moon"}
+    logs = []
+    for maintenance in (False, True):
+        c, io = make(data=data)
+        io.set("switch.moon", "off")
+        for m in range(0, 17 * 60, 2):
+            now = D(7) + timedelta(minutes=m)
+            if maintenance and m % 120 == 0:
+                c.start_maintenance(now, 240)
+            run(c, now)
+        logs.append([x for x in io.calls if x[2]["entity_id"] in light])
+    assert logs[0] == logs[1]
+    assert {x[2]["entity_id"] for x in logs[1] if x[1] == "turn_on"} == light
 
 
-def test_light_that_is_on_goes_off_by_schedule():
+def test_light_switched_by_hand_stays_so_when_maintenance_ends():
     c, io = make()
-    run(c, *at(D(14, 55), 0, 1))
-    assert io.get("light.lamp").is_on
-    c.start_maintenance(D(14, 57), 120)
-    run(c, *at(D(14, 58), *range(0, 65)))
-    assert not io.get("light.lamp").is_on
+    run(c, D(12))
+    c.toggle_light()
+    c.start_maintenance(D(12), 30)
+    run(c, D(12, 1), D(12, 30), D(12, 31))
+    assert not c.maintenance and not io.get("light.lamp").is_on
+
+
+def test_light_warnings_are_still_sent():
+    c, io = make()
+    run(c, D(12))
+    c.start_maintenance(D(12), 60)
+    io.set("light.lamp", "unavailable")
+    io.set("switch.pump", "unavailable")
+    run(c, *at(D(12), *range(1, 20)))
+    assert c.snapshot.alarms == ["device_unavailable:light.lamp"]
 
 
 def test_no_top_up_while_the_water_is_low():
@@ -240,7 +252,7 @@ def test_card_lists_every_pump():
     devices = load("card_entities").card_devices({
         "pumps": [{"pump_entity": "switch.a", "pump_name": "Filter", "pump_type": "water"},
                   {"pump_entity": "switch.b", "pump_type": "air"}],
-        "heater": {"entity": "switch.h"}, "light": {}})
+        "heater": {"entity": "switch.h"}, "light": {"entity": "light.l"}})
     assert [(d["key"], d["entity"], d["name"]) for d in devices] == [
         ("pump", "switch.a", "Filter"), ("air_pump", "switch.b", ""), ("heater", "switch.h", "")]
 

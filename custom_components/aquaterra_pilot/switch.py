@@ -49,7 +49,7 @@ class ControlSwitch(AquaterraEntity, SwitchEntity, RestoreEntity):
 
 
 class MaintenanceSwitch(AquaterraEntity, SwitchEntity):
-    """Maintenance: for an hour nothing is switched on, so devices switched off by hand stay off. Ends by itself.
+    """Maintenance: for an hour no device except the light is switched on, so devices switched off by hand stay off. Ends by itself.
     Another length: action aquaterra_pilot.maintenance or the card."""
 
     _attr_icon = "mdi:wrench-clock"

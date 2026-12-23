@@ -39,7 +39,7 @@ Names in bold appear exactly like this in Home Assistant. Setting up and changin
 | send messages to another phone | Module Warnings / notifications → **Phones (notify services)** |
 | add or remove a module | Gear → **Start over**, see [Adding or removing modules](#adding-or-removing-modules) |
 | stop the pumps for feeding | Switch **Feeding mode** (10 minutes) |
-| work on the tank without anything coming on | Card → **Maintenance** → choose how long, see [Maintenance](#maintenance-cleaning-water-change) |
+| work on the tank without devices coming on | Card → **Maintenance** → choose how long, see [Maintenance](#maintenance-cleaning-water-change) |
 | correct a wrong water value | Card → **Logbook** → pencil next to the entry |
 | set up a second tank | Settings → Devices & services → **Aquaterra Pilot** → **Add service** |
 | rearrange the Aquaterra page | Open the page → pencil at the top right → **Take control** |
@@ -105,7 +105,7 @@ The switch **Control** decides whether the integration switches your devices. On
 2. Switch off what you need off, in the list or in the picture. It stays off. Switch the heater off before it leaves the water.
 3. Done earlier? **End maintenance**. Otherwise it ends by itself, with a message to the phones 5 minutes before.
 
-Until then nothing comes on by itself, neither pump, heater, mister, fan nor light. Safety cut-offs still apply. Afterwards everything follows your settings again, so the heater must be under water by then. This also works while Control is off; then only the pumps that ran at the start come back on. Fish need oxygen: keep pumps off only as long as needed.
+Until then pumps, heater, mister and fan do not come on by themselves. The light is not affected and follows its schedule. Safety cut-offs still apply. Afterwards everything follows your settings again, so the heater must be under water by then. This also works while Control is off; then only the pumps that ran at the start come back on. Fish need oxygen: keep pumps off only as long as needed.
 
 ## The modules and their fields
 "Default" is the value a new tank starts with. Fields without a default are empty.
@@ -402,7 +402,7 @@ Each tank is a device in Home Assistant with these entities. Only those that fit
 | Entity | What for |
 |---|---|
 | **Control** | Automatic control on and off |
-| **Maintenance mode** | Nothing comes on by itself for 60 minutes, see [Maintenance](#maintenance-cleaning-water-change) |
+| **Maintenance mode** | Pumps, heater, mister and fan do not come on by themselves for 60 minutes, see [Maintenance](#maintenance-cleaning-water-change) |
 | **Feeding mode** | Pause the pumps for 10 minutes, they start again by themselves |
 | **Light on**, **Light off**, **Day brightness** | Change light times and brightness, applies at once |
 | **Toggle light**, **Light: back to schedule** | Light by hand and back |

@@ -51,7 +51,7 @@ def card_devices(data: dict[str, Any]) -> list[dict[str, str]]:
         if p.get("pump_entity"):
             kind = "air_pump" if p.get("pump_type") == "air" else "pump"
             out.append({"key": kind, "entity": p["pump_entity"], "name": p.get("pump_name") or ""})
-    for key in ("heater", "mister", "fan", "light"):
+    for key in ("heater", "mister", "fan"):
         eid = (data.get(key) or {}).get("entity")
         if eid:
             out.append({"key": key, "entity": eid, "name": ""})

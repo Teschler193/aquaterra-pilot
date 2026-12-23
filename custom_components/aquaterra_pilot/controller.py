@@ -138,10 +138,9 @@ class TankController:
         self.uvb_start = float(uv.get("uvb_hours_start") or 0)
         self.uvb_hours = self.uvb_start
         self._uvb_last: datetime | None = None
-        # maintenance: nothing is switched on until it ends by itself, see start_maintenance()
+        # maintenance: no device except the light is switched on until it ends by itself, see start_maintenance()
         self.maint = Maintenance()
         self._pumps_back: list[str] = []  # Control off: pumps still to be switched back on, see _bring_pumps_back()
-        self._maint_light = False  # the light was asked for by hand during the maintenance
         self._alarm_grace_until: datetime | None = None
         self.log_notes: list[tuple[str, str]] = []  # (kind, text) the runtime writes to the logbook
         self.topup: TopUp | None = None
@@ -283,7 +282,6 @@ class TankController:
             self.stop_light_preview()
         self.channels = None
         self.light_ctl.set_hand_mix(0, 0)
-        self._maint_light = not self.light_is_on()  # maintenance: the light may only come on because of this
         if self.light_is_on():
             self.light_manual = "off"
         elif self.snapshot.light_phase not in (None, OFF):
@@ -499,13 +497,12 @@ class TankController:
         return [p["pump_entity"] for p in self.data.get("pumps") or [] if p.get("pump_entity")]
 
     def start_maintenance(self, now: datetime, minutes: float | None = None) -> None:
-        """Work on the tank: until the end the integration switches nothing on, so what somebody switches off stays
-        off. Switching off by the own rules goes on (hard cut-off of the heater, limits of the mister, end of the
-        light period). It always ends by itself. Started again while it runs: the time counts from now.
+        """Work on the tank: until the end the integration switches no device on, so what somebody switches off stays
+        off. Switching off by the own rules goes on (hard cut-off of the heater, limits of the mister). The light is
+        not affected, it follows its schedule. It always ends by itself. Started again while it runs: the time counts from now.
 
         Asked for by hand, so it also works while Control is off."""
         if not self.maintenance:
-            self._maint_light = False
             on = [e for e in self._pumps()
                   if e in self._pumps_back or ((o := self.io.get(e)) is not None and o.available and o.is_on)]
             self.maint.start(now, minutes or MAINTENANCE_MIN, on)
@@ -526,12 +523,10 @@ class TankController:
         if event == "soon":
             text = maintenance_text("soon" if self.enabled else "soon_control_off", self.lang, until=self.maint.until)
         else:  # "timeout" | "stopped"
-            # everything starts clean and follows the setup again: pauses and hand changes are over
-            self._override_until.clear()
-            self._hand_off.clear()
-            self._maint_light = False
-            if self._lp is None:
-                self.resume_light()
+            # everything starts clean and follows the setup again: pauses and hand changes are over (not the light's)
+            light = self._light_entities()
+            self._override_until = {e: t for e, t in self._override_until.items() if e in light}
+            self._hand_off = {e: t for e, t in self._hand_off.items() if e in light}
             # devices that are off, unplugged or without a sensor were normal until now: give them time to come back
             self._alarm_grace_until = now + timedelta(minutes=self.delay)
             if not self.enabled:
@@ -560,11 +555,15 @@ class TankController:
                 self._pumps_back.remove(eid)
                 self.state_dirty = True
 
-    def _light_lit(self) -> bool:
-        """Is the light on right now? With a master switch (WLED) the master counts, else any lamp of the wave."""
+    def _light_entities(self) -> set[str]:
+        """The lamps, their socket and the moonlight: they are not part of a maintenance."""
         lc = self.light_ctl
-        ids = lc.wave if lc.wave and lc.light in lc.wave else [lc.light]
-        return any((o := self.io.get(e)) is not None and o.available and o.is_on for e in ids)
+        return {e for e in (lc.light, lc.socket, *lc.wave, self.moon) if e} if lc else set()
+
+    def _maintenance_alarm(self, key: str) -> bool:
+        """Reported also during a maintenance: dangers, what was reported before, and everything about the light."""
+        return (keep_alarm(key) or key in self.book.active or key.startswith("light_")
+                or key.partition(":")[2] in self._light_entities())
 
     def feeding_active(self, now: datetime) -> bool:
         if self.feeding_until and now >= self.feeding_until:
@@ -680,8 +679,8 @@ class TankController:
             await self.io.notify(svc, title, text)
 
     async def _switch(self, entity_id: str, on: bool) -> None:
-        if on and self.maintenance:
-            return  # maintenance: nothing comes on by itself
+        if on and self.maintenance and entity_id not in self._light_entities():
+            return  # maintenance: the devices do not come on by themselves
         await self._apply([_switch_action(entity_id, on)])
 
     async def _tick_co2(self, now: datetime, co: dict[str, Any], alarms: dict[str, dict[str, Any]]) -> None:
@@ -788,8 +787,6 @@ class TankController:
             return  # the light preview drives the moon lamp
         level = self._moon_window(now, phase) if not self._overheat else 0
         is_light = eid.startswith("light.")
-        if level and self.maintenance and not o.is_on:
-            return
         if level and self._free(eid, now):
             cur = o.attrs.get("brightness")
             cur_pct = round(float(cur) * 100 / 255) if is_light and cur is not None else None
@@ -1002,7 +999,7 @@ class TankController:
                     self.resume_light()
                 if previewing:
                     pass  # the time-lapse drives the lamps, see start_light_preview()
-                elif restart_min and dead and dead_min >= restart_min and not self._lamp_cycled and not self.maintenance:
+                elif restart_min and dead and dead_min >= restart_min and not self._lamp_cycled:
                     self._lamp_cycled = True
                     # socket off now; the next tick switches it on again (about 30 seconds without power)
                     await self._apply([_switch_action(lc.socket, False)])
@@ -1013,8 +1010,6 @@ class TankController:
                     # asked for by hand: switched even while Control is off
                     for a in acts:
                         await self.io.call(a.domain, a.service, a.data)
-                elif self.maintenance and not self._maint_light and not self._light_lit():
-                    pass  # maintenance: a light that is off stays off; one that is on follows the schedule
                 elif lc.socket and sock is not None and not sock.is_on and not self._free(lc.socket, now):
                     pass  # the socket was switched off by hand: it comes back after the pause, with a message
                 elif self._light_direct:
@@ -1300,7 +1295,7 @@ class TankController:
         # ---- warnings
         if self.maintenance or (self._alarm_grace_until and now < self._alarm_grace_until):
             # pumps off, plugs pulled, sensors on the table: only what is a danger is reported
-            alarms = {k: v for k, v in alarms.items() if keep_alarm(k) or k in self.book.active}
+            alarms = {k: v for k, v in alarms.items() if self._maintenance_alarm(k)}
         if self.maintenance and (self.wake_at is None or self.maint.until < self.wake_at):
             self.wake_at = self.maint.until
         snap.alarms = sorted(alarms)

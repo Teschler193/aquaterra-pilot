@@ -147,8 +147,8 @@ def restored(name: str, minutes: int, tank: str, lang: str) -> tuple[str, str]:
 
 _MAINTENANCE = {
     "title": ("{tank}: Wartung", "{tank}: Maintenance"),
-    "start": ("Bis {until} Uhr. So lange geht nichts von selbst an.",
-              "Until {until}. Nothing comes on by itself until then."),
+    "start": ("Bis {until} Uhr. So lange gehen Pumpe, Heizung, Nebler und Lüfter nicht von selbst an.",
+              "Until {until}. Pump, heater, mister and fan do not come on by themselves until then."),
     "soon": ("Die Wartung endet um {until} Uhr. Danach gehen Pumpe, Heizung und die anderen Geräte wieder an. Ist die Heizung unter Wasser und alles angeschlossen? Mehr Zeit gibt es über „Wartung“ in der Karte.",
              "Maintenance ends at {until}. Then the pump, heater and other devices come back on. Is the heater under water and everything connected? For more time use \"Maintenance\" on the card."),
     "soon_control_off": ("Die Wartung endet um {until} Uhr. Danach gehen die Pumpen wieder an, die vorher liefen. Alles andere bleibt, wie es ist, weil die Steuerung aus ist.",

@@ -43,7 +43,8 @@ feeding_mode:
 maintenance:
   name: Maintenance
   description: >-
-    Until the end nothing is switched on, so every device you switch off by hand stays off. Safety cut-offs still
+    Until the end pumps, heater, mister and fan are not switched on, so what you switch off by hand stays off. The
+    light follows its schedule. Safety cut-offs still
     apply. Ends by itself, then everything follows the setup again. Also works while Control is off.
   fields:
     enabled:
