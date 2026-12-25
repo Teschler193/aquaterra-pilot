@@ -233,6 +233,8 @@ class TankRuntime:
     def _state_changed(self, event: Event) -> None:
         eid = event.data["entity_id"]
         old, new = event.data.get("old_state"), event.data.get("new_state")
+        if new is not None and new.state in ("on", "off") and (old is None or old.state in ("unavailable", "unknown")):
+            self.controller.note_returned(eid)
         if eid in self._controlled and old is not None and new is not None:
             onoff = old.state != new.state and old.state in ("on", "off") and new.state in ("on", "off")
             dimmed = (

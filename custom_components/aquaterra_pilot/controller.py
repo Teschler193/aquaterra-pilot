@@ -599,6 +599,11 @@ class TankController:
             return
         self._override_until[entity_id] = now + timedelta(minutes=self.restore_min)
 
+    def note_returned(self, entity_id: str) -> None:
+        """An entity answers again after it was unavailable: a lamp gets its scheduled state sent again."""
+        if self.light_ctl:
+            self.light_ctl.note_returned(entity_id)
+
     def watched_entities(self) -> list[str]:
         d = self.data
         ids: list[str] = []

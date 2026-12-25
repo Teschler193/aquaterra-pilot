@@ -82,6 +82,7 @@ class LightControl:
         self.wave_reverse_sunset = True
         self.ramp_s = 0.0
         self._wave_sent: dict[str, Any] = {}
+        self._main_returned = False  # the main light was away: check its brightness once, see note_returned()
         # white light and plant light switched separately by hand (RGBW lamps): channel mix and brightness
         self.tick_transition_s: float | None = None  # shorter fades during the light preview
         # moonlight on the main lamp itself (no wave): a dim colour while the schedule says "off"
@@ -104,6 +105,15 @@ class LightControl:
             self.day_rgb = tuple(max(0, min(255, int(v))) for v in list(rgb)[:3])
         self.day_white_pct = max(0, min(100, int(white_pct or 0)))
         self._last_key = None  # send the colour again
+
+    def note_returned(self, entity_id: str) -> None:
+        """A lamp or segment answers again after it was unreachable (power cut, restart or update of its controller).
+
+        It may have come back with its own colour and brightness, so what was sent before no longer counts."""
+        self._wave_sent.pop(entity_id, None)
+        if entity_id == self.light:
+            self._last_key = None
+            self._main_returned = True
 
     def set_day_pct(self, pct: float) -> None:
         self.day_pct = max(1, min(100, round(pct)))
@@ -266,7 +276,9 @@ class LightControl:
             if not light_ok:
                 return actions  # wait until the controller answers
             actions += self.wave_step(st, get)
-            if not light.is_on:
+            returned, self._main_returned = self._main_returned, False
+            dimmed = returned and self.stage >= 2 and (_pct(light) or 0) < 100 - BRIGHTNESS_TOLERANCE
+            if not light.is_on or dimmed:
                 data: dict[str, Any] = {"entity_id": self.light}
                 if self.stage >= 2:
                     data["brightness_pct"] = 100  # the segments carry the brightness
