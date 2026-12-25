@@ -2,6 +2,11 @@
 
 All notable changes per version, written for people who use the integration. Newest first. Planned work is in the [roadmap](#roadmap) below.
 
+## 0.4.4
+The light finds its way back after a restart of the lamp's controller.
+- **Fixed: wrong colour or brightness after a WLED restart.** After an update, a restart or a power cut, a controller such as WLED can come back with its own colour and brightness. The integration took the lamp or segment for already set and left it like that until the next phase of the schedule, for example a bright segment instead of the moonlight. Now every lamp and segment that answers again gets its scheduled state sent again.
+- **After updating:** restart Home Assistant.
+
 ## 0.4.3
 Maintenance for pumps, heater, mister and fan, and switching off by hand that is always respected.
 - **New: maintenance.** The button **Maintenance** on the card (30 minutes to 4 hours), the switch *Maintenance mode* (60 minutes) or the action `aquaterra_pilot.maintenance`. Until the end pumps, heater, mister and fan do not come on by themselves, nor do top-up, CO2 and feeder. The light is not affected and follows its schedule. What is switched off by hand stays off, and the dialog lists every device with a switch, also a second pump. It works while Control is off, too.
