@@ -114,7 +114,7 @@ def test_runtime_restores_lamps_after_preview_with_control_off():
     rt = rt_mod.TankRuntime(hass, entry)
     asyncio.run(rt.async_start())
     assert asyncio.run(rt.async_light_preview(30))
-    assert ("scene", "create", {"scene_id": "aquaterra_pilot_preview_lp", "snapshot_entities": ["light.lamp", "switch.sock"]}) in hass.calls
+    assert ("scene", "create", {"scene_id": "aquaterra_pilot_preview_lp", "snapshot_entities": ["light.lamp"]}) in hass.calls
     rt.controller.stop_light_preview()
     asyncio.run(rt.tick())
     assert ("scene", "turn_on", {"entity_id": "scene.aquaterra_pilot_preview_lp"}) in hass.calls

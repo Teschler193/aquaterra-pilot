@@ -56,6 +56,9 @@ class HaIo:
         t = self._last_cmd.get(entity_id)
         return t is not None and (dt_util.utcnow() - t).total_seconds() < seconds
 
+    def note_command(self, entity_id: str) -> None:
+        self._last_cmd[entity_id] = dt_util.utcnow()
+
     async def call(self, domain: str, service: str, data: dict[str, Any]) -> bool:
         """Call a service; False when it failed (the controller ignores the result, the feeder reports it)."""
         ctx = Context()
@@ -90,6 +93,7 @@ class TankRuntime:
         self._unsubs: list = []
         self._wake = None  # an extra tick at the end of a top-up run or during a light preview, see _schedule_wake()
         self._preview_scene: str | None = None
+        self._again = False  # a lamp came back during a tick, see _state_changed()
         self._controlled = set(self.controller.controlled_entities())
         self.store = Store(hass, 1, f"{DOMAIN}.{entry.entry_id}")
         self.log: dict[str, Any] = {"entries": [], "sent": {}, "started": None}
@@ -135,7 +139,7 @@ class TankRuntime:
         self._preview_scene = None
         if not c.enabled:
             lc = c.light_ctl
-            ids = [i for i in dict.fromkeys([lc.light, lc.socket, *lc.wave, c.moon]) if i]
+            ids = [i for i in dict.fromkeys([lc.light, *lc.wave, c.moon]) if i]
             scene_id = f"aquaterra_pilot_preview_{self.entry.entry_id}"
             if not await self.io.call("scene", "create", {"scene_id": scene_id, "snapshot_entities": ids}):
                 _LOGGER.warning("Light preview not started: the lamps could not be saved first")
@@ -235,6 +239,8 @@ class TankRuntime:
         old, new = event.data.get("old_state"), event.data.get("new_state")
         if new is not None and new.state in ("on", "off") and (old is None or old.state in ("unavailable", "unknown")):
             self.controller.note_returned(eid)
+            self.io.note_command(eid)  # what it reports while starting up is not somebody's hand
+            self._again = self._lock.locked()  # a tick is running and may have missed it: look again right after it
         if eid in self._controlled and old is not None and new is not None:
             onoff = old.state != new.state and old.state in ("on", "off") and new.state in ("on", "off")
             dimmed = (
@@ -258,7 +264,13 @@ class TankRuntime:
     async def tick(self) -> None:
         if self._lock.locked():
             return
+        await self._tick_once()
+        while self._again:
+            await self._tick_once()
+
+    async def _tick_once(self) -> None:
         async with self._lock:
+            self._again = False
             now = dt_util.now()
             try:
                 await self._feeder(now)  # before the controller: the feeding mode pauses the pumps in this tick

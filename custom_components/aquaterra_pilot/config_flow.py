@@ -17,12 +17,12 @@ from .const import (
     CONF_RESERVOIR, CONF_RESERVOIR_EMPTY_STATE, CONF_RESERVOIR_MIN,
     CONF_NIGHT_SETBACK, CONF_SETBACK_FROM, CONF_SETBACK_TO, NIGHT_SETBACK_MAX,
     CONF_ADD_ANOTHER, CONF_AIR_ALARM_HIGH, CONF_AIR_ALARM_LOW, CONF_AIR_HUMIDITY, CONF_AIR_TEMP, CONF_HUM_ALARM_LOW,
-    CONF_DAY_COLOR_MODE, CONF_DAY_KELVIN, CONF_DAY_RGB, CONF_DAY_WHITE, CONF_LIGHT_OVERHEAT, CONF_LIGHT_RESTART,
-    DAY_COLOR_MODES, CONF_SOCKET_LAG, CONF_SOCKET_LEAD, CONF_ALARM_DELAY, CONF_STALE_MIN, CONF_RESTORE_MIN, CONF_WAVE_LIGHTS, CONF_WAVE_REVERSE, CONF_FIXED_TIMES, CONF_FIXED_RUN, CONF_FAN_AFTER_MISTER, CONF_WATER_ALARM_HIGH, CONF_FILTERS, CONF_FILTER_NAME, CONF_FILTER_INTERVAL, CONF_ALARM_LOW,
+    CONF_DAY_COLOR_MODE, CONF_DAY_KELVIN, CONF_DAY_RGB, CONF_DAY_WHITE, CONF_LIGHT_OVERHEAT, 
+    DAY_COLOR_MODES, CONF_ALARM_DELAY, CONF_STALE_MIN, CONF_RESTORE_MIN, CONF_WAVE_LIGHTS, CONF_WAVE_REVERSE, CONF_FIXED_TIMES, CONF_FIXED_RUN, CONF_FAN_AFTER_MISTER, CONF_WATER_ALARM_HIGH, CONF_FILTERS, CONF_FILTER_NAME, CONF_FILTER_INTERVAL, CONF_ALARM_LOW,
     CONF_DAY_OFF_ABOVE, CONF_DAY_ON_BELOW, CONF_DAY_START, CONF_ENTITY, CONF_FAN,
     CONF_HARD_OFF, CONF_HEATER, CONF_HEATER_STAGE, CONF_HUMIDITY_SENSOR, CONF_LIGHT,
     CONF_LIGHT_ENTITY, CONF_LIGHT_OFF, CONF_LIGHT_ON, CONF_LIGHT_POWER, CONF_LIGHT_RAMP,
-    CONF_LIGHT_SOCKET, CONF_LIGHT_STAGE, CONF_MAX_RUNTIME, CONF_MIN_PAUSE, CONF_MIN_POWER,
+    CONF_LIGHT_SOCKET, CONF_LIGHT_STAGE, OLD_SOCKET_KEYS, CONF_MAX_RUNTIME, CONF_MIN_PAUSE, CONF_MIN_POWER,
     CONF_MISTER, CONF_MODULES, CONF_NAME, CONF_NIGHT_OFF_ABOVE, CONF_NIGHT_ON_BELOW,
     CONF_NIGHT_START, CONF_NOTIFY, CONF_NOTIFY_SERVICES, CONF_OFF_ABOVE, CONF_OFF_BELOW,
     CONF_ON_ABOVE, CONF_ON_BELOW, CONF_POWER_SENSOR, CONF_PUMP_ENTITY, CONF_PUMP_NAME,
@@ -239,7 +239,8 @@ class _SetupSteps:
             elif not wander and moon and (moon in wave or (moon == user_input.get(CONF_LIGHT_ENTITY) and (wave or stage == 1))):
                 errors[CONF_MOON] = "moon_conflict"  # the wave or a plain switch cannot also be the moonlight
             else:
-                self._data[CONF_LIGHT] = {**self._light, **user_input}
+                old = {k: v for k, v in self._light.items() if k not in OLD_SOCKET_KEYS}
+                self._data[CONF_LIGHT] = {**old, **user_input}
                 return await self._next_module_step()
 
         schema: dict[Any, Any] = {}
@@ -254,9 +255,6 @@ class _SetupSteps:
             schema[vol.Optional(CONF_LIGHT_SOCKET)] = selector.EntitySelector(
                 selector.EntitySelectorConfig(domain=["switch"])
             )
-            schema[vol.Optional(CONF_SOCKET_LEAD, default=1)] = _num(0, 30, 1, "min")
-            schema[vol.Optional(CONF_SOCKET_LAG, default=1)] = _num(0, 30, 1, "min")
-            schema[vol.Optional(CONF_LIGHT_RESTART, default=5)] = _num(0, 60, 1, "min")
         schema[vol.Optional(CONF_LIGHT_POWER)] = selector.EntitySelector(
             selector.EntitySelectorConfig(domain=["sensor"], device_class=["power"])
         )

@@ -2,6 +2,14 @@
 
 All notable changes per version, written for people who use the integration. Newest first. Planned work is in the [roadmap](#roadmap) below.
 
+## 0.4.5
+No more full light in the dark: the light's socket stays on, and the moon starts dim.
+- **Changed: the light's socket is never switched off.** Until now it went off after the light and on again for the moonlight or the morning. Many lamps and controllers start at full brightness when they get power, so the animals got a flash of full light after hours of darkness. Darkness and moonlight are now made with the lamp alone. A socket that is off (switched by hand, power cut) comes on again with the light, never in the dark; that night has no moonlight.
+- **Removed: three socket settings.** *Socket on before light on*, *Socket off after light off* and *Restart the lamp after* are gone, because they switched the socket off. A lamp that does not answer is still reported, but no longer restarted by cutting its power.
+- **Fixed: full light when the moonlight starts after a power-up.** With a wandering moon on WLED, the main light was switched on before the segments were set, so all segments shone at full brightness for several seconds and then faded slowly. Now every segment is set first and the main light comes on last; it waits for segments that have not answered yet.
+- **Fixed: slow fade after a restart.** A lamp that comes back bright in the dark is now set to moonlight or off at once instead of fading over 20 seconds, also when the light was paused by hand before.
+- **After updating:** restart Home Assistant and reload the browser page once. If a lamp sits behind a socket, set the socket's own power-on behaviour to *on* or *previous*. On WLED, switch off *Turn LEDs on after power up/reset* (Config → LED Preferences), so it starts dark after a power cut.
+
 ## 0.4.4
 The light finds its way back after a restart of the lamp's controller.
 - **Fixed: wrong colour or brightness after a WLED restart.** After an update, a restart or a power cut, a controller such as WLED can come back with its own colour and brightness. The integration took the lamp or segment for already set and left it like that until the next phase of the schedule, for example a bright segment instead of the moonlight. Now every lamp and segment that answers again gets its scheduled state sent again.

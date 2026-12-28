@@ -91,7 +91,8 @@ def test_morning_sequence_socket_then_lamp_ramp_and_evening_off():
     run(c, D(16, 1))
     assert io.calls[-1] == ("homeassistant", "turn_off", {"entity_id": "light.lamp"})
     run(c, D(16, 2))
-    assert io.calls[-1] == ("homeassistant", "turn_off", {"entity_id": "switch.sock"})
+    assert io.calls[-1] == ("homeassistant", "turn_off", {"entity_id": "light.lamp"})  # the socket stays on
+    assert io.states["switch.sock"].is_on
 
 
 def test_manual_switch_pauses_light_until_next_phase():

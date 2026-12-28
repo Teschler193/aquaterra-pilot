@@ -16,7 +16,7 @@ unlocks optional features depending on what is available (e.g. power sensor -> w
 
 | Module | Required | Optional (unlocks) |
 |---|---|---|
-| Light | switch or light entity, on/off time | brightness, sunrise/sunset ramp (duration), colour mix (fixed values, plants), socket lead/lag, controller reachability + self-heal (power cycle), overheat cut-off (air temp) |
+| Light | switch or light entity, on/off time | brightness, sunrise/sunset ramp (duration), colour mix (fixed values, plants), socket (always stays on), controller reachability warning, overheat cut-off (air temp) |
 | Pumps / filter | switch(es) | power sensor -> watchdog (alarm below X W), auto restart after N min |
 | Fan | switch | air temp / humidity as trigger |
 | Mister | switch + humidity sensor | day/night hysteresis, max runtime + minimum pause |
@@ -34,7 +34,7 @@ The light is the most device-dependent module, so it works in stages. The user p
 3. **Colour / white light** (e.g. RGB, RGBW, tunable white): schedule, ramp, fixed colour mix for the day (e.g. plant light), colour ramp at sunrise/sunset.
 4. **Segmented light** (e.g. WLED with several segments): additionally the sunrise/sunset wave over the segments.
 
-Optional on every stage: socket lead/lag, reachability check and self-heal (needs a controller entity), overheat cut-off (needs an air temperature sensor).
+Optional: a socket in front of the lamp, never switched off since 0.4.5 (many lamps start at full brightness when they get power; dark and moonlight are made with the lamp), a warning when the lamp does not answer, overheat cut-off (needs an air temperature sensor).
 Only stage 1 is required to work; the richer stages are never the default.
 
 ### Heater stages
@@ -47,7 +47,7 @@ Only stage 1 is required to work; the richer stages are never the default.
 - Mister: day/night humidity windows, max runtime and minimum pause.
 - Pump watchdog: restart after 5 min, power below 0.5 W for 2 min raises an alarm.
 - Heater: on below / off above (hysteresis), hard OFF above max, alarms.
-- Light socket: schedule with 1 min lead/lag, restart in window after 2 min, controller unreachable 5 min -> power cycle, 2nd alert after 15 min.
+- Light socket: schedule with 1 min lead/lag, restart in window after 2 min, controller unreachable 5 min -> power cycle, 2nd alert after 15 min. (Taken over at first, dropped in 0.4.5: the socket always stays on.)
 - Sunrise/sunset: 60 min wave over 8 segments (red -> orange -> white), fixed plant mix of white/red/blue. Segments are an LED-controller specific detail -> optional "segmented light" feature.
 - Sensor watchdog (timeout 10 min), alarms with 15 min delay, notifications to several notify services.
 - Polling of a power strip every minute via MQTT: Zigbee2MQTT specific -> optional "refresh action" per socket group.

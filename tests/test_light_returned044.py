@@ -29,7 +29,7 @@ def test_moon_segment_is_sent_again():
     _restart(c, io, ["light.lamp", *SEGS])
     run(c, D(20, 36))
     assert _sent(io, "light.seg1") == [
-        ("turn_on", {"entity_id": "light.seg1", "brightness_pct": 5, "transition": 20, "rgb_color": [40, 60, 255]})]
+        ("turn_on", {"entity_id": "light.seg1", "brightness_pct": 5, "transition": 0, "rgb_color": [40, 60, 255]})]
     assert all(_sent(io, e)[0][0] == "turn_off" for e in SEGS[1:])
     assert _sent(io, "light.lamp")[0][1]["brightness_pct"] == 100
     io.calls.clear()

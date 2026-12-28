@@ -31,7 +31,7 @@ Du legst ein **virtuelles Becken** an, wählst die Module, die du hast, und ordn
 
 ## Funktionen
 - **Licht:** Ein-/Ausschaltzeiten, Sonnenauf- und -untergang per Dimmen, Farbwelle von Rot nach Weiß, eigene Tagesfarbe (auch RGBW-Pflanzenmischungen), Tageshelligkeit und Zeiten als Entitäten, die du im Dashboard ändern kannst.
-- **Licht-Steckdose:** Steckdose vor dem Licht an und danach aus, automatischer Neustart eines LED-Controllers, der nicht mehr antwortet, Überhitzungsschutz (Licht aus, wenn die Luft zu warm wird).
+- **Licht-Steckdose:** bleibt immer an, damit eine Lampe, die hell startet, das Becken nie im Dunkeln flutet; Nacht und Mondlicht macht allein die Lampe. Überhitzungsschutz (Licht aus, wenn die Luft zu warm wird).
 - **Pumpen und Filter:** beliebig viele Pumpen, dauerhaft oder im Intervall, Fütterungsmodus zum Pausieren, Leistungsüberwachung mit automatischem Neustart.
 - **Heizung:** drei Stufen vom einfachen Schalter bis zur Temperaturregelung mit harter Abschaltung; Nachtabsenkung für Terrarien *(0.4.1)*.
 - **Nebler und Lüfter:** Feuchtefenster für Tag und Nacht, maximale Laufzeit und Pause; Lüfter nach Feuchte oder Temperatur. Beide laufen auf Wunsch zusätzlich zu **festen Uhrzeiten** ein paar Minuten (zum Beispiel damit Moos im Landteil feucht bleibt und alle Pflanzen genug Wasser bekommen, dazu regelmäßig Frischluft gegen Schimmel), egal was der Sensor sagt. Optionaler Vorratssensor: Warnung und kein Nebel, solange der Vorrat leer ist *(0.4.1)*.
@@ -83,8 +83,8 @@ Das Lichtmodul arbeitet in Stufen, damit es zu jeder Lampe passt. Den Lichttyp w
 | **4 – Segmentiert** | WLED mit mehreren Segmenten | Wie Stufe 3, und mit Lichtwelle läuft der Sonnenaufgang in Farben über die Segmente |
 
 **Optionen für jeden Lichttyp:**
-- **Steckdose vor der Lampe** (optional): geht etwas vor dem Licht an (Standard 1 Minute) und etwas danach aus, damit der Controller der Lampe starten und fertig ausblenden kann. Mit Leistungssensor wird die Steckdose mitgemessen.
-- **Neustart einer Lampe, die nicht antwortet:** bleibt die Lampe nicht erreichbar, obwohl ihre Steckdose an ist (Standard 5 Minuten), wird die Steckdose für etwa 30 Sekunden aus- und wieder eingeschaltet, einmal pro Ausfall.
+- **Steckdose vor der Lampe** (optional): die Integration schaltet sie nie aus (seit 0.4.5), weil viele Lampen und Controller mit voller Helligkeit starten, sobald sie Strom bekommen. Dunkelheit und Mondlicht macht allein die Lampe. Ist die Steckdose aus (von Hand, nach einem Stromausfall), geht sie mit dem Licht wieder an, nie im Dunkeln; in dieser Nacht gibt es kein Mondlicht. Antwortet die Lampe nicht, obwohl ihre Steckdose an ist, wird das gemeldet.
+- **Nach einem Stromausfall:** stelle das *Verhalten nach Stromausfall* (Power-on behavior) der Steckdose auf *an* oder *vorheriger Zustand* und lass die Lampe dunkel starten, wenn sie das kann (WLED: Config → LED Preferences, *Turn LEDs on after power up/reset* ausschalten). Die Integration stellt dann zuerst jedes Segment ein und schaltet das Haupt-Licht zuletzt ein. Eine Lampe, die hell startet, wird ohne Überblenden sofort gedimmt, sobald Home Assistant sie erreicht.
 - **Überhitzungsschutz** (braucht einen Lufttemperatursensor): liegt die Luft 2 Minuten über dem eingestellten Wert, geht das Licht aus, auch wenn es von Hand eingeschaltet wurde, und kommt 1 °C darunter wieder. Standardmäßig aus.
 
 **Lichtwelle (optional, für jeden Lichttyp):** wähle unter **Lichtwelle** mehrere Lampen oder Segmente, in der Reihenfolge von links nach rechts. Sie gehen dann nacheinander an und aus statt alle zugleich:

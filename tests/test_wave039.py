@@ -47,7 +47,7 @@ def test_segmented_sunrise_day_sunset():
     run(t, D(8, 0), D(8, 0) + timedelta(seconds=30))
     assert io.states["switch.sock"].is_on and io.states["light.main"].is_on
     first = calls_for(io, "light.seg0")[-1]
-    assert first[2]["rgb_color"] == [255, 40, 0] and first[2]["brightness_pct"] == 2 and first[2]["transition"] > 0
+    assert first[2]["rgb_color"] == [255, 40, 0] and first[2]["brightness_pct"] == 2 and first[2]["transition"] == 0  # it was bright behind the main light
     assert not io.states["light.seg7"].is_on  # not its turn yet: switched off
     run(t, *[D(8) + timedelta(minutes=m) for m in range(1, 61)])
     for s in SEGS:
@@ -76,7 +76,7 @@ def test_wave_without_master_several_lamps():
     assert "rgb_color" not in calls_for(io, "light.seg2")[-1][2]  # dimmable only: no colours
     run(t, *[D(15) + timedelta(minutes=m) for m in range(0, 61)], D(16, 1), D(16, 2))
     assert not any(io.states[s].is_on for s in SEGS[:3])
-    assert not io.states["switch.sock"].is_on
+    assert io.states["switch.sock"].is_on  # never switched off
 
 
 def test_switch_wave_stage_1():

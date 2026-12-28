@@ -67,7 +67,7 @@ def build_summary(d: dict[str, Any], lang: str) -> str:
         stage = str(x.get("stage", "1"))
         t = [f"{_pick(_LIGHT.get(stage, stage), i)}, {x.get('entity')}"]
         if x.get("socket"):
-            t.append(tr(f"Steckdose {x['socket']}", f"socket {x['socket']}"))
+            t.append(tr(f"Steckdose {x['socket']} (bleibt immer an)", f"socket {x['socket']} (always stays on)"))
         if x.get("power_sensor"):
             t.append(tr(f"Strom {x['power_sensor']}", f"power {x['power_sensor']}"))
         t.append(tr(f"{_hm(x.get('on_time'))} bis {_hm(x.get('off_time'))} Uhr", f"{_hm(x.get('on_time'))} to {_hm(x.get('off_time'))}"))
@@ -75,12 +75,6 @@ def build_summary(d: dict[str, Any], lang: str) -> str:
             t.append(tr(f"Verlauf {_num(x['ramp_min'])} min", f"ramp {_num(x['ramp_min'])} min"))
         if stage != "1" and x.get("brightness_pct") is not None:
             t.append(tr(f"Tag {_num(x['brightness_pct'])} %", f"day {_num(x['brightness_pct'])} %"))
-        if x.get("socket") and (x.get("socket_lead_min") or x.get("socket_lag_min")):
-            t.append(tr(f"Steckdose {_num(x.get('socket_lead_min') or 0)} min vorher an, {_num(x.get('socket_lag_min') or 0)} min danach aus",
-                        f"socket on {_num(x.get('socket_lead_min') or 0)} min before, off {_num(x.get('socket_lag_min') or 0)} min after"))
-        if x.get("socket") and x.get("controller_restart_min"):
-            t.append(tr(f"Neustart nach {_num(x['controller_restart_min'])} min ohne Antwort",
-                        f"restart after {_num(x['controller_restart_min'])} min without answer"))
         if stage in ("3", "4") and x.get("day_color_mode") == "color" and x.get("day_rgb"):
             rgb = "/".join(str(int(v)) for v in x["day_rgb"])
             w = x.get("day_white_pct") or 0

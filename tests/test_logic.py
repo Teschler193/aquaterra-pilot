@@ -60,7 +60,7 @@ def test_day_brightness_setting():
     assert a[0].data["brightness_pct"] == 70
 
 
-def test_socket_lead_and_lag():
+def test_socket_on_before_the_lamp_and_never_off():
     c = light(2, socket="switch.s")
     st = ll.evaluate(D(9), time(8), time(16))
     a = c.step(st, lc.Obs("unavailable"), lc.Obs("off"))
@@ -71,7 +71,7 @@ def test_socket_lead_and_lag():
     a = c.step(off, lc.Obs("on", {"brightness": 100}), lc.Obs("on"))
     assert a == [lc.Action("homeassistant", "turn_off", {"entity_id": "light.l"})]  # lamp first
     a = c.step(off, lc.Obs("off"), lc.Obs("on"))
-    assert a == [lc.Action("homeassistant", "turn_off", {"entity_id": "switch.s"})]  # then socket
+    assert a == []  # the socket stays on
     assert c.step(off, lc.Obs("unavailable"), lc.Obs("off")) == []
 
 
