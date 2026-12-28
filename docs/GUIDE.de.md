@@ -193,7 +193,7 @@ Der Lüfter folgt einem Sensor, festen Uhrzeiten oder beidem. Ohne Sensor und oh
 | **Gilt als laufend ab (W)** | 1 W | Darunter gilt der Lüfter als stehend. 0 = Prüfung aus. Lüfter, deren Strom die Steckdose nicht messen kann, lösen keine Warnung aus |
 | **Lüfter an über** | 80 | In der Einheit des Sensors. **Bei einem Temperatursensor unbedingt anpassen**, sonst wären es 80 °C |
 | **Lüfter aus unter** | 70 | Muss kleiner sein als „an über“ |
-| **Sensor-Regel wartet nach dem Nebler (min, 0 = nein)** | 0 | Der Sensor schaltet den Lüfter nicht ein, solange der Nebler läuft und so viele Minuten danach. So bleibt der frische Nebel im Becken |
+| **Sensor-Regel wartet nach dem Nebler (min, 0 = nein)** | 0 | Der Sensor schaltet den Lüfter nicht ein, solange der Nebler läuft und so viele Minuten danach. So bleibt der frische Nebel im Becken. Ein Neustart von Home Assistant beendet die Wartezeit nicht |
 | **Zusätzlich zu diesen Zeiten laufen (optional, z. B. 08:00, 12:00, 16:00)** | | Lüftet zu diesen Zeiten, egal was der Sensor sagt. Läuft gerade der Nebler, wartet der Lüfter, bis er fertig ist |
 | **Laufzeit zu diesen Zeiten** | 10 min | Dauer je Uhrzeit |
 
