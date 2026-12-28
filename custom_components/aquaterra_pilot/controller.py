@@ -112,6 +112,7 @@ class TankController:
         self._heater_latched = False
         self._mister_on_since: datetime | None = None
         self._mister_off_since: datetime | None = None
+        self._mister_was_on = False  # it ran when the state was saved before a restart, see import_state()
         self._mister_runtime_alarm = False
         self._restarted: set[str] = set()
         self._overheat = False
@@ -196,8 +197,8 @@ class TankController:
 
     # ------------------------------------------------------------ saved state
     def export_state(self) -> dict[str, Any]:
-        """What has to survive a restart: the "would have switched" list, the learned sensor rhythm and whether the
-        fan's power was ever measurable."""
+        """What has to survive a restart: the "would have switched" list, the learned sensor rhythm, whether the
+        fan's power was ever measurable and when the mister ran last."""
         self.state_dirty = False
         return {
             "preview": list(self.preview),
@@ -209,6 +210,8 @@ class TankController:
             "uvb_start": self.uvb_start,
             "maintenance": self.maint.export(),
             "pumps_back": list(self._pumps_back),
+            "mister_on": self._mister_on_since is not None or self._mister_was_on,
+            "mister_off_since": self._mister_off_since.isoformat() if self._mister_off_since else None,
         }
 
     def import_state(self, saved: Any) -> None:
@@ -223,6 +226,12 @@ class TankController:
         self._fan_power_seen = bool(saved.get("fan_power_learned"))
         self.maint.restore(saved.get("maintenance"))  # a restart does not end it, and its end time stays
         self._pumps_back = [str(e) for e in saved.get("pumps_back") or []]
+        # the fan's wait after the mister and the mister's own pause go on over a restart
+        self._mister_was_on = bool(saved.get("mister_on"))
+        try:
+            self._mister_off_since = datetime.fromisoformat(saved["mister_off_since"])
+        except (KeyError, TypeError, ValueError):
+            self._mister_off_since = None
         if self.topup:
             self.topup.restore(saved.get("topup"))
         # the hours carry on, unless the start value in the setup was changed (a lamp with known hours)
@@ -1174,11 +1183,14 @@ class TankController:
             # the sensor rule waits while the mister runs and for the set time after it, else the fan blows the
             # fresh mist away (the mister itself drives the humidity over "on above"); fixed times are not affected
             wait_min = float(f.get("pause_after_mister_min") or 0)
+            if self._mister_off_since and self._mister_off_since > now:
+                self._mister_off_since = now  # the clock was set back: do not wait longer than set
             mister_lock = False
             if m_eid and wait_min > 0:
                 # the mister part below updates these times after the fan; a mister that ran until the last check
                 # has just gone off
-                since = now if self._mister_on_since is not None else self._mister_off_since
+                ran = self._mister_on_since is not None or self._mister_was_on
+                since = now if ran else self._mister_off_since
                 mister_lock = mister_on or (since is not None and (now - since).total_seconds() / 60 < wait_min)
             if act == "on" and mister_lock:
                 act = None
@@ -1225,12 +1237,17 @@ class TankController:
             o = get(eid)
             is_on = o.is_on if o and o.available else None
             if is_on:
+                self._mister_was_on = False
                 if self._mister_on_since is None:
                     self._mister_on_since = now
+                    self.state_dirty = True
             elif is_on is False:
-                if self._mister_on_since is not None:  # just went off
+                # just went off, or some time during a restart (when exactly is unknown: count from now)
+                if self._mister_on_since is not None or self._mister_was_on:
                     self._mister_off_since = now
                     self._mister_on_since = None
+                    self._mister_was_on = False
+                    self.state_dirty = True
                 elif self._mister_off_since is None:
                     self._mister_off_since = now - timedelta(days=1)  # unknown: assume long ago
             humidity_id = m.get("humidity_sensor") or s.get("air_humidity_sensor")
@@ -1278,11 +1295,10 @@ class TankController:
                 action = None
             if action and (reason in ("runtime", "no_reading", "fixed_end", "reservoir") or self._free(eid, now)):
                 await self._switch(eid, action == "on")
-                if action == "off":
-                    self._mister_off_since = now
-                    self._mister_on_since = None
-                elif self.enabled:
-                    self._mister_on_since = now
+                if self.enabled:  # with Control off nothing was switched: only what the device reports counts
+                    self._mister_off_since = now if action == "off" else self._mister_off_since
+                    self._mister_on_since = now if action == "on" else None
+                    self.state_dirty = True
 
         # ---- UVB lamp hours
         if self.uvb:

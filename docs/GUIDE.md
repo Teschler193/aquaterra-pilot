@@ -194,7 +194,7 @@ The fan follows a sensor, fixed times or both. Without a sensor and without time
 | **Counts as running above (W)** | 1 W | Below this the fan counts as standing still. 0 = check off. Fans whose power the socket cannot measure cause no warning |
 | **Fan on above** | 80 | In the unit of the sensor. **Be sure to change it for a temperature sensor**, otherwise it means 80 °C |
 | **Fan off below** | 70 | Must be lower than "on above" |
-| **Sensor rule waits after the mister (min, 0 = no)** | 0 | The sensor does not switch the fan on while the mister runs and for this many minutes after it. The fresh mist stays in the tank |
+| **Sensor rule waits after the mister (min, 0 = no)** | 0 | The sensor does not switch the fan on while the mister runs and for this many minutes after it. The fresh mist stays in the tank. A restart of Home Assistant does not end the wait |
 | **Also run at these times (optional, e.g. 08:00, 12:00, 16:00)** | | Airs the tank at these times, whatever the sensor says. If the mister is running, the fan waits until it is done |
 | **Run time at these times** | 10 min | Length of each run |
 
