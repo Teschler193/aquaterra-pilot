@@ -2,6 +2,12 @@
 
 All notable changes per version, written for people who use the integration. Newest first. Planned work is in the [roadmap](#roadmap) below.
 
+## 0.4.5
+The fan leaves the mist alone after a restart of Home Assistant, too.
+- **Fixed: the fan ignored its wait after the mister when Home Assistant restarted.** The time of the last misting was only kept in memory. After a restart or a reload the fan's sensor rule could start at once and blow the fresh mist away. Now the time is saved and *Sensor rule waits after the mister* goes on. If the mister was running when Home Assistant stopped and is off afterwards, the wait counts from the restart. Fixed fan times are not affected.
+- **Fixed: the mister's own minimum pause was lost in the same way,** so it could start again right after a restart.
+- **After updating:** restart Home Assistant. The first misting after that is remembered.
+
 ## 0.4.4
 The light finds its way back after a restart of the lamp's controller.
 - **Fixed: wrong colour or brightness after a WLED restart.** After an update, a restart or a power cut, a controller such as WLED can come back with its own colour and brightness. The integration took the lamp or segment for already set and left it like that until the next phase of the schedule, for example a bright segment instead of the moonlight. Now every lamp and segment that answers again gets its scheduled state sent again.
