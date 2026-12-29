@@ -31,7 +31,7 @@ You set up a **virtual tank**, pick the modules you have and assign your own ent
 
 ## Features
 - **Light:** on/off times, sunrise and sunset by dimming, a colour wave from red to white, own day colour (also RGBW plant mixes), day brightness and times as entities you can change on a dashboard.
-- **Light socket:** socket on before and off after the light, automatic restart of a lamp controller that stops answering, overheat protection (light off when the air gets too warm).
+- **Light socket:** always stays on, so a lamp that starts bright never floods the tank in the dark; night and moonlight are made with the lamp alone. Overheat protection (light off when the air gets too warm).
 - **Pumps and filter:** any number of pumps, always on or in an interval cycle, feeding mode that pauses them, power watchdog with automatic restart.
 - **Heater:** three stages from a plain switch up to temperature control with a hard cut-off; night setback for terrariums *(0.4.1)*.
 - **Mister and fan:** humidity windows for day and night, maximum run time and pause; fan by humidity or temperature. Both can also run at **fixed times** for a few minutes (for example to keep moss on the land part damp and give all plants enough water, plus regular fresh air against mould), whatever the sensor says. Optional reservoir sensor: warning and no misting while it is empty *(0.4.1)*.
@@ -83,8 +83,8 @@ The light module works in stages, so it fits whatever lamp you have. You pick th
 | **4 – Segmented** | WLED with several segments | Like stage 3, and with a light wave the sunrise runs across the segments in colours |
 
 **Options for every light type:**
-- **Socket in front of the lamp** (optional): goes on a little before the light (default 1 minute) and off a little after it, so the lamp's controller can start and finish fading out. With a power sensor the socket is measured as well.
-- **Restart a lamp that does not answer:** if the lamp stays unavailable although its socket is on (default 5 minutes), the socket is switched off for about 30 seconds and on again, once per outage.
+- **Socket in front of the lamp** (optional): the integration never switches it off (since 0.4.5), because many lamps and controllers start at full brightness when they get power. Darkness and moonlight are made with the lamp alone. If the socket is off (switched by hand, power cut), it comes on again with the light, never in the dark; that night has no moonlight. A lamp that does not answer although its socket is on is reported.
+- **After a power cut:** set the socket's own *power-on behaviour* to *on* or *previous*, and let the lamp start dark if it can (WLED: Config → LED Preferences, switch off *Turn LEDs on after power up/reset*). The integration then sets every segment first and switches the main light on last. A lamp that starts bright is dimmed at once, without a fade, as soon as Home Assistant reaches it.
 - **Overheat protection** (needs an air temperature sensor): above the set air temperature for 2 minutes the light goes off, also if it was switched on by hand, and comes back 1 °C below. Off by default.
 
 **Light wave (optional, every light type):** pick several lamps or segments under **Light wave**, in order from left to right. They then come on and go off one after another instead of all at once:

@@ -21,7 +21,7 @@ from .fan_logic import decide_fan
 from .fixed_times import active_slot, parse_times
 from .heater_logic import decide_heater
 from .light_control import MOON_FADE_S, Action, LightControl, Obs, _switch_action
-from .light_logic import DAY, OFF, SUNRISE, SUNSET, LightState, evaluate, socket_window
+from .light_logic import DAY, OFF, SUNRISE, SUNSET, LightState, evaluate
 from .maintenance import DEFAULT_MIN as MAINTENANCE_MIN, Maintenance, keep_alarm
 from .messages import maintenance_text, notification, restored
 from .mister_logic import decide_mister
@@ -116,7 +116,6 @@ class TankController:
         self._mister_runtime_alarm = False
         self._restarted: set[str] = set()
         self._overheat = False
-        self._lamp_cycled = False  # the lamp's socket was switched off and on for the current outage
         self._now: datetime | None = None
         self.preview: deque[dict[str, str]] = deque(maxlen=PREVIEW_KEEP)
         self._preview_sig: dict[str, str] = {}
@@ -170,6 +169,7 @@ class TankController:
                 lc.moon_pct = max(1, min(100, int(light.get("moon_brightness_pct") or 5)))
                 rgb = light.get("moon_rgb") or [60, 90, 255]
                 lc.moon_rgb = tuple(max(0, min(255, int(v))) for v in list(rgb)[:3])
+        self._moon_fresh = False  # the moonlight lamp just came back, maybe at full brightness: no slow fade from there
         self.moon: str | None = None  # a separate moonlight lamp (the main lamp is handled by LightControl)
         if self.light_ctl and light.get("moon_entity") and light.get("moon_entity") != self.light_ctl.light \
                 and not (light.get("moon_wander") and self.light_ctl.wave):  # wandering: the wave shows the moon
@@ -458,7 +458,7 @@ class TankController:
                 lc.moon_idx = max(0, min(len(lc.wave) - 1, int((f - 0.85) / 0.145 * len(lc.wave))))
             elif lc.moon_on_main:
                 lc.moon_active = True
-        for a in lc.step(st, lamp, sock, True, get):  # asked for by hand: switched even while Control is off
+        for a in lc.step(st, lamp, sock, get):  # asked for by hand: switched even while Control is off
             await self.io.call(a.domain, a.service, a.data)
         if self.moon and not (self.light_cfg.get("moon_wander") and lc.wave):
             o = get(self.moon)
@@ -612,6 +612,8 @@ class TankController:
         """An entity answers again after it was unavailable: a lamp gets its scheduled state sent again."""
         if self.light_ctl:
             self.light_ctl.note_returned(entity_id)
+        if entity_id == self.moon:
+            self._moon_fresh = True
 
     def watched_entities(self) -> list[str]:
         d = self.data
@@ -801,12 +803,14 @@ class TankController:
             return  # the light preview drives the moon lamp
         level = self._moon_window(now, phase) if not self._overheat else 0
         is_light = eid.startswith("light.")
+        fresh, self._moon_fresh = self._moon_fresh, False
+        fade = 0 if fresh and o.is_on else MOON_FADE_S
         if level and self._free(eid, now):
             cur = o.attrs.get("brightness")
             cur_pct = round(float(cur) * 100 / 255) if is_light and cur is not None else None
-            if not o.is_on or (is_light and cur_pct is not None and abs(cur_pct - level) >= 2):
+            if not o.is_on or (is_light and fresh) or (is_light and cur_pct is not None and abs(cur_pct - level) >= 2):
                 if is_light:
-                    data: dict[str, Any] = {"entity_id": eid, "brightness_pct": level, "transition": MOON_FADE_S}
+                    data: dict[str, Any] = {"entity_id": eid, "brightness_pct": level, "transition": fade}
                     modes = o.attrs.get("supported_color_modes") or []
                     if any(m in modes for m in ("rgb", "rgbw", "rgbww", "hs", "xy")):
                         data["rgb_color"] = list(self.light_ctl.moon_rgb)
@@ -815,7 +819,7 @@ class TankController:
                     await self._switch(eid, True)
         elif not level and o.is_on and (self._overheat or self._free(eid, now)):
             if is_light and not self._overheat:
-                await self._apply([Action("light", "turn_off", {"entity_id": eid, "transition": MOON_FADE_S})])
+                await self._apply([Action("light", "turn_off", {"entity_id": eid, "transition": fade})])
             else:
                 await self._switch(eid, False)
 
@@ -911,9 +915,7 @@ class TankController:
             if lc.socket:
                 devices.append(("device_unavailable", lc.socket, ""))
             # a lamp behind a socket that is off cannot answer, that is fine
-            if self._lamp_cycled:
-                pass  # after the restart by socket its own warning "still not answering" follows, see tick()
-            elif not lc.socket or (sock is not None and sock.is_on):
+            if not lc.socket or (sock is not None and sock.is_on):
                 devices.append(("device_unavailable", lc.light, ""))
             else:
                 self.timers.minutes(f"device:{lc.light}", False, now)
@@ -985,9 +987,7 @@ class TankController:
             else:
                 if was:
                     lc.last_phase = None  # back to the schedule, as if a new phase had begun
-                on_t, off_t = _t(cfg.get("on_time"), "08:00:00"), _t(cfg.get("off_time"), "16:00:00")
-                wanted = socket_window(
-                    now, on_t, off_t, float(cfg.get("socket_lead_min") or 0), float(cfg.get("socket_lag_min") or 0))
+                lc.now = now
                 moon_now = self._moon_window(now, st.phase)
                 lc.moon_level = moon_now
                 # moonlight on the main lamp: not while it is off by hand, not during a preview
@@ -998,29 +998,16 @@ class TankController:
                         and self._lp is None:
                     lc.moon_active = False
                     lc.moon_idx = self._moon_index(now, len(lc.wave))
-                if lc.moon_active or lc.moon_idx is not None:
-                    wanted = True  # the socket stays on for the moonlight
                 lamp = get(lc.light)
                 sock = get(lc.socket) if lc.socket else None
-                # self-heal: the socket is on in its window, but the lamp's controller does not answer
-                dead = bool(lc.socket) and wanted and sock is not None and sock.is_on and (lamp is None or not lamp.available)
-                dead_min = self.timers.minutes("lamp_dead", dead, now)
-                if lamp is not None and lamp.available:
-                    self._lamp_cycled = False
-                restart_min = float(cfg.get("controller_restart_min") or 0)
                 previewing = self._lp is not None and await self._preview_tick(now, lamp, sock, get)
                 if not previewing and self.light_manual and self._manual_over(st.phase):
                     self.resume_light()
                 if previewing:
                     pass  # the time-lapse drives the lamps, see start_light_preview()
-                elif restart_min and dead and dead_min >= restart_min and not self._lamp_cycled:
-                    self._lamp_cycled = True
-                    # socket off now; the next tick switches it on again (about 30 seconds without power)
-                    await self._apply([_switch_action(lc.socket, False)])
                 elif self.light_manual:
-                    hand_on = self.light_manual in ("on", "mix")
-                    forced = LightState(DAY, 1.0) if hand_on else LightState(OFF, 0.0)
-                    acts = lc.step(forced, lamp, sock, True if hand_on else wanted, get)
+                    forced = LightState(DAY, 1.0) if self.light_manual in ("on", "mix") else LightState(OFF, 0.0)
+                    acts = lc.step(forced, lamp, sock, get)
                     # asked for by hand: switched even while Control is off
                     for a in acts:
                         await self.io.call(a.domain, a.service, a.data)
@@ -1028,14 +1015,10 @@ class TankController:
                     pass  # the socket was switched off by hand: it comes back after the pause, with a message
                 elif self._light_direct:
                     self._light_direct = False
-                    for a in lc.step(st, lamp, sock, wanted, get):
+                    for a in lc.step(st, lamp, sock, get):
                         await self.io.call(a.domain, a.service, a.data)
                 else:
-                    await self._apply(lc.step(st, lamp, sock, wanted, get))
-                if self._lamp_cycled and self.enabled:
-                    alarms["light_controller_restart"] = {"minutes": int(restart_min)}
-                    if dead and dead_min >= self.delay:
-                        alarms["light_still_unreachable"] = {"minutes": int(dead_min)}
+                    await self._apply(lc.step(st, lamp, sock, get))
 
             snap.light_manual = self.light_manual or ("hand" if lc.paused else None)
             if self.moon:

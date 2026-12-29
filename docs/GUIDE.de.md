@@ -125,16 +125,15 @@ Zuerst wählst du die **Lichtart**. Danach erscheinen nur Felder, die dazu passe
 | Feld | Standard | Was es bewirkt |
 |---|---|---|
 | **Licht** | | Die Lampe. Bei WLED das Haupt-Licht |
-| **Steckdose (optional)** | | Steckdose vor der Lampe (ab Lichtart 2) |
-| **Steckdose an vor Licht an** | 1 min | Gibt dem Controller der Lampe Zeit zum Starten |
-| **Steckdose aus nach Licht aus** | 1 min | Lässt die Lampe zu Ende ausblenden |
-| **Lampe neu starten nach** | 5 min | Antwortet die Lampe so lange nicht, wird die Steckdose etwa 30 Sekunden ausgeschaltet, einmal pro Ausfall. 0 = nie |
+| **Steckdose (optional)** | | Steckdose vor der Lampe (ab Lichtart 2). Sie bleibt immer an: Die Integration schaltet sie nie aus. Ist sie aus, geht sie mit dem Licht an, nie im Dunkeln |
 | **Stromsensor der Steckdose (optional)** | | Der Selbsttest prüft, ob dieser Sensor antwortet |
 | **Licht an** | 08:00 | Beginn des Sonnenaufgangs |
 | **Licht aus** | 16:00 | Ende des Sonnenuntergangs, dann ist es dunkel |
 | **Überhitzungsschutz: Licht aus über (Luft)** | 0 = aus | Licht aus, wenn die Luft 2 Minuten wärmer ist; 1 °C darunter geht es wieder an. Braucht den Lufttemperatur-Sensor im Modul Sensoren |
 | **Helligkeit am Tag** | 100 % | Helligkeit zwischen Sonnenauf- und -untergang (ab Lichtart 2) |
 | **Dauer Sonnenauf-/untergang** | 60 min | Liegt innerhalb der Lichtzeit: Bei 08:00 und 60 Minuten ist es um 09:00 ganz hell. Bei Lichtart 1 nur mit Lichtwelle |
+
+**Kein volles Licht in der Nacht nach einem Stromausfall:** Stelle das Verhalten nach Stromausfall (Power-on behavior) der Steckdose auf *an* oder *vorheriger Zustand* und lass die Lampe dunkel starten, wenn sie das kann. Bei WLED unter Config → LED Preferences *Turn LEDs on after power up/reset* ausschalten.
 
 **Lichtwelle und Farbe** (weiter unten im Formular)
 

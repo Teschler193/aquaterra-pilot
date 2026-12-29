@@ -22,6 +22,7 @@ def _ctl(moon="light.moon", stage="3", wave=None, **extra):
     c.set_enabled(True)
     for e in ("light.lamp", "switch.sock", "light.moon"):
         io.set(e, "off")
+    io.set("switch.sock", "on")  # the socket of the light always stays on
     io.set("light.moon", "off", supported_color_modes=["rgb"])
     io.set("sensor.air", "24")
     return c, io

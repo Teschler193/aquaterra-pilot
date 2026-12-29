@@ -2,12 +2,14 @@
 
 Light stages: 1 = plain on/off, 2 = dimmable, 3 = colour/white, 4 = segmented. Any stage can have a light wave
 over several lamps or segments (see wave_step).
-A power socket in front of the lamp is switched on before the lamp is addressed and
-off after the lamp itself is off. With a lead/lag time the socket follows its own, slightly wider window.
+A power socket in front of the lamp is never switched off: many lamps and controllers start at full brightness when
+they get power, which would blind the animals in the dark. Night and moonlight are made with the lamp alone. A socket
+that is off (power cut, switched by hand) is switched on again only while the light is on, never in the dark.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from datetime import datetime, timedelta
 from typing import Any
 
 from .light_logic import (
@@ -27,6 +29,7 @@ WAVE_SEG_WARM = (255, 120, 20)
 WAVE_SEG_WARM_WHITE = 60
 WAVE_RED_PCT = 2
 TICK_TRANSITION_S = 30
+WAVE_WAIT = timedelta(minutes=2)  # by day the main light waits this long for lamps of the wave that do not answer
 
 
 @dataclass
@@ -83,6 +86,9 @@ class LightControl:
         self.ramp_s = 0.0
         self._wave_sent: dict[str, Any] = {}
         self._main_returned = False  # the main light was away: check its brightness once, see note_returned()
+        self._fresh: set[str] = set()  # lamps that just came back, maybe at full brightness: no slow fade from there
+        self.now: datetime | None = None  # time of the current tick, set by the controller
+        self._wave_wait_since: datetime | None = None
         # white light and plant light switched separately by hand (RGBW lamps): channel mix and brightness
         self.tick_transition_s: float | None = None  # shorter fades during the light preview
         # moonlight on the main lamp itself (no wave): a dim colour while the schedule says "off"
@@ -111,6 +117,11 @@ class LightControl:
 
         It may have come back with its own colour and brightness, so what was sent before no longer counts."""
         self._wave_sent.pop(entity_id, None)
+        if entity_id != self.light and entity_id not in self.wave:
+            return
+        self._fresh.add(entity_id)
+        if self.last_phase == OFF:
+            self.paused = False  # what was set by hand is gone with the restart: no full light in the dark
         if entity_id == self.light:
             self._last_key = None
             self._main_returned = True
@@ -205,7 +216,18 @@ class LightControl:
                 data["rgb_color"] = list(WAVE_SEG_WARM)
         return data
 
-    def wave_step(self, st: LightState, get: Any) -> list[Action]:
+    def _hard(self, eid: str, o: Obs, master_off: bool) -> bool:
+        """Set this lamp without a fade? One that just came back may be at full brightness, and segments behind a
+        main light that is off can still hold any brightness: they have to be right before the light is seen."""
+        fresh = eid in self._fresh
+        self._fresh.discard(eid)
+        return o.is_on and (fresh or master_off)
+
+    def _wave_missing(self, get: Any) -> bool:
+        """Does a lamp or segment of the wave not answer (yet)? Its brightness is unknown then."""
+        return any((o := get(e)) is not None and not o.available for e in self.wave)
+
+    def wave_step(self, st: LightState, get: Any, master_off: bool = False) -> list[Action]:
         """Actions for the lamps or segments of the light wave. `get(entity_id)` returns an Obs."""
         order = list(self.wave)
         if st.phase == SUNSET and self.wave_reverse_sunset:
@@ -226,10 +248,13 @@ class LightControl:
             o = get(eid)
             if o is None or not o.available:
                 continue
+            hard = self._hard(eid, o, master_off) and level in (WAVE_OFF, WAVE_RED)
             if level == WAVE_OFF:
                 if o.is_on and self._wave_sent.get(eid) != WAVE_OFF:
                     data: dict[str, Any] = {"entity_id": eid}
-                    if fade_left >= 1:
+                    if hard:
+                        data["transition"] = 0
+                    elif fade_left >= 1:
                         data["transition"] = round(fade_left)
                     actions.append(Action("light", "turn_off", data))
                 self._wave_sent[eid] = WAVE_OFF
@@ -237,13 +262,15 @@ class LightControl:
             if self._wave_sent.get(eid) == level and o.is_on:
                 continue
             data = {"entity_id": eid, **self._wave_data(level, o.attrs)}
-            if fade_left >= 1:
+            if hard:
+                data["transition"] = 0
+            elif fade_left >= 1:
                 data["transition"] = round(fade_left)
             actions.append(Action("light", "turn_on", data))
             self._wave_sent[eid] = level
         return actions
 
-    def _wave_step_all(self, st: LightState, light: Obs | None, socket: Obs | None, socket_wanted: bool, get: Any) -> list[Action]:
+    def _wave_step_all(self, st: LightState, light: Obs | None, socket: Obs | None, get: Any) -> list[Action]:
         """The whole light with a wave: socket, the main light (a master such as WLED's main switch, if it is not one
         of the wave lamps) and the lamps or segments of the wave."""
         actions: list[Action] = []
@@ -260,22 +287,22 @@ class LightControl:
                         actions.append(Action("light", "turn_off", {"entity_id": self.light, "transition": self.moon_fade_s}))
                     else:
                         actions.append(_switch_action(self.light, False))
-                lit = light_ok and light.is_on
             else:
                 actions += self.wave_step(st, get)
-                lit = any((o := get(e)) is not None and o.available and o.is_on for e in self.wave)
-            if not lit and not actions and self.socket:
-                if socket_on and not socket_wanted:
-                    actions.append(_switch_action(self.socket, False))
-                elif socket is not None and socket.available and not socket_on and socket_wanted:
-                    actions.append(_switch_action(self.socket, True))
             return actions
         if self.socket and not socket_on:
             actions.append(_switch_action(self.socket, True))
         if master:
             if not light_ok:
                 return actions  # wait until the controller answers
-            actions += self.wave_step(st, get)
+            actions += self.wave_step(st, get, master_off=not light.is_on)
+            if not light.is_on and self._wave_missing(get):
+                # the controller has just started and not every segment has answered: they may be at full brightness
+                self._wave_wait_since = self._wave_wait_since or self.now
+                if self.now is not None and self.now - self._wave_wait_since < WAVE_WAIT:
+                    return actions
+            else:
+                self._wave_wait_since = None
             returned, self._main_returned = self._main_returned, False
             dimmed = returned and self.stage >= 2 and (_pct(light) or 0) < 100 - BRIGHTNESS_TOLERANCE
             if not light.is_on or dimmed:
@@ -287,26 +314,25 @@ class LightControl:
         return actions + self.wave_step(st, get)
 
     def _moon_wander_step(self, light: Obs | None, socket: Obs | None, get: Any) -> list[Action]:
-        """Night: the moon is one lamp/segment of the wave, at the moon brightness and colour; the others are off."""
+        """Night: the moon is one lamp/segment of the wave, at the moon brightness and colour; the others are off.
+
+        A main light that is off (a controller that has just started) comes on last: before that, every segment is
+        dark or at the moon brightness."""
         actions: list[Action] = []
         self._moon_wandered = True
-        if self.socket and (socket is None or not socket.is_on):
-            if socket is not None and socket.available:
-                actions.append(_switch_action(self.socket, True))  # lamps that do not answer yet are skipped below
-        if self.light not in self.wave:  # a master such as WLED's main switch must be on for any segment to shine
-            if light is None or not light.available:
-                return actions
-            if not light.is_on or (self.stage >= 2 and (_pct(light) or 0) < 100 - BRIGHTNESS_TOLERANCE):
-                data: dict[str, Any] = {"entity_id": self.light}
-                if self.stage >= 2:
-                    data["brightness_pct"] = 100  # the segment carries the brightness
-                actions.append(Action("light" if self.stage >= 2 else "homeassistant", "turn_on", data))
+        if self._socket_off(socket):
+            return actions  # no power in the dark: no moon tonight, the socket comes on with the light
+        master = self.light not in self.wave  # such as WLED's main switch: must be on for any segment to shine
+        if master and (light is None or not light.available):
+            return actions
+        master_off = master and not light.is_on
         pct = self.moon_level or self.moon_pct
         idx = max(0, min(len(self.wave) - 1, self.moon_idx or 0))
         for i, eid in enumerate(self.wave):
             o = get(eid)
             if o is None or not o.available:
                 continue
+            fade = 0 if self._hard(eid, o, master_off) else self.moon_fade_s
             if i == idx:
                 key = ("moon", pct)
                 if o.is_on and self._wave_sent.get(eid) == key:
@@ -315,25 +341,33 @@ class LightControl:
                     if not o.is_on:
                         actions.append(_switch_action(eid, True))
                 else:
-                    data = {"entity_id": eid, "brightness_pct": pct, "transition": self.moon_fade_s}
+                    data: dict[str, Any] = {"entity_id": eid, "brightness_pct": pct, "transition": fade}
                     if self.stage >= 3:
                         data["rgb_color"] = list(self.moon_rgb)
                     actions.append(Action("light", "turn_on", data))
                 self._wave_sent[eid] = key
             elif o.is_on:
                 if self.stage >= 2 and eid.startswith("light."):
-                    actions.append(Action("light", "turn_off", {"entity_id": eid, "transition": self.moon_fade_s}))
+                    actions.append(Action("light", "turn_off", {"entity_id": eid, "transition": fade}))
                 else:
                     actions.append(_switch_action(eid, False))
                 self._wave_sent[eid] = "moon_off"
             else:
                 self._wave_sent[eid] = "moon_off"
+        if master_off and self._wave_missing(get):
+            return actions  # a segment that has not answered may be at full brightness: stay dark until it does
+        if master and (master_off or (self.stage >= 2 and (_pct(light) or 0) < 100 - BRIGHTNESS_TOLERANCE)):
+            data = {"entity_id": self.light}
+            if self.stage >= 2:
+                data["brightness_pct"] = 100  # the segment carries the brightness
+            actions.append(Action("light" if self.stage >= 2 else "homeassistant", "turn_on", data))
         return actions
 
+    def _socket_off(self, socket: Obs | None) -> bool:
+        return bool(self.socket) and socket is not None and socket.available and not socket.is_on
+
     # ------------------------------------------------------------------- step
-    def step(
-        self, st: LightState, light: Obs | None, socket: Obs | None, socket_wanted: bool | None = None, get: Any = None,
-    ) -> list[Action]:
+    def step(self, st: LightState, light: Obs | None, socket: Obs | None, get: Any = None) -> list[Action]:
         if st.phase != self.last_phase:
             if self.last_phase is None:
                 self._wave_sent = {}  # start or back to the schedule: send every lamp of the wave again
@@ -349,19 +383,20 @@ class LightControl:
             self._light_attrs = light.attrs
         socket_on = socket is not None and socket.is_on
 
-        if socket_wanted is None:
-            socket_wanted = st.phase != OFF
         if self.wave and get is not None:
-            return self._wave_step_all(st, light, socket, socket_wanted, get)
+            return self._wave_step_all(st, light, socket, get)
+        hard = False  # just came back, maybe at full brightness: no slow fade from there
+        if light_ok:
+            hard = light.is_on and self.light in self._fresh
+            self._fresh.discard(self.light)
         if st.phase == OFF and self.moon_on_main and self.moon_active and self.stage >= 2:
-            if self.socket and not socket_on:
-                actions.append(_switch_action(self.socket, True))
-            if not light_ok:
-                return actions
+            if self._socket_off(socket) or not light_ok:
+                return actions  # no power in the dark: no moon tonight, the socket comes on with the light
             cur = _pct(light) if light.is_on else None
             pct = self.moon_level or self.moon_pct
             if not light.is_on or self._last_key != ("moon",) or cur is None or abs(cur - pct) >= BRIGHTNESS_TOLERANCE:
-                data: dict[str, Any] = {"entity_id": self.light, "brightness_pct": pct, "transition": self.moon_fade_s}
+                data: dict[str, Any] = {"entity_id": self.light, "brightness_pct": pct,
+                                        "transition": 0 if hard else self.moon_fade_s}
                 if self.stage >= 3:
                     data["rgb_color"] = list(self.moon_rgb)
                 actions.append(Action("light", "turn_on", data))
@@ -372,14 +407,10 @@ class LightControl:
             self._last_key = None  # moon over: the next state is sent again
         if st.phase == OFF:
             if light_ok and light.is_on:
-                if moon_ended and self.stage >= 2:
+                if moon_ended and self.stage >= 2 and not hard:
                     actions.append(Action("light", "turn_off", {"entity_id": self.light, "transition": self.moon_fade_s}))
                 else:
                     actions.append(_switch_action(self.light, False))
-            elif self.socket and socket_on and not socket_wanted:
-                actions.append(_switch_action(self.socket, False))
-            elif self.socket and socket is not None and socket.available and not socket_on and socket_wanted:
-                actions.append(_switch_action(self.socket, True))  # lead time: power up the lamp's controller
             return actions
 
         # light should be on
@@ -408,7 +439,7 @@ class LightControl:
             if key is not None and key != self._last_key:
                 data.update(self._colour_data(key))
             if ramping:
-                data["transition"] = self.tick_transition_s or TICK_TRANSITION_S
+                data["transition"] = 0 if hard else self.tick_transition_s or TICK_TRANSITION_S
             actions.append(Action("light", "turn_on", data))
             self._last_key = key
         return actions

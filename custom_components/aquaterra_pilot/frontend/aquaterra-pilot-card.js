@@ -670,7 +670,8 @@ class AquaterraPilotCard extends HTMLElement {
     if (key === "light") {
       const c = this._cfg();
       const ls = this._hass.states[c.light]?.state;
-      id = c.light && ls && ls !== "unavailable" && ls !== "unknown" ? c.light : c.light_socket || c.light;
+      id = c.light && ls && ls !== "unavailable" && ls !== "unknown" ? c.light
+        : c.light_socket && this._hass.states[c.light_socket]?.state !== "on" ? c.light_socket : c.light;  // never cut the socket's power
     }
     if (id) this._toggle(key, id);
   }

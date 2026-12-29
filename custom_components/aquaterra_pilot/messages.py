@@ -65,14 +65,6 @@ _ALARMS: dict[str, tuple[str, str]] = {
         "Lufttemperatur {value:.1f} °C ist über {limit:.1f} °C, das Licht wurde ausgeschaltet. Es geht wieder an, wenn es kühler ist.",
         "Air temperature {value:.1f} °C is above {limit:.1f} °C, the light was switched off. It comes back on when it is cooler.",
     ),
-    "light_controller_restart": (
-        "Die Lampe antwortete {minutes} Minuten nicht, obwohl ihre Steckdose an ist. Die Steckdose wurde kurz aus- und wieder eingeschaltet. Antwortet sie weiter nicht, kommt eine zweite Warnung.",
-        "The lamp did not answer for {minutes} minutes although its socket is on. The socket was switched off and on again. If it still does not answer, a second warning follows.",
-    ),
-    "light_still_unreachable": (
-        "Die Lampe ist auch nach dem Neustart über die Steckdose weiterhin nicht erreichbar (seit {minutes} Minuten). Bitte Controller und Netzwerk prüfen.",
-        "The lamp still does not answer after the restart by its socket (for {minutes} minutes). Please check the controller and the network.",
-    ),
     "water_temp_high": (
         "Wassertemperatur {value:.1f} °C ist über {limit:.1f} °C.",
         "Water temperature {value:.1f} °C is above {limit:.1f} °C.",

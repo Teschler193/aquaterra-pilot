@@ -3,10 +3,14 @@
 All notable changes per version, written for people who use the integration. Newest first. Planned work is in the [roadmap](#roadmap) below.
 
 ## 0.4.5
-The fan leaves the mist alone after a restart of Home Assistant, too.
+No more full light in the dark: the light's socket stays on, and the moon starts dim. And the fan leaves the mist alone after a restart of Home Assistant, too.
+- **Changed: the light's socket is never switched off.** Until now it went off after the light and on again for the moonlight or the morning. Many lamps and controllers start at full brightness when they get power, so the animals got a flash of full light after hours of darkness. Darkness and moonlight are now made with the lamp alone. A socket that is off (switched by hand, power cut) comes on again with the light, never in the dark; that night has no moonlight.
+- **Removed: three socket settings.** *Socket on before light on*, *Socket off after light off* and *Restart the lamp after* are gone, because they switched the socket off. A lamp that does not answer is still reported, but no longer restarted by cutting its power.
+- **Fixed: full light when the moonlight starts after a power-up.** With a wandering moon on WLED, the main light was switched on before the segments were set, so all segments shone at full brightness for several seconds and then faded slowly. Now every segment is set first and the main light comes on last; it waits for segments that have not answered yet.
+- **Fixed: slow fade after a restart.** A lamp that comes back bright in the dark is now set to moonlight or off at once instead of fading over 20 seconds, also when the light was paused by hand before.
 - **Fixed: the fan ignored its wait after the mister when Home Assistant restarted.** The time of the last misting was only kept in memory. After a restart or a reload the fan's sensor rule could start at once and blow the fresh mist away. Now the time is saved and *Sensor rule waits after the mister* goes on. If the mister was running when Home Assistant stopped and is off afterwards, the wait counts from the restart. Fixed fan times are not affected.
 - **Fixed: the mister's own minimum pause was lost in the same way,** so it could start again right after a restart.
-- **After updating:** restart Home Assistant. The first misting after that is remembered.
+- **After updating:** restart Home Assistant and reload the browser page once. If a lamp sits behind a socket, set the socket's own power-on behaviour to *on* or *previous*. On WLED, switch off *Turn LEDs on after power up/reset* (Config → LED Preferences), so it starts dark after a power cut.
 
 ## 0.4.4
 The light finds its way back after a restart of the lamp's controller.

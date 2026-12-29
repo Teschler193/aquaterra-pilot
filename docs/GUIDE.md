@@ -125,16 +125,15 @@ First you choose the **Light type**. After that only fields that fit it appear:
 | Field | Default | What it does |
 |---|---|---|
 | **Light** | | The lamp. For WLED the main light |
-| **Power socket (optional)** | | Socket in front of the lamp (light type 2 and up) |
-| **Socket on before light on** | 1 min | Gives the lamp's controller time to start |
-| **Socket off after light off** | 1 min | Lets the lamp finish fading out |
-| **Restart the lamp after** | 5 min | If the lamp does not answer for this long, its socket goes off for about 30 seconds, once per outage. 0 = never |
+| **Power socket (optional)** | | Socket in front of the lamp (light type 2 and up). It always stays on: the integration never switches it off. If it is off, it comes on with the light, never in the dark |
 | **Power sensor of the socket (optional)** | | The self-test checks that this sensor answers |
 | **Light on** | 08:00 | Start of the sunrise |
 | **Light off** | 16:00 | End of the sunset, then it is dark |
 | **Overheat protection: light off above (air)** | 0 = off | Light off when the air is warmer for 2 minutes; 1 °C below it comes back. Needs the air temperature sensor in the module Sensors |
 | **Brightness during the day** | 100 % | Brightness between sunrise and sunset (light type 2 and up) |
 | **Sunrise/sunset duration** | 60 min | Lies inside the light period: with 08:00 and 60 minutes, full brightness is reached at 09:00. For light type 1 only with a light wave |
+
+**No full light at night after a power cut:** set the socket's own power-on behaviour to *on* or *previous*, and let the lamp start dark if it can. On WLED, open Config → LED Preferences and switch off *Turn LEDs on after power up/reset*.
 
 **Light wave and colour** (further down in the form)
 

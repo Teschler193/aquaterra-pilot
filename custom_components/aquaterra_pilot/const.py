@@ -168,9 +168,8 @@ CONF_AIR_ALARM_LOW = "air_temp_alarm_below"
 CONF_AIR_ALARM_HIGH = "air_temp_alarm_above"
 CONF_HUM_ALARM_LOW = "humidity_alarm_below"
 CONF_LIGHT_OVERHEAT = "overheat_above"
-CONF_SOCKET_LEAD = "socket_lead_min"
-CONF_SOCKET_LAG = "socket_lag_min"
-CONF_LIGHT_RESTART = "controller_restart_min"
+# up to 0.4.4 the light socket was switched off at night and to restart a lamp; it now always stays on
+OLD_SOCKET_KEYS = ("socket_lead_min", "socket_lag_min", "controller_restart_min")
 CONF_DAY_COLOR_MODE = "day_color_mode"
 CONF_DAY_KELVIN = "day_kelvin"
 CONF_DAY_RGB = "day_rgb"
