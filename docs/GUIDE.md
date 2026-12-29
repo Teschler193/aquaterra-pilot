@@ -4,7 +4,7 @@
 
 This guide walks through the whole integration: where to find things, how to change them and what every field does. You do not have to read it from start to finish. If you are looking for something specific, start with [Where do I find what?](#where-do-i-find-what) or [How do I …?](#how-do-i-)
 
-Names in bold appear exactly like this in Home Assistant. Setting up and changing things needs an administrator account. Written for version 0.4.2.
+Names in bold appear exactly like this in Home Assistant. Setting up and changing things needs an administrator account. Written for version 0.4.6.
 
 ## Contents
 - [Where do I find what?](#where-do-i-find-what)
@@ -438,6 +438,7 @@ The actions for your own automations (for example `aquaterra_pilot.feeding_mode`
 | A pump, additive or filter is missing after a change | The tick for the next entry was missing, see the [note](#careful-with-pumps-additives-and-filters). Add it again |
 | A device does not react after switching it by hand | It is paused for 30 minutes (set under Warnings) |
 | The light does not follow the schedule | Press **Light: schedule** on the card |
+| The light has the wrong colour or brightness after a WLED restart | Fixed in 0.4.4: update the integration and restart Home Assistant |
 | The mister goes off again at once | The humidity sensor gives no value, none is chosen, or the reservoir counts as empty |
 | The fan starts after every misting | Set **Sensor rule waits after the mister** |
 | No messages on the phone | No phone is chosen under Warnings |

@@ -11,13 +11,16 @@ Look through your old automations and note the values they use. The table shows 
 | What your automation does | Aquaterra Pilot field | Default |
 |---|---|---|
 | Switch the heater on below a water temperature | Heater: on below | 23.5 °C |
-| Switch the heater off above a water temperature | Heater: off above | 24.0 °C |
+| Switch the heater off above a water temperature | Heater: off from | 24.0 °C |
 | Hard heater cut-off at a high temperature | Heater: hard cut-off above | 26 °C |
 | Warning when the water is too cold | Heater: alarm below | 19 °C |
-| Warning when the water is too warm | comes with the hard cut-off | same value |
+| Warning when the water is too warm | comes with the hard cut-off; an earlier warning under Sensors: water temperature above | same value as the cut-off / 0 = off |
 | Mean of several water temperature sensors (often a helper) | Sensors: water temperature sensors | pick all real sensors; the mean is built by the integration, the helper is not needed |
 | Mister during the day: on below / off above humidity | Mister: day on below / off above | 60 % / 75 % |
 | Mister at night: on below / off above humidity | Mister: night on below / off above | 75 % / 85 % |
+| Mist or run the fan at fixed times | Mister / Fan: also spray / run at these times | empty = off |
+| Fan by humidity or temperature | Fan: on above / off below | 80 / 70, in the unit of the sensor |
+| Fan pause so the fresh mist stays | Fan: sensor rule waits after the mister | 0 = off |
 | Pump with a power-measuring socket | Pump: switch and power sensor | restarted once, then a warning |
 | Message when a sensor is gone | Warnings: alarm after | 15 minutes |
 | Message when two water sensors disagree | built in (2 °C or more) | same delay as above |
@@ -25,9 +28,12 @@ Look through your old automations and note the values they use. The table shows 
 | Light on / off times (often `input_datetime` helpers) | Light: light on / light off, later the entities **Light on** / **Light off** | enter the same times; the helpers are not needed |
 | Day brightness (often an `input_number` helper) | Light: brightness during the day, later the entity **Day brightness** | the same value |
 | Own day colour (RGB/RGBW values in the automation) | Light: day colour = own colour, colour and white channel | e.g. RGB 128/0/128 and 70 % white |
+| Moonlight at night | Light: moonlight, by own times or the real moon | empty = off |
 | Light off when the air gets too warm | Light: overheat protection | 0 = off |
 | Warning when the air is too cold / too warm | Sensors: air temperature warning below / above | 16 °C / 30 °C |
 | Warning when the humidity stays too low | Sensors: air humidity warning below | 0 = off |
+| Warning when the warm side on land is too cold or the cool side too warm | Sensors: warm side below / cool side above | 0 = off |
+| Pause everything for cleaning (often a helper or script) | built in: **Maintenance** on the card or `aquaterra_pilot.maintenance` | 60 minutes |
 | Message when a pump or socket is unavailable | built in | after the alarm delay |
 | Socket on before / off after the light | not needed: the socket always stays on, the lamp itself goes dark | - |
 | LED controller not reachable: socket off and on again | not done, because the lamp could start at full brightness at night; you get a warning | after the alarm delay |

@@ -4,7 +4,7 @@
 
 Diese Anleitung führt durch die ganze Integration: wo du was findest, wie du etwas änderst und was jedes Feld bewirkt. Du musst sie nicht von vorn bis hinten lesen. Suchst du etwas Bestimmtes, fang bei [Wo finde ich was?](#wo-finde-ich-was) oder [Wie mache ich …?](#wie-mache-ich-) an.
 
-Fett gedruckte Namen stehen genau so in Home Assistant. Einrichten und Ändern geht nur mit einem Administrator-Konto. Stand: Version 0.4.2.
+Fett gedruckte Namen stehen genau so in Home Assistant. Einrichten und Ändern geht nur mit einem Administrator-Konto. Stand: Version 0.4.6.
 
 ## Inhalt
 - [Wo finde ich was?](#wo-finde-ich-was)
@@ -89,7 +89,7 @@ Davon kannst du mehrere anlegen, und beim Ändern gehst du sie der Reihe nach du
 Wähle **Ganz von vorn beginnen** und hake die Module neu an. Danach kommen alle Formulare noch einmal, mit deinen bisherigen Werten. Bestätige, was gleich bleibt, mit **OK**, fülle das neue Modul aus und tippe am Ende **Passt, anlegen**. Ein abgewähltes Modul verliert seine Einstellungen.
 
 ## Die Steuerung ein- und ausschalten
-Der Schalter **Steuerung** (Knopf auf der Karte) entscheidet, ob die Integration deine Geräte schaltet.
+Der Schalter **Steuerung** entscheidet, ob die Integration deine Geräte schaltet. Auf der Karte ist es der Knopf **Steuerung**.
 
 | Steuerung | Was passiert |
 |---|---|
@@ -438,6 +438,7 @@ Die Aktionen für eigene Automationen (zum Beispiel `aquaterra_pilot.feeding_mod
 | Nach dem Ändern fehlt eine Pumpe, eine Beigabe oder ein Filter | Das Häkchen für den nächsten Eintrag fehlte, siehe [Hinweis](#achtung-bei-pumpen-beigaben-und-filtern). Neu anlegen |
 | Ein Gerät reagiert nach dem Schalten von Hand nicht | Es ist 30 Minuten pausiert (einstellbar unter Warnungen) |
 | Das Licht folgt nicht dem Zeitplan | **Licht: Zeitplan** auf der Karte drücken |
+| Das Licht hat nach einem WLED-Neustart die falsche Farbe oder Helligkeit | Behoben in 0.4.4: Integration aktualisieren und Home Assistant neu starten |
 | Der Nebler geht gleich wieder aus | Der Feuchtesensor liefert keinen Wert, es ist keiner gewählt, oder der Vorrat gilt als leer |
 | Der Lüfter geht nach jedem Nebeln an | **Sensor-Regel wartet nach dem Nebler** einstellen |
 | Keine Meldungen auf dem Handy | Unter Warnungen ist kein Handy gewählt |

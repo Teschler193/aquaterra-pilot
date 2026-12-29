@@ -42,7 +42,7 @@ Every push to `main`, every pull request and every `v*` tag runs these GitHub Ac
 | Workflow | Job | What it checks |
 |---|---|---|
 | `tests.yml` | pytest | The test suite (`python -m pytest -q`) on Python 3.13 and 3.14. |
-| `tests.yml` | Version check | `manifest.json` has an `X.Y.Z` version, `hacs.json` exists, `CHANGELOG.md` has a section for that version, and a tag equals `v` + that version. |
+| `tests.yml` | Version check | `manifest.json` has an `X.Y.Z` version (`X.Y.ZbN` for a beta), `hacs.json` exists, `CHANGELOG.md` has a section for that version, and a tag equals `v` + that version. |
 | `validate.yml` | hassfest | Home Assistant's own validator: manifest (keys sorted: `domain`, `name`, then alphabetical), `services.yaml`, translations, config flow, `brand/` images. |
 | `validate.yml` | Marketplace | `hacs/action` (category `integration`): the same checks the Marketplace (formerly HACS) uses. Needs a repository description and topics on GitHub. |
 
