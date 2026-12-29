@@ -22,6 +22,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
     sensors = c.data.get("sensors") or {}
     if sensors.get("water_temp_sensors") or (c.data.get("heater") or {}).get("temp_sensors"):
         entities.append(WaterTempSensor(runtime, "water_temperature"))
+    if sensors.get("land_warm_sensor") and sensors.get("land_cool_sensor"):
+        entities.append(GradientSensor(runtime, "temperature_gradient"))
     if c.uvb:
         entities.append(UvbHoursSensor(runtime, "uvb_hours"))
     if "water_values" in c.mods:
@@ -71,6 +73,29 @@ class WaterTempSensor(AquaterraEntity, SensorEntity):
     @property
     def native_value(self):
         return self.runtime.controller.snapshot.water_temp
+
+
+class GradientSensor(AquaterraEntity, SensorEntity):
+    """How much warmer the warm side is than the cool side.
+
+    No device class on purpose: as a temperature, Home Assistant would convert the difference to °F like a reading."""
+
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS
+    _attr_suggested_display_precision = 1
+    _attr_icon = "mdi:thermometer-lines"
+
+    @property
+    def native_value(self):
+        snap = self.runtime.controller.snapshot
+        if snap.land_warm is None or snap.land_cool is None:
+            return None
+        return round(snap.land_warm - snap.land_cool, 2)
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        snap = self.runtime.controller.snapshot
+        return {"warm_side": snap.land_warm, "cool_side": snap.land_cool}
 
 
 class WaterValueSensor(AquaterraEntity, SensorEntity):

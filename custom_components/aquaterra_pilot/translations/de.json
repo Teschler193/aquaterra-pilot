@@ -165,13 +165,21 @@
           "air_temp_alarm_below": "Warnung: Lufttemperatur unter",
           "air_temp_alarm_above": "Warnung: Lufttemperatur über",
           "humidity_alarm_below": "Warnung: Luftfeuchtigkeit unter",
-          "water_temp_alarm_above": "Warnung: Wassertemperatur über"
+          "water_temp_alarm_above": "Warnung: Wassertemperatur über",
+          "land_warm_sensor": "Warme Seite: Temperatursensor",
+          "land_cool_sensor": "Kühle Seite: Temperatursensor",
+          "land_warm_alarm_below": "Warnung: warme Seite unter",
+          "land_cool_alarm_above": "Warnung: kühle Seite über"
         },
         "data_description": {
           "air_temp_alarm_below": "Braucht den Lufttemperatur-Sensor. 0 = keine Warnung.",
           "air_temp_alarm_above": "Braucht den Lufttemperatur-Sensor. 0 = keine Warnung.",
           "humidity_alarm_below": "Braucht den Luftfeuchte-Sensor. 0 = keine Warnung.",
-          "water_temp_alarm_above": "0 = keine Warnung."
+          "water_temp_alarm_above": "0 = keine Warnung.",
+          "land_warm_sensor": "An Land, bei der Wärmelampe oder Heizmatte. Für Tiere, die einen warmen und einen kühlen Platz brauchen.",
+          "land_cool_sensor": "An Land, am anderen Ende.",
+          "land_warm_alarm_below": "0 = keine Warnung. Wird nur am Tag geprüft, ab einer Stunde nach dem Ende des Sonnenaufgangs.",
+          "land_cool_alarm_above": "0 = keine Warnung. Wird Tag und Nacht geprüft."
         }
       },
       "confirm": {
@@ -345,7 +353,8 @@
       "day_below_run": "Die Tageshöchstzeit muss mindestens so lang sein wie die Höchstzeit je Füllung.",
       "co2_times": "Ohne Licht-Modul bitte eintragen, wann das Licht an- und ausgeht.",
       "moon_conflict": "Das Mondlicht darf keine Lampe der Lichtwelle sein, und die Hauptlampe nur, wenn sie dimmbar ist und keine Welle hat.",
-      "moon_wander_no_wave": "Der Mond kann nur mit einer Lichtwelle wandern: oben ihre Lampen oder Segmente wählen oder das Wandern ausschalten."
+      "moon_wander_no_wave": "Der Mond kann nur mit einer Lichtwelle wandern: oben ihre Lampen oder Segmente wählen oder das Wandern ausschalten.",
+      "same_land_sensor": "Die warme und die kühle Seite brauchen zwei verschiedene Sensoren."
     },
     "abort": {
       "already_configured": "Ein Becken mit diesem Namen ist bereits eingerichtet."
@@ -539,6 +548,9 @@
       },
       "uvb_hours": {
         "name": "UVB-Lampe Stunden"
+      },
+      "temperature_gradient": {
+        "name": "Temperaturgefälle"
       }
     },
     "time": {
@@ -746,13 +758,21 @@
           "air_temp_alarm_below": "Warnung: Lufttemperatur unter",
           "air_temp_alarm_above": "Warnung: Lufttemperatur über",
           "humidity_alarm_below": "Warnung: Luftfeuchtigkeit unter",
-          "water_temp_alarm_above": "Warnung: Wassertemperatur über"
+          "water_temp_alarm_above": "Warnung: Wassertemperatur über",
+          "land_warm_sensor": "Warme Seite: Temperatursensor",
+          "land_cool_sensor": "Kühle Seite: Temperatursensor",
+          "land_warm_alarm_below": "Warnung: warme Seite unter",
+          "land_cool_alarm_above": "Warnung: kühle Seite über"
         },
         "data_description": {
           "air_temp_alarm_below": "Braucht den Lufttemperatur-Sensor. 0 = keine Warnung.",
           "air_temp_alarm_above": "Braucht den Lufttemperatur-Sensor. 0 = keine Warnung.",
           "humidity_alarm_below": "Braucht den Luftfeuchte-Sensor. 0 = keine Warnung.",
-          "water_temp_alarm_above": "0 = keine Warnung."
+          "water_temp_alarm_above": "0 = keine Warnung.",
+          "land_warm_sensor": "An Land, bei der Wärmelampe oder Heizmatte. Für Tiere, die einen warmen und einen kühlen Platz brauchen.",
+          "land_cool_sensor": "An Land, am anderen Ende.",
+          "land_warm_alarm_below": "0 = keine Warnung. Wird nur am Tag geprüft, ab einer Stunde nach dem Ende des Sonnenaufgangs.",
+          "land_cool_alarm_above": "0 = keine Warnung. Wird Tag und Nacht geprüft."
         }
       },
       "confirm": {
@@ -924,7 +944,8 @@
       "day_below_run": "Die Tageshöchstzeit muss mindestens so lang sein wie die Höchstzeit je Füllung.",
       "co2_times": "Ohne Licht-Modul bitte eintragen, wann das Licht an- und ausgeht.",
       "moon_conflict": "Das Mondlicht darf keine Lampe der Lichtwelle sein, und die Hauptlampe nur, wenn sie dimmbar ist und keine Welle hat.",
-      "moon_wander_no_wave": "Der Mond kann nur mit einer Lichtwelle wandern: oben ihre Lampen oder Segmente wählen oder das Wandern ausschalten."
+      "moon_wander_no_wave": "Der Mond kann nur mit einer Lichtwelle wandern: oben ihre Lampen oder Segmente wählen oder das Wandern ausschalten.",
+      "same_land_sensor": "Die warme und die kühle Seite brauchen zwei verschiedene Sensoren."
     }
   }
 }

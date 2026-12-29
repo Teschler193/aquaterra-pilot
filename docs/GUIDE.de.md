@@ -259,6 +259,14 @@ Diese Werte stehen auf der Karte und lösen Warnungen aus. Welche Felder erschei
 | **Warnung: Lufttemperatur über** | 30 °C | |
 | **Warnung: Luftfeuchtigkeit unter** | 0 | |
 | **Warnung: Wassertemperatur über** | 0 | Nur eine Warnung. Die Notabschaltung steht im Modul Heizung |
+| **Warme Seite: Temperatursensor** | | An Land bei der Wärmelampe oder Heizmatte, für Tiere, die einen warmen und einen kühlen Platz brauchen. Nicht beim Aquarium ⚠️ |
+| **Kühle Seite: Temperatursensor** | | An Land am anderen Ende. Eine Seite allein geht auch ⚠️ |
+| **Warnung: warme Seite unter** | 0 | Die Tiere können sich nicht aufwärmen. Wird nur am Tag geprüft, ab einer Stunde nach dem Ende des Sonnenaufgangs; eine kühle Nacht ist also in Ordnung ⚠️ |
+| **Warnung: kühle Seite über** | 0 | Die Tiere können sich nicht abkühlen. Wird Tag und Nacht geprüft ⚠️ |
+
+Welche Temperaturen richtig sind, hängt von der Tierart ab, deshalb gibt es keine vorgeschlagenen Grenzen. Diese Felder warnen nur, sie schalten nichts. Eine Terrarium-Heizung kann nach Luft- oder Bodentemperatur regeln: Wähle den Sensor dafür im Modul [Heizung](#heizung).
+
+⚠️ = noch nicht an echter Hardware getestet, nur mit Simulationen.
 
 ### Futterplan
 Drei Formulare: Zeiten, Futtersorten, Woche.
@@ -412,6 +420,7 @@ Jedes Becken ist in Home Assistant ein Gerät mit diesen Entitäten. Es erschein
 | **GH**, **KH**, **pH**, **Nitrit**, **Nitrat** … | Letzter gemessener Wasserwert |
 | **Nachfüllen freigeben** ⚠️ | Sperre nach Leck, Überlauf oder erfolgloser Füllung aufheben |
 | **UVB-Lampe Stunden**, **UVB-Lampe getauscht** ⚠️ | Betriebsstunden und Neustart der Zählung |
+| **Temperaturgefälle** ⚠️ | Wie viel wärmer die warme Seite ist als die kühle. Nur mit beiden Sensoren |
 
 ⚠️ = noch nicht an echter Hardware getestet, nur mit Simulationen.
 

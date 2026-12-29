@@ -56,14 +56,21 @@ def test_sensor_fields_follow_tank_type():
     keys = _keys(asyncio.run(f.async_step_sensors()))
     assert "air_humidity_sensor" not in keys and "humidity_alarm_below" not in keys
     assert "water_temp_sensors" in keys and "air_temp_sensor" in keys
+    assert not [k for k in keys if k.startswith("land_")]
     _, f = _flow({"tank_type": "terrarium"})
     keys = _keys(asyncio.run(f.async_step_sensors()))
     assert "water_temp_sensors" not in keys and "water_temp_alarm_above" not in keys
     assert "air_humidity_sensor" in keys
     _, f = _flow({"tank_type": "paludarium"})
-    assert len(_keys(asyncio.run(f.async_step_sensors()))) == 7  # paludarium: everything, as before
+    assert len(_keys(asyncio.run(f.async_step_sensors()))) == 11  # paludarium: everything
     _, f = _flow({})  # old entry without a type: everything
-    assert len(_keys(asyncio.run(f.async_step_sensors()))) == 7
+    assert len(_keys(asyncio.run(f.async_step_sensors()))) == 11
+
+
+def test_warm_and_cool_side_need_two_sensors():
+    _, f = _flow({"tank_type": "terrarium"})
+    r = asyncio.run(f.async_step_sensors({"land_warm_sensor": "sensor.a", "land_cool_sensor": "sensor.a"}))
+    assert r["errors"] == {"land_cool_sensor": "same_land_sensor"} and "sensors" not in f._data
 
 
 def test_sensor_field_with_value_never_hidden():

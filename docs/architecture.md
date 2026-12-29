@@ -21,7 +21,7 @@ unlocks optional features depending on what is available (e.g. power sensor -> w
 | Fan | switch | air temp / humidity as trigger |
 | Mister | switch + humidity sensor | day/night hysteresis, max runtime + minimum pause |
 | Heater | switch | see heater stages |
-| Sensors | any temp / humidity sensors | mean + difference of two water sensors, failure alarm, min/max alarms with delay |
+| Sensors | any temp / humidity sensors | mean + difference of two water sensors, failure alarm, min/max alarms with delay, warm/cool side on land (warnings only) |
 | Feeding | - | plan (interval, portions), reminder, log |
 | Water changes | - | interval, amount, reminder, log |
 | Additives | - | product list, dose, log |

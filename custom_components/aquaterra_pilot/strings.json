@@ -165,13 +165,21 @@
           "air_temp_alarm_below": "Warning: air temperature below",
           "air_temp_alarm_above": "Warning: air temperature above",
           "humidity_alarm_below": "Warning: air humidity below",
-          "water_temp_alarm_above": "Warning: water temperature above"
+          "water_temp_alarm_above": "Warning: water temperature above",
+          "land_warm_sensor": "Warm side: temperature sensor",
+          "land_cool_sensor": "Cool side: temperature sensor",
+          "land_warm_alarm_below": "Warning: warm side below",
+          "land_cool_alarm_above": "Warning: cool side above"
         },
         "data_description": {
           "air_temp_alarm_below": "Needs the air temperature sensor. 0 = no warning.",
           "air_temp_alarm_above": "Needs the air temperature sensor. 0 = no warning.",
           "humidity_alarm_below": "Needs the air humidity sensor. 0 = no warning.",
-          "water_temp_alarm_above": "0 = no warning."
+          "water_temp_alarm_above": "0 = no warning.",
+          "land_warm_sensor": "On land, near the heat lamp or heat mat. For animals that need a warm and a cool place.",
+          "land_cool_sensor": "On land, at the other end.",
+          "land_warm_alarm_below": "0 = no warning. Only checked by day, from one hour after the sunrise is complete.",
+          "land_cool_alarm_above": "0 = no warning. Checked day and night."
         }
       },
       "confirm": {
@@ -345,7 +353,8 @@
       "day_below_run": "The daily maximum must be at least the maximum per fill.",
       "co2_times": "Without the light module, enter when the light is on and off.",
       "moon_conflict": "The moonlight cannot be a lamp of the light wave, nor the main lamp when it has a wave or only switches on and off.",
-      "moon_wander_no_wave": "The moon can only wander with a light wave: choose its lamps or segments above, or switch wandering off."
+      "moon_wander_no_wave": "The moon can only wander with a light wave: choose its lamps or segments above, or switch wandering off.",
+      "same_land_sensor": "The warm side and the cool side need two different sensors."
     },
     "abort": {
       "already_configured": "A tank with this name is already set up."
@@ -539,6 +548,9 @@
       },
       "uvb_hours": {
         "name": "UVB lamp hours"
+      },
+      "temperature_gradient": {
+        "name": "Temperature gradient"
       }
     },
     "time": {
@@ -746,13 +758,21 @@
           "air_temp_alarm_below": "Warning: air temperature below",
           "air_temp_alarm_above": "Warning: air temperature above",
           "humidity_alarm_below": "Warning: air humidity below",
-          "water_temp_alarm_above": "Warning: water temperature above"
+          "water_temp_alarm_above": "Warning: water temperature above",
+          "land_warm_sensor": "Warm side: temperature sensor",
+          "land_cool_sensor": "Cool side: temperature sensor",
+          "land_warm_alarm_below": "Warning: warm side below",
+          "land_cool_alarm_above": "Warning: cool side above"
         },
         "data_description": {
           "air_temp_alarm_below": "Needs the air temperature sensor. 0 = no warning.",
           "air_temp_alarm_above": "Needs the air temperature sensor. 0 = no warning.",
           "humidity_alarm_below": "Needs the air humidity sensor. 0 = no warning.",
-          "water_temp_alarm_above": "0 = no warning."
+          "water_temp_alarm_above": "0 = no warning.",
+          "land_warm_sensor": "On land, near the heat lamp or heat mat. For animals that need a warm and a cool place.",
+          "land_cool_sensor": "On land, at the other end.",
+          "land_warm_alarm_below": "0 = no warning. Only checked by day, from one hour after the sunrise is complete.",
+          "land_cool_alarm_above": "0 = no warning. Checked day and night."
         }
       },
       "confirm": {
@@ -924,7 +944,8 @@
       "day_below_run": "The daily maximum must be at least the maximum per fill.",
       "co2_times": "Without the light module, enter when the light is on and off.",
       "moon_conflict": "The moonlight cannot be a lamp of the light wave, nor the main lamp when it has a wave or only switches on and off.",
-      "moon_wander_no_wave": "The moon can only wander with a light wave: choose its lamps or segments above, or switch wandering off."
+      "moon_wander_no_wave": "The moon can only wander with a light wave: choose its lamps or segments above, or switch wandering off.",
+      "same_land_sensor": "The warm side and the cool side need two different sensors."
     }
   }
 }

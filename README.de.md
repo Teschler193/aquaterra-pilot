@@ -47,6 +47,7 @@ Du legst ein **virtuelles Becken** an, wählst die Module, die du hast, und ordn
 - **Wasserstand und Nachfüllen** *(0.4)*: Schwimmerschalter oder Pegelsensor, Nachfüllpumpe mit harten Grenzen, Überlauf- und Leckalarm.
 - **CO2-Ventil** *(0.4)*: offen mit der Lichtzeit, nachts nie, optional mit pH-Grenze.
 - **UVB-Lampe** *(0.4.1)*: zählt ihre Betriebsstunden und erinnert, wenn sie getauscht werden sollte.
+- **Warme und kühle Seite** *(0.4.6)*: für Landtiere, eine Warnung, wenn sie sich nicht mehr aufwärmen oder abkühlen können, und ein Sensor für das Temperaturgefälle.
 
 ## Installation
 Seit Home Assistant 2026.11 ist HACS eingebaut und heißt **Marketplace** (Einstellungen → Marketplace). Der Marketplace ist nur auf Englisch, deshalb stehen die Menünamen hier auf Englisch.
@@ -157,6 +158,7 @@ Jedes Becken hat einen Schalter **Steuerung**. Nach der Einrichtung ist er aus. 
 Warnungen gehen nach der Alarmverzögerung (Standard 15 Minuten) an die gewählten Handys:
 - Wassertemperatur zu niedrig oder zu hoch, Wassersensoren, die ausfallen, verstummen, einen unmöglichen Wert melden oder sich widersprechen,
 - Lufttemperatur zu niedrig oder zu hoch, Luftfeuchte zu niedrig (Grenzen im Modul Sensoren, 0 = keine Warnung),
+- warme Seite an Land am Tag zu kalt oder kühle Seite zu warm *(0.4.6, noch nicht an echter Hardware getestet)*. Beide Sensoren und Grenzen stehen im Modul Sensoren, 0 = keine Warnung; die warme Seite zählt ab einer Stunde nach dem Ende des Sonnenaufgangs bis zum Beginn des Sonnenuntergangs. Es wird nur gewarnt und nichts geschaltet,
 - Wassertemperatur über einer Grenze, die du einstellst (Modul Sensoren, getrennt vom harten Notaus der Heizung),
 - eine Pumpe, die Steckdose oder Lampe des Lichts, Heizung, Nebler oder Lüfter, die nicht erreichbar sind und nicht geschaltet werden können,
 - Pumpen, Heizung oder Lüfter, die an sind, aber keinen Strom ziehen (ein Lüfter zählt erst, wenn seine Leistung schon einmal ein paar Minuten am Stück über der Grenze gemessen wurde; kleine Lüfter (und der kurze Ausschlag beim Anlaufen), die eine Steckdose nicht messen kann, lösen so nie einen Fehlalarm aus), ein Nebler, der die Feuchte nicht erreicht.
@@ -231,9 +233,10 @@ Der Knopf **Logbuch** auf der Karte öffnet einen Dialog für Fütterung, Wasser
 ## Roadmap
 Im Moment geht Zuverlässigkeit vor: Aquaterra Pilot soll ein Becken mindestens so verlässlich steuern wie gut erprobte selbstgebaute Automationen, bevor neue Funktionen kommen. Jede geplante Funktion ist ein [Issue mit dem Label roadmap](https://github.com/Teschler193/aquaterra-pilot/issues?q=is%3Aissue+is%3Aopen+label%3Aroadmap), markiert mit Beckentyp und Priorität (P2 = als Nächstes, P3 = später). Kommentare und Stimmen dort helfen bei der Reihenfolge. Die Issues sind auf Englisch.
 
+- **Erledigt mit 0.4.6:** [warme und kühle Seite](https://github.com/Teschler193/aquaterra-pilot/issues/22).
 - **Erledigt mit 0.4.1:** [Betriebsstunden der UVB-Lampe](https://github.com/Teschler193/aquaterra-pilot/issues/21), [Nachtabsenkung für Terrarien](https://github.com/Teschler193/aquaterra-pilot/issues/23), [Nebeln zu festen Zeiten mit Vorrats-Warnung](https://github.com/Teschler193/aquaterra-pilot/issues/24), [Beckentyp steuert die Einrichtung](https://github.com/Teschler193/aquaterra-pilot/issues/11), [Licht-Vorschau im Zeitraffer](https://github.com/Teschler193/aquaterra-pilot/issues/13), [eigene Dashboard-Seite](https://github.com/Teschler193/aquaterra-pilot/issues/14), [CO₂-Ventil nach Lichtzeiten](https://github.com/Teschler193/aquaterra-pilot/issues/16), [Wasserstand und Nachfüllung mit Leck-Alarm](https://github.com/Teschler193/aquaterra-pilot/issues/17), [Futterautomat](https://github.com/Teschler193/aquaterra-pilot/issues/18), [Mondlicht](https://github.com/Teschler193/aquaterra-pilot/issues/19).
 - **Jedes Becken:** [weitere Sprachen und Standard-Marketplace](https://github.com/Teschler193/aquaterra-pilot/issues/27).
-- **Terrarium und Paludarium mit Landtieren:** [Tageslicht, Wärmespot und UVB](https://github.com/Teschler193/aquaterra-pilot/issues/20), [warme und kühle Seite](https://github.com/Teschler193/aquaterra-pilot/issues/22), [Futtertiere, Häutungen, Gewicht](https://github.com/Teschler193/aquaterra-pilot/issues/25), [Winterruhe](https://github.com/Teschler193/aquaterra-pilot/issues/26), [mehrere Heizungen](https://github.com/Teschler193/aquaterra-pilot/issues/15).
+- **Terrarium und Paludarium mit Landtieren:** [Tageslicht, Wärmespot und UVB](https://github.com/Teschler193/aquaterra-pilot/issues/20), [Futtertiere, Häutungen, Gewicht](https://github.com/Teschler193/aquaterra-pilot/issues/25), [Winterruhe](https://github.com/Teschler193/aquaterra-pilot/issues/26), [mehrere Heizungen](https://github.com/Teschler193/aquaterra-pilot/issues/15).
 
 Was jede Version geändert hat, steht im [CHANGELOG](https://github.com/Teschler193/aquaterra-pilot/blob/main/CHANGELOG.md) (Englisch). Ideen und Wünsche gern als [Issue](https://github.com/Teschler193/aquaterra-pilot/issues).
 

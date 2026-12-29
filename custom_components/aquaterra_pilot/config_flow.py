@@ -17,6 +17,7 @@ from .const import (
     CONF_RESERVOIR, CONF_RESERVOIR_EMPTY_STATE, CONF_RESERVOIR_MIN,
     CONF_NIGHT_SETBACK, CONF_SETBACK_FROM, CONF_SETBACK_TO, NIGHT_SETBACK_MAX,
     CONF_ADD_ANOTHER, CONF_AIR_ALARM_HIGH, CONF_AIR_ALARM_LOW, CONF_AIR_HUMIDITY, CONF_AIR_TEMP, CONF_HUM_ALARM_LOW,
+    CONF_LAND_WARM, CONF_LAND_COOL, CONF_LAND_WARM_MIN, CONF_LAND_COOL_MAX,
     CONF_DAY_COLOR_MODE, CONF_DAY_KELVIN, CONF_DAY_RGB, CONF_DAY_WHITE, CONF_LIGHT_OVERHEAT, 
     DAY_COLOR_MODES, CONF_ALARM_DELAY, CONF_STALE_MIN, CONF_RESTORE_MIN, CONF_WAVE_LIGHTS, CONF_WAVE_REVERSE, CONF_FIXED_TIMES, CONF_FIXED_RUN, CONF_FAN_AFTER_MISTER, CONF_WATER_ALARM_HIGH, CONF_FILTERS, CONF_FILTER_NAME, CONF_FILTER_INTERVAL, CONF_ALARM_LOW,
     CONF_DAY_OFF_ABOVE, CONF_DAY_ON_BELOW, CONF_DAY_START, CONF_ENTITY, CONF_FAN,
@@ -82,6 +83,10 @@ _SENSOR_FIELDS_FOR = {
     CONF_WATER_ALARM_HIGH: ("aquarium", "paludarium"),
     CONF_AIR_HUMIDITY: ("paludarium", "terrarium"),
     CONF_HUM_ALARM_LOW: ("paludarium", "terrarium"),
+    CONF_LAND_WARM: ("paludarium", "terrarium"),
+    CONF_LAND_COOL: ("paludarium", "terrarium"),
+    CONF_LAND_WARM_MIN: ("paludarium", "terrarium"),
+    CONF_LAND_COOL_MAX: ("paludarium", "terrarium"),
 }
 
 # heater defaults: water (aquarium, paludarium) or air / ground (terrarium)
@@ -511,9 +516,14 @@ class _SetupSteps:
     # -------------------------------------------------------------- sensors
     async def async_step_sensors(self, user_input: dict[str, Any] | None = None):
         """Sensors: several water temperature sensors are averaged; air values are optional."""
+        errors: dict[str, str] = {}
         if user_input is not None:
-            self._data[CONF_SENSORS] = user_input
-            return await self._next_module_step()
+            warm = user_input.get(CONF_LAND_WARM)
+            if warm and warm == user_input.get(CONF_LAND_COOL):
+                errors[CONF_LAND_COOL] = "same_land_sensor"  # one sensor cannot show a difference
+            else:
+                self._data[CONF_SENSORS] = user_input
+                return await self._next_module_step()
         fields: list[tuple[Any, Any]] = [
             (vol.Optional(CONF_WATER_TEMP), selector.EntitySelector(
                 selector.EntitySelectorConfig(domain=["sensor"], device_class=["temperature"], multiple=True))),
@@ -525,6 +535,13 @@ class _SetupSteps:
             (vol.Optional(CONF_AIR_ALARM_HIGH, default=30.0), _num(0, 50, 0.5, "°C")),
             (vol.Optional(CONF_HUM_ALARM_LOW, default=0), _num(0, 100, 1, "%")),
             (vol.Optional(CONF_WATER_ALARM_HIGH, default=0), _num(0, 45, 0.5, "°C")),
+            # temperature gradient on land: only warnings, nothing is switched
+            (vol.Optional(CONF_LAND_WARM), selector.EntitySelector(
+                selector.EntitySelectorConfig(domain=["sensor"], device_class=["temperature"]))),
+            (vol.Optional(CONF_LAND_COOL), selector.EntitySelector(
+                selector.EntitySelectorConfig(domain=["sensor"], device_class=["temperature"]))),
+            (vol.Optional(CONF_LAND_WARM_MIN, default=0), _num(0, 60, 0.5, "°C")),
+            (vol.Optional(CONF_LAND_COOL_MAX, default=0), _num(0, 60, 0.5, "°C")),
         ]
         tank = self._data.get(CONF_TANK_TYPE)
         old = self._saved.get(CONF_SENSORS) or {}
@@ -532,7 +549,7 @@ class _SetupSteps:
             key: sel for key, sel in fields
             if self._sensor_field_shown(str(getattr(key, "schema", key)), tank, old)
         }
-        return self.async_show_form(step_id="sensors", data_schema=vol.Schema(schema))
+        return self.async_show_form(step_id="sensors", errors=errors, data_schema=vol.Schema(schema))
 
     @staticmethod
     def _sensor_field_shown(field: str, tank: str | None, old: dict[str, Any]) -> bool:

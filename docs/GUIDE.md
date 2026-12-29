@@ -259,6 +259,14 @@ These values appear on the card and trigger warnings. Which fields appear depend
 | **Warning: air temperature above** | 30 °C | |
 | **Warning: air humidity below** | 0 | |
 | **Warning: water temperature above** | 0 | Only a warning. The safety cut-off is in the module Heater |
+| **Warm side: temperature sensor** | | On land near the heat lamp or heat mat, for animals that need a warm and a cool place. Not offered for aquariums ⚠️ |
+| **Cool side: temperature sensor** | | On land at the other end. One side alone works, too ⚠️ |
+| **Warning: warm side below** | 0 | The animals cannot warm up. Only checked by day, from one hour after the sunrise is complete, so a cool night is fine ⚠️ |
+| **Warning: cool side above** | 0 | The animals cannot cool down. Checked day and night ⚠️ |
+
+Which temperatures are right depends on the species, so there are no suggested limits. These fields only warn, they switch nothing. A terrarium heater can be controlled by air or ground temperature: choose that sensor in the module [Heater](#heater).
+
+⚠️ = not yet tested on real hardware, only with simulations.
 
 ### Feeding plan
 Three forms: times, foods, week.
@@ -412,6 +420,7 @@ Each tank is a device in Home Assistant with these entities. Only those that fit
 | **GH**, **KH**, **pH**, **Nitrite**, **Nitrate** … | Last measured water value |
 | **Release top-up** ⚠️ | Lift the lock after a leak, overflow or failed fill |
 | **UVB lamp hours**, **UVB lamp replaced** ⚠️ | Hours on, and restarting the count |
+| **Temperature gradient** ⚠️ | How much warmer the warm side is than the cool side. Only with both sensors |
 
 ⚠️ = not yet tested on real hardware, only with simulations.
 

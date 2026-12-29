@@ -10,6 +10,15 @@ SENSOR_DIFF_LIMIT = 2.0
 WATER_TEMP_MIN = 0.0
 WATER_TEMP_MAX = 50.0
 
+# the same for a sensor on land; a basking spot can be much warmer than water
+LAND_TEMP_MIN = -20.0
+LAND_TEMP_MAX = 80.0
+
+
+def land_temp_plausible(value: float | None) -> bool:
+    """True for a reading that can be real air, ground or a basking spot."""
+    return value is not None and LAND_TEMP_MIN < value < LAND_TEMP_MAX
+
 
 def water_temp_plausible(value: float | None) -> bool:
     """True for a reading that can be real water; faulty readings are left out like a missing sensor."""
