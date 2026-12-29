@@ -41,7 +41,7 @@ Only stage 1 is required to work; the richer stages are never the default.
 1. **On/off only** - hysteresis only if a temperature sensor exists; otherwise a plain switch.
 2. **With power measurement** - detects "heater switched on but draws no power" (defect, tripped thermostat).
 3. **With temperature sensor + hard cut-off** - hysteresis on the water temperature, hard OFF above a limit,
-   alarm below/above limits. Sensor failure -> heater off + alarm. The heater's own mechanical thermostat stays the last line of defence.
+   alarm below/above limits. One failed sensor is left out; only when no sensor delivers a usable value -> heater off + alarm. The heater's own mechanical thermostat stays the last line of defence.
 
 ## Inventory findings (to take over)
 - Mister: day/night humidity windows, max runtime and minimum pause.
