@@ -152,6 +152,14 @@ def build_summary(d: dict[str, Any], lang: str) -> str:
         if x.get("air_humidity_sensor"):
             h = x.get("humidity_alarm_below")
             t.append(tr("Luftfeuchtigkeit", "air humidity") + (tr(f" (Warnung unter {_num(h)} %)", f" (warning below {_num(h)} %)") if h else ""))
+        for key, lim, de_, en_ in (
+            ("land_warm_sensor", "land_warm_alarm_below", ("warme Seite", "unter"), ("warm side", "below")),
+            ("land_cool_sensor", "land_cool_alarm_above", ("kühle Seite", "über"), ("cool side", "above")),
+        ):
+            if x.get(key):
+                name, word = tr(de_, en_)
+                g = x.get(lim)
+                t.append(name + (tr(f" (Warnung {word} {_num(g)} °C)", f" (warning {word} {_num(g)} °C)") if g else ""))
         add("sensors", ", ".join(t) or "-")
     if "feeding" in mods and (x := d.get("feeding")):
         times = [_hm(x[k]) for k in ("feed_time_1", "feed_time_2", "feed_time_3") if x.get(k)]

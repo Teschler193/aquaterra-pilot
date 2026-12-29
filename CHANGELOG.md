@@ -2,6 +2,14 @@
 
 All notable changes per version, written for people who use the integration. Newest first. Planned work is in the [roadmap](#roadmap) below.
 
+## 0.4.6
+A warning when land animals can no longer warm up or cool down. Everything new is off until you set it up; nothing is switched differently.
+- **New: warm and cool side** (module *Sensors*, paludarium and terrarium). Land animals need a warm place and a cool one. Choose a temperature sensor for each side and set the limits: a warning comes when the warm side is too cold to warm up, or the cool side too warm to cool down. The warm side is only checked by day, from one hour after the sunrise is complete, so a cool night is no problem; the cool side is checked day and night. It only warns and switches nothing. Off until you set it up. *Not yet tested on real hardware.*
+- **New: sensor *Temperature gradient*:** how much warmer the warm side is than the cool side.
+- **Changed: heater warnings in a terrarium** talk about the temperature at the heater, no longer about water.
+- **Fixed: false "sensor unavailable" warnings with an alarm delay of 0 minutes.** Every working sensor was reported all the time.
+- **After updating:** restart Home Assistant. To use it, open **Configure → Redo one module → Sensors**. The right limits depend on the species.
+
 ## 0.4.5
 No more full light in the dark: the light's socket stays on, and the moon starts dim. And the fan leaves the mist alone after a restart of Home Assistant, too.
 - **Changed: the light's socket is never switched off.** Until now it went off after the light and on again for the moonlight or the morning. Many lamps and controllers start at full brightness when they get power, so the animals got a flash of full light after hours of darkness. Darkness and moonlight are now made with the lamp alone. A socket that is off (switched by hand, power cut) comes on again with the light, never in the dark; that night has no moonlight.

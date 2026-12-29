@@ -40,6 +40,11 @@ class AlarmBook:
         self.active: dict[str, dict[str, Any]] = {}
         self._last: dict[str, datetime] = {}
 
+    def drop(self, key: str) -> None:
+        """Forget a warning without a "resolved" message: it is not checked any more, but nothing got better."""
+        self.active.pop(key, None)
+        self._last.pop(key, None)
+
     def update(self, current: dict[str, dict[str, Any]], now: datetime) -> list[Event]:
         events: list[Event] = []
         for key, params in current.items():

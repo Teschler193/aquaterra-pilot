@@ -61,6 +61,31 @@ _ALARMS: dict[str, tuple[str, str]] = {
         "Luftfeuchtigkeit {value:.0f} % ist unter {limit:.0f} % (Nebler oder Wassertank prüfen).",
         "Air humidity {value:.0f} % is below {limit:.0f} % (check the mister or its water tank).",
     ),
+    # a terrarium heats air or ground, not water: used instead of the text above when params has "land"
+    "heater_temp_low_land": (
+        "Temperatur an der Heizung {value:.1f} °C ist unter {limit:.1f} °C.",
+        "Temperature at the heater {value:.1f} °C is below {limit:.1f} °C.",
+    ),
+    "heater_temp_high_land": (
+        "Temperatur an der Heizung {value:.1f} °C ist zu hoch, die Heizung wurde hart abgeschaltet (Grenze {limit:.1f} °C).",
+        "Temperature at the heater {value:.1f} °C is too high, the heater was cut off (limit {limit:.1f} °C).",
+    ),
+    "heater_sensor_lost_land": (
+        "Kein Temperatursensor der Heizung liefert einen brauchbaren Wert, Heizung aus Sicherheitsgründen abgeschaltet. Bitte sofort die Temperatur im Terrarium prüfen!",
+        "No temperature sensor of the heater delivers a usable value, heater switched off for safety. Check the temperature in the terrarium now!",
+    ),
+    "land_warm_low": (
+        "Die warme Seite hat nur {value:.1f} °C (Grenze {limit:.1f} °C). Die Tiere können sich nicht mehr aufwärmen: Wärmelampe oder Heizmatte prüfen.",
+        "The warm side has only {value:.1f} °C (limit {limit:.1f} °C). The animals cannot warm up any more: check the heat lamp or heat mat.",
+    ),
+    "land_cool_high": (
+        "Die kühle Seite hat {value:.1f} °C (Grenze {limit:.1f} °C). Die Tiere können sich nicht mehr abkühlen: Wärmequellen und Lüftung prüfen.",
+        "The cool side has {value:.1f} °C (limit {limit:.1f} °C). The animals cannot cool down any more: check the heat sources and the ventilation.",
+    ),
+    "land_sensor_implausible": (
+        "Sensor {entity} meldet {value:.1f} °C, das ist ein Sensorfehler. Der Wert wird ignoriert.",
+        "Sensor {entity} reports {value:.1f} °C, which is a sensor fault. The value is ignored.",
+    ),
     "light_overheat": (
         "Lufttemperatur {value:.1f} °C ist über {limit:.1f} °C, das Licht wurde ausgeschaltet. Es geht wieder an, wenn es kühler ist.",
         "Air temperature {value:.1f} °C is above {limit:.1f} °C, the light was switched off. It comes back on when it is cooler.",
@@ -157,7 +182,8 @@ def maintenance_text(key: str, lang: str, until: datetime | None = None, tank: s
 
 
 def alarm_text(key: str, params: dict[str, Any], lang: str) -> str:
-    pair = _ALARMS.get(key.split(":")[0])
+    kind = key.split(":")[0]
+    pair = (_ALARMS.get(f"{kind}_land") if params.get("land") else None) or _ALARMS.get(kind)
     if pair is None:
         return key
     try:

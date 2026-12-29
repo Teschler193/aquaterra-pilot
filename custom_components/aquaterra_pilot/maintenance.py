@@ -15,7 +15,7 @@ SOON_MIN = 5  # a message goes out this long before everything comes back on
 # warnings that still matter while somebody works on the tank
 _KEEP = {
     "leak", "topup_overflow", "topup_no_rise", "topup_locked", "light_overheat", "heater_temp_high", "water_temp_high",
-    "air_temp_high", "co2_ph_low",
+    "air_temp_high", "land_cool_high", "co2_ph_low",
 }
 
 

@@ -30,12 +30,14 @@ from .pump_logic import pump_wanted
 from .topup_logic import TopUp, level_reading
 from .co2_logic import decide_co2, ph_value
 from .watchdog_logic import (
-    DEFAULT_STALE_MIN, FAN_LEARN_MIN, FAN_MIN_POWER_W, SENSOR_DIFF_LIMIT, ReportGaps, limit_breached, overheat_active,
+    DEFAULT_STALE_MIN, FAN_LEARN_MIN, FAN_MIN_POWER_W, SENSOR_DIFF_LIMIT, ReportGaps, land_temp_plausible, limit_breached,
+    overheat_active,
     pump_no_power, sensor_alarms, sensor_difference, sensor_stale, water_temp_plausible,
 )
 
 OVERRIDE_MIN = 30  # hand switching pauses the automatic control of that device (default of "restore_min")
 RESTORE_NOTE_MIN = 10  # a device switched back on later than this after the pause ended gets no message
+WARM_SIDE_AFTER_MIN = 60  # the warm side must have reached its temperature this long after the sunrise
 OVERHEAT_DELAY_MIN = 2  # air above the overheat limit for this long switches the light off
 OVERHEAT_HYSTERESIS = 1.0  # the light comes back once the air is this much below the limit
 PREVIEW_DEFAULT_S = 60  # light preview in time-lapse: length of the whole day
@@ -80,6 +82,8 @@ class Snapshot:
     uvb_hours: float = 0.0
     heater_setback: float = 0.0  # degrees the heater is lowered right now (night setback)
     water_temp: float | None = None
+    land_warm: float | None = None  # warm side and cool side on land
+    land_cool: float | None = None
     alarms: list[str] = field(default_factory=list)
     feeding: bool = False
     overheat: bool = False
@@ -628,7 +632,8 @@ class TankController:
             ids += [m.get("entity"), m.get("power_sensor"), m.get("trigger_sensor"), m.get("humidity_sensor"), m.get("reservoir_sensor")]
             ids += _list(m.get("temp_sensors"))
         s = d.get("sensors") or {}
-        ids += _list(s.get("water_temp_sensors")) + [s.get("air_temp_sensor"), s.get("air_humidity_sensor")]
+        ids += _list(s.get("water_temp_sensors")) + [s.get("air_temp_sensor"), s.get("air_humidity_sensor"),
+                                                s.get("land_warm_sensor"), s.get("land_cool_sensor")]
         if "feeding" in self.mods:
             ids.append((d.get("feeding") or {}).get("feeder_entity"))  # checked by the self-test
         if self.uvb:
@@ -946,6 +951,48 @@ class TankController:
                 out[f"{kind}:{eid}"] = {"name": label, "minutes": int(minutes)}
         return out
 
+    def _warm_side_due(self, now: datetime) -> bool:
+        """Must the warm side be warm now? At night it may cool down, and in the morning it needs time to warm up.
+
+        Taken from the schedule and not from a timer, so a restart changes nothing. Without the light module: always."""
+        if not self.light_ctl:
+            return True
+        cfg, lc = self.light_cfg, self.light_ctl
+        ramp = int(cfg.get("ramp_min", 60) or 0) if lc.stage >= 2 or lc.wave else 0
+        on, off = _t(cfg.get("on_time"), "08:00:00"), _t(cfg.get("off_time"), "16:00:00")
+        return all(evaluate(t, on, off, ramp).phase == DAY for t in (now, now - timedelta(minutes=WARM_SIDE_AFTER_MIN)))
+
+    def _tick_gradient(self, now: datetime, s: dict[str, Any], alarms: dict[str, dict[str, Any]]) -> None:
+        """Warm and cool side on land. The gradient is lost when the warm side is too cold (nowhere to warm up) or the
+        cool side too warm (nowhere to cool down). Only warns, switches nothing; one sensor alone works, too."""
+        snap = self.snapshot
+        vals: dict[str, float | None] = {}
+        for side in ("warm", "cool"):
+            sid = s.get(f"land_{side}_sensor")
+            raw = _num(self.io.get(sid)) if sid else None
+            ok = land_temp_plausible(raw)
+            vals[side] = raw if ok else None
+            if sid:
+                bad = raw is not None and not ok
+                if self.timers.minutes(f"implausible_land:{sid}", bad, now) >= self.delay and bad:
+                    alarms[f"land_sensor_implausible:{sid}"] = {"entity": sid, "value": raw}
+        snap.land_warm, snap.land_cool = vals["warm"], vals["cool"]
+        for key, value, limit, below, due in (
+            ("land_warm_low", snap.land_warm, s.get("land_warm_alarm_below"), True, self._warm_side_due(now)),
+            ("land_cool_high", snap.land_cool, s.get("land_cool_alarm_above"), False, True),
+        ):
+            active = self.book.active.get(key)
+            if not due:
+                self.timers.minutes(key, False, now)
+                self.book.drop(key)  # evening: not "resolved", just not checked until tomorrow
+                continue
+            if value is None and active:
+                alarms[key] = active  # the sensor failed (own warning): that does not resolve this one
+                continue
+            cond = limit_breached(value, limit, below, active is not None, 0.5)
+            if self.timers.minutes(key, cond, now) >= self.delay and cond:
+                alarms[key] = {"value": value, "limit": float(limit)}
+
     # ---------------------------------------------------------------- tick
     async def tick(self, now: datetime) -> None:
         alarms: dict[str, dict[str, Any]] = {}
@@ -1029,12 +1076,16 @@ class TankController:
         # each sensor on its own: a missing or faulty one is left out and the others carry on (with a warning)
         water_vals = self._water_values(water_ids, get)
         snap.water_temp = round(sum(water_vals) / len(water_vals), 2) if water_vals else None
-        sensor_ids = water_ids + [x for x in (s.get("air_temp_sensor"), s.get("air_humidity_sensor")) if x]
+        land_ids = [x for x in (s.get("land_warm_sensor"), s.get("land_cool_sensor")) if x]
+        sensor_ids = list(dict.fromkeys(
+            water_ids + [x for x in (s.get("air_temp_sensor"), s.get("air_humidity_sensor")) if x] + land_ids))
         unavailable = {}
         for sid in sensor_ids:
             o = get(sid)
             gone = o is None or not o.available
-            unavailable[sid] = self.timers.minutes(f"unavail:{sid}", gone, now)
+            minutes = self.timers.minutes(f"unavail:{sid}", gone, now)
+            if gone:  # with an alarm delay of 0, "0 minutes" of a working sensor must not count
+                unavailable[sid] = minutes
         alarms.update(sensor_alarms(unavailable, self.delay))
         # "no readings": each sensor against its own rhythm (slow sensors that only send on a change are fine),
         # reported only after the alarm delay like every other warning
@@ -1073,6 +1124,9 @@ class TankController:
             if self.timers.minutes(key, cond, now) >= self.delay and cond:
                 alarms[key] = {"value": value, "limit": float(limit)}
 
+        # ---- temperature gradient on land
+        self._tick_gradient(now, s, alarms)
+
         # ---- switched devices that do not answer
         alarms.update(self._device_alarms(now))
 
@@ -1104,6 +1158,9 @@ class TankController:
             )
             self._heater_latched = dec.latched
             snap.heater_state = dec.state
+            if self.data.get("tank_type") == "terrarium":
+                for p in dec.alarms.values():
+                    p["land"] = True  # the texts say "temperature", not "water temperature"
             alarms.update(dec.alarms)
             if dec.action:
                 # the hard cut-off and the sensor fail-safe ignore hand overrides
