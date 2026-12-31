@@ -4,7 +4,7 @@
 
 Diese Anleitung führt durch die ganze Integration: wo du was findest, wie du etwas änderst und was jedes Feld bewirkt. Du musst sie nicht von vorn bis hinten lesen. Suchst du etwas Bestimmtes, fang bei [Wo finde ich was?](#wo-finde-ich-was) oder [Wie mache ich …?](#wie-mache-ich-) an.
 
-Fett gedruckte Namen stehen genau so in Home Assistant. Einrichten und Ändern geht nur mit einem Administrator-Konto. Stand: Version 0.4.6.
+Fett gedruckte Namen stehen genau so in Home Assistant. Einrichten und Ändern geht nur mit einem Administrator-Konto. Stand: Version 0.4.7.
 
 ## Inhalt
 - [Wo finde ich was?](#wo-finde-ich-was)
@@ -185,6 +185,8 @@ Lege jede Pumpe einzeln an. Beim Ändern gilt der [Hinweis zu mehreren Einträge
 ### Lüfter
 Der Lüfter folgt einem Sensor, festen Uhrzeiten oder beidem. Ohne Sensor und ohne Zeiten schaltet die Integration ihn nicht.
 
+**Der Nebler hat Vorrang:** Solange der Nebler läuft, ist der Lüfter aus, egal was der Sensor oder eine feste Zeit sagt. Danach folgt der Lüfter wieder seinen Regeln. Ein von Hand eingeschalteter Lüfter bleibt vorher für seine übliche Pause in Ruhe.
+
 | Feld | Standard | Was es bewirkt |
 |---|---|---|
 | **Lüfter oder Schalter** | | Was geschaltet wird |
@@ -193,11 +195,11 @@ Der Lüfter folgt einem Sensor, festen Uhrzeiten oder beidem. Ohne Sensor und oh
 | **Gilt als laufend ab (W)** | 1 W | Darunter gilt der Lüfter als stehend. 0 = Prüfung aus. Lüfter, deren Strom die Steckdose nicht messen kann, lösen keine Warnung aus |
 | **Lüfter an über** | 80 | In der Einheit des Sensors. **Bei einem Temperatursensor unbedingt anpassen**, sonst wären es 80 °C |
 | **Lüfter aus unter** | 70 | Muss kleiner sein als „an über“ |
-| **Sensor-Regel wartet nach dem Nebler (min, 0 = nein)** | 0 | Der Sensor schaltet den Lüfter nicht ein, solange der Nebler läuft und so viele Minuten danach. So bleibt der frische Nebel im Becken. Ein Neustart von Home Assistant beendet die Wartezeit nicht |
-| **Zusätzlich zu diesen Zeiten laufen (optional, z. B. 08:00, 12:00, 16:00)** | | Lüftet zu diesen Zeiten, egal was der Sensor sagt. Läuft gerade der Nebler, wartet der Lüfter, bis er fertig ist |
+| **Sensor-Regel wartet nach dem Nebler (min, 0 = nein)** | 0 | So viele Minuten nach dem Nebler schaltet der Sensor den Lüfter nicht ein. So bleibt der frische Nebel im Becken. Solange der Nebler läuft, ist der Lüfter ohnehin aus. Ein Neustart von Home Assistant beendet die Wartezeit nicht |
+| **Zusätzlich zu diesen Zeiten laufen (optional, z. B. 08:00, 12:00, 16:00)** | | Lüftet zu diesen Zeiten, egal was der Sensor sagt. Solange der Nebler läuft, ist der Lüfter aus; bleibt danach noch Laufzeit übrig, lüftet er den Rest |
 | **Laufzeit zu diesen Zeiten** | 10 min | Dauer je Uhrzeit |
 
-**Beispiel:** Der Nebler hebt die Feuchte auf 85 %, der Lüfter geht ab 80 % an und bläst den Nebel gleich wieder weg. Mit 60 Minuten Wartezeit bleibt der Nebel eine Stunde stehen. Feste Lüfterzeiten gelten weiter.
+**Beispiel:** Der Nebler hebt die Feuchte auf 85 %, der Lüfter geht ab 80 % an und würde den Nebel gleich nach dem Nebeln wegblasen. Mit 60 Minuten Wartezeit bleibt der Nebel eine Stunde stehen. Feste Lüfterzeiten gelten weiter.
 
 ### Heizung
 Zuerst wählst du die **Heizungsart**:

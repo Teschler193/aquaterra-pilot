@@ -2,6 +2,13 @@
 
 All notable changes per version, written for people who use the integration. Newest first. Planned work is in the [roadmap](#roadmap) below.
 
+## 0.4.7
+The mister has priority: while it runs, the fan is off.
+- **Changed: the fan goes off when the mister starts.** Until now a fan that was already running stayed on during the misting, and without a set wait its sensor could even start it in the middle of it. Now the fan is off for as long as the mister runs, whatever its sensor or a fixed time says and whoever switched the mister on. There is nothing to set. *Tested with simulations, not yet on real hardware.*
+- **Changed: fixed fan times** that fall into a misting: the fan stops, and what is left of its run time follows afterwards. If mister and fan are set to the same time, the mister goes first.
+- **Unchanged:** *Sensor rule waits after the mister* starts when the mister is done. A fan switched on by hand is left alone for its usual pause (default 30 minutes), and a fan without a sensor and without fixed times is not switched.
+- **After updating:** restart Home Assistant.
+
 ## 0.4.6
 A warning when land animals can no longer warm up or cool down. Everything new is off until you set it up; nothing is switched differently.
 - **New: warm and cool side** (module *Sensors*, paludarium and terrarium). Land animals need a warm place and a cool one. Choose a temperature sensor for each side and set the limits: a warning comes when the warm side is too cold to warm up, or the cool side too warm to cool down. The warm side is only checked by day, from one hour after the sunrise is complete, so a cool night is no problem; the cool side is checked day and night. It only warns and switches nothing. Off until you set it up. *Not yet tested on real hardware.*

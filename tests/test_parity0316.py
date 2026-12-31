@@ -262,10 +262,13 @@ def test_fan_sensor_rule_runs_after_the_wait():
     assert on  # mister off at 09:15, plus 30 min: the fan may run from 09:45
 
 
-def test_fan_without_wait_behaves_as_before():
+def test_fan_without_wait_runs_right_after_the_mister():
     c, io = _fan_mister(0)
     start = datetime(2026, 12, 22, 8, 55)
-    _sim(c, io, start, 15, lambda t: 95 if t >= datetime(2026, 12, 22, 9, 3) else 88)
+    hum = lambda t: 95 if t >= datetime(2026, 12, 22, 9, 3) else 88
+    _sim(c, io, start, 20, hum)
+    assert not [x for x in _fan_calls(io) if x[1] == "turn_on"]  # 09:00 to 09:14: the mister runs (since 0.4.7)
+    _sim(c, io, start + timedelta(minutes=20), 5, hum)
     assert [x for x in _fan_calls(io) if x[1] == "turn_on"]
 
 

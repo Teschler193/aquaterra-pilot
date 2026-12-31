@@ -90,7 +90,7 @@
       },
       "fan": {
         "title": "Lüfter",
-        "description": "Der Lüfter kann später nach Zeitplan laufen; optional folgt er einem Feuchte- oder Temperatursensor (an über / aus unter). Feste Zeiten lüften das Becken zu bestimmten Uhrzeiten, auch wenn der Sensor sagt, die Luft sei in Ordnung; der Lüfter wartet, solange der Nebler läuft. Ein Lüfter, der für die Steckdose zu wenig Strom zieht, löst nie die Warnung „läuft nicht“ aus; mit 0 wird die Prüfung ganz ausgeschaltet.",
+        "description": "Der Lüfter kann später nach Zeitplan laufen; optional folgt er einem Feuchte- oder Temperatursensor (an über / aus unter). Feste Zeiten lüften das Becken zu bestimmten Uhrzeiten, auch wenn der Sensor sagt, die Luft sei in Ordnung. Der Nebler hat Vorrang: Solange er läuft, ist der Lüfter aus. Ein Lüfter, der für die Steckdose zu wenig Strom zieht, löst nie die Warnung „läuft nicht“ aus; mit 0 wird die Prüfung ganz ausgeschaltet.",
         "data": {
           "entity": "Lüfter oder Schalter",
           "power_sensor": "Stromsensor (optional)",
@@ -683,7 +683,7 @@
       },
       "fan": {
         "title": "Lüfter",
-        "description": "Der Lüfter kann später nach Zeitplan laufen; optional folgt er einem Feuchte- oder Temperatursensor (an über / aus unter). Feste Zeiten lüften das Becken zu bestimmten Uhrzeiten, auch wenn der Sensor sagt, die Luft sei in Ordnung; der Lüfter wartet, solange der Nebler läuft. Ein Lüfter, der für die Steckdose zu wenig Strom zieht, löst nie die Warnung „läuft nicht“ aus; mit 0 wird die Prüfung ganz ausgeschaltet.",
+        "description": "Der Lüfter kann später nach Zeitplan laufen; optional folgt er einem Feuchte- oder Temperatursensor (an über / aus unter). Feste Zeiten lüften das Becken zu bestimmten Uhrzeiten, auch wenn der Sensor sagt, die Luft sei in Ordnung. Der Nebler hat Vorrang: Solange er läuft, ist der Lüfter aus. Ein Lüfter, der für die Steckdose zu wenig Strom zieht, löst nie die Warnung „läuft nicht“ aus; mit 0 wird die Prüfung ganz ausgeschaltet.",
         "data": {
           "entity": "Lüfter oder Schalter",
           "power_sensor": "Stromsensor (optional)",

@@ -168,7 +168,9 @@ Warnings go to the phones chosen in the setup, after the alarm delay (default 15
 
 **Fixed times for mister and fan:** in the setup of the mister and the fan, enter times such as `08:00, 12:00, 16:00` and a run time. At these times the device runs, even when the sensor says the air is fine. The fan waits while the mister runs, and a fixed run is not cut short by the humidity target or the run-time limit.
 
-**Fan waits after the mister** *(0.4.2, fan setup)*: the mister itself pushes the humidity over the fan's *on above*, so without a wait the fan starts a few minutes into each misting and blows the fresh mist away. With *Sensor rule waits after the mister* (minutes, 0 = off) the fan's sensor rule does not switch it on while the mister runs and for that long after the mister switched off. Since 0.4.5 the wait goes on after a restart of Home Assistant. Fixed fan times are not affected.
+**The mister has priority over the fan** *(0.4.7)*: as soon as the mister runs, the fan goes off and stays off until the mister is done, whatever the fan's sensor or a fixed time says. It does not matter who switched the mister on. The rest of a fixed fan run follows after the misting. Only a fan you switched on by hand is left alone for its usual pause, and a fan without a sensor and without fixed times is never switched.
+
+**Fan waits after the mister** *(0.4.2, fan setup)*: the mister itself pushes the humidity over the fan's *on above*, so without a wait the fan starts right after each misting and blows the fresh mist away. With *Sensor rule waits after the mister* (minutes, 0 = off) the fan's sensor rule only applies again that long after the mister switched off. Since 0.4.5 the wait goes on after a restart of Home Assistant. Fixed fan times are not affected.
 
 **While Control is off,** the integration only writes what it would have switched (list in the card's logbook dialog, kept over restarts, up to 2000 entries). Switching by other automations does not pause anything then, so the list can be compared with an existing automation.
 

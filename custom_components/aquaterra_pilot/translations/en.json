@@ -90,7 +90,7 @@
       },
       "fan": {
         "title": "Fan",
-        "description": "The fan can run on a schedule later; optionally it follows a humidity or temperature sensor (on above / off below). Fixed times air the tank at set times even when the sensor says the air is fine; the fan waits while the mister runs. A fan that draws too little for the socket to measure never causes a \"not running\" warning; set the limit to 0 to switch that check off.",
+        "description": "The fan can run on a schedule later; optionally it follows a humidity or temperature sensor (on above / off below). Fixed times air the tank at set times even when the sensor says the air is fine. The mister has priority: while it runs, the fan is off. A fan that draws too little for the socket to measure never causes a \"not running\" warning; set the limit to 0 to switch that check off.",
         "data": {
           "entity": "Fan or switch",
           "power_sensor": "Power sensor (optional)",
@@ -683,7 +683,7 @@
       },
       "fan": {
         "title": "Fan",
-        "description": "The fan can run on a schedule later; optionally it follows a humidity or temperature sensor (on above / off below). Fixed times air the tank at set times even when the sensor says the air is fine; the fan waits while the mister runs. A fan that draws too little for the socket to measure never causes a \"not running\" warning; set the limit to 0 to switch that check off.",
+        "description": "The fan can run on a schedule later; optionally it follows a humidity or temperature sensor (on above / off below). Fixed times air the tank at set times even when the sensor says the air is fine. The mister has priority: while it runs, the fan is off. A fan that draws too little for the socket to measure never causes a \"not running\" warning; set the limit to 0 to switch that check off.",
         "data": {
           "entity": "Fan or switch",
           "power_sensor": "Power sensor (optional)",

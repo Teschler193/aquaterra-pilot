@@ -4,7 +4,7 @@
 
 This guide walks through the whole integration: where to find things, how to change them and what every field does. You do not have to read it from start to finish. If you are looking for something specific, start with [Where do I find what?](#where-do-i-find-what) or [How do I …?](#how-do-i-)
 
-Names in bold appear exactly like this in Home Assistant. Setting up and changing things needs an administrator account. Written for version 0.4.6.
+Names in bold appear exactly like this in Home Assistant. Setting up and changing things needs an administrator account. Written for version 0.4.7.
 
 ## Contents
 - [Where do I find what?](#where-do-i-find-what)
@@ -185,6 +185,8 @@ Add each pump on its own. When changing them, mind the [note on several entries]
 ### Fan
 The fan follows a sensor, fixed times or both. Without a sensor and without times the integration does not switch it.
 
+**The mister has priority:** while the mister runs, the fan is off, whatever the sensor or a fixed time says. Afterwards the fan follows its rules again. A fan you switched on by hand is left alone for its usual pause first.
+
 | Field | Default | What it does |
 |---|---|---|
 | **Fan or switch** | | What is switched |
@@ -193,11 +195,11 @@ The fan follows a sensor, fixed times or both. Without a sensor and without time
 | **Counts as running above (W)** | 1 W | Below this the fan counts as standing still. 0 = check off. Fans whose power the socket cannot measure cause no warning |
 | **Fan on above** | 80 | In the unit of the sensor. **Be sure to change it for a temperature sensor**, otherwise it means 80 °C |
 | **Fan off below** | 70 | Must be lower than "on above" |
-| **Sensor rule waits after the mister (min, 0 = no)** | 0 | The sensor does not switch the fan on while the mister runs and for this many minutes after it. The fresh mist stays in the tank. A restart of Home Assistant does not end the wait |
-| **Also run at these times (optional, e.g. 08:00, 12:00, 16:00)** | | Airs the tank at these times, whatever the sensor says. If the mister is running, the fan waits until it is done |
+| **Sensor rule waits after the mister (min, 0 = no)** | 0 | For this many minutes after the mister, the sensor does not switch the fan on. The fresh mist stays in the tank. While the mister runs, the fan is off in any case. A restart of Home Assistant does not end the wait |
+| **Also run at these times (optional, e.g. 08:00, 12:00, 16:00)** | | Airs the tank at these times, whatever the sensor says. While the mister runs, the fan is off; if some of the run time is left afterwards, it airs for the rest |
 | **Run time at these times** | 10 min | Length of each run |
 
-**Example:** the mister raises the humidity to 85 %, the fan starts at 80 % and blows the mist away again. With a wait of 60 minutes the mist stays for an hour. Fixed fan times still apply.
+**Example:** the mister raises the humidity to 85 %, the fan starts at 80 % and would blow the mist away right after the misting. With a wait of 60 minutes the mist stays for an hour. Fixed fan times still apply.
 
 ### Heater
 First you choose the **Heater type**:

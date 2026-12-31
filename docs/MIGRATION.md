@@ -20,6 +20,7 @@ Look through your old automations and note the values they use. The table shows 
 | Mister at night: on below / off above humidity | Mister: night on below / off above | 75 % / 85 % |
 | Mist or run the fan at fixed times | Mister / Fan: also spray / run at these times | empty = off |
 | Fan by humidity or temperature | Fan: on above / off below | 80 / 70, in the unit of the sensor |
+| Fan off while the mister runs | built in, nothing to set | always |
 | Fan pause so the fresh mist stays | Fan: sensor rule waits after the mister | 0 = off |
 | Pump with a power-measuring socket | Pump: switch and power sensor | restarted once, then a warning |
 | Message when a sensor is gone | Warnings: alarm after | 15 minutes |

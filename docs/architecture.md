@@ -44,7 +44,7 @@ Only stage 1 is required to work; the richer stages are never the default.
    alarm below/above limits. One failed sensor is left out; only when no sensor delivers a usable value -> heater off + alarm. The heater's own mechanical thermostat stays the last line of defence.
 
 ## Inventory findings (to take over)
-- Mister: day/night humidity windows, max runtime and minimum pause.
+- Mister: day/night humidity windows, max runtime and minimum pause. It has priority: while it runs, the fan is off.
 - Pump watchdog: restart after 5 min, power below 0.5 W for 2 min raises an alarm.
 - Heater: on below / off above (hysteresis), hard OFF above max, alarms.
 - Light socket: schedule with 1 min lead/lag, restart in window after 2 min, controller unreachable 5 min -> power cycle, 2nd alert after 15 min. (Taken over at first, dropped in 0.4.5: the socket always stays on.)
