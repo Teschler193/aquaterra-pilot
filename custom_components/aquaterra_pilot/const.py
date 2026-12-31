@@ -103,6 +103,8 @@ WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
 FOOD_SUGGESTIONS = {
     "de": ["Flockenfutter", "Granulat", "Frostfutter", "Lebendfutter", "Futtertabletten", "Gem\u00fcse"],
     "en": ["Flakes", "Granules", "Frozen food", "Live food", "Tablets", "Vegetables"],
+    "fr": ["Flocons", "Granulés", "Nourriture congelée", "Nourriture vivante", "Pastilles", "Légumes"],
+    "nl": ["Vlokken", "Granulaat", "Diepvriesvoer", "Levend voer", "Voertabletten", "Groente"],
 }
 CONF_FEED_REMINDER = "feed_reminder"
 

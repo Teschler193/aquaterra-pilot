@@ -47,6 +47,7 @@ Du legst ein **virtuelles Becken** an, wählst die Module, die du hast, und ordn
 - **Futterautomat** *(0.4)*: wird zu den Fütterungszeiten des Plans ausgelöst, Pumpen pausieren, Eintrag im Logbuch.
 - **Wasserstand und Nachfüllen** *(0.4)*: Schwimmerschalter oder Pegelsensor, Nachfüllpumpe mit harten Grenzen, Überlauf- und Leckalarm.
 - **CO2-Ventil** *(0.4)*: offen mit der Lichtzeit, nachts nie, optional mit pH-Grenze.
+- **Vier Sprachen:** Deutsch, Englisch, Französisch und Niederländisch *(0.4.8)*. Korrekturen an den neuen Übersetzungen gern als [Issue](https://github.com/Teschler193/aquaterra-pilot/issues).
 - **UVB-Lampe** *(0.4.1)*: zählt ihre Betriebsstunden und erinnert, wenn sie getauscht werden sollte.
 - **Warme und kühle Seite** *(0.4.6)*: für Landtiere, eine Warnung, wenn sie sich nicht mehr aufwärmen oder abkühlen können, und ein Sensor für das Temperaturgefälle.
 
@@ -236,6 +237,7 @@ Der Knopf **Logbuch** auf der Karte öffnet einen Dialog für Fütterung, Wasser
 ## Roadmap
 Im Moment geht Zuverlässigkeit vor: Aquaterra Pilot soll ein Becken mindestens so verlässlich steuern wie gut erprobte selbstgebaute Automationen, bevor neue Funktionen kommen. Jede geplante Funktion ist ein [Issue mit dem Label roadmap](https://github.com/Teschler193/aquaterra-pilot/issues?q=is%3Aissue+is%3Aopen+label%3Aroadmap), markiert mit Beckentyp und Priorität (P2 = als Nächstes, P3 = später). Kommentare und Stimmen dort helfen bei der Reihenfolge. Die Issues sind auf Englisch.
 
+- **Erledigt mit 0.4.8:** Französisch und Niederländisch, der erste Teil von [weitere Sprachen](https://github.com/Teschler193/aquaterra-pilot/issues/27).
 - **Erledigt mit 0.4.6:** [warme und kühle Seite](https://github.com/Teschler193/aquaterra-pilot/issues/22).
 - **Erledigt mit 0.4.1:** [Betriebsstunden der UVB-Lampe](https://github.com/Teschler193/aquaterra-pilot/issues/21), [Nachtabsenkung für Terrarien](https://github.com/Teschler193/aquaterra-pilot/issues/23), [Nebeln zu festen Zeiten mit Vorrats-Warnung](https://github.com/Teschler193/aquaterra-pilot/issues/24), [Beckentyp steuert die Einrichtung](https://github.com/Teschler193/aquaterra-pilot/issues/11), [Licht-Vorschau im Zeitraffer](https://github.com/Teschler193/aquaterra-pilot/issues/13), [eigene Dashboard-Seite](https://github.com/Teschler193/aquaterra-pilot/issues/14), [CO₂-Ventil nach Lichtzeiten](https://github.com/Teschler193/aquaterra-pilot/issues/16), [Wasserstand und Nachfüllung mit Leck-Alarm](https://github.com/Teschler193/aquaterra-pilot/issues/17), [Futterautomat](https://github.com/Teschler193/aquaterra-pilot/issues/18), [Mondlicht](https://github.com/Teschler193/aquaterra-pilot/issues/19).
 - **Jedes Becken:** [weitere Sprachen und Standard-Marketplace](https://github.com/Teschler193/aquaterra-pilot/issues/27).

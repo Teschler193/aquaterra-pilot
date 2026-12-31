@@ -1,0 +1,951 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Bac virtuel",
+        "data": {
+          "name": "Nom",
+          "tank_type": "Type de bac"
+        }
+      },
+      "modules": {
+        "title": "Modules",
+        "description": "Choisissez ce que possède votre bac. Les modules habituels pour votre type de bac sont déjà cochés et ceux qui ne conviennent pas ne sont pas proposés (par exemple pas de brumisateur pour un aquarium, pas de changements d'eau pour un terrarium). Vous pourrez en ajouter plus tard.",
+        "data": {
+          "modules": "Modules"
+        }
+      },
+      "light": {
+        "title": "Éclairage",
+        "description": "Quel type d'éclairage avez-vous ? Le formulaire suivant n'affiche que ce qui convient.",
+        "data": {
+          "stage": "Type d'éclairage"
+        }
+      },
+      "light_setup": {
+        "title": "Réglages de l'éclairage",
+        "description": "Type d'éclairage {stage}. Une lampe simple marche/arrêt n'a ni lever ni coucher de soleil. Les lampes que Home Assistant peut faire varier ont aussi une transition ; la prise facultative alimente le contrôleur de la lampe. Clair de lune : une couleur faible à ses propres heures, uniquement quand la lumière du jour est éteinte. Utilisez une lampe séparée (ou un segment WLED qui ne fait pas partie de la vague), ou la lampe principale si elle est variable et n'a pas de vague de lumière. Il s'éteint avec la protection contre la surchauffe et reste éteint si vous avez éteint la lumière à la main.",
+        "data": {
+          "entity": "Éclairage",
+          "socket": "Prise électrique (facultatif)",
+          "on_time": "Allumage",
+          "off_time": "Extinction",
+          "ramp_min": "Durée du lever/coucher de soleil",
+          "power_sensor": "Capteur de puissance de la prise (facultatif)",
+          "brightness_pct": "Luminosité pendant la journée",
+          "overheat_above": "Protection contre la surchauffe : lumière éteinte au-dessus de (air)",
+          "day_color_mode": "Couleur du jour",
+          "day_kelvin": "Température de couleur (jour)",
+          "day_rgb": "Couleur personnalisée (jour)",
+          "day_white_pct": "Canal blanc (jour)",
+          "wave_lights": "Vague de lumière : lampes ou segments (facultatif, de gauche à droite)",
+          "wave_reverse_sunset": "Le coucher de soleil va en sens inverse (de droite à gauche)",
+          "moon_entity": "Clair de lune (facultatif) : lampe séparée ou lampe principale",
+          "moon_on_time": "Début du clair de lune",
+          "moon_off_time": "Fin du clair de lune",
+          "moon_brightness_pct": "Luminosité du clair de lune",
+          "moon_rgb": "Couleur du clair de lune",
+          "moon_mode": "Fonctionnement du clair de lune",
+          "moon_wander": "La lune se déplace sur la vague de lumière"
+        },
+        "data_description": {
+          "socket": "Facultatif. L'intégration n'éteint jamais cette prise, car beaucoup de lampes démarrent à pleine puissance quand elles reçoivent du courant. Si elle est éteinte, elle s'allume avec la lumière, jamais dans l'obscurité.",
+          "overheat_above": "Nécessite un capteur de température de l'air (module Capteurs). Au-dessus de cette température pendant 2 minutes, la lumière s'éteint ; elle revient 1 °C en dessous. 0 = désactivé.",
+          "day_color_mode": "Température de couleur = une lumière blanche ; couleur personnalisée = un mélange, par exemple du blanc avec du rouge et du bleu pour les plantes.",
+          "day_rgb": "Uniquement avec une couleur personnalisée.",
+          "day_white_pct": "Uniquement avec une couleur personnalisée et des lampes à canal blanc (RGBW). 0 = pas de blanc.",
+          "wave_lights": "S'allument et s'éteignent l'une après l'autre au lieu de toutes ensemble. Variable : luminosité en trois vagues ; couleur/blanc : rouge, chaud, jour. WLED : lumière principale ci-dessus, les segments ici. Plusieurs lampes simples : choisissez aussi la première comme éclairage ci-dessus. Vide = pas de vague.",
+          "ramp_min": "Pour les lampes marche/arrêt, uniquement avec une vague de lumière : les lampes s'allument ou s'éteignent l'une après l'autre pendant cette durée.",
+          "moon_mode": "Heures propres : allumé et éteint aux heures ci-dessous. Vraie lune : tant que la vraie lune est au-dessus de l'horizon chez vous ; pleine lune = la luminosité ci-dessous, lune plus fine = plus faible, nouvelle lune = sombre. Toujours uniquement quand la lumière du jour est éteinte ; apparaît et disparaît en douceur.",
+          "moon_wander": "Une lampe ou un segment de la vague de lumière montre la lune, du premier (lever de la lune ou début des heures propres) au dernier (coucher de la lune ou fin). La lampe de clair de lune ci-dessus n'est alors pas nécessaire. Nécessite une vague de lumière."
+        }
+      },
+      "pumps": {
+        "title": "Pompe",
+        "description": "Pompes déjà ajoutées : {count}. Cochez la case pour ajouter une autre pompe après celle-ci.",
+        "data": {
+          "pump_name": "Nom",
+          "pump_type": "Quel type de pompe ?",
+          "pump_entity": "Interrupteur / prise",
+          "pump_power_sensor": "Capteur de puissance (facultatif, active la surveillance)",
+          "add_another": "Ajouter une autre pompe",
+          "pump_mode": "Mode de fonctionnement",
+          "on_min": "Intervalle : minutes de marche",
+          "off_min": "Intervalle : minutes d'arrêt",
+          "pause_when_feeding": "Pause pendant le mode nourrissage"
+        }
+      },
+      "notifications": {
+        "title": "Avertissements",
+        "description": "Choisissez les services de notification qui doivent atteindre vos téléphones. Laissez vide pour ne recevoir aucun message. Les alarmes ne partent qu'après le délai ci-dessous.",
+        "data": {
+          "notify_services": "Téléphones (services de notification)",
+          "alarm_delay_min": "Alarme après (minutes)",
+          "stale_min": "Avertir si un capteur n'envoie rien pendant (minutes, 0 = désactivé)",
+          "restore_min": "Rallumer un appareil éteint à la main après (minutes)"
+        },
+        "data_description": {
+          "stale_min": "Utilisé jusqu'à ce que le capteur ait été observé pendant un jour ; ensuite, chaque capteur reçoit sa propre limite d'après son rythme habituel (trois fois sa plus longue pause, au moins 30 minutes)."
+        }
+      },
+      "fan": {
+        "title": "Ventilateur",
+        "description": "Le ventilateur peut suivre un capteur d'humidité ou de température (marche au-dessus / arrêt en dessous). Les heures fixes aèrent le bac à des moments donnés, même si le capteur indique que l'air est bon. Le brumisateur est prioritaire : tant qu'il fonctionne, le ventilateur est arrêté. Un ventilateur qui consomme trop peu pour être mesuré par la prise ne déclenche jamais l'avertissement « ne tourne pas » ; mettez la limite à 0 pour désactiver ce contrôle.",
+        "data": {
+          "entity": "Ventilateur ou interrupteur",
+          "power_sensor": "Capteur de puissance (facultatif)",
+          "trigger_sensor": "Capteur qui commande le ventilateur (facultatif)",
+          "on_above": "Ventilateur en marche au-dessus de",
+          "off_below": "Ventilateur arrêté en dessous de",
+          "pause_after_mister_min": "La règle du capteur attend après le brumisateur (min, 0 = non)",
+          "min_power_w": "Considéré en marche au-dessus de (W)",
+          "fixed_times": "Fonctionne aussi à ces heures (facultatif, p. ex. 08:00, 12:00, 16:00)",
+          "fixed_run_min": "Durée de marche à ces heures"
+        }
+      },
+      "heater": {
+        "title": "Chauffage",
+        "description": "1 = marche/arrêt seulement. 2 = avec mesure de puissance. 3 = avec capteur de température et arrêt d'urgence.",
+        "data": {
+          "stage": "Type de chauffage"
+        }
+      },
+      "heater_setup": {
+        "title": "Réglages du chauffage",
+        "description": "Type de chauffage {stage}. Le type 2 nécessite un capteur de puissance (détecte un chauffage en panne ou coupé). Le type 3 ajoute des capteurs de température ; la moyenne de plusieurs capteurs est utilisée. Si un capteur tombe en panne ou indique une valeur impossible (moins de 0 ou plus de 50 °C), il est ignoré : le chauffage continue avec les autres capteurs et vous recevez un avertissement. Le chauffage n'est arrêté, avec une alarme, que si aucun capteur ne donne de valeur utilisable plus longtemps que le délai d'alarme.",
+        "data": {
+          "entity": "Prise du chauffage",
+          "power_sensor": "Capteur de puissance",
+          "min_power_w": "Alarme si la consommation est inférieure à (W) en marche",
+          "temp_sensors": "Capteurs de température (eau)",
+          "on_below": "Chauffage en marche en dessous de",
+          "off_above": "Chauffage arrêté à partir de",
+          "hard_off_above": "Arrêt d'urgence au-dessus de",
+          "alarm_below": "Alarme en dessous de",
+          "night_setback": "Baisse nocturne (°C de moins, 0 = désactivée)",
+          "setback_from": "Baisse nocturne à partir de",
+          "setback_to": "Baisse nocturne jusqu'à"
+        },
+        "data_description": {
+          "night_setback": "Pendant cette période, « en marche en dessous de », « arrêté à partir de » et « alarme en dessous de » sont abaissés d'autant (5 °C au maximum). L'arrêt d'urgence ne change pas. Utile pour les poissons et les plantes qui aiment les nuits plus fraîches."
+        }
+      },
+      "mister": {
+        "title": "Brumisateur",
+        "description": "Avec un capteur d'humidité, le brumisateur suit les plages de jour et de nuit. Sans capteur, il n'y a que marche/arrêt. La durée maximale protège contre une brumisation sans fin. Les heures fixes brumisent à des moments donnés pendant les minutes ci-dessous, même si l'humidité est bonne (par exemple pour la mousse sur la partie terrestre).",
+        "data": {
+          "entity": "Interrupteur du brumisateur",
+          "humidity_sensor": "Capteur d'humidité (facultatif)",
+          "day_start": "Le jour commence à",
+          "night_start": "La nuit commence à",
+          "day_on_below": "Jour : marche en dessous de",
+          "day_off_above": "Jour : arrêt au-dessus de",
+          "night_on_below": "Nuit : marche en dessous de",
+          "night_off_above": "Nuit : arrêt au-dessus de",
+          "max_runtime_min": "Durée maximale de fonctionnement",
+          "min_pause_min": "Pause minimale",
+          "fixed_times": "Brumise aussi à ces heures (facultatif, p. ex. 08:00, 12:00, 16:00)",
+          "fixed_run_min": "Durée de brumisation à ces heures",
+          "reservoir_sensor": "Capteur du réservoir d'eau (facultatif)",
+          "reservoir_empty_state": "Flotteur : vide quand",
+          "reservoir_min": "Capteur de niveau : vide en dessous de"
+        },
+        "data_description": {
+          "reservoir_sensor": "Un flotteur ou un capteur de niveau dans le réservoir du brumisateur. Vide pendant une minute : avertissement, le brumisateur s'arrête et reste arrêté (aussi aux heures fixes) jusqu'à ce qu'il y ait de nouveau de l'eau.",
+          "reservoir_min": "Uniquement pour un capteur qui donne un nombre (par exemple % ou cm). 0 = non utilisé."
+        }
+      },
+      "sensors": {
+        "title": "Capteurs",
+        "description": "Choisissez ce que vous avez. La moyenne de plusieurs capteurs d'eau est utilisée. Les avertissements sur l'air partent après le délai d'alarme réglé sous Avertissements.",
+        "data": {
+          "water_temp_sensors": "Capteur(s) de température de l'eau",
+          "air_temp_sensor": "Capteur de température de l'air",
+          "air_humidity_sensor": "Capteur d'humidité de l'air",
+          "air_temp_alarm_below": "Avertissement : température de l'air en dessous de",
+          "air_temp_alarm_above": "Avertissement : température de l'air au-dessus de",
+          "humidity_alarm_below": "Avertissement : humidité de l'air en dessous de",
+          "water_temp_alarm_above": "Avertissement : température de l'eau au-dessus de",
+          "land_warm_sensor": "Côté chaud : capteur de température",
+          "land_cool_sensor": "Côté frais : capteur de température",
+          "land_warm_alarm_below": "Avertissement : côté chaud en dessous de",
+          "land_cool_alarm_above": "Avertissement : côté frais au-dessus de"
+        },
+        "data_description": {
+          "air_temp_alarm_below": "Nécessite le capteur de température de l'air. 0 = pas d'avertissement.",
+          "air_temp_alarm_above": "Nécessite le capteur de température de l'air. 0 = pas d'avertissement.",
+          "humidity_alarm_below": "Nécessite le capteur d'humidité de l'air. 0 = pas d'avertissement.",
+          "water_temp_alarm_above": "0 = pas d'avertissement.",
+          "land_warm_sensor": "Sur la partie terrestre, près de la lampe chauffante ou du tapis chauffant. Pour les animaux qui ont besoin d'un endroit chaud et d'un endroit frais.",
+          "land_cool_sensor": "Sur la partie terrestre, à l'autre extrémité.",
+          "land_warm_alarm_below": "0 = pas d'avertissement. Vérifié uniquement le jour, à partir d'une heure après la fin du lever de soleil.",
+          "land_cool_alarm_above": "0 = pas d'avertissement. Vérifié jour et nuit."
+        }
+      },
+      "confirm": {
+        "title": "Vérifiez vos réglages",
+        "description": "{summary}\n\nTout est correct ? Vous pouvez aussi refaire un seul module ou tout recommencer.",
+        "menu_options": {
+          "confirm_create": "C'est bon, créer",
+          "schedule": "Horaires (allumage et extinction)",
+          "tank_type": "Changer le type de bac",
+          "confirm_redo": "Refaire un module",
+          "confirm_restart": "Tout recommencer"
+        }
+      },
+      "confirm_redo": {
+        "title": "Refaire un module",
+        "description": "Choisissez la partie à remplir de nouveau. Vos autres réponses sont conservées.",
+        "data": {
+          "module": "Module"
+        }
+      },
+      "feeding": {
+        "title": "Plan de nourrissage : heures",
+        "description": "Quand nourrissez-vous ? Jusqu'à trois fois par jour. Le rappel arrive sur les téléphones choisis à l'étape des avertissements. Les étapes suivantes demandent ce que vous donnez et quel jour. Facultatif : un distributeur automatique (interrupteur, bouton ou script) est déclenché aux heures de nourrissage, au plus une fois par heure prévue et seulement dans les 15 minutes qui suivent, jamais un jour du plan sans nourriture ni si vous avez déjà nourri à la main. Un interrupteur est éteint après le nombre de secondes réglé. Tant que le pilotage est désactivé, le journal indique seulement que le distributeur aurait nourri.",
+        "data": {
+          "feed_time_1": "Heure de nourrissage 1",
+          "feed_time_2": "Heure de nourrissage 2 (facultatif)",
+          "feed_time_3": "Heure de nourrissage 3 (facultatif)",
+          "feed_reminder": "Me rappeler l'heure de nourrissage",
+          "feeder_entity": "Distributeur automatique (facultatif)",
+          "feeder_pulse_s": "Interrupteur du distributeur : éteindre après",
+          "feeder_feeding_mode": "Arrêter les pompes pendant la distribution (mode nourrissage)"
+        }
+      },
+      "water_changes": {
+        "title": "Changements d'eau",
+        "description": "À quelle fréquence et quelle quantité d'eau changez-vous ? Avec le volume du bac, le rappel indique combien de litres changer.",
+        "data": {
+          "interval_days": "Tous les combien de jours",
+          "percent": "Quantité d'eau changée",
+          "reminder": "Me rappeler quand un changement est à faire",
+          "reminder_time": "Heure du rappel",
+          "volume_l": "Volume total du bac (facultatif, pour calculer les litres)"
+        }
+      },
+      "additives": {
+        "title": "Additif",
+        "description": "Additifs déjà ajoutés : {count}. Engrais, conditionneur d'eau, bactéries, etc. Cochez la case pour en ajouter un autre ensuite.",
+        "data": {
+          "additive_name": "Nom",
+          "additive_dose": "Dose (facultatif, p. ex. 5 ml)",
+          "additive_interval_days": "Tous les combien de jours",
+          "add_another": "Ajouter un autre additif"
+        }
+      },
+      "water_values": {
+        "title": "Paramètres de l'eau",
+        "description": "Quels paramètres mesurez-vous, et avec quoi ? Les résultats en gouttes et en bandelettes sont convertis automatiquement, vous pouvez donc saisir les uns ou les autres.",
+        "data": {
+          "values": "Paramètres à suivre",
+          "test_method": "Méthode de test",
+          "interval_days": "Mesurer tous les combien de jours",
+          "reminder": "Me rappeler quand une mesure est à faire"
+        }
+      },
+      "feeding_foods": {
+        "title": "Plan de nourrissage : aliments",
+        "description": "Quels aliments utilisez-vous ? Choisissez dans la liste ou saisissez les vôtres et appuyez sur Entrée. Laissez vide si vous ne voulez pas de plan hebdomadaire.",
+        "data": {
+          "foods": "Aliments"
+        }
+      },
+      "feeding_plan": {
+        "title": "Plan de nourrissage : semaine",
+        "description": "Que donnez-vous quel jour ? Laissez un jour vide pour un jour de jeûne.",
+        "data": {
+          "mon": "Lundi",
+          "tue": "Mardi",
+          "wed": "Mercredi",
+          "thu": "Jeudi",
+          "fri": "Vendredi",
+          "sat": "Samedi",
+          "sun": "Dimanche"
+        }
+      },
+      "schedule": {
+        "title": "Horaires",
+        "description": "Toutes les heures de votre bac au même endroit. Elles sont enregistrées à l'étape suivante. Pompes avec intervalle : {pumps}",
+        "data": {
+          "light_on": "Allumage",
+          "light_off": "Extinction",
+          "light_ramp": "Durée du lever/coucher de soleil (minutes)",
+          "mister_day": "Brumisateur : début du jour",
+          "mister_night": "Brumisateur : début de la nuit",
+          "pump1_on": "Pompe 1 : marche (minutes)",
+          "pump1_off": "Pompe 1 : arrêt (minutes)",
+          "pump2_on": "Pompe 2 : marche (minutes)",
+          "pump2_off": "Pompe 2 : arrêt (minutes)",
+          "pump3_on": "Pompe 3 : marche (minutes)",
+          "pump3_off": "Pompe 3 : arrêt (minutes)",
+          "pump4_on": "Pompe 4 : marche (minutes)",
+          "pump4_off": "Pompe 4 : arrêt (minutes)",
+          "feed_1": "Nourrissage 1",
+          "feed_2": "Nourrissage 2 (facultatif)",
+          "feed_3": "Nourrissage 3 (facultatif)",
+          "water_change": "Rappel du changement d'eau à"
+        }
+      },
+      "tank_type": {
+        "title": "Type de bac",
+        "description": "Le type de bac détermine les modules et les champs proposés ainsi que les valeurs de départ suggérées. Rien de ce que vous avez déjà réglé n'est supprimé.",
+        "data": {
+          "tank_type": "Type de bac"
+        }
+      },
+      "filters": {
+        "title": "Filtre",
+        "description": "Filtres déjà ajoutés : {count}. Chaque filtre a un rappel quand il doit être nettoyé ; notez « Filtre nettoyé » dans le journal de la carte. Cochez la case pour en ajouter un autre.",
+        "data": {
+          "filter_name": "Nom (par exemple filtre externe)",
+          "filter_interval_days": "Nettoyer tous les combien de jours",
+          "add_another": "Ajouter un autre filtre"
+        }
+      },
+      "topup": {
+        "title": "Niveau d'eau et remise à niveau",
+        "description": "Niveau : un flotteur (capteur binaire) ou un capteur de niveau qui donne un nombre. Pour un flotteur, choisissez l'état qui signifie « niveau bas ». Pour un nombre, réglez « remplir en dessous de » et « plein à partir de » dans l'unité du capteur. La pompe de remise à niveau ne tourne que si le capteur répond et indique un niveau bas, au plus pendant les secondes réglées par remplissage et par jour, avec une pause entre deux remplissages. Si le niveau ne monte pas pendant un remplissage, ou si le capteur de trop-plein ou de fuite se déclenche, la pompe s'arrête immédiatement et la remise à niveau reste bloquée jusqu'à ce que vous appuyiez sur « Débloquer la remise à niveau ». Sans pompe, vous recevez seulement les avertissements.",
+        "data": {
+          "topup_level_sensor": "Capteur de niveau ou flotteur",
+          "topup_low_state": "Flotteur : le niveau est bas quand il est",
+          "topup_fill_below": "Capteur de niveau : remplir en dessous de",
+          "topup_full_above": "Capteur de niveau : plein à partir de",
+          "topup_pump": "Pompe de remise à niveau (facultatif)",
+          "topup_max_run_s": "Durée maximale par remplissage",
+          "topup_max_day_s": "Durée maximale par jour",
+          "topup_min_pause_min": "Pause entre deux remplissages",
+          "topup_overflow_sensor": "Capteur de trop-plein (facultatif, on = trop haut)",
+          "topup_leak_sensors": "Capteurs de fuite (facultatif, on = mouillé)"
+        }
+      },
+      "co2": {
+        "title": "CO2",
+        "description": "La vanne de CO2 s'ouvre le nombre de minutes réglé avant l'allumage et se ferme le nombre de minutes réglé avant l'extinction, jamais la nuit. Sans le module Éclairage, saisissez ici les heures d'éclairage. Avec un capteur de pH, la vanne se ferme aussi en dessous de la limite de pH (trop de CO2) et ne se rouvre que 0,2 au-dessus ; si le capteur de pH ne donne pas de valeur valable, la vanne reste fermée.",
+        "data": {
+          "co2_valve": "Électrovanne de CO2",
+          "co2_lead_min": "Ouvrir avant l'allumage",
+          "co2_early_off_min": "Fermer avant l'extinction",
+          "co2_on_time": "Allumage",
+          "co2_off_time": "Extinction",
+          "co2_ph_sensor": "Capteur de pH (facultatif)",
+          "co2_ph_min": "Fermer en dessous du pH"
+        }
+      },
+      "uvb": {
+        "title": "Lampe UVB",
+        "description": "Compte les heures de fonctionnement de la lampe UVB et vous rappelle quand la remplacer : les lampes UVB perdent la plupart de leurs UVB bien avant de cesser d'éclairer (souvent après 6 à 12 mois). Suivez les conseils du fabricant. Après le remplacement, appuyez sur « Lampe UVB remplacée ».",
+        "data": {
+          "uvb_entity": "Lampe UVB (interrupteur ou lumière)",
+          "uvb_replace_hours": "Remplacer après (heures de fonctionnement)",
+          "uvb_hours_start": "Heures de fonctionnement déjà écoulées"
+        },
+        "data_description": {
+          "uvb_hours_start": "Pour une lampe qui n'est pas neuve. Modifier cette valeur plus tard règle le compteur sur celle-ci."
+        }
+      }
+    },
+    "error": {
+      "name_exists": "Un bac portant ce nom existe déjà. Veuillez choisir un autre nom.",
+      "name_empty": "Veuillez saisir un nom.",
+      "bad_times": "Veuillez saisir les heures sous la forme 08:00, 12:00, 16:00.",
+      "level_limits": "Un capteur de niveau qui donne un nombre nécessite « remplir en dessous de », et « plein à partir de » ne doit pas être inférieur.",
+      "day_below_run": "Le maximum par jour doit être au moins égal au maximum par remplissage.",
+      "co2_times": "Sans le module Éclairage, indiquez quand la lumière est allumée et éteinte.",
+      "moon_conflict": "Le clair de lune ne peut pas être une lampe de la vague de lumière, ni la lampe principale si elle a une vague ou ne fait que s'allumer et s'éteindre.",
+      "moon_wander_no_wave": "La lune ne peut se déplacer qu'avec une vague de lumière : choisissez ses lampes ou segments ci-dessus, ou désactivez le déplacement.",
+      "same_land_sensor": "Le côté chaud et le côté frais nécessitent deux capteurs différents."
+    },
+    "abort": {
+      "already_configured": "Un bac portant ce nom existe déjà."
+    }
+  },
+  "selector": {
+    "tank_type": {
+      "options": {
+        "aquarium": "Aquarium",
+        "paludarium": "Paludarium",
+        "terrarium": "Terrarium"
+      }
+    },
+    "modules": {
+      "options": {
+        "light": "Éclairage",
+        "pumps": "Pompes / filtre",
+        "fan": "Ventilateur",
+        "heater": "Chauffage",
+        "mister": "Brumisateur",
+        "sensors": "Capteurs",
+        "feeding": "Plan de nourrissage",
+        "water_changes": "Changements d'eau",
+        "additives": "Additifs",
+        "water_values": "Paramètres de l'eau",
+        "filters": "Entretien du filtre",
+        "topup": "Niveau d'eau / remise à niveau",
+        "co2": "CO2",
+        "uvb": "Lampe UVB"
+      }
+    },
+    "light_stage": {
+      "options": {
+        "1": "1 - Marche/arrêt seulement (prise ou lampe simple)",
+        "2": "2 - Variable",
+        "3": "3 - Couleur / blanc",
+        "4": "4 - Par segments (p. ex. WLED)"
+      }
+    },
+    "pump_type": {
+      "options": {
+        "water": "Pompe à eau (circulation, ruisseau)",
+        "air": "Pompe à air",
+        "filter_internal": "Pompe d'un filtre interne",
+        "filter_external": "Pompe d'un filtre externe",
+        "other": "Autre"
+      }
+    },
+    "heater_stage": {
+      "options": {
+        "1": "1 - Marche/arrêt seulement",
+        "2": "2 - Avec mesure de puissance",
+        "3": "3 - Avec capteur de température et arrêt d'urgence"
+      }
+    },
+    "redo_module": {
+      "options": {
+        "light": "Éclairage",
+        "pumps": "Pompes",
+        "fan": "Ventilateur",
+        "heater": "Chauffage",
+        "mister": "Brumisateur",
+        "sensors": "Capteurs",
+        "notifications": "Avertissements / notifications",
+        "feeding": "Plan de nourrissage",
+        "water_changes": "Changements d'eau",
+        "additives": "Additifs",
+        "water_values": "Paramètres de l'eau",
+        "filters": "Entretien du filtre",
+        "topup": "Niveau d'eau / remise à niveau",
+        "co2": "CO2",
+        "uvb": "Lampe UVB"
+      }
+    },
+    "water_value": {
+      "options": {
+        "gh": "GH (dureté totale)",
+        "kh": "KH (dureté carbonatée)",
+        "ph": "pH",
+        "no2": "Nitrites (NO2)",
+        "no3": "Nitrates (NO3)",
+        "nh4": "Ammonium / ammoniac (NH4/NH3)",
+        "po4": "Phosphates (PO4)",
+        "fe": "Fer (Fe)",
+        "co2": "CO2",
+        "conductivity": "Conductivité"
+      }
+    },
+    "test_method": {
+      "options": {
+        "drops": "Test en gouttes",
+        "strips": "Bandelettes",
+        "both": "Les deux"
+      }
+    },
+    "pump_mode": {
+      "options": {
+        "always": "Toujours en marche",
+        "interval": "Intervalle (marche / arrêt en cycle)"
+      }
+    },
+    "day_color_mode": {
+      "options": {
+        "temperature": "Température de couleur",
+        "color": "Couleur personnalisée"
+      }
+    },
+    "topup_low_state": {
+      "options": {
+        "on": "activé (on)",
+        "off": "désactivé (off)"
+      }
+    },
+    "moon_mode": {
+      "options": {
+        "schedule": "Heures propres",
+        "real": "Vraie lune (lever, coucher et phase chez vous)",
+        "off": "Désactivé"
+      }
+    }
+  },
+  "entity": {
+    "switch": {
+      "control": {
+        "name": "Pilotage"
+      },
+      "feeding": {
+        "name": "Mode nourrissage"
+      },
+      "maintenance": {
+        "name": "Mode maintenance"
+      }
+    },
+    "binary_sensor": {
+      "problem": {
+        "name": "Problème"
+      }
+    },
+    "sensor": {
+      "light_phase": {
+        "name": "Phase d'éclairage",
+        "state": {
+          "off": "Éteint",
+          "sunrise": "Lever de soleil",
+          "day": "Jour",
+          "sunset": "Coucher de soleil"
+        }
+      },
+      "heater_state": {
+        "name": "Chauffage",
+        "state": {
+          "off": "Arrêté",
+          "on": "En marche",
+          "idle": "En attente",
+          "heating": "Chauffe",
+          "cutoff": "Arrêt d'urgence (trop chaud)"
+        }
+      },
+      "water_temperature": {
+        "name": "Température de l'eau"
+      },
+      "wv_gh": {
+        "name": "GH"
+      },
+      "wv_kh": {
+        "name": "KH"
+      },
+      "wv_ph": {
+        "name": "pH"
+      },
+      "wv_no2": {
+        "name": "Nitrites"
+      },
+      "wv_no3": {
+        "name": "Nitrates"
+      },
+      "wv_nh4": {
+        "name": "Ammonium"
+      },
+      "wv_po4": {
+        "name": "Phosphates"
+      },
+      "wv_fe": {
+        "name": "Fer"
+      },
+      "wv_co2": {
+        "name": "CO2"
+      },
+      "wv_conductivity": {
+        "name": "Conductivité"
+      },
+      "uvb_hours": {
+        "name": "Heures de la lampe UVB"
+      },
+      "temperature_gradient": {
+        "name": "Écart de température"
+      }
+    },
+    "time": {
+      "light_on": {
+        "name": "Allumage"
+      },
+      "light_off": {
+        "name": "Extinction"
+      }
+    },
+    "number": {
+      "light_brightness": {
+        "name": "Luminosité du jour"
+      }
+    },
+    "button": {
+      "light_toggle": {
+        "name": "Basculer l'éclairage"
+      },
+      "light_resume": {
+        "name": "Éclairage : retour aux horaires"
+      },
+      "topup_reset": {
+        "name": "Débloquer la remise à niveau"
+      },
+      "light_preview": {
+        "name": "Aperçu de l'éclairage (accéléré)"
+      },
+      "uvb_replaced": {
+        "name": "Lampe UVB remplacée"
+      }
+    },
+    "light": {
+      "white_light": {
+        "name": "Lumière blanche"
+      },
+      "plant_light": {
+        "name": "Lumière pour plantes"
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "user": {
+        "title": "Bac virtuel",
+        "data": {
+          "name": "Nom",
+          "tank_type": "Type de bac"
+        }
+      },
+      "modules": {
+        "title": "Modules",
+        "description": "Choisissez ce que possède votre bac. Les modules habituels pour votre type de bac sont déjà cochés et ceux qui ne conviennent pas ne sont pas proposés (par exemple pas de brumisateur pour un aquarium, pas de changements d'eau pour un terrarium). Vous pourrez en ajouter plus tard.",
+        "data": {
+          "modules": "Modules"
+        }
+      },
+      "light": {
+        "title": "Éclairage",
+        "description": "Quel type d'éclairage avez-vous ? Le formulaire suivant n'affiche que ce qui convient.",
+        "data": {
+          "stage": "Type d'éclairage"
+        }
+      },
+      "light_setup": {
+        "title": "Réglages de l'éclairage",
+        "description": "Type d'éclairage {stage}. Une lampe simple marche/arrêt n'a ni lever ni coucher de soleil. Les lampes que Home Assistant peut faire varier ont aussi une transition ; la prise facultative alimente le contrôleur de la lampe. Clair de lune : une couleur faible à ses propres heures, uniquement quand la lumière du jour est éteinte. Utilisez une lampe séparée (ou un segment WLED qui ne fait pas partie de la vague), ou la lampe principale si elle est variable et n'a pas de vague de lumière. Il s'éteint avec la protection contre la surchauffe et reste éteint si vous avez éteint la lumière à la main.",
+        "data": {
+          "entity": "Éclairage",
+          "socket": "Prise électrique (facultatif)",
+          "on_time": "Allumage",
+          "off_time": "Extinction",
+          "ramp_min": "Durée du lever/coucher de soleil",
+          "power_sensor": "Capteur de puissance de la prise (facultatif)",
+          "brightness_pct": "Luminosité pendant la journée",
+          "overheat_above": "Protection contre la surchauffe : lumière éteinte au-dessus de (air)",
+          "day_color_mode": "Couleur du jour",
+          "day_kelvin": "Température de couleur (jour)",
+          "day_rgb": "Couleur personnalisée (jour)",
+          "day_white_pct": "Canal blanc (jour)",
+          "wave_lights": "Vague de lumière : lampes ou segments (facultatif, de gauche à droite)",
+          "wave_reverse_sunset": "Le coucher de soleil va en sens inverse (de droite à gauche)",
+          "moon_entity": "Clair de lune (facultatif) : lampe séparée ou lampe principale",
+          "moon_on_time": "Début du clair de lune",
+          "moon_off_time": "Fin du clair de lune",
+          "moon_brightness_pct": "Luminosité du clair de lune",
+          "moon_rgb": "Couleur du clair de lune",
+          "moon_mode": "Fonctionnement du clair de lune",
+          "moon_wander": "La lune se déplace sur la vague de lumière"
+        },
+        "data_description": {
+          "socket": "Facultatif. L'intégration n'éteint jamais cette prise, car beaucoup de lampes démarrent à pleine puissance quand elles reçoivent du courant. Si elle est éteinte, elle s'allume avec la lumière, jamais dans l'obscurité.",
+          "overheat_above": "Nécessite un capteur de température de l'air (module Capteurs). Au-dessus de cette température pendant 2 minutes, la lumière s'éteint ; elle revient 1 °C en dessous. 0 = désactivé.",
+          "day_color_mode": "Température de couleur = une lumière blanche ; couleur personnalisée = un mélange, par exemple du blanc avec du rouge et du bleu pour les plantes.",
+          "day_rgb": "Uniquement avec une couleur personnalisée.",
+          "day_white_pct": "Uniquement avec une couleur personnalisée et des lampes à canal blanc (RGBW). 0 = pas de blanc.",
+          "wave_lights": "S'allument et s'éteignent l'une après l'autre au lieu de toutes ensemble. Variable : luminosité en trois vagues ; couleur/blanc : rouge, chaud, jour. WLED : lumière principale ci-dessus, les segments ici. Plusieurs lampes simples : choisissez aussi la première comme éclairage ci-dessus. Vide = pas de vague.",
+          "ramp_min": "Pour les lampes marche/arrêt, uniquement avec une vague de lumière : les lampes s'allument ou s'éteignent l'une après l'autre pendant cette durée.",
+          "moon_mode": "Heures propres : allumé et éteint aux heures ci-dessous. Vraie lune : tant que la vraie lune est au-dessus de l'horizon chez vous ; pleine lune = la luminosité ci-dessous, lune plus fine = plus faible, nouvelle lune = sombre. Toujours uniquement quand la lumière du jour est éteinte ; apparaît et disparaît en douceur.",
+          "moon_wander": "Une lampe ou un segment de la vague de lumière montre la lune, du premier (lever de la lune ou début des heures propres) au dernier (coucher de la lune ou fin). La lampe de clair de lune ci-dessus n'est alors pas nécessaire. Nécessite une vague de lumière."
+        }
+      },
+      "pumps": {
+        "title": "Pompe",
+        "description": "Pompes déjà ajoutées : {count}. Cochez la case pour ajouter une autre pompe après celle-ci.",
+        "data": {
+          "pump_name": "Nom",
+          "pump_type": "Quel type de pompe ?",
+          "pump_entity": "Interrupteur / prise",
+          "pump_power_sensor": "Capteur de puissance (facultatif, active la surveillance)",
+          "add_another": "Ajouter une autre pompe",
+          "pump_mode": "Mode de fonctionnement",
+          "on_min": "Intervalle : minutes de marche",
+          "off_min": "Intervalle : minutes d'arrêt",
+          "pause_when_feeding": "Pause pendant le mode nourrissage"
+        }
+      },
+      "notifications": {
+        "title": "Avertissements",
+        "description": "Choisissez les services de notification qui doivent atteindre vos téléphones. Laissez vide pour ne recevoir aucun message. Les alarmes ne partent qu'après le délai ci-dessous.",
+        "data": {
+          "notify_services": "Téléphones (services de notification)",
+          "alarm_delay_min": "Alarme après (minutes)",
+          "stale_min": "Avertir si un capteur n'envoie rien pendant (minutes, 0 = désactivé)",
+          "restore_min": "Rallumer un appareil éteint à la main après (minutes)"
+        },
+        "data_description": {
+          "stale_min": "Utilisé jusqu'à ce que le capteur ait été observé pendant un jour ; ensuite, chaque capteur reçoit sa propre limite d'après son rythme habituel (trois fois sa plus longue pause, au moins 30 minutes)."
+        }
+      },
+      "fan": {
+        "title": "Ventilateur",
+        "description": "Le ventilateur peut suivre un capteur d'humidité ou de température (marche au-dessus / arrêt en dessous). Les heures fixes aèrent le bac à des moments donnés, même si le capteur indique que l'air est bon. Le brumisateur est prioritaire : tant qu'il fonctionne, le ventilateur est arrêté. Un ventilateur qui consomme trop peu pour être mesuré par la prise ne déclenche jamais l'avertissement « ne tourne pas » ; mettez la limite à 0 pour désactiver ce contrôle.",
+        "data": {
+          "entity": "Ventilateur ou interrupteur",
+          "power_sensor": "Capteur de puissance (facultatif)",
+          "trigger_sensor": "Capteur qui commande le ventilateur (facultatif)",
+          "on_above": "Ventilateur en marche au-dessus de",
+          "off_below": "Ventilateur arrêté en dessous de",
+          "pause_after_mister_min": "La règle du capteur attend après le brumisateur (min, 0 = non)",
+          "min_power_w": "Considéré en marche au-dessus de (W)",
+          "fixed_times": "Fonctionne aussi à ces heures (facultatif, p. ex. 08:00, 12:00, 16:00)",
+          "fixed_run_min": "Durée de marche à ces heures"
+        }
+      },
+      "heater": {
+        "title": "Chauffage",
+        "description": "1 = marche/arrêt seulement. 2 = avec mesure de puissance. 3 = avec capteur de température et arrêt d'urgence.",
+        "data": {
+          "stage": "Type de chauffage"
+        }
+      },
+      "heater_setup": {
+        "title": "Réglages du chauffage",
+        "description": "Type de chauffage {stage}. Le type 2 nécessite un capteur de puissance (détecte un chauffage en panne ou coupé). Le type 3 ajoute des capteurs de température ; la moyenne de plusieurs capteurs est utilisée. Si un capteur tombe en panne ou indique une valeur impossible (moins de 0 ou plus de 50 °C), il est ignoré : le chauffage continue avec les autres capteurs et vous recevez un avertissement. Le chauffage n'est arrêté, avec une alarme, que si aucun capteur ne donne de valeur utilisable plus longtemps que le délai d'alarme.",
+        "data": {
+          "entity": "Prise du chauffage",
+          "power_sensor": "Capteur de puissance",
+          "min_power_w": "Alarme si la consommation est inférieure à (W) en marche",
+          "temp_sensors": "Capteurs de température (eau)",
+          "on_below": "Chauffage en marche en dessous de",
+          "off_above": "Chauffage arrêté à partir de",
+          "hard_off_above": "Arrêt d'urgence au-dessus de",
+          "alarm_below": "Alarme en dessous de",
+          "night_setback": "Baisse nocturne (°C de moins, 0 = désactivée)",
+          "setback_from": "Baisse nocturne à partir de",
+          "setback_to": "Baisse nocturne jusqu'à"
+        },
+        "data_description": {
+          "night_setback": "Pendant cette période, « en marche en dessous de », « arrêté à partir de » et « alarme en dessous de » sont abaissés d'autant (5 °C au maximum). L'arrêt d'urgence ne change pas. Utile pour les poissons et les plantes qui aiment les nuits plus fraîches."
+        }
+      },
+      "mister": {
+        "title": "Brumisateur",
+        "description": "Avec un capteur d'humidité, le brumisateur suit les plages de jour et de nuit. Sans capteur, il n'y a que marche/arrêt. La durée maximale protège contre une brumisation sans fin. Les heures fixes brumisent à des moments donnés pendant les minutes ci-dessous, même si l'humidité est bonne (par exemple pour la mousse sur la partie terrestre).",
+        "data": {
+          "entity": "Interrupteur du brumisateur",
+          "humidity_sensor": "Capteur d'humidité (facultatif)",
+          "day_start": "Le jour commence à",
+          "night_start": "La nuit commence à",
+          "day_on_below": "Jour : marche en dessous de",
+          "day_off_above": "Jour : arrêt au-dessus de",
+          "night_on_below": "Nuit : marche en dessous de",
+          "night_off_above": "Nuit : arrêt au-dessus de",
+          "max_runtime_min": "Durée maximale de fonctionnement",
+          "min_pause_min": "Pause minimale",
+          "fixed_times": "Brumise aussi à ces heures (facultatif, p. ex. 08:00, 12:00, 16:00)",
+          "fixed_run_min": "Durée de brumisation à ces heures",
+          "reservoir_sensor": "Capteur du réservoir d'eau (facultatif)",
+          "reservoir_empty_state": "Flotteur : vide quand",
+          "reservoir_min": "Capteur de niveau : vide en dessous de"
+        },
+        "data_description": {
+          "reservoir_sensor": "Un flotteur ou un capteur de niveau dans le réservoir du brumisateur. Vide pendant une minute : avertissement, le brumisateur s'arrête et reste arrêté (aussi aux heures fixes) jusqu'à ce qu'il y ait de nouveau de l'eau.",
+          "reservoir_min": "Uniquement pour un capteur qui donne un nombre (par exemple % ou cm). 0 = non utilisé."
+        }
+      },
+      "sensors": {
+        "title": "Capteurs",
+        "description": "Choisissez ce que vous avez. La moyenne de plusieurs capteurs d'eau est utilisée. Les avertissements sur l'air partent après le délai d'alarme réglé sous Avertissements.",
+        "data": {
+          "water_temp_sensors": "Capteur(s) de température de l'eau",
+          "air_temp_sensor": "Capteur de température de l'air",
+          "air_humidity_sensor": "Capteur d'humidité de l'air",
+          "air_temp_alarm_below": "Avertissement : température de l'air en dessous de",
+          "air_temp_alarm_above": "Avertissement : température de l'air au-dessus de",
+          "humidity_alarm_below": "Avertissement : humidité de l'air en dessous de",
+          "water_temp_alarm_above": "Avertissement : température de l'eau au-dessus de",
+          "land_warm_sensor": "Côté chaud : capteur de température",
+          "land_cool_sensor": "Côté frais : capteur de température",
+          "land_warm_alarm_below": "Avertissement : côté chaud en dessous de",
+          "land_cool_alarm_above": "Avertissement : côté frais au-dessus de"
+        },
+        "data_description": {
+          "air_temp_alarm_below": "Nécessite le capteur de température de l'air. 0 = pas d'avertissement.",
+          "air_temp_alarm_above": "Nécessite le capteur de température de l'air. 0 = pas d'avertissement.",
+          "humidity_alarm_below": "Nécessite le capteur d'humidité de l'air. 0 = pas d'avertissement.",
+          "water_temp_alarm_above": "0 = pas d'avertissement.",
+          "land_warm_sensor": "Sur la partie terrestre, près de la lampe chauffante ou du tapis chauffant. Pour les animaux qui ont besoin d'un endroit chaud et d'un endroit frais.",
+          "land_cool_sensor": "Sur la partie terrestre, à l'autre extrémité.",
+          "land_warm_alarm_below": "0 = pas d'avertissement. Vérifié uniquement le jour, à partir d'une heure après la fin du lever de soleil.",
+          "land_cool_alarm_above": "0 = pas d'avertissement. Vérifié jour et nuit."
+        }
+      },
+      "confirm": {
+        "title": "Vérifiez vos réglages",
+        "description": "{summary}\n\nTout est correct ? Vous pouvez aussi refaire un seul module ou tout recommencer.",
+        "menu_options": {
+          "confirm_create": "C'est bon, créer",
+          "schedule": "Horaires (allumage et extinction)",
+          "tank_type": "Changer le type de bac",
+          "confirm_redo": "Refaire un module",
+          "confirm_restart": "Tout recommencer"
+        }
+      },
+      "confirm_redo": {
+        "title": "Refaire un module",
+        "description": "Choisissez la partie à remplir de nouveau. Vos autres réponses sont conservées.",
+        "data": {
+          "module": "Module"
+        }
+      },
+      "feeding": {
+        "title": "Plan de nourrissage : heures",
+        "description": "Quand nourrissez-vous ? Jusqu'à trois fois par jour. Le rappel arrive sur les téléphones choisis à l'étape des avertissements. Les étapes suivantes demandent ce que vous donnez et quel jour. Facultatif : un distributeur automatique (interrupteur, bouton ou script) est déclenché aux heures de nourrissage, au plus une fois par heure prévue et seulement dans les 15 minutes qui suivent, jamais un jour du plan sans nourriture ni si vous avez déjà nourri à la main. Un interrupteur est éteint après le nombre de secondes réglé. Tant que le pilotage est désactivé, le journal indique seulement que le distributeur aurait nourri.",
+        "data": {
+          "feed_time_1": "Heure de nourrissage 1",
+          "feed_time_2": "Heure de nourrissage 2 (facultatif)",
+          "feed_time_3": "Heure de nourrissage 3 (facultatif)",
+          "feed_reminder": "Me rappeler l'heure de nourrissage",
+          "feeder_entity": "Distributeur automatique (facultatif)",
+          "feeder_pulse_s": "Interrupteur du distributeur : éteindre après",
+          "feeder_feeding_mode": "Arrêter les pompes pendant la distribution (mode nourrissage)"
+        }
+      },
+      "water_changes": {
+        "title": "Changements d'eau",
+        "description": "À quelle fréquence et quelle quantité d'eau changez-vous ? Avec le volume du bac, le rappel indique combien de litres changer.",
+        "data": {
+          "interval_days": "Tous les combien de jours",
+          "percent": "Quantité d'eau changée",
+          "reminder": "Me rappeler quand un changement est à faire",
+          "reminder_time": "Heure du rappel",
+          "volume_l": "Volume total du bac (facultatif, pour calculer les litres)"
+        }
+      },
+      "additives": {
+        "title": "Additif",
+        "description": "Additifs déjà ajoutés : {count}. Engrais, conditionneur d'eau, bactéries, etc. Cochez la case pour en ajouter un autre ensuite.",
+        "data": {
+          "additive_name": "Nom",
+          "additive_dose": "Dose (facultatif, p. ex. 5 ml)",
+          "additive_interval_days": "Tous les combien de jours",
+          "add_another": "Ajouter un autre additif"
+        }
+      },
+      "water_values": {
+        "title": "Paramètres de l'eau",
+        "description": "Quels paramètres mesurez-vous, et avec quoi ? Les résultats en gouttes et en bandelettes sont convertis automatiquement, vous pouvez donc saisir les uns ou les autres.",
+        "data": {
+          "values": "Paramètres à suivre",
+          "test_method": "Méthode de test",
+          "interval_days": "Mesurer tous les combien de jours",
+          "reminder": "Me rappeler quand une mesure est à faire"
+        }
+      },
+      "feeding_foods": {
+        "title": "Plan de nourrissage : aliments",
+        "description": "Quels aliments utilisez-vous ? Choisissez dans la liste ou saisissez les vôtres et appuyez sur Entrée. Laissez vide si vous ne voulez pas de plan hebdomadaire.",
+        "data": {
+          "foods": "Aliments"
+        }
+      },
+      "feeding_plan": {
+        "title": "Plan de nourrissage : semaine",
+        "description": "Que donnez-vous quel jour ? Laissez un jour vide pour un jour de jeûne.",
+        "data": {
+          "mon": "Lundi",
+          "tue": "Mardi",
+          "wed": "Mercredi",
+          "thu": "Jeudi",
+          "fri": "Vendredi",
+          "sat": "Samedi",
+          "sun": "Dimanche"
+        }
+      },
+      "schedule": {
+        "title": "Horaires",
+        "description": "Toutes les heures de votre bac au même endroit. Elles sont enregistrées à l'étape suivante. Pompes avec intervalle : {pumps}",
+        "data": {
+          "light_on": "Allumage",
+          "light_off": "Extinction",
+          "light_ramp": "Durée du lever/coucher de soleil (minutes)",
+          "mister_day": "Brumisateur : début du jour",
+          "mister_night": "Brumisateur : début de la nuit",
+          "pump1_on": "Pompe 1 : marche (minutes)",
+          "pump1_off": "Pompe 1 : arrêt (minutes)",
+          "pump2_on": "Pompe 2 : marche (minutes)",
+          "pump2_off": "Pompe 2 : arrêt (minutes)",
+          "pump3_on": "Pompe 3 : marche (minutes)",
+          "pump3_off": "Pompe 3 : arrêt (minutes)",
+          "pump4_on": "Pompe 4 : marche (minutes)",
+          "pump4_off": "Pompe 4 : arrêt (minutes)",
+          "feed_1": "Nourrissage 1",
+          "feed_2": "Nourrissage 2 (facultatif)",
+          "feed_3": "Nourrissage 3 (facultatif)",
+          "water_change": "Rappel du changement d'eau à"
+        }
+      },
+      "tank_type": {
+        "title": "Type de bac",
+        "description": "Le type de bac détermine les modules et les champs proposés ainsi que les valeurs de départ suggérées. Rien de ce que vous avez déjà réglé n'est supprimé.",
+        "data": {
+          "tank_type": "Type de bac"
+        }
+      },
+      "filters": {
+        "title": "Filtre",
+        "description": "Filtres déjà ajoutés : {count}. Chaque filtre a un rappel quand il doit être nettoyé ; notez « Filtre nettoyé » dans le journal de la carte. Cochez la case pour en ajouter un autre.",
+        "data": {
+          "filter_name": "Nom (par exemple filtre externe)",
+          "filter_interval_days": "Nettoyer tous les combien de jours",
+          "add_another": "Ajouter un autre filtre"
+        }
+      },
+      "topup": {
+        "title": "Niveau d'eau et remise à niveau",
+        "description": "Niveau : un flotteur (capteur binaire) ou un capteur de niveau qui donne un nombre. Pour un flotteur, choisissez l'état qui signifie « niveau bas ». Pour un nombre, réglez « remplir en dessous de » et « plein à partir de » dans l'unité du capteur. La pompe de remise à niveau ne tourne que si le capteur répond et indique un niveau bas, au plus pendant les secondes réglées par remplissage et par jour, avec une pause entre deux remplissages. Si le niveau ne monte pas pendant un remplissage, ou si le capteur de trop-plein ou de fuite se déclenche, la pompe s'arrête immédiatement et la remise à niveau reste bloquée jusqu'à ce que vous appuyiez sur « Débloquer la remise à niveau ». Sans pompe, vous recevez seulement les avertissements.",
+        "data": {
+          "topup_level_sensor": "Capteur de niveau ou flotteur",
+          "topup_low_state": "Flotteur : le niveau est bas quand il est",
+          "topup_fill_below": "Capteur de niveau : remplir en dessous de",
+          "topup_full_above": "Capteur de niveau : plein à partir de",
+          "topup_pump": "Pompe de remise à niveau (facultatif)",
+          "topup_max_run_s": "Durée maximale par remplissage",
+          "topup_max_day_s": "Durée maximale par jour",
+          "topup_min_pause_min": "Pause entre deux remplissages",
+          "topup_overflow_sensor": "Capteur de trop-plein (facultatif, on = trop haut)",
+          "topup_leak_sensors": "Capteurs de fuite (facultatif, on = mouillé)"
+        }
+      },
+      "co2": {
+        "title": "CO2",
+        "description": "La vanne de CO2 s'ouvre le nombre de minutes réglé avant l'allumage et se ferme le nombre de minutes réglé avant l'extinction, jamais la nuit. Sans le module Éclairage, saisissez ici les heures d'éclairage. Avec un capteur de pH, la vanne se ferme aussi en dessous de la limite de pH (trop de CO2) et ne se rouvre que 0,2 au-dessus ; si le capteur de pH ne donne pas de valeur valable, la vanne reste fermée.",
+        "data": {
+          "co2_valve": "Électrovanne de CO2",
+          "co2_lead_min": "Ouvrir avant l'allumage",
+          "co2_early_off_min": "Fermer avant l'extinction",
+          "co2_on_time": "Allumage",
+          "co2_off_time": "Extinction",
+          "co2_ph_sensor": "Capteur de pH (facultatif)",
+          "co2_ph_min": "Fermer en dessous du pH"
+        }
+      },
+      "uvb": {
+        "title": "Lampe UVB",
+        "description": "Compte les heures de fonctionnement de la lampe UVB et vous rappelle quand la remplacer : les lampes UVB perdent la plupart de leurs UVB bien avant de cesser d'éclairer (souvent après 6 à 12 mois). Suivez les conseils du fabricant. Après le remplacement, appuyez sur « Lampe UVB remplacée ».",
+        "data": {
+          "uvb_entity": "Lampe UVB (interrupteur ou lumière)",
+          "uvb_replace_hours": "Remplacer après (heures de fonctionnement)",
+          "uvb_hours_start": "Heures de fonctionnement déjà écoulées"
+        },
+        "data_description": {
+          "uvb_hours_start": "Pour une lampe qui n'est pas neuve. Modifier cette valeur plus tard règle le compteur sur celle-ci."
+        }
+      }
+    },
+    "error": {
+      "bad_times": "Veuillez saisir les heures sous la forme 08:00, 12:00, 16:00.",
+      "level_limits": "Un capteur de niveau qui donne un nombre nécessite « remplir en dessous de », et « plein à partir de » ne doit pas être inférieur.",
+      "day_below_run": "Le maximum par jour doit être au moins égal au maximum par remplissage.",
+      "co2_times": "Sans le module Éclairage, indiquez quand la lumière est allumée et éteinte.",
+      "moon_conflict": "Le clair de lune ne peut pas être une lampe de la vague de lumière, ni la lampe principale si elle a une vague ou ne fait que s'allumer et s'éteindre.",
+      "moon_wander_no_wave": "La lune ne peut se déplacer qu'avec une vague de lumière : choisissez ses lampes ou segments ci-dessus, ou désactivez le déplacement.",
+      "same_land_sensor": "Le côté chaud et le côté frais nécessitent deux capteurs différents."
+    }
+  }
+}

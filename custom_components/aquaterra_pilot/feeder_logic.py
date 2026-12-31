@@ -11,6 +11,7 @@ from datetime import datetime, time, timedelta
 from typing import Any
 
 from .const import CONF_FEEDER, WEEKDAYS
+from .i18n import pick
 
 FEEDER_WINDOW_MIN = 15
 FED_BEFORE_H = 1  # a hand feeding up to this long before the time counts as the feeding of that time
@@ -18,18 +19,22 @@ FED_BEFORE_H = 1  # a hand feeding up to this long before the time counts as the
 _PRESS = {"button": ("button", "press"), "input_button": ("input_button", "press"), "script": ("script", "turn_on")}
 
 TEXT = {
-    "log": ("Futterautomat: {foods}", "Automatic feeder: {foods}"),
-    "log_plain": ("Futterautomat", "Automatic feeder"),
-    "preview": ("Futterautomat {entity} würde jetzt füttern", "Automatic feeder {entity} would feed now"),
+    "log": ("Futterautomat: {foods}", "Automatic feeder: {foods}",
+            "Distributeur automatique : {foods}", "Voerautomaat: {foods}"),
+    "log_plain": ("Futterautomat", "Automatic feeder", "Distributeur automatique", "Voerautomaat"),
+    "preview": ("Futterautomat {entity} würde jetzt füttern", "Automatic feeder {entity} would feed now",
+                "Le distributeur automatique {entity} nourrirait maintenant", "Voerautomaat {entity} zou nu voeren"),
     "failed": ("Der Futterautomat {entity} hat nicht ausgelöst ({why}). Bitte von Hand füttern.",
-               "The automatic feeder {entity} did not trigger ({why}). Please feed by hand."),
-    "unavailable": ("nicht erreichbar", "not reachable"),
-    "error": ("Fehler beim Schalten", "switching failed"),
+               "The automatic feeder {entity} did not trigger ({why}). Please feed by hand.",
+               "Le distributeur automatique {entity} ne s'est pas déclenché ({why}). Veuillez nourrir à la main.",
+               "De voerautomaat {entity} is niet geactiveerd ({why}). Voer met de hand."),
+    "unavailable": ("nicht erreichbar", "not reachable", "indisponible", "niet bereikbaar"),
+    "error": ("Fehler beim Schalten", "switching failed", "erreur de commande", "schakelen mislukt"),
 }
 
 
 def text(key: str, lang: str, **kw: Any) -> str:
-    return TEXT[key][0 if (lang or "").lower().startswith("de") else 1].format(**kw)
+    return pick(TEXT[key], lang).format(**kw)
 
 
 def _time(value: Any) -> time | None:

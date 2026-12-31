@@ -4,6 +4,8 @@
 const PANEL_TEXT = {
   de: { warnings: "Warnungen", none: "Keine Warnungen.", log: "Logbuch (neueste 20)", empty: "Noch keine Einträge.", would: "Steuerung aus: das hätte sie geschaltet", noTank: "Noch kein Becken eingerichtet. Einstellungen → Geräte & Dienste → Integration hinzufügen → Aquaterra Pilot.", control_off: "Die Steuerung ist aus." },
   en: { warnings: "Warnings", none: "No warnings.", log: "Logbook (latest 20)", empty: "No entries yet.", would: "Control off: what it would have switched", noTank: "No tank set up yet. Settings → Devices & services → Add integration → Aquaterra Pilot.", control_off: "Control is off." },
+  fr: { warnings: "Avertissements", none: "Aucun avertissement.", log: "Journal (20 derniers)", empty: "Aucune entrée.", would: "Pilotage désactivé : ce qu'il aurait commandé", noTank: "Aucun bac configuré. Paramètres → Appareils et services → Ajouter une intégration → Aquaterra Pilot.", control_off: "Le pilotage est désactivé." },
+  nl: { warnings: "Waarschuwingen", none: "Geen waarschuwingen.", log: "Logboek (laatste 20)", empty: "Nog geen vermeldingen.", would: "Besturing uit: dit zou er zijn geschakeld", noTank: "Nog geen bak ingesteld. Instellingen → Apparaten & diensten → Integratie toevoegen → Aquaterra Pilot.", control_off: "De besturing is uit." },
 };
 
 class AquaterraPilotPanel extends HTMLElement {
@@ -37,7 +39,7 @@ class AquaterraPilotPanel extends HTMLElement {
   }
 
   _t() {
-    return PANEL_TEXT[(this._hass?.language || "en").startsWith("de") ? "de" : "en"];
+    return PANEL_TEXT[(this._hass?.language || "en").toLowerCase().split("-")[0]] || PANEL_TEXT.en;
   }
 
   _build() {

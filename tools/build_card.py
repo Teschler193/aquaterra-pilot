@@ -47,6 +47,10 @@ __SCENELIB__
 
 const WV_LABEL = { gh: "GH", kh: "KH", ph: "pH", no2: "NO\u2082", no3: "NO\u2083", nh4: "NH\u2084", po4: "PO\u2084", fe: "Fe", co2: "CO\u2082", conductivity: "\u00b5S" };
 
+// Languages of the card, in the order of every text below: German, English, French, Dutch. A missing text = English.
+const LANGS = ["de", "en", "fr", "nl"];
+const pickText = (hass, texts) => texts[LANGS.indexOf((hass?.language || "en").toLowerCase().split("-")[0])] ?? texts[1];
+
 const ON = (s) => s === "on" || s === "heat" || s === "heating" || s === "playing";
 
 class AquaterraPilotCard extends HTMLElement {
@@ -201,9 +205,9 @@ class AquaterraPilotCard extends HTMLElement {
     const tw = this._num("water_temp");
     const ta = this._num("air_temp");
     const hu = this._num("humidity");
-    const de = (this._hass?.language || "en").startsWith("de");
-    this._q("tw").textContent = `${de ? "Wasser" : "Water"} ${this._fmt(tw)} °C`;
-    this._q("thh").textContent = `${de ? "Luft" : "Air"} ${this._fmt(hu, 0)} %`;
+    const say = (...texts) => pickText(this._hass, texts);
+    this._q("tw").textContent = `${say("Wasser", "Water", "Eau", "Water")} ${this._fmt(tw)} °C`;
+    this._q("thh").textContent = `${say("Luft", "Air", "Air", "Lucht")} ${this._fmt(hu, 0)} %`;
     this._q("tha").textContent = `${this._fmt(ta)} °C`;
     // a terrarium without a water sensor: no water line, air moves up
     const showW = this._scene?.scene !== "terrarium" || !!c.water_temp;
@@ -338,8 +342,8 @@ class AquaterraPilotCard extends HTMLElement {
   _flashLocked() {
     const hint = this._q("hint");
     if (!hint) return;
-    const de = (this._hass?.language || "en").startsWith("de");
-    hint.textContent = de ? "Die Steuerung ist aus \u2013 Antippen ist gesperrt. Erst \u201eSteuerung\u201c einschalten oder \u201eWartung\u201c starten." : "Control is off \u2013 tapping is locked. Switch \u201cAutomation\u201d on or start \u201cMaintenance\u201d first.";
+    const say = (...texts) => pickText(this._hass, texts);
+    hint.textContent = say("Die Steuerung ist aus \u2013 Antippen ist gesperrt. Erst \u201eSteuerung\u201c einschalten oder \u201eWartung\u201c starten.", "Control is off \u2013 tapping is locked. Switch \u201cAutomation\u201d on or start \u201cMaintenance\u201d first.", "Le pilotage est désactivé – toucher l'image ne commande rien. Activez d'abord « Pilotage » ou lancez « Maintenance ».", "De besturing is uit – tikken is geblokkeerd. Zet eerst “Besturing” aan of start “Onderhoud”.");
     hint.classList.add("flash");
     clearTimeout(this._flashT);
     this._flashT = setTimeout(() => {
@@ -357,15 +361,18 @@ class AquaterraPilotCard extends HTMLElement {
     const box = this._q("ctl");
     if (!box) return;
     const c = this._cfg();
-    const de = (this._hass?.language || "en").startsWith("de");
-    const names = de
-      ? { control: "Steuerung", light: "Licht", pump: "Pumpe", air_pump: "Luftpumpe", fan: "L\u00fcfter", heater: "Heizung", mister: "Nebler" }
-      : { control: "Automation", light: "Light", pump: "Pump", air_pump: "Air pump", fan: "Fan", heater: "Heater", mister: "Mister" };
+    const say = (...texts) => pickText(this._hass, texts);
+    const names = say(
+      { control: "Steuerung", light: "Licht", pump: "Pumpe", air_pump: "Luftpumpe", fan: "L\u00fcfter", heater: "Heizung", mister: "Nebler" },
+      { control: "Automation", light: "Light", pump: "Pump", air_pump: "Air pump", fan: "Fan", heater: "Heater", mister: "Mister" },
+      { control: "Pilotage", light: "Éclairage", pump: "Pompe", air_pump: "Pompe à air", fan: "Ventilateur", heater: "Chauffage", mister: "Brumisateur" },
+      { control: "Besturing", light: "Licht", pump: "Pomp", air_pump: "Luchtpomp", fan: "Ventilator", heater: "Verwarming", mister: "Vernevelaar" },
+    );
     const mode = this._buttons();
     const has = (k) => c[k] || (k === "light" && c.light_socket);
     // compact: the scene is tapped to switch; below it only Control, the way back to the schedule and the logbook
     const keys = (mode === "all" ? ["control", "light", "pump", "air_pump", "fan", "heater", "mister"] : mode === "compact" ? ["control"] : []).filter(has);
-    const sig = keys.join(",") + mode + (this._entryId || "") + (this._auto?.maintenance || "");
+    const sig = keys.join(",") + mode + (this._entryId || "") + (this._auto?.maintenance || "") + (this._hass?.language || "");
     if (this._ctlSig !== sig) {
       this._ctlSig = sig;
       box.textContent = "";
@@ -384,8 +391,8 @@ class AquaterraPilotCard extends HTMLElement {
       if (mode !== "none" && has("light") && this._entryId) {
         const rb = document.createElement("button");
         rb.dataset.k = "resume";
-        rb.textContent = de ? "Licht: Zeitplan" : "Light: schedule";
-        rb.title = de ? "Licht wieder nach Zeitplan" : "Light back to the schedule";
+        rb.textContent = say("Licht: Zeitplan", "Light: schedule", "Éclairage : horaires", "Licht: tijdschema");
+        rb.title = say("Licht wieder nach Zeitplan", "Light back to the schedule", "L'éclairage suit de nouveau les horaires", "Licht weer volgens het tijdschema");
         rb.style.display = "none";
         rb.addEventListener("click", () => (this._locked("light") ? this._flashLocked() : this._hass.callService("aquaterra_pilot", "light_resume", { entry_id: this._entryId })));
         box.appendChild(rb);
@@ -393,9 +400,9 @@ class AquaterraPilotCard extends HTMLElement {
       if (mode !== "none" && this._lightByTank()) {
         const pb = document.createElement("button");
         pb.dataset.k = "preview";
-        pb.textContent = de ? "Vorschau" : "Preview";
+        pb.textContent = say("Vorschau", "Preview", "Aperçu", "Voorbeeld");
         pb.style.display = this._config.preview_button ? "" : "none";
-        pb.title = de ? "Den ganzen Lichttag in einer Minute an den echten Lampen zeigen" : "Play the whole light day on the real lamps in one minute";
+        pb.title = say("Den ganzen Lichttag in einer Minute an den echten Lampen zeigen", "Play the whole light day on the real lamps in one minute", "Montrer toute la journée d'éclairage en une minute sur les vraies lampes", "De hele lichtdag in één minuut op de echte lampen tonen");
         pb.addEventListener("click", () => {
           if (this._locked("light")) return this._flashLocked();
           const running = this._lightPreview();
@@ -406,14 +413,14 @@ class AquaterraPilotCard extends HTMLElement {
       if (this._auto?.maintenance && mode !== "none") {
         const mb = document.createElement("button");
         mb.dataset.k = "maintenance";
-        mb.textContent = de ? "Wartung" : "Maintenance";
+        mb.textContent = say("Wartung", "Maintenance", "Maintenance", "Onderhoud");
         mb.addEventListener("click", () => this._openMaintenance());
         box.appendChild(mb);
       }
       if (this._entryId && mode !== "none") {
         const lb = document.createElement("button");
         lb.dataset.k = "logbook";
-        lb.textContent = de ? "Logbuch" : "Logbook";
+        lb.textContent = say("Logbuch", "Logbook", "Journal", "Logboek");
         lb.addEventListener("click", () => this._openLog());
         box.appendChild(lb);
         box.style.display = "";
@@ -427,13 +434,13 @@ class AquaterraPilotCard extends HTMLElement {
       const cs = this._state("control");
       hint.textContent = mode === "none" ? ""
         : maint
-          ? (de ? `Wartung bis ${maint} Uhr \u2013 Pumpe, Heizung, Nebler und L\u00fcfter gehen nicht von selbst an. Im Bild antippen, um sie zu schalten.` : `Maintenance until ${maint} \u2013 pump, heater, mister and fan do not come on by themselves. Tap them in the picture to switch them.`)
+          ? say(`Wartung bis ${maint} Uhr \u2013 Pumpe, Heizung, Nebler und L\u00fcfter gehen nicht von selbst an. Im Bild antippen, um sie zu schalten.`, `Maintenance until ${maint} \u2013 pump, heater, mister and fan do not come on by themselves. Tap them in the picture to switch them.`, `Maintenance jusqu'à ${maint} – la pompe, le chauffage, le brumisateur et le ventilateur ne se mettent pas en marche d'eux-mêmes. Touchez-les dans l'image pour les commander.`, `Onderhoud tot ${maint} – pomp, verwarming, vernevelaar en ventilator gaan niet vanzelf aan. Tik erop in de afbeelding om ze te schakelen.`)
         : c.control && this._state("control") === "off"
-          ? (de ? "Die Steuerung ist aus \u2013 es wird nichts geschaltet, auch Antippen ist gesperrt. Das Logbuch zeigt, was sie geschaltet h\u00e4tte." : "Control is off \u2013 nothing is switched, tapping is locked too. The logbook shows what it would have switched.")
+          ? say("Die Steuerung ist aus \u2013 es wird nichts geschaltet, auch Antippen ist gesperrt. Das Logbuch zeigt, was sie geschaltet h\u00e4tte.", "Control is off \u2013 nothing is switched, tapping is locked too. The logbook shows what it would have switched.", "Le pilotage est désactivé – rien n'est commandé, même en touchant l'image. Le journal montre ce qu'il aurait commandé.", "De besturing is uit – er wordt niets geschakeld, ook tikken is geblokkeerd. Het logboek laat zien wat er zou zijn geschakeld.")
           : previewing
-            ? (de ? "Licht-Vorschau l\u00e4uft \u2013 danach geht es mit dem Zeitplan weiter. \u201eStopp\u201c beendet sie." : "Light preview running \u2013 the schedule takes over afterwards. \u201cStop\u201d ends it.")
+            ? say("Licht-Vorschau l\u00e4uft \u2013 danach geht es mit dem Zeitplan weiter. \u201eStopp\u201c beendet sie.", "Light preview running \u2013 the schedule takes over afterwards. \u201cStop\u201d ends it.", "Aperçu de l'éclairage en cours – les horaires reprennent ensuite. « Arrêter » y met fin.", "Lichtvoorbeeld loopt – daarna gaat het tijdschema verder. “Stop” beëindigt het.")
           : manual
-            ? (de ? "Licht von Hand geschaltet \u2013 \u201eLicht: Zeitplan\u201c folgt wieder dem Zeitplan." : "Light switched by hand \u2013 \u201cLight: schedule\u201d follows the schedule again.")
+            ? say("Licht von Hand geschaltet \u2013 \u201eLicht: Zeitplan\u201c folgt wieder dem Zeitplan.", "Light switched by hand \u2013 \u201cLight: schedule\u201d follows the schedule again.", "Éclairage commandé à la main – « Éclairage : horaires » revient aux horaires.", "Licht met de hand geschakeld – “Licht: tijdschema” volgt het tijdschema weer.")
             : "";
     }
     for (const b of box.querySelectorAll("button")) {
@@ -450,7 +457,7 @@ class AquaterraPilotCard extends HTMLElement {
       if (k === "preview") {
         // only on request (card option preview_button: true); while a preview runs it always shows, as "Stop"
         b.style.display = this._config.preview_button || previewing ? "" : "none";
-        b.textContent = previewing ? (de ? "Stopp" : "Stop") : (de ? "Vorschau" : "Preview");
+        b.textContent = previewing ? say("Stopp", "Stop", "Arrêter", "Stop") : say("Vorschau", "Preview", "Aperçu", "Voorbeeld");
         b.setAttribute("aria-pressed", previewing ? "true" : "false");
         continue;
       }
@@ -476,16 +483,19 @@ class AquaterraPilotCard extends HTMLElement {
       return;
     }
     const lang = this._hass?.language || "en";
-    const de = lang.startsWith("de");
+    const say = (...texts) => pickText(this._hass, texts);
     const until = this._maintUntil();
     const devices = (this._devices || []).map((d) => ({ ...d, state: this._hass.states[d.entity]?.state }));
     const controlOff = this._state("control") === "off";
     const sig = JSON.stringify([until, lang, controlOff, devices]);
     if (sig === this._maintSig) return; // nothing changed: do not rebuild under the finger
     this._maintSig = sig;
-    const names = de
-      ? { pump: "Pumpe", air_pump: "Luftpumpe", fan: "L\u00fcfter", heater: "Heizung", mister: "Nebler" }
-      : { pump: "Pump", air_pump: "Air pump", fan: "Fan", heater: "Heater", mister: "Mister" };
+    const names = say(
+      { pump: "Pumpe", air_pump: "Luftpumpe", fan: "L\u00fcfter", heater: "Heizung", mister: "Nebler" },
+      { pump: "Pump", air_pump: "Air pump", fan: "Fan", heater: "Heater", mister: "Mister" },
+      { pump: "Pompe", air_pump: "Pompe à air", fan: "Ventilateur", heater: "Chauffage", mister: "Brumisateur" },
+      { pump: "Pomp", air_pump: "Luchtpomp", fan: "Ventilator", heater: "Verwarming", mister: "Vernevelaar" },
+    );
     const add = (parent, tag, text, cls) => {
       const n = document.createElement(tag);
       if (text) n.textContent = text;
@@ -501,21 +511,21 @@ class AquaterraPilotCard extends HTMLElement {
     const panel = document.createElement("div");
     panel.className = "lb";
     const head = add(panel, "h3");
-    add(head, "span", de ? "Wartung" : "Maintenance");
+    add(head, "span", say("Wartung", "Maintenance", "Maintenance", "Onderhoud"));
     add(head, "button", "\u2715").addEventListener("click", close);
     add(panel, "div", until
-      ? (de ? `L\u00e4uft bis ${until} Uhr. Was du ausschaltest, bleibt bis dahin aus.` : `Running until ${until}. What you switch off stays off until then.`)
-      : (de ? "Solange die Wartung l\u00e4uft, gehen Pumpe, Heizung, Nebler und L\u00fcfter nicht von selbst an. Das Licht l\u00e4uft normal weiter." : "While maintenance runs, pump, heater, mister and fan do not come on by themselves. The light carries on as usual."));
+      ? say(`L\u00e4uft bis ${until} Uhr. Was du ausschaltest, bleibt bis dahin aus.`, `Running until ${until}. What you switch off stays off until then.`, `En cours jusqu'à ${until}. Ce que vous éteignez reste éteint jusque-là.`, `Loopt tot ${until}. Wat je uitzet, blijft tot dan uit.`)
+      : say("Solange die Wartung l\u00e4uft, gehen Pumpe, Heizung, Nebler und L\u00fcfter nicht von selbst an. Das Licht l\u00e4uft normal weiter.", "While maintenance runs, pump, heater, mister and fan do not come on by themselves. The light carries on as usual.", "Pendant la maintenance, la pompe, le chauffage, le brumisateur et le ventilateur ne se mettent pas en marche d'eux-mêmes. L'éclairage continue normalement.", "Zolang het onderhoud loopt, gaan pomp, verwarming, vernevelaar en ventilator niet vanzelf aan. Het licht loopt gewoon door."));
     add(panel, "div", controlOff
-      ? (de ? "Danach gehen die Pumpen wieder an, die beim Start liefen. Alles andere bleibt, wie es ist, weil die Steuerung aus ist." : "Afterwards the pumps that ran at the start come back on. Everything else stays as it is, because Control is off.")
-      : (de ? "Danach l\u00e4uft alles wieder nach deinen Einstellungen." : "Afterwards everything follows your settings again."));
-    add(panel, "div", until ? (de ? "Dauer ab jetzt neu setzen:" : "Set a new length from now:") : (de ? "Starten f\u00fcr:" : "Start for:"), "row");
+      ? say("Danach gehen die Pumpen wieder an, die beim Start liefen. Alles andere bleibt, wie es ist, weil die Steuerung aus ist.", "Afterwards the pumps that ran at the start come back on. Everything else stays as it is, because Control is off.", "Ensuite, les pompes qui tournaient au début se remettent en marche. Tout le reste ne change pas, car le pilotage est désactivé.", "Daarna gaan de pompen die bij de start draaiden weer aan. Al het andere blijft zoals het is, omdat de besturing uit is.")
+      : say("Danach l\u00e4uft alles wieder nach deinen Einstellungen.", "Afterwards everything follows your settings again.", "Ensuite, tout suit de nouveau vos réglages.", "Daarna volgt alles weer je instellingen."));
+    add(panel, "div", until ? say("Dauer ab jetzt neu setzen:", "Set a new length from now:", "Nouvelle durée à partir de maintenant :", "Nieuwe duur vanaf nu:") : say("Starten f\u00fcr:", "Start for:", "Démarrer pour :", "Starten voor:"), "row");
     const row = add(panel, "div", null, "row");
     for (const m of [30, 60, 120, 240]) {
       add(row, "button", m < 120 ? `${m} min` : `${m / 60} h`).addEventListener("click", () => service({ enabled: true, minutes: m }));
     }
     if (until) {
-      const end = add(add(panel, "div", null, "row"), "button", de ? "Wartung beenden" : "End maintenance");
+      const end = add(add(panel, "div", null, "row"), "button", say("Wartung beenden", "End maintenance", "Terminer la maintenance", "Onderhoud beëindigen"));
       end.addEventListener("click", () => {
         service({ enabled: false });
         close();
@@ -526,7 +536,7 @@ class AquaterraPilotCard extends HTMLElement {
         li.style.alignItems = "center";
         add(li, "div", d.name || names[d.key] || d.entity, "tx");
         const gone = d.state === undefined || d.state === "unavailable" || d.state === "unknown";
-        const b = add(add(li, "div", null, "act chips"), "button", gone ? (de ? "nicht erreichbar" : "unavailable") : ON(d.state) ? (de ? "an" : "on") : (de ? "aus" : "off"));
+        const b = add(add(li, "div", null, "act chips"), "button", gone ? say("nicht erreichbar", "unavailable", "indisponible", "niet bereikbaar") : ON(d.state) ? say("an", "on", "marche", "aan") : say("aus", "off", "arrêt", "uit"));
         b.setAttribute("aria-pressed", ON(d.state) ? "true" : "false");
         b.dataset.entity = d.entity;
         b.style.cssText = "min-width:76px;min-height:44px;font-size:15px"; // wet fingers, wall tablets
@@ -534,9 +544,7 @@ class AquaterraPilotCard extends HTMLElement {
         b.addEventListener("click", () => this._switchByHand(d.key, d.entity));
       }
     }
-    add(panel, "small", de
-      ? "Fische brauchen Sauerstoff: Pumpen nur so lange wie n\u00f6tig aus lassen. Heizung ausschalten, bevor sie aus dem Wasser kommt. Vor dem Ende pr\u00fcfen, ob sie wieder unter Wasser ist."
-      : "Fish need oxygen: keep pumps off only as long as needed. Switch the heater off before it leaves the water, and check that it is under water again before the end.");
+    add(panel, "small", say("Fische brauchen Sauerstoff: Pumpen nur so lange wie n\u00f6tig aus lassen. Heizung ausschalten, bevor sie aus dem Wasser kommt. Vor dem Ende pr\u00fcfen, ob sie wieder unter Wasser ist.", "Fish need oxygen: keep pumps off only as long as needed. Switch the heater off before it leaves the water, and check that it is under water again before the end.", "Les poissons ont besoin d'oxygène : n'arrêtez les pompes que le temps nécessaire. Arrêtez le chauffage avant de le sortir de l'eau et vérifiez avant la fin qu'il est de nouveau sous l'eau.", "Vissen hebben zuurstof nodig: laat pompen niet langer uit dan nodig. Zet de verwarming uit voordat hij uit het water komt en controleer voor het einde of hij weer onder water is."));
     mask.textContent = "";
     mask.append(panel);
   }
@@ -574,7 +582,7 @@ class AquaterraPilotCard extends HTMLElement {
     const mask = this._q("lbmask");
     if (!mask) return;
     const lang = this._hass?.language || "de";
-    const de = lang.startsWith("de");
+    const say = (...texts) => pickText(this._hass, texts);
     let info;
     try {
       info = await this._hass.callWS({ type: "aquaterra_pilot/water_history", entry_id: this._entryId });
@@ -596,7 +604,7 @@ class AquaterraPilotCard extends HTMLElement {
     const panel = el("div", { className: "lb" });
     const close = el("button", { textContent: "\u2715" });
     close.addEventListener("click", () => mask.remove());
-    panel.append(el("h3", {}, [el("span", { textContent: de ? "Wasserwerte \u2013 Verlauf" : "Water values \u2013 history" }), close]));
+    panel.append(el("h3", {}, [el("span", { textContent: say("Wasserwerte \u2013 Verlauf", "Water values \u2013 history", "Paramètres de l'eau – historique", "Waterwaarden – verloop") }), close]));
     const chips = el("div", { className: "row chips" });
     for (const v of values) {
       const b = el("button", { textContent: lab(v) });
@@ -612,7 +620,7 @@ class AquaterraPilotCard extends HTMLElement {
       .filter((t) => typeof (t.data || {})[key] === "number")
       .map((t) => ({ t: new Date(t.ts).getTime(), v: t.data[key], ts: t.ts }));
     if (!pts.length) {
-      panel.append(el("p", { textContent: de ? "Noch keine Messungen f\u00fcr diesen Wert. Eintragen im Logbuch." : "No tests for this value yet. Enter them in the logbook." }));
+      panel.append(el("p", { textContent: say("Noch keine Messungen f\u00fcr diesen Wert. Eintragen im Logbuch.", "No tests for this value yet. Enter them in the logbook.", "Aucune mesure pour ce paramètre. Saisissez-les dans le journal.", "Nog geen metingen voor deze waarde. Voer ze in het logboek in.") }));
     } else {
       const NS = "http://www.w3.org/2000/svg";
       const W = 520, H = 200, L = 46, R = 14, TOP = 12, B = 26;
@@ -656,15 +664,13 @@ class AquaterraPilotCard extends HTMLElement {
       panel.append(svg);
       const vs = pts.map((p) => p.v);
       const last = pts[pts.length - 1];
-      panel.append(el("small", { textContent: de
-        ? `Zuletzt ${num(last.v)} ${unit} (${day(last.ts)}) \u00b7 min ${num(Math.min(...vs))} \u00b7 max ${num(Math.max(...vs))} \u00b7 ${pts.length} Messungen`
-        : `Last ${num(last.v)} ${unit} (${day(last.ts)}) \u00b7 min ${num(Math.min(...vs))} \u00b7 max ${num(Math.max(...vs))} \u00b7 ${pts.length} tests` }));
+      panel.append(el("small", { textContent: say(`Zuletzt ${num(last.v)} ${unit} (${day(last.ts)}) \u00b7 min ${num(Math.min(...vs))} \u00b7 max ${num(Math.max(...vs))} \u00b7 ${pts.length} Messungen`, `Last ${num(last.v)} ${unit} (${day(last.ts)}) \u00b7 min ${num(Math.min(...vs))} \u00b7 max ${num(Math.max(...vs))} \u00b7 ${pts.length} tests`, `Dernière mesure ${num(last.v)} ${unit} (${day(last.ts)}) · min ${num(Math.min(...vs))} · max ${num(Math.max(...vs))} · ${pts.length} mesures`, `Laatste ${num(last.v)} ${unit} (${day(last.ts)}) · min ${num(Math.min(...vs))} · max ${num(Math.max(...vs))} · ${pts.length} metingen`) }));
       const ul = el("ul");
       for (const p of [...pts].reverse()) ul.append(el("li", { textContent: `${day(p.ts)}: ${lab(key)} ${num(p.v)} ${unit}` }));
       panel.append(ul);
     }
     const row = el("div", { className: "row" });
-    const lb = el("button", { textContent: de ? "Im Logbuch korrigieren" : "Correct in the logbook" });
+    const lb = el("button", { textContent: say("Im Logbuch korrigieren", "Correct in the logbook", "Corriger dans le journal", "Corrigeren in het logboek") });
     lb.addEventListener("click", () => this._logLoad());
     row.append(lb);
     panel.append(row);
@@ -675,17 +681,20 @@ class AquaterraPilotCard extends HTMLElement {
   async _logLoad() {
     const mask = this._q("lbmask");
     if (!mask) return;
-    const de = (this._hass?.language || "en").startsWith("de");
+    const say = (...texts) => pickText(this._hass, texts);
     let info;
     try {
       info = await this._hass.callWS({ type: "aquaterra_pilot/logbook", entry_id: this._entryId });
     } catch (e) {
       info = { entries: [], modules: [], additives: [], filters: [], values: [] };
     }
-    const T = de
-      ? { title: "Logbuch", uvb: "UVB-Lampe getauscht", flt: "Filter gereinigt", fed: "Gef\u00fcttert", wc: "Wasserwechsel", add: "Zusatz", wv: "Wasserwerte", save: "Speichern", note: "Notiz", noteph: "Notiz schreiben \u2026", empty: "Noch keine Eintr\u00e4ge.", edit: "Werte korrigieren", del: "Eintrag l\u00f6schen", delq: "L\u00f6schen?", edithint: "Leeres Feld = Wert entfernen. Korrigierte oder gel\u00f6schte Werte verschwinden auch aus dem Verlauf.", hist: "Verlauf", drops: "Bei Tropfentests: 1 Tropfen = 1 \u00b0dH (\u00fcbliche Sets).", unit: { gh: "\u00b0dH", kh: "\u00b0dH" } }
-      : { title: "Logbook", uvb: "UVB lamp replaced", flt: "Filter cleaned", fed: "Fed", wc: "Water change", add: "Additive", wv: "Water values", save: "Save", note: "Note", noteph: "Write a note \u2026", empty: "No entries yet.", edit: "Correct values", del: "Delete entry", delq: "Delete?", edithint: "Empty field = remove the value. Corrected or deleted values also disappear from the history.", hist: "History", drops: "Drop tests: 1 drop = 1 \u00b0dH (usual kits).", unit: { gh: "\u00b0dH", kh: "\u00b0dH" } };
-    const kinds = { feeding: T.fed, water_change: T.wc, additive: T.add, water_values: T.wv, filter: T.flt, uvb: T.uvb, maintenance: de ? "Wartung" : "Maintenance", note: T.note };
+    const T = say(
+      { title: "Logbuch", uvb: "UVB-Lampe getauscht", flt: "Filter gereinigt", fed: "Gef\u00fcttert", wc: "Wasserwechsel", add: "Zusatz", wv: "Wasserwerte", save: "Speichern", note: "Notiz", noteph: "Notiz schreiben \u2026", empty: "Noch keine Eintr\u00e4ge.", edit: "Werte korrigieren", del: "Eintrag l\u00f6schen", delq: "L\u00f6schen?", edithint: "Leeres Feld = Wert entfernen. Korrigierte oder gel\u00f6schte Werte verschwinden auch aus dem Verlauf.", hist: "Verlauf", drops: "Bei Tropfentests: 1 Tropfen = 1 \u00b0dH (\u00fcbliche Sets).", unit: { gh: "\u00b0dH", kh: "\u00b0dH" } },
+      { title: "Logbook", uvb: "UVB lamp replaced", flt: "Filter cleaned", fed: "Fed", wc: "Water change", add: "Additive", wv: "Water values", save: "Save", note: "Note", noteph: "Write a note \u2026", empty: "No entries yet.", edit: "Correct values", del: "Delete entry", delq: "Delete?", edithint: "Empty field = remove the value. Corrected or deleted values also disappear from the history.", hist: "History", drops: "Drop tests: 1 drop = 1 \u00b0dH (usual kits).", unit: { gh: "\u00b0dH", kh: "\u00b0dH" } },
+      { title: "Journal", uvb: "Lampe UVB remplacée", flt: "Filtre nettoyé", fed: "Nourri", wc: "Changement d'eau", add: "Additif", wv: "Paramètres de l'eau", save: "Enregistrer", wvsave: "Enregistrer les paramètres", note: "Note", noteph: "Écrire une note …", empty: "Aucune entrée.", edit: "Corriger les valeurs", del: "Supprimer l'entrée", delq: "Supprimer ?", edithint: "Champ vide = supprimer la valeur. Les valeurs corrigées ou supprimées disparaissent aussi de l'historique.", hist: "Historique", drops: "Tests en gouttes : 1 goutte = 1 °dH (kits habituels).", unit: { gh: "°dH", kh: "°dH" } },
+      { title: "Logboek", uvb: "UVB-lamp vervangen", flt: "Filter schoongemaakt", fed: "Gevoerd", wc: "Waterwissel", add: "Toevoeging", wv: "Waterwaarden", save: "Opslaan", note: "Notitie", noteph: "Notitie schrijven …", empty: "Nog geen vermeldingen.", edit: "Waarden corrigeren", del: "Vermelding verwijderen", delq: "Verwijderen?", edithint: "Leeg veld = waarde verwijderen. Gecorrigeerde of verwijderde waarden verdwijnen ook uit het verloop.", hist: "Verloop", drops: "Druppeltests: 1 druppel = 1 °dH (gebruikelijke sets).", unit: { gh: "°dH", kh: "°dH" } },
+    );
+    const kinds = { feeding: T.fed, water_change: T.wc, additive: T.add, water_values: T.wv, filter: T.flt, uvb: T.uvb, maintenance: say("Wartung", "Maintenance", "Maintenance", "Onderhoud"), note: T.note };
     const mods = info.modules || [];
     const el = (tag, props = {}, kids = []) => {
       const n = document.createElement(tag);
@@ -722,10 +731,10 @@ class AquaterraPilotCard extends HTMLElement {
     if (info.preview) {
       const box = el("div", { className: "row" });
       box.style.flexDirection = "column";
-      box.append(el("b", { textContent: de ? "Steuerung aus \u2013 das h\u00e4tte sie geschaltet" : "Control off \u2013 what it would have switched" }));
+      box.append(el("b", { textContent: say("Steuerung aus \u2013 das h\u00e4tte sie geschaltet", "Control off \u2013 what it would have switched", "Pilotage désactivé – ce qu'il aurait commandé", "Besturing uit – dit zou er zijn geschakeld") }));
       const tl = el("ul");
       for (const t of info.preview_log || []) tl.append(el("li", { textContent: `${new Date(t.ts).toLocaleTimeString(this._hass?.language || "de")}  ${t.text}` }));
-      if (!(info.preview_log || []).length) tl.append(el("li", { textContent: de ? "Noch nichts." : "Nothing yet." }));
+      if (!(info.preview_log || []).length) tl.append(el("li", { textContent: say("Noch nichts.", "Nothing yet.", "Rien pour l'instant.", "Nog niets.") }));
       box.append(tl);
       panel.append(box);
     }
@@ -745,13 +754,13 @@ class AquaterraPilotCard extends HTMLElement {
         }
         if (sc) {
           const sel = el("select", { className: "txt" });
-          sel.append(el("option", { value: "", textContent: (de ? "Streifen " : "Strip ") + v.toUpperCase() + " \u2026" }));
-          sc.forEach((val, i) => sel.append(el("option", { value: String(i), textContent: `${de ? "Feld" : "Field"} ${i + 1} \u2248 ${val}${T.unit[v] ? " " + T.unit[v] : ""}` })));
+          sel.append(el("option", { value: "", textContent: say("Streifen ", "Strip ", "Bandelette ", "Strip ") + v.toUpperCase() + " \u2026" }));
+          sc.forEach((val, i) => sel.append(el("option", { value: String(i), textContent: `${say("Feld", "Field", "Case", "Veld")} ${i + 1} \u2248 ${val}${T.unit[v] ? " " + T.unit[v] : ""}` })));
           selects[v] = sel;
           vrow.append(sel);
         }
       }
-      const sv = el("button", { textContent: T.wv + " " + T.save.toLowerCase() });
+      const sv = el("button", { textContent: T.wvsave || T.wv + " " + T.save.toLowerCase() });
       sv.addEventListener("click", () => {
         const data = {};
         for (const [k, sel] of Object.entries(selects)) if (sel.value !== "") data[k] = scales[k][parseInt(sel.value, 10)];
@@ -761,7 +770,7 @@ class AquaterraPilotCard extends HTMLElement {
       vrow.append(sv);
       panel.append(vrow);
       if (info.test_method === "drops" || info.test_method === "both") panel.append(el("small", { textContent: T.drops }));
-      if (Object.keys(scales).length) panel.append(el("small", { textContent: de ? "Streifentest: Werte sind ungef\u00e4hr (typischer 6-in-1-Streifen), ma\u00dfgeblich ist die Farbtafel deiner Packung." : "Strip test: values are approximate (typical 6-in-1 strip); your pack's colour chart is what counts." }));
+      if (Object.keys(scales).length) panel.append(el("small", { textContent: say("Streifentest: Werte sind ungef\u00e4hr (typischer 6-in-1-Streifen), ma\u00dfgeblich ist die Farbtafel deiner Packung.", "Strip test: values are approximate (typical 6-in-1 strip); your pack's colour chart is what counts.", "Bandelettes : les valeurs sont approximatives (bandelette 6 en 1 typique) ; seul le nuancier de votre emballage fait foi.", "Teststrip: waarden zijn bij benadering (typische 6-in-1-strip); de kleurenkaart van je verpakking is bepalend.") }));
     }
     const note = el("input", { className: "txt", type: "text", placeholder: T.noteph });
     note.addEventListener("keydown", (e) => {
@@ -869,16 +878,18 @@ class AquaterraPilotCard extends HTMLElement {
 const LABELS = {
   de: { tank: "Becken (leer = das erste)", light: "Licht", pump: "Wasser-/Filterpumpe", air_pump: "Luftpumpe", fan: "L\u00fcfter", heater: "Heizung", mister: "Nebler", water_temp: "Wassertemperatur", air_temp: "Lufttemperatur", humidity: "Luftfeuchtigkeit", tap: "Antippen in der Szene schaltet Lampe, Pumpe, L\u00fcfter, Heizung und Nebler", buttons: "Kn\u00f6pfe unter dem Bild", water_values: "Wasserwerte im Infokasten (leer = alle)", night: "Nachtmodus (auto = folgt Sonnenstand)", control: "Steuerung (Automatik-Schalter)", scene: "Szene (auto = nach Beckentyp)", lamp: "Lampe im Bild", fish: "Fische im Bild (leer = passend zur Szene)", animal: "Tier im Bild (Terrarium, Paludarium)", tank_style: "Becken und Schrank" },
   en: { tank: "Tank (empty = the first one)", light: "Light", pump: "Water / filter pump", air_pump: "Air pump", fan: "Fan", heater: "Heater", mister: "Mister", water_temp: "Water temperature", air_temp: "Air temperature", humidity: "Air humidity", tap: "Tapping the scene switches lamp, pump, fan, heater and mister", buttons: "Buttons below the picture", water_values: "Water values in the info box (empty = all)", night: "Night mode (auto = follows the sun)", control: "Control switch", scene: "Scene (auto = by tank type)", lamp: "Lamp in the picture", fish: "Fish in the picture (empty = to suit the scene)", animal: "Animal in the picture (terrarium, paludarium)", tank_style: "Tank and cabinet" },
+  fr: { tank: "Bac (vide = le premier)", light: "Éclairage", pump: "Pompe à eau / du filtre", air_pump: "Pompe à air", fan: "Ventilateur", heater: "Chauffage", mister: "Brumisateur", water_temp: "Température de l'eau", air_temp: "Température de l'air", humidity: "Humidité de l'air", tap: "Toucher l'image commande la lampe, la pompe, le ventilateur, le chauffage et le brumisateur", buttons: "Boutons sous l'image", water_values: "Paramètres de l'eau dans l'encadré (vide = tous)", night: "Mode nuit (auto = suit le soleil)", control: "Pilotage (interrupteur de l'automatisme)", scene: "Scène (auto = selon le type de bac)", lamp: "Lampe dans l'image", fish: "Poissons dans l'image (vide = selon la scène)", animal: "Animal dans l'image (terrarium, paludarium)", tank_style: "Bac et meuble" },
+  nl: { tank: "Bak (leeg = de eerste)", light: "Licht", pump: "Water- / filterpomp", air_pump: "Luchtpomp", fan: "Ventilator", heater: "Verwarming", mister: "Vernevelaar", water_temp: "Watertemperatuur", air_temp: "Luchttemperatuur", humidity: "Luchtvochtigheid", tap: "Tikken op de afbeelding schakelt lamp, pomp, ventilator, verwarming en vernevelaar", buttons: "Knoppen onder de afbeelding", water_values: "Waterwaarden in het infovak (leeg = alle)", night: "Nachtmodus (auto = volgt de zon)", control: "Besturing (schakelaar van de automaat)", scene: "Scène (auto = volgens type bak)", lamp: "Lamp in de afbeelding", fish: "Vissen in de afbeelding (leeg = passend bij de scène)", animal: "Dier in de afbeelding (terrarium, paludarium)", tank_style: "Bak en kast" },
 };
 
 const opts = (pairs) => pairs.map(([value, label]) => ({ value, label }));
-const SCHEMA = [
+const schema = (say) => [
   // the look of the picture; only the picture changes, nothing is switched
   { name: "scene", selector: { select: { mode: "dropdown", options: opts([["auto", "auto"], ["paludarium", "Paludarium"], ["aquarium", "Aquarium"], ["terrarium", "Terrarium"]]) } } },
-  { name: "lamp", selector: { select: { mode: "dropdown", options: opts([["auto", "auto"], ["arch", "Bogenlampe / arch lamp"], ["bar", "LED-Balken / LED bar"], ["pendant", "H\u00e4ngeleuchten / pendant lights"], ["spot", "Spot + UVB / basking spot + UVB"]]) } } },
-  { name: "fish", selector: { select: { multiple: true, mode: "list", options: opts([["orange", "orange Fisch / orange fish"], ["yellow", "gelber Fisch / yellow fish"], ["neon", "Neon-Schwarm / neon school"], ["angel", "Skalar / angelfish"], ["betta", "Kampffisch / betta"], ["shrimp", "Garnelen / shrimp"], ["none", "keine / none"]]) } } },
-  { name: "animal", selector: { select: { mode: "dropdown", options: opts([["auto", "auto"], ["none", "keins / none"], ["gecko", "Gecko"], ["frog", "Frosch / frog"]]) } } },
-  { name: "tank_style", selector: { select: { mode: "dropdown", options: opts([["wood", "Holz / wood"], ["white", "Wei\u00df / white"], ["black", "Schwarz / black"]]) } } },
+  { name: "lamp", selector: { select: { mode: "dropdown", options: opts([["auto", "auto"], ["arch", say("Bogenlampe", "arch lamp", "lampe arquée", "booglamp")], ["bar", say("LED-Balken", "LED bar", "rampe LED", "led-balk")], ["pendant", say("H\u00e4ngeleuchten", "pendant lights", "suspensions", "hanglampen")], ["spot", say("Spot + UVB", "basking spot + UVB", "spot chauffant + UVB", "warmtespot + UVB")]]) } } },
+  { name: "fish", selector: { select: { multiple: true, mode: "list", options: opts([["orange", say("orange Fisch", "orange fish", "poisson orange", "oranje vis")], ["yellow", say("gelber Fisch", "yellow fish", "poisson jaune", "gele vis")], ["neon", say("Neon-Schwarm", "neon school", "banc de néons", "school neons")], ["angel", say("Skalar", "angelfish", "scalaire", "maanvis")], ["betta", say("Kampffisch", "betta", "combattant", "kempvis")], ["shrimp", say("Garnelen", "shrimp", "crevettes", "garnalen")], ["none", say("keine", "none", "aucun", "geen")]]) } } },
+  { name: "animal", selector: { select: { mode: "dropdown", options: opts([["auto", "auto"], ["none", say("keins", "none", "aucun", "geen")], ["gecko", say("Gecko", "gecko", "gecko", "gekko")], ["frog", say("Frosch", "frog", "grenouille", "kikker")]]) } } },
+  { name: "tank_style", selector: { select: { mode: "dropdown", options: opts([["wood", say("Holz", "wood", "bois", "hout")], ["white", say("Wei\u00df", "white", "blanc", "wit")], ["black", say("Schwarz", "black", "noir", "zwart")]]) } } },
   // all entity fields are optional: empty = taken from the integration setup
   { name: "light", selector: { entity: { domain: ["light", "switch"] } } },
   { name: "pump", selector: { entity: { domain: ["switch", "light"] } } },
@@ -889,9 +900,9 @@ const SCHEMA = [
   { name: "water_temp", selector: { entity: { domain: "sensor", device_class: "temperature" } } },
   { name: "air_temp", selector: { entity: { domain: "sensor", device_class: "temperature" } } },
   { name: "humidity", selector: { entity: { domain: "sensor", device_class: "humidity" } } },
-  { name: "night", selector: { select: { mode: "dropdown", options: [{ value: "auto", label: "auto" }, { value: "on", label: "an / on" }, { value: "off", label: "aus / off" }] } } },
+  { name: "night", selector: { select: { mode: "dropdown", options: [{ value: "auto", label: "auto" }, { value: "on", label: say("an", "on", "activé", "aan") }, { value: "off", label: say("aus", "off", "désactivé", "uit") }] } } },
   { name: "tap", selector: { boolean: {} } },
-  { name: "buttons", selector: { select: { mode: "dropdown", options: [{ value: "compact", label: "kompakt / compact" }, { value: "all", label: "alle / all" }, { value: "none", label: "keine / none" }] } } },
+  { name: "buttons", selector: { select: { mode: "dropdown", options: [{ value: "compact", label: say("kompakt", "compact", "compact", "compact") }, { value: "all", label: say("alle", "all", "tous", "alle") }, { value: "none", label: say("keine", "none", "aucun", "geen") }] } } },
   { name: "water_values", selector: { select: { multiple: true, mode: "list", options: Object.entries(WV_LABEL).map(([value, label]) => ({ value, label })) } } },
 ];
 
@@ -903,7 +914,9 @@ class AquaterraPilotEditor extends HTMLElement {
   }
 
   set hass(hass) {
+    const first = !this._hass;
     this._hass = hass;
+    if (first && this._config) this._draw(); // now the language is known
     if (this._form) this._form.hass = hass;
     this._loadAuto();
   }
@@ -928,14 +941,12 @@ class AquaterraPilotEditor extends HTMLElement {
 
   _note() {
     if (!this._alert) return;
-    const de = (this._hass?.language || "en").startsWith("de");
-    const lab = LABELS[de ? "de" : "en"];
+    const say = (...texts) => pickText(this._hass, texts);
+    const lab = say(...LANGS.map((l) => LABELS[l]));
     const auto = this._auto || {};
     const keys = Object.keys(auto).filter((k) => lab[k] && k !== "light_socket");
-    const head = de
-      ? "Du musst hier nichts ausf\u00fcllen. Leere Felder werden automatisch aus der Einrichtung deines Beckens \u00fcbernommen. F\u00fclle ein Feld nur aus, wenn du etwas anderes anzeigen willst."
-      : "You do not have to fill in anything. Empty fields are taken from your tank setup automatically. Fill a field only to show something else.";
-    const list = keys.length ? keys.map((k) => `${lab[k]}: ${auto[k]}`).join(" \u00b7 ") : (de ? "Noch kein Becken eingerichtet." : "No tank set up yet.");
+    const head = say("Du musst hier nichts ausf\u00fcllen. Leere Felder werden automatisch aus der Einrichtung deines Beckens \u00fcbernommen. F\u00fclle ein Feld nur aus, wenn du etwas anderes anzeigen willst.", "You do not have to fill in anything. Empty fields are taken from your tank setup automatically. Fill a field only to show something else.", "Vous n'avez rien à remplir. Les champs vides sont repris automatiquement des réglages de votre bac. Remplissez un champ uniquement pour afficher autre chose.", "Je hoeft niets in te vullen. Lege velden worden automatisch overgenomen uit de instellingen van je bak. Vul een veld alleen in als je iets anders wilt tonen.");
+    const list = keys.length ? keys.map((k) => `${lab[k]}: ${auto[k]}`).join(" \u00b7 ") : say("Noch kein Becken eingerichtet.", "No tank set up yet.", "Aucun bac configuré.", "Nog geen bak ingesteld.");
     this._alert.textContent = `${head}\n${list}`;
     this._alert.style.whiteSpace = "pre-line";
   }
@@ -950,8 +961,7 @@ class AquaterraPilotEditor extends HTMLElement {
     if (!this._form) {
       const form = document.createElement("ha-form");
       form.computeLabel = (item) => {
-        const lang = (this._hass?.language || "en").startsWith("de") ? "de" : "en";
-        return LABELS[lang][item.name] || item.name;
+        return pickText(this._hass, LANGS.map((l) => LABELS[l]))[item.name] || item.name;
       };
       form.addEventListener("value-changed", (ev) => {
         const cfg = { ...this._config, ...ev.detail.value };
@@ -969,7 +979,8 @@ class AquaterraPilotEditor extends HTMLElement {
     // with several tanks: choose which one this card shows
     const tanks = this._tanks || [];
     const tankField = { name: "tank", selector: { select: { mode: "dropdown", options: tanks.map((t) => ({ value: t.entry_id, label: t.name })) } } };
-    this._form.schema = tanks.length > 1 ? [tankField, ...SCHEMA] : SCHEMA;
+    const fields = schema((...texts) => pickText(this._hass, texts));
+    this._form.schema = tanks.length > 1 ? [tankField, ...fields] : fields;
     const { tap_toggle, show_controls, ...rest } = this._config;
     this._form.data = { scene: "auto", lamp: "auto", animal: "auto", tank_style: "wood", tap: true, buttons: this._config.show_controls === false ? "none" : "compact", night: "auto", ...rest };
     const named = tanks.find((t) => t.name === rest.tank);

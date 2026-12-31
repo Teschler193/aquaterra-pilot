@@ -20,6 +20,7 @@ from .alarms import AlarmBook, Timers
 from .fan_logic import decide_fan
 from .fixed_times import active_slot, parse_times
 from .heater_logic import decide_heater
+from .i18n import pick
 from .light_control import MOON_FADE_S, Action, LightControl, Obs, _switch_action
 from .light_logic import DAY, OFF, SUNRISE, SUNSET, LightState, evaluate
 from .maintenance import DEFAULT_MIN as MAINTENANCE_MIN, Maintenance, keep_alarm
@@ -682,7 +683,7 @@ class TankController:
                 return str(p["pump_name"])
         lc = self.light_ctl
         if lc and entity_id == lc.socket:
-            return "Licht-Steckdose" if self.lang.startswith("de") else "Light socket"
+            return pick(("Licht-Steckdose", "Light socket", "Prise de l'éclairage", "Stopcontact van het licht"), self.lang)
         o = self.io.get(entity_id)
         return str((o.attrs.get("friendly_name") if o else None) or entity_id)
 

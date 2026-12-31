@@ -4,7 +4,7 @@
 
 Diese Anleitung führt durch die ganze Integration: wo du was findest, wie du etwas änderst und was jedes Feld bewirkt. Du musst sie nicht von vorn bis hinten lesen. Suchst du etwas Bestimmtes, fang bei [Wo finde ich was?](#wo-finde-ich-was) oder [Wie mache ich …?](#wie-mache-ich-) an.
 
-Fett gedruckte Namen stehen genau so in Home Assistant. Einrichten und Ändern geht nur mit einem Administrator-Konto. Stand: Version 0.4.7.
+Fett gedruckte Namen stehen genau so in Home Assistant. Einrichten und Ändern geht nur mit einem Administrator-Konto. Stand: Version 0.4.8.
 
 ## Inhalt
 - [Wo finde ich was?](#wo-finde-ich-was)
@@ -445,6 +445,7 @@ Die Aktionen für eigene Automationen (zum Beispiel `aquaterra_pilot.feeding_mod
 | Der Lüfter geht nach jedem Nebeln an | **Sensor-Regel wartet nach dem Nebler** einstellen |
 | Keine Meldungen auf dem Handy | Unter Warnungen ist kein Handy gewählt |
 | Karte oder Seite fehlt oder sieht nach einem Update alt aus | Home Assistant neu starten, dann die Seite im Browser neu laden (in der App den Frontend-Cache leeren) |
+| Meldungen, Logbuch oder Namen der Entitäten haben eine andere Sprache als die Karte | Sie folgen der Systemsprache (Einstellungen → System → Allgemein), die Karte der Sprache in deinem Profil |
 | Unklar, ob alle Geräte antworten | Aktion `aquaterra_pilot.self_test` ausführen. Das Ergebnis steht im Logbuch |
 
 Nichts davon hilft? Öffne ein [Issue](https://github.com/Teschler193/aquaterra-pilot/issues), bitte ohne persönliche Daten wie echte Entitäts-IDs oder Handynamen.

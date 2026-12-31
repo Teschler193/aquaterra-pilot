@@ -11,6 +11,7 @@ from homeassistant import config_entries
 from homeassistant.helpers import selector
 
 from .fixed_times import format_times, parse_times
+from .i18n import LANGS, lang_index
 from .summary import build_summary
 from .const import (
     CONF_UVB, CONF_UVB_ENTITY, CONF_UVB_HOURS, CONF_UVB_START,
@@ -592,8 +593,7 @@ class _SetupSteps:
                 self._data[CONF_FEEDING] = self._feeding
                 return await self._next_module_step()
             return await self.async_step_feeding_plan()
-        lang = (self.hass.config.language or "en").lower()
-        suggestions = FOOD_SUGGESTIONS["de" if lang.startswith("de") else "en"]
+        suggestions = FOOD_SUGGESTIONS[LANGS[lang_index(self.hass.config.language)]]
         return self.async_show_form(
             step_id="feeding_foods",
             data_schema=vol.Schema(
