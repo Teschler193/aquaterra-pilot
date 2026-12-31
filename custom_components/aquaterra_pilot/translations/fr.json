@@ -98,6 +98,7 @@
           "on_above": "Ventilateur en marche au-dessus de",
           "off_below": "Ventilateur arrêté en dessous de",
           "pause_after_mister_min": "La règle du capteur attend après le brumisateur (min, 0 = non)",
+          "no_effect_min": "Le ventilateur s'arrête et avertit si l'humidité ne baisse pas après (min, 0 = jamais)",
           "min_power_w": "Considéré en marche au-dessus de (W)",
           "fixed_times": "Fonctionne aussi à ces heures (facultatif, p. ex. 08:00, 12:00, 16:00)",
           "fixed_run_min": "Durée de marche à ces heures"
@@ -691,6 +692,7 @@
           "on_above": "Ventilateur en marche au-dessus de",
           "off_below": "Ventilateur arrêté en dessous de",
           "pause_after_mister_min": "La règle du capteur attend après le brumisateur (min, 0 = non)",
+          "no_effect_min": "Le ventilateur s'arrête et avertit si l'humidité ne baisse pas après (min, 0 = jamais)",
           "min_power_w": "Considéré en marche au-dessus de (W)",
           "fixed_times": "Fonctionne aussi à ces heures (facultatif, p. ex. 08:00, 12:00, 16:00)",
           "fixed_run_min": "Durée de marche à ces heures"

@@ -76,6 +76,8 @@ _ALARMS: dict[str, tuple[str, ...]] = {
     "fan_no_effect": (
         "Der Lüfter lief {minutes} Minuten, aber die Luftfeuchtigkeit sinkt nicht ({value:.0f} %). Er wurde angehalten. Ist der Sensor {entity} nass geworden oder defekt, oder ist der Lüfter blockiert?",
         "The fan ran for {minutes} minutes but the air humidity does not fall ({value:.0f} %). It was stopped. Is the sensor {entity} wet or broken, or is the fan blocked?",
+        "Le ventilateur a tourné {minutes} minutes, mais l'humidité de l'air ne baisse pas ({value:.0f} %). Il a été arrêté. Le capteur {entity} est-il mouillé ou en panne, ou le ventilateur est-il bloqué ?",
+        "De ventilator draaide {minutes} minuten, maar de luchtvochtigheid daalt niet ({value:.0f} %). Hij is stopgezet. Is sensor {entity} nat of defect, of is de ventilator geblokkeerd?",
     ),
     "air_temp_low": (
         "Lufttemperatur {value:.1f} °C ist unter {limit:.1f} °C.",
