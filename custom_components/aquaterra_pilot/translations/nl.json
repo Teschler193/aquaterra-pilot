@@ -98,6 +98,7 @@
           "on_above": "Ventilator aan boven",
           "off_below": "Ventilator uit onder",
           "pause_after_mister_min": "Sensorregel wacht na de vernevelaar (min, 0 = nee)",
+          "no_effect_min": "Ventilator stopt en waarschuwt als de vochtigheid niet daalt na (min, 0 = nooit)",
           "min_power_w": "Telt als draaiend boven (W)",
           "fixed_times": "Draait ook op deze tijden (optioneel, bijv. 08:00, 12:00, 16:00)",
           "fixed_run_min": "Looptijd op deze tijden"
@@ -691,6 +692,7 @@
           "on_above": "Ventilator aan boven",
           "off_below": "Ventilator uit onder",
           "pause_after_mister_min": "Sensorregel wacht na de vernevelaar (min, 0 = nee)",
+          "no_effect_min": "Ventilator stopt en waarschuwt als de vochtigheid niet daalt na (min, 0 = nooit)",
           "min_power_w": "Telt als draaiend boven (W)",
           "fixed_times": "Draait ook op deze tijden (optioneel, bijv. 08:00, 12:00, 16:00)",
           "fixed_run_min": "Looptijd op deze tijden"
