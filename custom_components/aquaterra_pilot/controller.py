@@ -17,7 +17,7 @@ from datetime import datetime, time, timedelta
 from typing import Any, Protocol
 
 from .alarms import AlarmBook, Timers
-from .fan_logic import decide_fan
+from .fan_logic import NO_EFFECT_MIN, FanEffect, decide_fan
 from .fixed_times import active_slot, parse_times
 from .heater_logic import decide_heater
 from .light_control import MOON_FADE_S, Action, LightControl, Obs, _switch_action
@@ -124,6 +124,7 @@ class TankController:
         self.preview: deque[dict[str, str]] = deque(maxlen=PREVIEW_KEEP)
         self._preview_sig: dict[str, str] = {}
         self.gaps = ReportGaps()  # how often each sensor reports by itself
+        self._fan_effect = FanEffect()
         self._fan_power_seen = False  # the fan's socket has measured its power at least once
         self._fixed_done: dict[str, str] = {}  # "fan" / "mister": the fixed run that was started last
         self._fixed_on: set[str] = set()  # devices that run because of a fixed time right now
@@ -209,6 +210,7 @@ class TankController:
             "preview_sig": dict(self._preview_sig),
             "gaps": self.gaps.data,
             "fan_power_learned": self._fan_power_seen,
+            "fan_stuck_since": self._fan_effect.stuck_since.isoformat() if self._fan_effect.stuck_since else None,
             "topup": self.topup.export() if self.topup else None,
             "uvb_hours": round(self.uvb_hours, 3),
             "uvb_start": self.uvb_start,
@@ -228,6 +230,10 @@ class TankController:
         # "fan_power_seen" (up to 0.4.1) could be set by one short start spike, so it is not taken over: a fan
         # that really is measurable is learned again at its next steady run
         self._fan_power_seen = bool(saved.get("fan_power_learned"))
+        try:
+            self._fan_effect.stuck_since = datetime.fromisoformat(saved["fan_stuck_since"])
+        except (KeyError, TypeError, ValueError):
+            self._fan_effect.stuck_since = None
         self.maint.restore(saved.get("maintenance"))  # a restart does not end it, and its end time stays
         self._pumps_back = [str(e) for e in saved.get("pumps_back") or []]
         # the fan's wait after the mister and the mister's own pause go on over a restart
@@ -1299,7 +1305,31 @@ class TankController:
                 ran = self._mister_on_since is not None or self._mister_was_on
                 since = now if ran else self._mister_off_since
                 mister_lock = mister_on or (since is not None and (now - since).total_seconds() / 60 < wait_min)
-            if act == "on" and mister_lock:
+            # the humidity stays high although the fan runs: stop and warn. Only for humidity: a fan that cools by
+            # temperature may need hours, and stopping it could overheat the animals.
+            fan_lock = mister_lock
+            limit_min = float(f.get("no_effect_min", NO_EFFECT_MIN) or 0)
+            to = get(f["trigger_sensor"]) if f.get("trigger_sensor") else None
+            attrs = (to.attrs if to else None) or {}
+            humidity = (attrs.get("device_class") == "humidity" or attrs.get("unit_of_measurement") == "%")
+            if to and not to.available:
+                fan_lock = fan_lock or self._fan_effect.locked(now)  # no reading: nothing is known to be better
+            elif limit_min and humidity:
+                eff, before = self._fan_effect, self._fan_effect.stuck_since
+                watched = is_on
+                if is_on and (slot or not self._free(f["entity"], now)):
+                    watched = None  # a fixed run and a fan switched on by hand end by themselves: not cut short
+                if eff.update(now, is_on=watched, value=value, on_above=float(f.get("on_above", 80)), limit_min=limit_min):
+                    act = "off"
+                fan_lock = fan_lock or eff.locked(now)
+                if eff.stuck_since != before:
+                    self.state_dirty = True
+            else:
+                self._fan_effect.stuck_since = None
+            if self._fan_effect.stuck_since:
+                alarms["fan_no_effect"] = {"name": f.get("name", f["entity"]), "entity": f["trigger_sensor"],
+                                           "minutes": int(limit_min), "value": self._fan_effect.value}
+            if act == "on" and fan_lock:
                 act = None
             if mister_on:
                 # the mister always has priority: whatever the sensor, a fixed time or a hand says, the fan is off. A
@@ -1324,7 +1354,7 @@ class TankController:
                 else:
                     self._fixed_on.discard("fan")
                     wanted_by_sensor = (
-                        value is not None and value >= float(f.get("on_above", 80)) and not mister_lock
+                        value is not None and value >= float(f.get("on_above", 80)) and not fan_lock
                     )
                     act = "off" if is_on and not wanted_by_sensor else None
             if act and self._free(f["entity"], now):

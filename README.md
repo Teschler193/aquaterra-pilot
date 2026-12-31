@@ -162,7 +162,8 @@ Warnings go to the phones chosen in the setup, after the alarm delay (default 15
 - warm side on land too cold by day, or cool side too warm *(0.4.6, not yet tested on real hardware)*. Both sensors and limits are in the Sensors module, 0 = no warning; the warm side counts from one hour after the sunrise is complete until the sunset begins. It only warns and switches nothing,
 - water temperature above a limit you set (Sensors module, separate from the heater's hard cut-off),
 - a pump, the light's socket or lamp, the heater, mister or fan that is unavailable and cannot be switched,
-- pumps, heater or fan that are on but draw no power (a fan only counts once its power was measured above the limit for a few minutes in a row, so small fans (and the short spike when they start) that a socket cannot measure never cause a false alarm), a mister that does not reach the humidity.
+- pumps, heater or fan that are on but draw no power (a fan only counts once its power was measured above the limit for a few minutes in a row, so small fans (and the short spike when they start) that a socket cannot measure never cause a false alarm), a mister that does not reach the humidity,
+- a fan that has run for 30 minutes while the humidity does not fall *(0.4.7)*: the humidity sensor is probably wet or broken. The fan stops instead of cooling the tank down on a wrong reading, and tries again after 3 hours. The time is set in the fan setup, 0 = off.
 
 **Slow sensors:** a sensor that only reports on a change (often nothing for hours) is not a fault. After a day of watching, each sensor gets its own limit for the "no readings" warning: three times its longest pause of the last 7 days (30 minutes to 24 hours). Until then the limit from the Warnings module applies.
 

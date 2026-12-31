@@ -98,6 +98,7 @@
           "on_above": "Lüfter an über",
           "off_below": "Lüfter aus unter",
           "pause_after_mister_min": "Sensor-Regel wartet nach dem Nebler (min, 0 = nein)",
+          "no_effect_min": "Lüfter hält an und warnt, wenn die Feuchte nicht sinkt nach (min, 0 = nie)",
           "min_power_w": "Gilt als laufend ab (W)",
           "fixed_times": "Zusätzlich zu diesen Zeiten laufen (optional, z. B. 08:00, 12:00, 16:00)",
           "fixed_run_min": "Laufzeit zu diesen Zeiten"
@@ -691,6 +692,7 @@
           "on_above": "Lüfter an über",
           "off_below": "Lüfter aus unter",
           "pause_after_mister_min": "Sensor-Regel wartet nach dem Nebler (min, 0 = nein)",
+          "no_effect_min": "Lüfter hält an und warnt, wenn die Feuchte nicht sinkt nach (min, 0 = nie)",
           "min_power_w": "Gilt als laufend ab (W)",
           "fixed_times": "Zusätzlich zu diesen Zeiten laufen (optional, z. B. 08:00, 12:00, 16:00)",
           "fixed_run_min": "Laufzeit zu diesen Zeiten"

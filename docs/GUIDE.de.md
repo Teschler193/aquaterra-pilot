@@ -196,6 +196,7 @@ Der Lüfter folgt einem Sensor, festen Uhrzeiten oder beidem. Ohne Sensor und oh
 | **Lüfter an über** | 80 | In der Einheit des Sensors. **Bei einem Temperatursensor unbedingt anpassen**, sonst wären es 80 °C |
 | **Lüfter aus unter** | 70 | Muss kleiner sein als „an über“ |
 | **Sensor-Regel wartet nach dem Nebler (min, 0 = nein)** | 0 | So viele Minuten nach dem Nebler schaltet der Sensor den Lüfter nicht ein. So bleibt der frische Nebel im Becken. Solange der Nebler läuft, ist der Lüfter ohnehin aus. Ein Neustart von Home Assistant beendet die Wartezeit nicht |
+| **Lüfter hält an und warnt, wenn die Feuchte nicht sinkt nach (min, 0 = nie)** | 30 min | Nur mit Feuchtesensor. Der Lüfter läuft, aber die Feuchte bleibt über „an über“ und sinkt um weniger als 3 %: Wahrscheinlich ist der Sensor nass oder defekt oder der Lüfter blockiert. Der Lüfter hält an, du bekommst eine Warnung, und nach 3 Stunden versucht er es wieder. Sobald die Feuchte deutlich unter „an über“ liegt, läuft alles wie gewohnt. Feste Zeiten gelten weiter |
 | **Zusätzlich zu diesen Zeiten laufen (optional, z. B. 08:00, 12:00, 16:00)** | | Lüftet zu diesen Zeiten, egal was der Sensor sagt. Solange der Nebler läuft, ist der Lüfter aus; bleibt danach noch Laufzeit übrig, lüftet er den Rest |
 | **Laufzeit zu diesen Zeiten** | 10 min | Dauer je Uhrzeit |
 
@@ -442,6 +443,7 @@ Die Aktionen für eigene Automationen (zum Beispiel `aquaterra_pilot.feeding_mod
 | Das Licht folgt nicht dem Zeitplan | **Licht: Zeitplan** auf der Karte drücken |
 | Das Licht hat nach einem WLED-Neustart die falsche Farbe oder Helligkeit | Behoben in 0.4.4: Integration aktualisieren und Home Assistant neu starten |
 | Der Nebler geht gleich wieder aus | Der Feuchtesensor liefert keinen Wert, es ist keiner gewählt, oder der Vorrat gilt als leer |
+| Warnung „die Luftfeuchtigkeit sinkt nicht“ | Feuchtesensor trocknen und so aufhängen, dass nichts darauf tropft und der Nebel ihn nicht direkt trifft. Vorher die [Wartung](#wartung-reinigung-wasserwechsel) starten, sonst springt der Nebler an, wenn der Sensor trockene Zimmerluft misst |
 | Der Lüfter geht nach jedem Nebeln an | **Sensor-Regel wartet nach dem Nebler** einstellen |
 | Keine Meldungen auf dem Handy | Unter Warnungen ist kein Handy gewählt |
 | Karte oder Seite fehlt oder sieht nach einem Update alt aus | Home Assistant neu starten, dann die Seite im Browser neu laden (in der App den Frontend-Cache leeren) |

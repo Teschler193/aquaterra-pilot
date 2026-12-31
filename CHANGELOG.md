@@ -3,7 +3,8 @@
 All notable changes per version, written for people who use the integration. Newest first. Planned work is in the [roadmap](#roadmap) below.
 
 ## 0.4.7
-The mister has priority: while it runs, the fan is off.
+The mister has priority: while it runs, the fan is off. And a wet humidity sensor no longer keeps the fan running for hours.
+- **New: the fan stops when it has no effect.** A drop of water in the humidity sensor can make it read almost 100 % for hours; the fan ran all that time and cooled the tank down. If the humidity stays above *Fan on above* and falls by less than 3 % in 30 minutes of running, the fan now stops and a warning asks you to check the sensor and the fan. It tries again after 3 hours, and at once works as usual when the humidity is clearly below *Fan on above*. Fixed times still apply. Only for humidity sensors: a fan that cools by temperature is never stopped. The time can be changed in the fan setup (0 = off).
 - **Changed: the fan goes off when the mister starts.** Until now a fan that was already running stayed on during the misting, and without a set wait its sensor could even start it in the middle of it. Now the fan is off for as long as the mister runs, whatever its sensor or a fixed time says and whoever switched the mister on. A fan switched on by hand goes off again at once. There is nothing to set. *Tested with simulations, not yet on real hardware.*
 - **Changed: fixed fan times** that fall into a misting: the fan stops, and what is left of its run time follows afterwards. If mister and fan are set to the same time, the mister goes first.
 - **Unchanged:** *Sensor rule waits after the mister* starts when the mister is done. A fan without a sensor and without fixed times is not switched.

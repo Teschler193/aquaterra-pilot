@@ -196,6 +196,7 @@ The fan follows a sensor, fixed times or both. Without a sensor and without time
 | **Fan on above** | 80 | In the unit of the sensor. **Be sure to change it for a temperature sensor**, otherwise it means 80 °C |
 | **Fan off below** | 70 | Must be lower than "on above" |
 | **Sensor rule waits after the mister (min, 0 = no)** | 0 | For this many minutes after the mister, the sensor does not switch the fan on. The fresh mist stays in the tank. While the mister runs, the fan is off in any case. A restart of Home Assistant does not end the wait |
+| **Fan stops and warns if the humidity does not fall after (min, 0 = never)** | 30 min | Only with a humidity sensor. The fan runs, but the humidity stays above "on above" and falls by less than 3 %: probably the sensor is wet or broken, or the fan is blocked. The fan stops, you get a warning, and it tries again after 3 hours. As soon as the humidity is clearly below "on above", everything runs as usual. Fixed times still apply |
 | **Also run at these times (optional, e.g. 08:00, 12:00, 16:00)** | | Airs the tank at these times, whatever the sensor says. While the mister runs, the fan is off; if some of the run time is left afterwards, it airs for the rest |
 | **Run time at these times** | 10 min | Length of each run |
 
@@ -442,6 +443,7 @@ The actions for your own automations (for example `aquaterra_pilot.feeding_mode`
 | The light does not follow the schedule | Press **Light: schedule** on the card |
 | The light has the wrong colour or brightness after a WLED restart | Fixed in 0.4.4: update the integration and restart Home Assistant |
 | The mister goes off again at once | The humidity sensor gives no value, none is chosen, or the reservoir counts as empty |
+| Warning "the air humidity does not fall" | Dry the humidity sensor and hang it where nothing drips on it and the mist does not hit it. Start [maintenance](#maintenance-cleaning-water-change) first, else the mister starts when the sensor measures dry room air |
 | The fan starts after every misting | Set **Sensor rule waits after the mister** |
 | No messages on the phone | No phone is chosen under Warnings |
 | Card or page is missing or looks old after an update | Restart Home Assistant, then reload the page in the browser (in the app, reset the frontend cache) |

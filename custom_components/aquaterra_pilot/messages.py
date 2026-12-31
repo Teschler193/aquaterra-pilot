@@ -49,6 +49,10 @@ _ALARMS: dict[str, tuple[str, str]] = {
         "L\u00fcfter »{name}« ist an, l\u00e4uft aber nicht (zu wenig Leistung: {power:.1f} W).",
         "Fan \"{name}\" is on but not running (too little power: {power:.1f} W).",
     ),
+    "fan_no_effect": (
+        "Der Lüfter lief {minutes} Minuten, aber die Luftfeuchtigkeit sinkt nicht ({value:.0f} %). Er wurde angehalten. Ist der Sensor {entity} nass geworden oder defekt, oder ist der Lüfter blockiert?",
+        "The fan ran for {minutes} minutes but the air humidity does not fall ({value:.0f} %). It was stopped. Is the sensor {entity} wet or broken, or is the fan blocked?",
+    ),
     "air_temp_low": (
         "Lufttemperatur {value:.1f} °C ist unter {limit:.1f} °C.",
         "Air temperature {value:.1f} °C is below {limit:.1f} °C.",
