@@ -241,6 +241,8 @@ class TankRuntime:
             self.controller.note_returned(eid)
             self.io.note_command(eid)  # what it reports while starting up is not somebody's hand
             self._again = self._lock.locked()  # a tick is running and may have missed it: look again right after it
+        if new is not None and new.state == "on" and old is not None and old.state != "on":
+            self.controller.note_socket_on(eid, dt_util.now(), cut=old.state == "off")
         if eid in self._controlled and old is not None and new is not None:
             onoff = old.state != new.state and old.state in ("on", "off") and new.state in ("on", "off")
             dimmed = (
@@ -254,7 +256,9 @@ class TankRuntime:
             # who switches a device off right after we switched it on would be overruled at once, again and again.
             parent = getattr(ctx, "parent_id", None)  # an automation or script, unless it only passed our command on
             deliberate = bool(getattr(ctx, "user_id", None) or (parent and parent not in self.io.own_contexts))
-            if foreign and (
+            if foreign and not deliberate and (onoff or dimmed) and self.controller.note_lamp_start(eid, dt_util.now()):
+                self._again = self._lock.locked()  # a lamp that has just got power, not somebody's hand
+            elif foreign and (
                 (onoff and (deliberate or not self.io.recently_commanded(eid, ONOFF_GRACE_S)))
                 or (dimmed and not self.io.recently_commanded(eid, BRIGHTNESS_GRACE_S))
             ):

@@ -4,7 +4,7 @@
 
 This guide walks through the whole integration: where to find things, how to change them and what every field does. You do not have to read it from start to finish. If you are looking for something specific, start with [Where do I find what?](#where-do-i-find-what) or [How do I …?](#how-do-i-)
 
-Names in bold appear exactly like this in Home Assistant. Setting up and changing things needs an administrator account. Written for version 0.4.8.
+Names in bold appear exactly like this in Home Assistant. Setting up and changing things needs an administrator account. Written for version 0.4.9.
 
 ## Contents
 - [Where do I find what?](#where-do-i-find-what)
@@ -125,7 +125,7 @@ First you choose the **Light type**. After that only fields that fit it appear:
 | Field | Default | What it does |
 |---|---|---|
 | **Light** | | The lamp. For WLED the main light |
-| **Power socket (optional)** | | Socket in front of the lamp (light type 2 and up). It always stays on: the integration never switches it off. If it is off, it comes on with the light, never in the dark |
+| **Power socket (optional)** | | Socket in front of the lamp (light type 2 and up). It always stays on: the integration never switches it off. If it is off, it comes on with the light, never in the dark. Once it is on again, the lamp follows the schedule, moonlight included |
 | **Power sensor of the socket (optional)** | | The self-test checks that this sensor answers |
 | **Light on** | 08:00 | Start of the sunrise |
 | **Light off** | 16:00 | End of the sunset, then it is dark |
@@ -442,6 +442,7 @@ The actions for your own automations (for example `aquaterra_pilot.feeding_mode`
 | A device does not react after switching it by hand | It is paused for 30 minutes (set under Warnings) |
 | The light does not follow the schedule | Press **Light: schedule** on the card |
 | The light has the wrong colour or brightness after a WLED restart | Fixed in 0.4.4: update the integration and restart Home Assistant |
+| No moonlight after the light's socket was off for a moment | Fixed in 0.4.9: update the integration and restart Home Assistant |
 | The mister goes off again at once | The humidity sensor gives no value, none is chosen, or the reservoir counts as empty |
 | Warning "the air humidity does not fall" | Dry the humidity sensor and hang it where nothing drips on it and the mist does not hit it. Start [maintenance](#maintenance-cleaning-water-change) first, else the mister starts when the sensor measures dry room air |
 | The fan starts after every misting | Set **Sensor rule waits after the mister** |
