@@ -2,6 +2,14 @@
 
 All notable changes per version, written for people who use the integration. Newest first. Planned work is in the [roadmap](#roadmap) below.
 
+## 0.4.8
+Aquaterra Pilot speaks French and Dutch, next to English and German. Nothing is switched differently.
+- **New: French and Dutch.** Everything is translated: the setup with all help texts, entities, warnings and reminders on the phone, the logbook, the card with its editor and dialogs, and the Aquaterra page. The setup, the card and the Aquaterra page follow the language of the Home Assistant user; entity names, messages and the logbook follow the language of the Home Assistant system. Every other language still shows English.
+- **Changed: options in the card editor** (lamp, fish, animal, cabinet, buttons) are shown in your language only, no longer in German and English side by side.
+- **Good to know:** with French or Dutch, the names of the entities change from English to that language. The entity ids stay, so dashboards and automations keep working. The user guide and the names of the actions are still in English (guide: also German).
+- *The French and Dutch texts have not been checked by native speakers yet.* Corrections are welcome as an [issue](https://github.com/Teschler193/aquaterra-pilot/issues).
+- **After updating:** restart Home Assistant and reload the browser page once.
+
 ## 0.4.7
 The mister has priority: while it runs, the fan is off. And a wet humidity sensor no longer keeps the fan running for hours.
 - **New: the fan stops when it has no effect.** A drop of water in the humidity sensor can make it read almost 100 % for hours; the fan ran all that time and cooled the tank down. If the humidity stays above *Fan on above* and falls by less than 3 % in 30 minutes of running, the fan now stops and a warning asks you to check the sensor and the fan. It tries again after 3 hours, and at once works as usual when the humidity is clearly below *Fan on above*. Fixed times still apply. Only for humidity sensors: a fan that cools by temperature is never stopped. The time can be changed in the fan setup (0 = off).

@@ -1,0 +1,951 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Virtuele bak",
+        "data": {
+          "name": "Naam",
+          "tank_type": "Type bak"
+        }
+      },
+      "modules": {
+        "title": "Modules",
+        "description": "Kies wat je bak heeft. De modules die meestal bij je type bak passen zijn al aangevinkt, en modules die er niet bij passen worden weggelaten (bijvoorbeeld geen vernevelaar voor een aquarium, geen waterwissels voor een terrarium). Je kunt er later meer toevoegen.",
+        "data": {
+          "modules": "Modules"
+        }
+      },
+      "light": {
+        "title": "Licht",
+        "description": "Wat voor licht heb je? Het volgende formulier toont alleen wat erbij past.",
+        "data": {
+          "stage": "Type licht"
+        }
+      },
+      "light_setup": {
+        "title": "Licht instellen",
+        "description": "Type licht {stage}. Een gewone aan/uit-lamp heeft geen zonsopkomst/zonsondergang. Lampen die Home Assistant kan dimmen krijgen ook een verloop; het optionele stopcontact voedt de controller van de lamp. Maanlicht: een zwakke kleur op eigen tijden, alleen als het daglicht uit is. Gebruik een eigen lamp (of een WLED-segment dat niet bij de golf hoort), of de hoofdlamp zelf als die dimbaar is en geen lichtgolf heeft. Het gaat uit bij de oververhittingsbeveiliging en blijft uit als je het licht met de hand hebt uitgezet.",
+        "data": {
+          "entity": "Licht",
+          "socket": "Stopcontact (optioneel)",
+          "on_time": "Licht aan",
+          "off_time": "Licht uit",
+          "ramp_min": "Duur zonsopkomst/zonsondergang",
+          "power_sensor": "Vermogenssensor van het stopcontact (optioneel)",
+          "brightness_pct": "Helderheid overdag",
+          "overheat_above": "Oververhittingsbeveiliging: licht uit boven (lucht)",
+          "day_color_mode": "Dagkleur",
+          "day_kelvin": "Kleurtemperatuur (dag)",
+          "day_rgb": "Eigen kleur (dag)",
+          "day_white_pct": "Witkanaal (dag)",
+          "wave_lights": "Lichtgolf: lampen of segmenten (optioneel, van links naar rechts)",
+          "wave_reverse_sunset": "Zonsondergang loopt terug (van rechts naar links)",
+          "moon_entity": "Maanlicht (optioneel): eigen lamp of de hoofdlamp",
+          "moon_on_time": "Maanlicht aan",
+          "moon_off_time": "Maanlicht uit",
+          "moon_brightness_pct": "Helderheid maanlicht",
+          "moon_rgb": "Kleur maanlicht",
+          "moon_mode": "Maanlicht volgt",
+          "moon_wander": "Maan wandelt over de lichtgolf"
+        },
+        "data_description": {
+          "socket": "Optioneel. De integratie zet dit stopcontact nooit uit, omdat veel lampen op volle sterkte starten als ze stroom krijgen. Staat het uit, dan gaat het samen met het licht aan, nooit in het donker.",
+          "overheat_above": "Heeft een luchttemperatuursensor nodig (module Sensoren). Is de lucht 2 minuten warmer dan dit, dan gaat het licht uit; 1 °C eronder komt het terug. 0 = uit.",
+          "day_color_mode": "Kleurtemperatuur = wit licht; eigen kleur = een mengsel, bijvoorbeeld wit met rood en blauw voor planten.",
+          "day_rgb": "Alleen met eigen kleur.",
+          "day_white_pct": "Alleen met eigen kleur en lampen met een witkanaal (RGBW). 0 = geen wit.",
+          "wave_lights": "Gaan een voor een aan en uit in plaats van allemaal tegelijk. Dimbaar: helderheid in drie golven; kleur/wit: rood, warm, dag. WLED: hoofdlicht hierboven, de segmenten hier. Meerdere losse lampen: kies de eerste hierboven ook als licht. Leeg = geen golf.",
+          "ramp_min": "Bij aan/uit-lampen alleen met een lichtgolf: de lampen gaan in deze tijd een voor een aan of uit.",
+          "moon_mode": "Eigen tijden: aan en uit op de tijden hieronder. Echte maan: zolang de echte maan bij jou thuis boven de horizon staat; volle maan = de helderheid hieronder, smallere maan zwakker, nieuwe maan donker. Altijd alleen als het daglicht uit is; komt en gaat geleidelijk.",
+          "moon_wander": "Eén lamp of segment van de lichtgolf toont de maan, van de eerste (maansopkomst of begin van de eigen tijden) tot de laatste (maansondergang of einde). De maanlichtlamp hierboven is dan niet nodig. Heeft een lichtgolf nodig."
+        }
+      },
+      "pumps": {
+        "title": "Pomp",
+        "description": "Tot nu toe toegevoegde pompen: {count}. Vink het vakje aan om hierna nog een pomp toe te voegen.",
+        "data": {
+          "pump_name": "Naam",
+          "pump_type": "Wat voor pomp?",
+          "pump_entity": "Schakelaar / stopcontact",
+          "pump_power_sensor": "Vermogenssensor (optioneel, schakelt de bewaking in)",
+          "add_another": "Nog een pomp toevoegen",
+          "pump_mode": "Werking",
+          "on_min": "Interval: minuten aan",
+          "off_min": "Interval: minuten uit",
+          "pause_when_feeding": "Pauzeren tijdens de voermodus"
+        }
+      },
+      "notifications": {
+        "title": "Waarschuwingen",
+        "description": "Kies de meldingsdiensten die je telefoon(s) moeten bereiken. Laat leeg voor geen berichten. Alarmen gaan pas af na de vertraging hieronder.",
+        "data": {
+          "notify_services": "Telefoons (meldingsdiensten)",
+          "alarm_delay_min": "Alarm na (minuten)",
+          "stale_min": "Waarschuwen als een sensor niets stuurt gedurende (minuten, 0 = uit)",
+          "restore_min": "Een met de hand uitgezet apparaat weer aanzetten na (minuten)"
+        },
+        "data_description": {
+          "stale_min": "Geldt tot de sensor een dag is gevolgd; daarna krijgt elke sensor een eigen grens op basis van zijn gewone ritme (drie keer zijn langste pauze, minstens 30 minuten)."
+        }
+      },
+      "fan": {
+        "title": "Ventilator",
+        "description": "De ventilator kan een vochtigheids- of temperatuursensor volgen (aan boven / uit onder). Vaste tijden luchten de bak op ingestelde momenten, ook als de lucht volgens de sensor goed is. De vernevelaar heeft voorrang: zolang die draait, is de ventilator uit. Een ventilator die te weinig verbruikt om door het stopcontact gemeten te worden, geeft nooit de waarschuwing \"draait niet\"; zet de grens op 0 om deze controle uit te schakelen.",
+        "data": {
+          "entity": "Ventilator of schakelaar",
+          "power_sensor": "Vermogenssensor (optioneel)",
+          "trigger_sensor": "Sensor die de ventilator regelt (optioneel)",
+          "on_above": "Ventilator aan boven",
+          "off_below": "Ventilator uit onder",
+          "pause_after_mister_min": "Sensorregel wacht na de vernevelaar (min, 0 = nee)",
+          "min_power_w": "Telt als draaiend boven (W)",
+          "fixed_times": "Draait ook op deze tijden (optioneel, bijv. 08:00, 12:00, 16:00)",
+          "fixed_run_min": "Looptijd op deze tijden"
+        }
+      },
+      "heater": {
+        "title": "Verwarming",
+        "description": "1 = alleen aan/uit. 2 = met vermogensmeting. 3 = met temperatuursensor en harde uitschakeling.",
+        "data": {
+          "stage": "Type verwarming"
+        }
+      },
+      "heater_setup": {
+        "title": "Verwarming instellen",
+        "description": "Type verwarming {stage}. Type 2 heeft een vermogenssensor nodig (herkent een defecte of uitgevallen verwarming). Type 3 voegt temperatuursensoren toe; van meerdere sensoren wordt het gemiddelde genomen. Valt een sensor uit of meldt hij een onmogelijke waarde (onder 0 of boven 50 °C), dan telt hij niet mee: de verwarming blijft op de andere sensoren werken en je krijgt een waarschuwing. Pas als geen enkele sensor langer dan de alarmvertraging een bruikbare waarde geeft, gaat de verwarming uit, met een alarm.",
+        "data": {
+          "entity": "Stopcontact van de verwarming",
+          "power_sensor": "Vermogenssensor",
+          "min_power_w": "Alarm als het verbruik lager is dan (W) terwijl hij aan is",
+          "temp_sensors": "Temperatuursensoren (water)",
+          "on_below": "Verwarming aan onder",
+          "off_above": "Verwarming uit vanaf",
+          "hard_off_above": "Harde uitschakeling boven",
+          "alarm_below": "Alarm onder",
+          "night_setback": "Nachtverlaging (°C lager, 0 = uit)",
+          "setback_from": "Nachtverlaging vanaf",
+          "setback_to": "Nachtverlaging tot"
+        },
+        "data_description": {
+          "night_setback": "In deze tijd liggen \"aan onder\", \"uit vanaf\" en \"alarm onder\" zoveel lager (hoogstens 5 °C). De harde uitschakeling blijft gelijk. Goed voor vissen en planten die van koelere nachten houden."
+        }
+      },
+      "mister": {
+        "title": "Vernevelaar",
+        "description": "Met een vochtigheidssensor volgt de vernevelaar de dag- en nachtgrenzen. Zonder sensor is er alleen aan/uit. De maximale looptijd beschermt tegen eindeloos vernevelen. Vaste tijden vernevelen op ingestelde momenten gedurende de minuten hieronder, ook als de vochtigheid goed is (bijvoorbeeld voor mos op het landdeel).",
+        "data": {
+          "entity": "Schakelaar van de vernevelaar",
+          "humidity_sensor": "Vochtigheidssensor (optioneel)",
+          "day_start": "Dag begint om",
+          "night_start": "Nacht begint om",
+          "day_on_below": "Dag: aan onder",
+          "day_off_above": "Dag: uit boven",
+          "night_on_below": "Nacht: aan onder",
+          "night_off_above": "Nacht: uit boven",
+          "max_runtime_min": "Maximale looptijd",
+          "min_pause_min": "Minimale pauze",
+          "fixed_times": "Vernevelt ook op deze tijden (optioneel, bijv. 08:00, 12:00, 16:00)",
+          "fixed_run_min": "Verneveltijd op deze tijden",
+          "reservoir_sensor": "Sensor van het waterreservoir (optioneel)",
+          "reservoir_empty_state": "Vlotterschakelaar: leeg bij",
+          "reservoir_min": "Niveausensor: leeg onder"
+        },
+        "data_description": {
+          "reservoir_sensor": "Een vlotterschakelaar of niveausensor in het reservoir van de vernevelaar. Een minuut leeg: waarschuwing, de vernevelaar gaat uit en blijft uit (ook op vaste tijden) tot er weer water is.",
+          "reservoir_min": "Alleen voor een sensor met een getal (bijvoorbeeld % of cm). 0 = niet gebruikt."
+        }
+      },
+      "sensors": {
+        "title": "Sensoren",
+        "description": "Kies wat je hebt. Van meerdere watersensoren wordt het gemiddelde genomen. De luchtwaarschuwingen komen na de alarmvertraging die bij Waarschuwingen is ingesteld.",
+        "data": {
+          "water_temp_sensors": "Watertemperatuursensor(en)",
+          "air_temp_sensor": "Luchttemperatuursensor",
+          "air_humidity_sensor": "Luchtvochtigheidssensor",
+          "air_temp_alarm_below": "Waarschuwing: luchttemperatuur onder",
+          "air_temp_alarm_above": "Waarschuwing: luchttemperatuur boven",
+          "humidity_alarm_below": "Waarschuwing: luchtvochtigheid onder",
+          "water_temp_alarm_above": "Waarschuwing: watertemperatuur boven",
+          "land_warm_sensor": "Warme kant: temperatuursensor",
+          "land_cool_sensor": "Koele kant: temperatuursensor",
+          "land_warm_alarm_below": "Waarschuwing: warme kant onder",
+          "land_cool_alarm_above": "Waarschuwing: koele kant boven"
+        },
+        "data_description": {
+          "air_temp_alarm_below": "Heeft de luchttemperatuursensor nodig. 0 = geen waarschuwing.",
+          "air_temp_alarm_above": "Heeft de luchttemperatuursensor nodig. 0 = geen waarschuwing.",
+          "humidity_alarm_below": "Heeft de luchtvochtigheidssensor nodig. 0 = geen waarschuwing.",
+          "water_temp_alarm_above": "0 = geen waarschuwing.",
+          "land_warm_sensor": "Op het land, bij de warmtelamp of warmtemat. Voor dieren die een warme en een koele plek nodig hebben.",
+          "land_cool_sensor": "Op het land, aan de andere kant.",
+          "land_warm_alarm_below": "0 = geen waarschuwing. Alleen overdag gecontroleerd, vanaf een uur nadat de zonsopkomst klaar is.",
+          "land_cool_alarm_above": "0 = geen waarschuwing. Dag en nacht gecontroleerd."
+        }
+      },
+      "confirm": {
+        "title": "Controleer je instellingen",
+        "description": "{summary}\n\nKlopt alles? Je kunt ook één module opnieuw invullen of helemaal opnieuw beginnen.",
+        "menu_options": {
+          "confirm_create": "Ziet er goed uit, aanmaken",
+          "schedule": "Tijdschema (aan- en uittijden)",
+          "tank_type": "Type bak wijzigen",
+          "confirm_redo": "Eén module opnieuw invullen",
+          "confirm_restart": "Opnieuw beginnen"
+        }
+      },
+      "confirm_redo": {
+        "title": "Een module opnieuw invullen",
+        "description": "Kies het deel dat je opnieuw wilt invullen. Je andere antwoorden blijven staan.",
+        "data": {
+          "module": "Module"
+        }
+      },
+      "feeding": {
+        "title": "Voerschema: tijden",
+        "description": "Wanneer voer je? Tot drie keer per dag. De herinnering gaat naar de telefoons die bij de waarschuwingen zijn gekozen. De volgende stappen vragen wat je voert en op welke dag. Optioneel: een voerautomaat (schakelaar, knop of script) wordt op de voertijden geactiveerd, hoogstens één keer per tijd en alleen binnen 15 minuten erna, nooit op een dag zonder voer in het schema en niet als je al met de hand hebt gevoerd. Een schakelaar gaat na het ingestelde aantal seconden weer uit. Zolang de besturing uit is, laat het logboek alleen zien dat de automaat zou voeren.",
+        "data": {
+          "feed_time_1": "Voertijd 1",
+          "feed_time_2": "Voertijd 2 (optioneel)",
+          "feed_time_3": "Voertijd 3 (optioneel)",
+          "feed_reminder": "Herinner mij op de voertijd",
+          "feeder_entity": "Voerautomaat (optioneel)",
+          "feeder_pulse_s": "Schakelaar van de automaat: weer uit na",
+          "feeder_feeding_mode": "Pompen pauzeren terwijl de automaat voert (voermodus)"
+        }
+      },
+      "water_changes": {
+        "title": "Waterwissels",
+        "description": "Hoe vaak en hoeveel water ververs je? Met de inhoud van de bak vertelt de herinnering hoeveel liter je moet verversen.",
+        "data": {
+          "interval_days": "Om de hoeveel dagen",
+          "percent": "Hoeveelheid ververst water",
+          "reminder": "Herinner mij als een waterwissel nodig is",
+          "reminder_time": "Tijd van de herinnering",
+          "volume_l": "Totale inhoud van de bak (optioneel, om de liters te berekenen)"
+        }
+      },
+      "additives": {
+        "title": "Toevoeging",
+        "description": "Tot nu toe ingevoerde toevoegingen: {count}. Meststof, waterverbeteraar, bacteriën enzovoort. Vink het vakje aan om hierna nog een toe te voegen.",
+        "data": {
+          "additive_name": "Naam",
+          "additive_dose": "Dosis (optioneel, bijv. 5 ml)",
+          "additive_interval_days": "Om de hoeveel dagen",
+          "add_another": "Nog een toevoeging invoeren"
+        }
+      },
+      "water_values": {
+        "title": "Waterwaarden",
+        "description": "Welke waarden meet je, en waarmee? Resultaten van druppels en strips worden intern omgerekend, dus je kunt beide invoeren.",
+        "data": {
+          "values": "Waarden om te volgen",
+          "test_method": "Testmethode",
+          "interval_days": "Om de hoeveel dagen meten",
+          "reminder": "Herinner mij als een meting nodig is"
+        }
+      },
+      "feeding_foods": {
+        "title": "Voerschema: voer",
+        "description": "Welk voer gebruik je? Kies uit de lijst of typ je eigen voer en druk op Enter. Laat leeg als je geen weekschema wilt.",
+        "data": {
+          "foods": "Voer"
+        }
+      },
+      "feeding_plan": {
+        "title": "Voerschema: week",
+        "description": "Wat voer je op welke dag? Laat een dag leeg voor een vastendag.",
+        "data": {
+          "mon": "Maandag",
+          "tue": "Dinsdag",
+          "wed": "Woensdag",
+          "thu": "Donderdag",
+          "fri": "Vrijdag",
+          "sat": "Zaterdag",
+          "sun": "Zondag"
+        }
+      },
+      "schedule": {
+        "title": "Tijdschema",
+        "description": "Alle tijden van je bak op één plek. Ze worden bij de volgende stap opgeslagen. Pompen met interval: {pumps}",
+        "data": {
+          "light_on": "Licht aan",
+          "light_off": "Licht uit",
+          "light_ramp": "Duur zonsopkomst/zonsondergang (minuten)",
+          "mister_day": "Vernevelaar: dag begint",
+          "mister_night": "Vernevelaar: nacht begint",
+          "pump1_on": "Pomp 1: aan (minuten)",
+          "pump1_off": "Pomp 1: uit (minuten)",
+          "pump2_on": "Pomp 2: aan (minuten)",
+          "pump2_off": "Pomp 2: uit (minuten)",
+          "pump3_on": "Pomp 3: aan (minuten)",
+          "pump3_off": "Pomp 3: uit (minuten)",
+          "pump4_on": "Pomp 4: aan (minuten)",
+          "pump4_off": "Pomp 4: uit (minuten)",
+          "feed_1": "Voeren 1",
+          "feed_2": "Voeren 2 (optioneel)",
+          "feed_3": "Voeren 3 (optioneel)",
+          "water_change": "Herinnering waterwissel om"
+        }
+      },
+      "tank_type": {
+        "title": "Type bak",
+        "description": "Het type bak bepaalt welke modules en velden worden aangeboden en welke startwaarden worden voorgesteld. Niets wat je al hebt ingesteld wordt verwijderd.",
+        "data": {
+          "tank_type": "Type bak"
+        }
+      },
+      "filters": {
+        "title": "Filter",
+        "description": "Tot nu toe toegevoegde filters: {count}. Elk filter krijgt een herinnering als het schoongemaakt moet worden; noteer \"Filter schoongemaakt\" in het logboek van de kaart. Vink het vakje aan om er nog een toe te voegen.",
+        "data": {
+          "filter_name": "Naam (bijvoorbeeld potfilter)",
+          "filter_interval_days": "Om de hoeveel dagen schoonmaken",
+          "add_another": "Nog een filter toevoegen"
+        }
+      },
+      "topup": {
+        "title": "Waterniveau en bijvullen",
+        "description": "Niveau: een vlotterschakelaar (binaire sensor) of een niveausensor met een getal. Kies bij een vlotterschakelaar de stand die \"water laag\" betekent. Stel bij een getal \"bijvullen onder\" en \"vol vanaf\" in, in de eenheid van de sensor. De bijvulpomp draait alleen zolang de niveausensor antwoordt en laag aangeeft, hoogstens de ingestelde seconden per keer en per dag, met een pauze tussen twee keer bijvullen. Stijgt het niveau tijdens het bijvullen niet, of meldt de overloop- of een leksensor iets, dan gaat de pomp meteen uit en blijft bijvullen geblokkeerd tot je op \"Bijvullen vrijgeven\" drukt. Zonder pomp krijg je alleen de waarschuwingen.",
+        "data": {
+          "topup_level_sensor": "Niveausensor of vlotterschakelaar",
+          "topup_low_state": "Vlotterschakelaar: water is laag als hij staat op",
+          "topup_fill_below": "Niveausensor: bijvullen onder",
+          "topup_full_above": "Niveausensor: vol vanaf",
+          "topup_pump": "Bijvulpomp (optioneel)",
+          "topup_max_run_s": "Maximale looptijd per keer bijvullen",
+          "topup_max_day_s": "Maximale looptijd per dag",
+          "topup_min_pause_min": "Pauze tussen twee keer bijvullen",
+          "topup_overflow_sensor": "Overloopsensor (optioneel, aan = te hoog)",
+          "topup_leak_sensors": "Leksensoren (optioneel, aan = nat)"
+        }
+      },
+      "co2": {
+        "title": "CO2",
+        "description": "Het CO2-ventiel gaat het ingestelde aantal minuten voordat het licht aangaat open en het ingestelde aantal minuten voordat het licht uitgaat dicht, nooit 's nachts open. Zonder de module Licht voer je hier de lichttijden in. Met een pH-sensor gaat het ventiel ook dicht onder de pH-grens (te veel CO2) en pas 0,2 erboven weer open; geeft de pH-sensor geen geldige waarde, dan blijft het ventiel dicht.",
+        "data": {
+          "co2_valve": "CO2-magneetventiel",
+          "co2_lead_min": "Open voordat het licht aangaat",
+          "co2_early_off_min": "Dicht voordat het licht uitgaat",
+          "co2_on_time": "Licht aan",
+          "co2_off_time": "Licht uit",
+          "co2_ph_sensor": "pH-sensor (optioneel)",
+          "co2_ph_min": "Dicht onder pH"
+        }
+      },
+      "uvb": {
+        "title": "UVB-lamp",
+        "description": "Telt de uren dat de UVB-lamp aan is en herinnert je eraan wanneer hij vervangen moet worden: UVB-lampen verliezen het grootste deel van hun UVB lang voordat ze stoppen met schijnen (vaak na 6 tot 12 maanden). Volg het advies van de fabrikant. Druk na het vervangen op \"UVB-lamp vervangen\".",
+        "data": {
+          "uvb_entity": "UVB-lamp (schakelaar of lamp)",
+          "uvb_replace_hours": "Vervangen na (branduren)",
+          "uvb_hours_start": "Uren dat hij al gebrand heeft"
+        },
+        "data_description": {
+          "uvb_hours_start": "Voor een lamp die niet nieuw is. Als je deze waarde later wijzigt, wordt de teller erop gezet."
+        }
+      }
+    },
+    "error": {
+      "name_exists": "Er is al een bak met deze naam. Kies een andere naam.",
+      "name_empty": "Voer een naam in.",
+      "bad_times": "Voer tijden in zoals 08:00, 12:00, 16:00.",
+      "level_limits": "Een niveausensor met een getal heeft \"bijvullen onder\" nodig, en \"vol vanaf\" mag niet lager zijn.",
+      "day_below_run": "Het dagmaximum moet minstens zo groot zijn als het maximum per keer bijvullen.",
+      "co2_times": "Voer zonder de module Licht in wanneer het licht aan en uit is.",
+      "moon_conflict": "Het maanlicht kan geen lamp van de lichtgolf zijn, en ook niet de hoofdlamp als die een golf heeft of alleen aan en uit kan.",
+      "moon_wander_no_wave": "De maan kan alleen wandelen met een lichtgolf: kies hierboven de lampen of segmenten, of zet het wandelen uit.",
+      "same_land_sensor": "De warme en de koele kant hebben twee verschillende sensoren nodig."
+    },
+    "abort": {
+      "already_configured": "Er is al een bak met deze naam."
+    }
+  },
+  "selector": {
+    "tank_type": {
+      "options": {
+        "aquarium": "Aquarium",
+        "paludarium": "Paludarium",
+        "terrarium": "Terrarium"
+      }
+    },
+    "modules": {
+      "options": {
+        "light": "Licht",
+        "pumps": "Pompen / filter",
+        "fan": "Ventilator",
+        "heater": "Verwarming",
+        "mister": "Vernevelaar",
+        "sensors": "Sensoren",
+        "feeding": "Voerschema",
+        "water_changes": "Waterwissels",
+        "additives": "Toevoegingen",
+        "water_values": "Waterwaarden",
+        "filters": "Filteronderhoud",
+        "topup": "Waterniveau / bijvullen",
+        "co2": "CO2",
+        "uvb": "UVB-lamp"
+      }
+    },
+    "light_stage": {
+      "options": {
+        "1": "1 - Alleen aan/uit (stopcontact of eenvoudige lamp)",
+        "2": "2 - Dimbaar",
+        "3": "3 - Kleur / wit",
+        "4": "4 - Met segmenten (bijv. WLED)"
+      }
+    },
+    "pump_type": {
+      "options": {
+        "water": "Waterpomp (circulatie, beekje)",
+        "air": "Luchtpomp",
+        "filter_internal": "Pomp van een binnenfilter",
+        "filter_external": "Pomp van een buitenfilter",
+        "other": "Anders"
+      }
+    },
+    "heater_stage": {
+      "options": {
+        "1": "1 - Alleen aan/uit",
+        "2": "2 - Met vermogensmeting",
+        "3": "3 - Met temperatuursensor en harde uitschakeling"
+      }
+    },
+    "redo_module": {
+      "options": {
+        "light": "Licht",
+        "pumps": "Pompen",
+        "fan": "Ventilator",
+        "heater": "Verwarming",
+        "mister": "Vernevelaar",
+        "sensors": "Sensoren",
+        "notifications": "Waarschuwingen / meldingen",
+        "feeding": "Voerschema",
+        "water_changes": "Waterwissels",
+        "additives": "Toevoegingen",
+        "water_values": "Waterwaarden",
+        "filters": "Filteronderhoud",
+        "topup": "Waterniveau / bijvullen",
+        "co2": "CO2",
+        "uvb": "UVB-lamp"
+      }
+    },
+    "water_value": {
+      "options": {
+        "gh": "GH (totale hardheid)",
+        "kh": "KH (carbonaathardheid)",
+        "ph": "pH",
+        "no2": "Nitriet (NO2)",
+        "no3": "Nitraat (NO3)",
+        "nh4": "Ammonium / ammoniak (NH4/NH3)",
+        "po4": "Fosfaat (PO4)",
+        "fe": "IJzer (Fe)",
+        "co2": "CO2",
+        "conductivity": "Geleidbaarheid"
+      }
+    },
+    "test_method": {
+      "options": {
+        "drops": "Druppeltest",
+        "strips": "Teststrips",
+        "both": "Beide"
+      }
+    },
+    "pump_mode": {
+      "options": {
+        "always": "Altijd aan",
+        "interval": "Interval (aan / uit in een cyclus)"
+      }
+    },
+    "day_color_mode": {
+      "options": {
+        "temperature": "Kleurtemperatuur",
+        "color": "Eigen kleur"
+      }
+    },
+    "topup_low_state": {
+      "options": {
+        "on": "aan",
+        "off": "uit"
+      }
+    },
+    "moon_mode": {
+      "options": {
+        "schedule": "Eigen tijden",
+        "real": "Echte maan (opkomst, ondergang en fase bij jou)",
+        "off": "Uit"
+      }
+    }
+  },
+  "entity": {
+    "switch": {
+      "control": {
+        "name": "Besturing"
+      },
+      "feeding": {
+        "name": "Voermodus"
+      },
+      "maintenance": {
+        "name": "Onderhoudsmodus"
+      }
+    },
+    "binary_sensor": {
+      "problem": {
+        "name": "Probleem"
+      }
+    },
+    "sensor": {
+      "light_phase": {
+        "name": "Lichtfase",
+        "state": {
+          "off": "Uit",
+          "sunrise": "Zonsopkomst",
+          "day": "Dag",
+          "sunset": "Zonsondergang"
+        }
+      },
+      "heater_state": {
+        "name": "Verwarming",
+        "state": {
+          "off": "Uit",
+          "on": "Aan",
+          "idle": "Stand-by",
+          "heating": "Verwarmt",
+          "cutoff": "Uitgeschakeld (te warm)"
+        }
+      },
+      "water_temperature": {
+        "name": "Watertemperatuur"
+      },
+      "wv_gh": {
+        "name": "GH"
+      },
+      "wv_kh": {
+        "name": "KH"
+      },
+      "wv_ph": {
+        "name": "pH"
+      },
+      "wv_no2": {
+        "name": "Nitriet"
+      },
+      "wv_no3": {
+        "name": "Nitraat"
+      },
+      "wv_nh4": {
+        "name": "Ammonium"
+      },
+      "wv_po4": {
+        "name": "Fosfaat"
+      },
+      "wv_fe": {
+        "name": "IJzer"
+      },
+      "wv_co2": {
+        "name": "CO2"
+      },
+      "wv_conductivity": {
+        "name": "Geleidbaarheid"
+      },
+      "uvb_hours": {
+        "name": "Branduren UVB-lamp"
+      },
+      "temperature_gradient": {
+        "name": "Temperatuurverschil"
+      }
+    },
+    "time": {
+      "light_on": {
+        "name": "Licht aan"
+      },
+      "light_off": {
+        "name": "Licht uit"
+      }
+    },
+    "number": {
+      "light_brightness": {
+        "name": "Daghelderheid"
+      }
+    },
+    "button": {
+      "light_toggle": {
+        "name": "Licht omschakelen"
+      },
+      "light_resume": {
+        "name": "Licht: terug naar het tijdschema"
+      },
+      "topup_reset": {
+        "name": "Bijvullen vrijgeven"
+      },
+      "light_preview": {
+        "name": "Lichtvoorbeeld (versneld)"
+      },
+      "uvb_replaced": {
+        "name": "UVB-lamp vervangen"
+      }
+    },
+    "light": {
+      "white_light": {
+        "name": "Wit licht"
+      },
+      "plant_light": {
+        "name": "Plantenlicht"
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "user": {
+        "title": "Virtuele bak",
+        "data": {
+          "name": "Naam",
+          "tank_type": "Type bak"
+        }
+      },
+      "modules": {
+        "title": "Modules",
+        "description": "Kies wat je bak heeft. De modules die meestal bij je type bak passen zijn al aangevinkt, en modules die er niet bij passen worden weggelaten (bijvoorbeeld geen vernevelaar voor een aquarium, geen waterwissels voor een terrarium). Je kunt er later meer toevoegen.",
+        "data": {
+          "modules": "Modules"
+        }
+      },
+      "light": {
+        "title": "Licht",
+        "description": "Wat voor licht heb je? Het volgende formulier toont alleen wat erbij past.",
+        "data": {
+          "stage": "Type licht"
+        }
+      },
+      "light_setup": {
+        "title": "Licht instellen",
+        "description": "Type licht {stage}. Een gewone aan/uit-lamp heeft geen zonsopkomst/zonsondergang. Lampen die Home Assistant kan dimmen krijgen ook een verloop; het optionele stopcontact voedt de controller van de lamp. Maanlicht: een zwakke kleur op eigen tijden, alleen als het daglicht uit is. Gebruik een eigen lamp (of een WLED-segment dat niet bij de golf hoort), of de hoofdlamp zelf als die dimbaar is en geen lichtgolf heeft. Het gaat uit bij de oververhittingsbeveiliging en blijft uit als je het licht met de hand hebt uitgezet.",
+        "data": {
+          "entity": "Licht",
+          "socket": "Stopcontact (optioneel)",
+          "on_time": "Licht aan",
+          "off_time": "Licht uit",
+          "ramp_min": "Duur zonsopkomst/zonsondergang",
+          "power_sensor": "Vermogenssensor van het stopcontact (optioneel)",
+          "brightness_pct": "Helderheid overdag",
+          "overheat_above": "Oververhittingsbeveiliging: licht uit boven (lucht)",
+          "day_color_mode": "Dagkleur",
+          "day_kelvin": "Kleurtemperatuur (dag)",
+          "day_rgb": "Eigen kleur (dag)",
+          "day_white_pct": "Witkanaal (dag)",
+          "wave_lights": "Lichtgolf: lampen of segmenten (optioneel, van links naar rechts)",
+          "wave_reverse_sunset": "Zonsondergang loopt terug (van rechts naar links)",
+          "moon_entity": "Maanlicht (optioneel): eigen lamp of de hoofdlamp",
+          "moon_on_time": "Maanlicht aan",
+          "moon_off_time": "Maanlicht uit",
+          "moon_brightness_pct": "Helderheid maanlicht",
+          "moon_rgb": "Kleur maanlicht",
+          "moon_mode": "Maanlicht volgt",
+          "moon_wander": "Maan wandelt over de lichtgolf"
+        },
+        "data_description": {
+          "socket": "Optioneel. De integratie zet dit stopcontact nooit uit, omdat veel lampen op volle sterkte starten als ze stroom krijgen. Staat het uit, dan gaat het samen met het licht aan, nooit in het donker.",
+          "overheat_above": "Heeft een luchttemperatuursensor nodig (module Sensoren). Is de lucht 2 minuten warmer dan dit, dan gaat het licht uit; 1 °C eronder komt het terug. 0 = uit.",
+          "day_color_mode": "Kleurtemperatuur = wit licht; eigen kleur = een mengsel, bijvoorbeeld wit met rood en blauw voor planten.",
+          "day_rgb": "Alleen met eigen kleur.",
+          "day_white_pct": "Alleen met eigen kleur en lampen met een witkanaal (RGBW). 0 = geen wit.",
+          "wave_lights": "Gaan een voor een aan en uit in plaats van allemaal tegelijk. Dimbaar: helderheid in drie golven; kleur/wit: rood, warm, dag. WLED: hoofdlicht hierboven, de segmenten hier. Meerdere losse lampen: kies de eerste hierboven ook als licht. Leeg = geen golf.",
+          "ramp_min": "Bij aan/uit-lampen alleen met een lichtgolf: de lampen gaan in deze tijd een voor een aan of uit.",
+          "moon_mode": "Eigen tijden: aan en uit op de tijden hieronder. Echte maan: zolang de echte maan bij jou thuis boven de horizon staat; volle maan = de helderheid hieronder, smallere maan zwakker, nieuwe maan donker. Altijd alleen als het daglicht uit is; komt en gaat geleidelijk.",
+          "moon_wander": "Eén lamp of segment van de lichtgolf toont de maan, van de eerste (maansopkomst of begin van de eigen tijden) tot de laatste (maansondergang of einde). De maanlichtlamp hierboven is dan niet nodig. Heeft een lichtgolf nodig."
+        }
+      },
+      "pumps": {
+        "title": "Pomp",
+        "description": "Tot nu toe toegevoegde pompen: {count}. Vink het vakje aan om hierna nog een pomp toe te voegen.",
+        "data": {
+          "pump_name": "Naam",
+          "pump_type": "Wat voor pomp?",
+          "pump_entity": "Schakelaar / stopcontact",
+          "pump_power_sensor": "Vermogenssensor (optioneel, schakelt de bewaking in)",
+          "add_another": "Nog een pomp toevoegen",
+          "pump_mode": "Werking",
+          "on_min": "Interval: minuten aan",
+          "off_min": "Interval: minuten uit",
+          "pause_when_feeding": "Pauzeren tijdens de voermodus"
+        }
+      },
+      "notifications": {
+        "title": "Waarschuwingen",
+        "description": "Kies de meldingsdiensten die je telefoon(s) moeten bereiken. Laat leeg voor geen berichten. Alarmen gaan pas af na de vertraging hieronder.",
+        "data": {
+          "notify_services": "Telefoons (meldingsdiensten)",
+          "alarm_delay_min": "Alarm na (minuten)",
+          "stale_min": "Waarschuwen als een sensor niets stuurt gedurende (minuten, 0 = uit)",
+          "restore_min": "Een met de hand uitgezet apparaat weer aanzetten na (minuten)"
+        },
+        "data_description": {
+          "stale_min": "Geldt tot de sensor een dag is gevolgd; daarna krijgt elke sensor een eigen grens op basis van zijn gewone ritme (drie keer zijn langste pauze, minstens 30 minuten)."
+        }
+      },
+      "fan": {
+        "title": "Ventilator",
+        "description": "De ventilator kan een vochtigheids- of temperatuursensor volgen (aan boven / uit onder). Vaste tijden luchten de bak op ingestelde momenten, ook als de lucht volgens de sensor goed is. De vernevelaar heeft voorrang: zolang die draait, is de ventilator uit. Een ventilator die te weinig verbruikt om door het stopcontact gemeten te worden, geeft nooit de waarschuwing \"draait niet\"; zet de grens op 0 om deze controle uit te schakelen.",
+        "data": {
+          "entity": "Ventilator of schakelaar",
+          "power_sensor": "Vermogenssensor (optioneel)",
+          "trigger_sensor": "Sensor die de ventilator regelt (optioneel)",
+          "on_above": "Ventilator aan boven",
+          "off_below": "Ventilator uit onder",
+          "pause_after_mister_min": "Sensorregel wacht na de vernevelaar (min, 0 = nee)",
+          "min_power_w": "Telt als draaiend boven (W)",
+          "fixed_times": "Draait ook op deze tijden (optioneel, bijv. 08:00, 12:00, 16:00)",
+          "fixed_run_min": "Looptijd op deze tijden"
+        }
+      },
+      "heater": {
+        "title": "Verwarming",
+        "description": "1 = alleen aan/uit. 2 = met vermogensmeting. 3 = met temperatuursensor en harde uitschakeling.",
+        "data": {
+          "stage": "Type verwarming"
+        }
+      },
+      "heater_setup": {
+        "title": "Verwarming instellen",
+        "description": "Type verwarming {stage}. Type 2 heeft een vermogenssensor nodig (herkent een defecte of uitgevallen verwarming). Type 3 voegt temperatuursensoren toe; van meerdere sensoren wordt het gemiddelde genomen. Valt een sensor uit of meldt hij een onmogelijke waarde (onder 0 of boven 50 °C), dan telt hij niet mee: de verwarming blijft op de andere sensoren werken en je krijgt een waarschuwing. Pas als geen enkele sensor langer dan de alarmvertraging een bruikbare waarde geeft, gaat de verwarming uit, met een alarm.",
+        "data": {
+          "entity": "Stopcontact van de verwarming",
+          "power_sensor": "Vermogenssensor",
+          "min_power_w": "Alarm als het verbruik lager is dan (W) terwijl hij aan is",
+          "temp_sensors": "Temperatuursensoren (water)",
+          "on_below": "Verwarming aan onder",
+          "off_above": "Verwarming uit vanaf",
+          "hard_off_above": "Harde uitschakeling boven",
+          "alarm_below": "Alarm onder",
+          "night_setback": "Nachtverlaging (°C lager, 0 = uit)",
+          "setback_from": "Nachtverlaging vanaf",
+          "setback_to": "Nachtverlaging tot"
+        },
+        "data_description": {
+          "night_setback": "In deze tijd liggen \"aan onder\", \"uit vanaf\" en \"alarm onder\" zoveel lager (hoogstens 5 °C). De harde uitschakeling blijft gelijk. Goed voor vissen en planten die van koelere nachten houden."
+        }
+      },
+      "mister": {
+        "title": "Vernevelaar",
+        "description": "Met een vochtigheidssensor volgt de vernevelaar de dag- en nachtgrenzen. Zonder sensor is er alleen aan/uit. De maximale looptijd beschermt tegen eindeloos vernevelen. Vaste tijden vernevelen op ingestelde momenten gedurende de minuten hieronder, ook als de vochtigheid goed is (bijvoorbeeld voor mos op het landdeel).",
+        "data": {
+          "entity": "Schakelaar van de vernevelaar",
+          "humidity_sensor": "Vochtigheidssensor (optioneel)",
+          "day_start": "Dag begint om",
+          "night_start": "Nacht begint om",
+          "day_on_below": "Dag: aan onder",
+          "day_off_above": "Dag: uit boven",
+          "night_on_below": "Nacht: aan onder",
+          "night_off_above": "Nacht: uit boven",
+          "max_runtime_min": "Maximale looptijd",
+          "min_pause_min": "Minimale pauze",
+          "fixed_times": "Vernevelt ook op deze tijden (optioneel, bijv. 08:00, 12:00, 16:00)",
+          "fixed_run_min": "Verneveltijd op deze tijden",
+          "reservoir_sensor": "Sensor van het waterreservoir (optioneel)",
+          "reservoir_empty_state": "Vlotterschakelaar: leeg bij",
+          "reservoir_min": "Niveausensor: leeg onder"
+        },
+        "data_description": {
+          "reservoir_sensor": "Een vlotterschakelaar of niveausensor in het reservoir van de vernevelaar. Een minuut leeg: waarschuwing, de vernevelaar gaat uit en blijft uit (ook op vaste tijden) tot er weer water is.",
+          "reservoir_min": "Alleen voor een sensor met een getal (bijvoorbeeld % of cm). 0 = niet gebruikt."
+        }
+      },
+      "sensors": {
+        "title": "Sensoren",
+        "description": "Kies wat je hebt. Van meerdere watersensoren wordt het gemiddelde genomen. De luchtwaarschuwingen komen na de alarmvertraging die bij Waarschuwingen is ingesteld.",
+        "data": {
+          "water_temp_sensors": "Watertemperatuursensor(en)",
+          "air_temp_sensor": "Luchttemperatuursensor",
+          "air_humidity_sensor": "Luchtvochtigheidssensor",
+          "air_temp_alarm_below": "Waarschuwing: luchttemperatuur onder",
+          "air_temp_alarm_above": "Waarschuwing: luchttemperatuur boven",
+          "humidity_alarm_below": "Waarschuwing: luchtvochtigheid onder",
+          "water_temp_alarm_above": "Waarschuwing: watertemperatuur boven",
+          "land_warm_sensor": "Warme kant: temperatuursensor",
+          "land_cool_sensor": "Koele kant: temperatuursensor",
+          "land_warm_alarm_below": "Waarschuwing: warme kant onder",
+          "land_cool_alarm_above": "Waarschuwing: koele kant boven"
+        },
+        "data_description": {
+          "air_temp_alarm_below": "Heeft de luchttemperatuursensor nodig. 0 = geen waarschuwing.",
+          "air_temp_alarm_above": "Heeft de luchttemperatuursensor nodig. 0 = geen waarschuwing.",
+          "humidity_alarm_below": "Heeft de luchtvochtigheidssensor nodig. 0 = geen waarschuwing.",
+          "water_temp_alarm_above": "0 = geen waarschuwing.",
+          "land_warm_sensor": "Op het land, bij de warmtelamp of warmtemat. Voor dieren die een warme en een koele plek nodig hebben.",
+          "land_cool_sensor": "Op het land, aan de andere kant.",
+          "land_warm_alarm_below": "0 = geen waarschuwing. Alleen overdag gecontroleerd, vanaf een uur nadat de zonsopkomst klaar is.",
+          "land_cool_alarm_above": "0 = geen waarschuwing. Dag en nacht gecontroleerd."
+        }
+      },
+      "confirm": {
+        "title": "Controleer je instellingen",
+        "description": "{summary}\n\nKlopt alles? Je kunt ook één module opnieuw invullen of helemaal opnieuw beginnen.",
+        "menu_options": {
+          "confirm_create": "Ziet er goed uit, aanmaken",
+          "schedule": "Tijdschema (aan- en uittijden)",
+          "tank_type": "Type bak wijzigen",
+          "confirm_redo": "Eén module opnieuw invullen",
+          "confirm_restart": "Opnieuw beginnen"
+        }
+      },
+      "confirm_redo": {
+        "title": "Een module opnieuw invullen",
+        "description": "Kies het deel dat je opnieuw wilt invullen. Je andere antwoorden blijven staan.",
+        "data": {
+          "module": "Module"
+        }
+      },
+      "feeding": {
+        "title": "Voerschema: tijden",
+        "description": "Wanneer voer je? Tot drie keer per dag. De herinnering gaat naar de telefoons die bij de waarschuwingen zijn gekozen. De volgende stappen vragen wat je voert en op welke dag. Optioneel: een voerautomaat (schakelaar, knop of script) wordt op de voertijden geactiveerd, hoogstens één keer per tijd en alleen binnen 15 minuten erna, nooit op een dag zonder voer in het schema en niet als je al met de hand hebt gevoerd. Een schakelaar gaat na het ingestelde aantal seconden weer uit. Zolang de besturing uit is, laat het logboek alleen zien dat de automaat zou voeren.",
+        "data": {
+          "feed_time_1": "Voertijd 1",
+          "feed_time_2": "Voertijd 2 (optioneel)",
+          "feed_time_3": "Voertijd 3 (optioneel)",
+          "feed_reminder": "Herinner mij op de voertijd",
+          "feeder_entity": "Voerautomaat (optioneel)",
+          "feeder_pulse_s": "Schakelaar van de automaat: weer uit na",
+          "feeder_feeding_mode": "Pompen pauzeren terwijl de automaat voert (voermodus)"
+        }
+      },
+      "water_changes": {
+        "title": "Waterwissels",
+        "description": "Hoe vaak en hoeveel water ververs je? Met de inhoud van de bak vertelt de herinnering hoeveel liter je moet verversen.",
+        "data": {
+          "interval_days": "Om de hoeveel dagen",
+          "percent": "Hoeveelheid ververst water",
+          "reminder": "Herinner mij als een waterwissel nodig is",
+          "reminder_time": "Tijd van de herinnering",
+          "volume_l": "Totale inhoud van de bak (optioneel, om de liters te berekenen)"
+        }
+      },
+      "additives": {
+        "title": "Toevoeging",
+        "description": "Tot nu toe ingevoerde toevoegingen: {count}. Meststof, waterverbeteraar, bacteriën enzovoort. Vink het vakje aan om hierna nog een toe te voegen.",
+        "data": {
+          "additive_name": "Naam",
+          "additive_dose": "Dosis (optioneel, bijv. 5 ml)",
+          "additive_interval_days": "Om de hoeveel dagen",
+          "add_another": "Nog een toevoeging invoeren"
+        }
+      },
+      "water_values": {
+        "title": "Waterwaarden",
+        "description": "Welke waarden meet je, en waarmee? Resultaten van druppels en strips worden intern omgerekend, dus je kunt beide invoeren.",
+        "data": {
+          "values": "Waarden om te volgen",
+          "test_method": "Testmethode",
+          "interval_days": "Om de hoeveel dagen meten",
+          "reminder": "Herinner mij als een meting nodig is"
+        }
+      },
+      "feeding_foods": {
+        "title": "Voerschema: voer",
+        "description": "Welk voer gebruik je? Kies uit de lijst of typ je eigen voer en druk op Enter. Laat leeg als je geen weekschema wilt.",
+        "data": {
+          "foods": "Voer"
+        }
+      },
+      "feeding_plan": {
+        "title": "Voerschema: week",
+        "description": "Wat voer je op welke dag? Laat een dag leeg voor een vastendag.",
+        "data": {
+          "mon": "Maandag",
+          "tue": "Dinsdag",
+          "wed": "Woensdag",
+          "thu": "Donderdag",
+          "fri": "Vrijdag",
+          "sat": "Zaterdag",
+          "sun": "Zondag"
+        }
+      },
+      "schedule": {
+        "title": "Tijdschema",
+        "description": "Alle tijden van je bak op één plek. Ze worden bij de volgende stap opgeslagen. Pompen met interval: {pumps}",
+        "data": {
+          "light_on": "Licht aan",
+          "light_off": "Licht uit",
+          "light_ramp": "Duur zonsopkomst/zonsondergang (minuten)",
+          "mister_day": "Vernevelaar: dag begint",
+          "mister_night": "Vernevelaar: nacht begint",
+          "pump1_on": "Pomp 1: aan (minuten)",
+          "pump1_off": "Pomp 1: uit (minuten)",
+          "pump2_on": "Pomp 2: aan (minuten)",
+          "pump2_off": "Pomp 2: uit (minuten)",
+          "pump3_on": "Pomp 3: aan (minuten)",
+          "pump3_off": "Pomp 3: uit (minuten)",
+          "pump4_on": "Pomp 4: aan (minuten)",
+          "pump4_off": "Pomp 4: uit (minuten)",
+          "feed_1": "Voeren 1",
+          "feed_2": "Voeren 2 (optioneel)",
+          "feed_3": "Voeren 3 (optioneel)",
+          "water_change": "Herinnering waterwissel om"
+        }
+      },
+      "tank_type": {
+        "title": "Type bak",
+        "description": "Het type bak bepaalt welke modules en velden worden aangeboden en welke startwaarden worden voorgesteld. Niets wat je al hebt ingesteld wordt verwijderd.",
+        "data": {
+          "tank_type": "Type bak"
+        }
+      },
+      "filters": {
+        "title": "Filter",
+        "description": "Tot nu toe toegevoegde filters: {count}. Elk filter krijgt een herinnering als het schoongemaakt moet worden; noteer \"Filter schoongemaakt\" in het logboek van de kaart. Vink het vakje aan om er nog een toe te voegen.",
+        "data": {
+          "filter_name": "Naam (bijvoorbeeld potfilter)",
+          "filter_interval_days": "Om de hoeveel dagen schoonmaken",
+          "add_another": "Nog een filter toevoegen"
+        }
+      },
+      "topup": {
+        "title": "Waterniveau en bijvullen",
+        "description": "Niveau: een vlotterschakelaar (binaire sensor) of een niveausensor met een getal. Kies bij een vlotterschakelaar de stand die \"water laag\" betekent. Stel bij een getal \"bijvullen onder\" en \"vol vanaf\" in, in de eenheid van de sensor. De bijvulpomp draait alleen zolang de niveausensor antwoordt en laag aangeeft, hoogstens de ingestelde seconden per keer en per dag, met een pauze tussen twee keer bijvullen. Stijgt het niveau tijdens het bijvullen niet, of meldt de overloop- of een leksensor iets, dan gaat de pomp meteen uit en blijft bijvullen geblokkeerd tot je op \"Bijvullen vrijgeven\" drukt. Zonder pomp krijg je alleen de waarschuwingen.",
+        "data": {
+          "topup_level_sensor": "Niveausensor of vlotterschakelaar",
+          "topup_low_state": "Vlotterschakelaar: water is laag als hij staat op",
+          "topup_fill_below": "Niveausensor: bijvullen onder",
+          "topup_full_above": "Niveausensor: vol vanaf",
+          "topup_pump": "Bijvulpomp (optioneel)",
+          "topup_max_run_s": "Maximale looptijd per keer bijvullen",
+          "topup_max_day_s": "Maximale looptijd per dag",
+          "topup_min_pause_min": "Pauze tussen twee keer bijvullen",
+          "topup_overflow_sensor": "Overloopsensor (optioneel, aan = te hoog)",
+          "topup_leak_sensors": "Leksensoren (optioneel, aan = nat)"
+        }
+      },
+      "co2": {
+        "title": "CO2",
+        "description": "Het CO2-ventiel gaat het ingestelde aantal minuten voordat het licht aangaat open en het ingestelde aantal minuten voordat het licht uitgaat dicht, nooit 's nachts open. Zonder de module Licht voer je hier de lichttijden in. Met een pH-sensor gaat het ventiel ook dicht onder de pH-grens (te veel CO2) en pas 0,2 erboven weer open; geeft de pH-sensor geen geldige waarde, dan blijft het ventiel dicht.",
+        "data": {
+          "co2_valve": "CO2-magneetventiel",
+          "co2_lead_min": "Open voordat het licht aangaat",
+          "co2_early_off_min": "Dicht voordat het licht uitgaat",
+          "co2_on_time": "Licht aan",
+          "co2_off_time": "Licht uit",
+          "co2_ph_sensor": "pH-sensor (optioneel)",
+          "co2_ph_min": "Dicht onder pH"
+        }
+      },
+      "uvb": {
+        "title": "UVB-lamp",
+        "description": "Telt de uren dat de UVB-lamp aan is en herinnert je eraan wanneer hij vervangen moet worden: UVB-lampen verliezen het grootste deel van hun UVB lang voordat ze stoppen met schijnen (vaak na 6 tot 12 maanden). Volg het advies van de fabrikant. Druk na het vervangen op \"UVB-lamp vervangen\".",
+        "data": {
+          "uvb_entity": "UVB-lamp (schakelaar of lamp)",
+          "uvb_replace_hours": "Vervangen na (branduren)",
+          "uvb_hours_start": "Uren dat hij al gebrand heeft"
+        },
+        "data_description": {
+          "uvb_hours_start": "Voor een lamp die niet nieuw is. Als je deze waarde later wijzigt, wordt de teller erop gezet."
+        }
+      }
+    },
+    "error": {
+      "bad_times": "Voer tijden in zoals 08:00, 12:00, 16:00.",
+      "level_limits": "Een niveausensor met een getal heeft \"bijvullen onder\" nodig, en \"vol vanaf\" mag niet lager zijn.",
+      "day_below_run": "Het dagmaximum moet minstens zo groot zijn als het maximum per keer bijvullen.",
+      "co2_times": "Voer zonder de module Licht in wanneer het licht aan en uit is.",
+      "moon_conflict": "Het maanlicht kan geen lamp van de lichtgolf zijn, en ook niet de hoofdlamp als die een golf heeft of alleen aan en uit kan.",
+      "moon_wander_no_wave": "De maan kan alleen wandelen met een lichtgolf: kies hierboven de lampen of segmenten, of zet het wandelen uit.",
+      "same_land_sensor": "De warme en de koele kant hebben twee verschillende sensoren nodig."
+    }
+  }
+}

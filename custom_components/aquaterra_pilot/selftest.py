@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from typing import Any, Callable
 
+from .i18n import pick
+
 UNAVAILABLE = ("unavailable", "unknown", None)
 
 
@@ -20,18 +22,32 @@ def check(entity_ids: list[str], get_state: Callable[[str], Any]) -> dict[str, l
     return res
 
 
+_ALL_FINE = (
+    "Selbsttest: alle {n} Entitäten gefunden und erreichbar.",
+    "Self-test: all {n} entities found and reachable.",
+    "Autotest : les {n} entités ont été trouvées et sont disponibles.",
+    "Zelftest: alle {n} entiteiten gevonden en bereikbaar.",
+)
+_HEAD = (
+    "Selbsttest: {ok} von {n} in Ordnung. ",
+    "Self-test: {ok} of {n} fine. ",
+    "Autotest : {ok} sur {n} en ordre. ",
+    "Zelftest: {ok} van {n} in orde. ",
+)
+_MISSING = ("Nicht vorhanden: ", "Not found: ", "Introuvable : ", "Niet gevonden: ")
+_UNREACHABLE = ("Nicht erreichbar: ", "Not reachable: ", "Indisponible : ", "Niet bereikbaar: ")
+
+
 def text(res: dict[str, list[str]], lang: str) -> str:
-    de = (lang or "").lower().startswith("de")
     n = sum(len(v) for v in res.values())
-    if not res["missing"] and not res["unavailable"]:
-        return f"Selbsttest: alle {n} Entitäten gefunden und erreichbar." if de else f"Self-test: all {n} entities found and reachable."
+    if healthy(res):
+        return pick(_ALL_FINE, lang).format(n=n)
     parts = []
     if res["missing"]:
-        parts.append(("Nicht vorhanden: " if de else "Not found: ") + ", ".join(res["missing"]))
+        parts.append(pick(_MISSING, lang) + ", ".join(res["missing"]))
     if res["unavailable"]:
-        parts.append(("Nicht erreichbar: " if de else "Not reachable: ") + ", ".join(res["unavailable"]))
-    head = f"Selbsttest: {len(res['ok'])} von {n} in Ordnung. " if de else f"Self-test: {len(res['ok'])} of {n} fine. "
-    return head + " ".join(parts)
+        parts.append(pick(_UNREACHABLE, lang) + ", ".join(res["unavailable"]))
+    return pick(_HEAD, lang).format(ok=len(res["ok"]), n=n) + " ".join(parts)
 
 
 def healthy(res: dict[str, list[str]]) -> bool:

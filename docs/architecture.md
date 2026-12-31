@@ -54,6 +54,12 @@ Only stage 1 is required to work; the richer stages are never the default.
 - Water values: nine numeric helpers + a script writing the value and a tablet notification.
 - Feeding plan, water changes, additives: not present yet -> new in the integration.
 
+## Languages
+German, English, French, Dutch; everything else falls back to English. A new or changed text needs all of them, `tests/test_languages048.py` checks that:
+- forms and entity names: `translations/*.json` (`strings.json` = `en.json`),
+- messages, summary, logbook: text tuples in the order of `LANGS` in `i18n.py`,
+- card: `say(...)` and the tables in `tools/build_card.py`; page: the tables in `frontend/aquaterra-pilot-dashboard.js` and `-panel.js`.
+
 ## Requirements added later
 - **Logo/icon** in `custom_components/aquaterra_pilot/brand/` (icon, logo, dark variants).
 - **Dashboard in two forms:** (a) the card `aquaterra-pilot-card` for existing dashboards, (b) an own sidebar page, a normal storage dashboard registered by the integration (`dashboard.py`). A dashboard strategy (`frontend/aquaterra-pilot-dashboard.js`) builds one view per tank until the user takes control. If registering it fails, the fixed panel `aquaterra-pilot-panel.js` is shown instead. Both show the same scene.

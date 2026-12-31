@@ -7,6 +7,7 @@ from datetime import datetime, time, timedelta
 from typing import Any
 
 from .const import WEEKDAYS
+from .i18n import pick
 from .messages import water_change_text
 
 MAX_ENTRIES = 500  # feeding, water changes, additives, notes, self-test results
@@ -18,30 +19,29 @@ EXTRA_REMINDER_TIME = time(10, 0)
 KINDS = ("feeding", "water_change", "additive", "water_values", "filter", "uvb", "maintenance", "note")
 
 _TEXT = {
-    "feeding": ("Fütterungszeit: {foods}.", "Feeding time: {foods}."),
-    "feeding_plain": ("Fütterungszeit.", "Feeding time."),
-    "additive": ("{name} ist fällig ({dose}).", "{name} is due ({dose})."),
-    "additive_plain": ("{name} ist fällig.", "{name} is due."),
-    "water_values": ("Wasserwerte messen ({values}).", "Time to test the water values ({values})."),
-    "filter": ("Filter »{name}« reinigen (alle {days} Tage).", "Clean the filter \"{name}\" (every {days} days)."),
+    "feeding": ("Fütterungszeit: {foods}.", "Feeding time: {foods}.", "C'est l'heure de nourrir : {foods}.", "Voertijd: {foods}."),
+    "feeding_plain": ("Fütterungszeit.", "Feeding time.", "C'est l'heure de nourrir.", "Voertijd."),
+    "additive": ("{name} ist fällig ({dose}).", "{name} is due ({dose}).",
+                 "{name} est à ajouter ({dose}).", "{name} is aan de beurt ({dose})."),
+    "additive_plain": ("{name} ist fällig.", "{name} is due.", "{name} est à ajouter.", "{name} is aan de beurt."),
+    "water_values": ("Wasserwerte messen ({values}).", "Time to test the water values ({values}).",
+                     "Paramètres de l'eau à mesurer ({values}).", "Tijd om de waterwaarden te meten ({values})."),
+    "filter": ("Filter »{name}« reinigen (alle {days} Tage).", "Clean the filter \"{name}\" (every {days} days).",
+               "Nettoyer le filtre « {name} » (tous les {days} jours).", "Filter \"{name}\" schoonmaken (om de {days} dagen)."),
 }
-_TITLE = {"feeding": ("{tank}: Füttern", "{tank}: Feeding"),
-          "water_change": ("{tank}: Wasserwechsel", "{tank}: Water change"),
-          "additive": ("{tank}: Zusatz", "{tank}: Additive"),
-          "water_values": ("{tank}: Wasserwerte", "{tank}: Water values"),
-          "filter": ("{tank}: Filter", "{tank}: Filter")}
-_KIND_LABEL = {"feeding": ("Gefüttert", "Fed"), "water_change": ("Wasserwechsel", "Water change"),
-               "additive": ("Zusatz", "Additive"), "water_values": ("Wasserwerte", "Water values"),
-               "filter": ("Filter gereinigt", "Filter cleaned"), "uvb": ("UVB-Lampe getauscht", "UVB lamp replaced"),
-               "maintenance": ("Wartung", "Maintenance"), "note": ("Notiz", "Note")}
-
-
-def _i(lang: str) -> int:
-    return 0 if (lang or "").lower().startswith("de") else 1
+_TITLE = {"feeding": ("{tank}: Füttern", "{tank}: Feeding", "{tank} : nourrissage", "{tank}: voeren"),
+          "water_change": ("{tank}: Wasserwechsel", "{tank}: Water change", "{tank} : changement d'eau", "{tank}: waterwissel"),
+          "additive": ("{tank}: Zusatz", "{tank}: Additive", "{tank} : additif", "{tank}: toevoeging"),
+          "water_values": ("{tank}: Wasserwerte", "{tank}: Water values", "{tank} : paramètres de l'eau", "{tank}: waterwaarden"),
+          "filter": ("{tank}: Filter", "{tank}: Filter", "{tank} : filtre", "{tank}: filter")}
+_KIND_LABEL = {"feeding": ("Gefüttert", "Fed", "Nourri", "Gevoerd"), "water_change": ("Wasserwechsel", "Water change", "Changement d'eau", "Waterwissel"),
+               "additive": ("Zusatz", "Additive", "Additif", "Toevoeging"), "water_values": ("Wasserwerte", "Water values", "Paramètres de l'eau", "Waterwaarden"),
+               "filter": ("Filter gereinigt", "Filter cleaned", "Filtre nettoyé", "Filter schoongemaakt"), "uvb": ("UVB-Lampe getauscht", "UVB lamp replaced", "Lampe UVB remplacée", "UVB-lamp vervangen"),
+               "maintenance": ("Wartung", "Maintenance", "Maintenance", "Onderhoud"), "note": ("Notiz", "Note", "Note", "Notitie")}
 
 
 def kind_label(kind: str, lang: str) -> str:
-    return _KIND_LABEL.get(kind, (kind, kind))[_i(lang)]
+    return pick(_KIND_LABEL.get(kind, kind), lang)
 
 
 def _parse_time(value: Any, default: time) -> time:
@@ -180,14 +180,14 @@ class Tracker:
         self.lang = lang
 
     def title(self, kind: str) -> str:
-        return _TITLE[kind][_i(self.lang)].format(tank=self.tank)
+        return pick(_TITLE[kind], self.lang).format(tank=self.tank)
 
     def due(self, now: datetime, entries: list[dict], started: datetime) -> list[Reminder]:
         """Reminders that should be sent now. The caller remembers sent ids so each is sent once."""
         out: list[Reminder] = []
         mods = self.data.get("modules", [])
         day = now.date().isoformat()
-        L = _i(self.lang)
+        tr = lambda key: pick(_TEXT[key], self.lang)  # noqa: E731
 
         feeding = self.data.get("feeding") or {}
         if "feeding" in mods and feeding.get("feed_reminder"):
@@ -206,7 +206,7 @@ class Tracker:
                         continue
                     if any(t >= slot - timedelta(hours=1) for t in fed):
                         continue
-                    text = _TEXT["feeding"][L].format(foods=", ".join(foods)) if foods else _TEXT["feeding_plain"][L]
+                    text = tr("feeding").format(foods=", ".join(foods)) if foods else tr("feeding_plain")
                     out.append(Reminder(f"feed:{day}:{n}", "feeding", text))
 
         wc = self.data.get("water_changes") or {}
@@ -228,8 +228,8 @@ class Tracker:
                 last = last_entry(entries, "additive", name) or started
                 if now >= last + timedelta(days=interval):
                     dose = a.get("additive_dose")
-                    text = (_TEXT["additive"][L].format(name=name, dose=dose) if dose
-                            else _TEXT["additive_plain"][L].format(name=name))
+                    text = (tr("additive").format(name=name, dose=dose) if dose
+                            else tr("additive_plain").format(name=name))
                     out.append(Reminder(f"add:{name}:{day}", "additive", text))
 
         if "filters" in mods and now >= extra_at:
@@ -240,7 +240,7 @@ class Tracker:
                 interval = float(f.get("filter_interval_days") or 28)
                 last = last_entry(entries, "filter", name) or started
                 if now >= last + timedelta(days=interval):
-                    text = _TEXT["filter"][L].format(name=name, days=round(interval))
+                    text = tr("filter").format(name=name, days=round(interval))
                     out.append(Reminder(f"filter:{name}:{day}", "filter", text))
 
         wv = self.data.get("water_values") or {}
@@ -249,7 +249,7 @@ class Tracker:
             last = last_entry(entries, "water_values") or started
             if now >= last + timedelta(days=interval):
                 vals = ", ".join(v.upper() for v in wv.get("values") or [])
-                out.append(Reminder(f"wv:{day}", "water_values", _TEXT["water_values"][L].format(values=vals)))
+                out.append(Reminder(f"wv:{day}", "water_values", tr("water_values").format(values=vals)))
         return out
 
 

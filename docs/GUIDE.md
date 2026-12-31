@@ -4,7 +4,7 @@
 
 This guide walks through the whole integration: where to find things, how to change them and what every field does. You do not have to read it from start to finish. If you are looking for something specific, start with [Where do I find what?](#where-do-i-find-what) or [How do I …?](#how-do-i-)
 
-Names in bold appear exactly like this in Home Assistant. Setting up and changing things needs an administrator account. Written for version 0.4.7.
+Names in bold appear exactly like this in Home Assistant. Setting up and changing things needs an administrator account. Written for version 0.4.8.
 
 ## Contents
 - [Where do I find what?](#where-do-i-find-what)
@@ -447,6 +447,7 @@ The actions for your own automations (for example `aquaterra_pilot.feeding_mode`
 | The fan starts after every misting | Set **Sensor rule waits after the mister** |
 | No messages on the phone | No phone is chosen under Warnings |
 | Card or page is missing or looks old after an update | Restart Home Assistant, then reload the page in the browser (in the app, reset the frontend cache) |
+| Messages, logbook or entity names are in another language than the card | They follow the system language (Settings → System → General), the card follows the language in your own profile |
 | Not sure whether all devices answer | Run the action `aquaterra_pilot.self_test`. The result is in the logbook |
 
 Nothing helps? Open an [issue](https://github.com/Teschler193/aquaterra-pilot/issues), please without personal data such as real entity ids or phone names.

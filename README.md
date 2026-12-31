@@ -47,6 +47,7 @@ You set up a **virtual tank**, pick the modules you have and assign your own ent
 - **Automatic feeder** *(0.4)*: triggered at the feeding times of the plan, pumps pause, entry in the logbook.
 - **Water level and top-up** *(0.4)*: float switch or level sensor, top-up pump with hard limits, overflow and leak alarm.
 - **CO2 valve** *(0.4)*: open with the light period, never at night, optional pH limit.
+- **Four languages:** English, German, French and Dutch *(0.4.8)*. Corrections to the new translations are welcome as an [issue](https://github.com/Teschler193/aquaterra-pilot/issues).
 - **UVB lamp** *(0.4.1)*: counts its hours and reminds you when it should be replaced.
 - **Warm and cool side** *(0.4.6)*: for land animals, a warning when they can no longer warm up or cool down, and a sensor for the temperature gradient.
 
@@ -237,9 +238,10 @@ The **Logbook** button on the card opens a dialog to log feeding, water changes,
 ## Roadmap
 The current focus is reliability: Aquaterra Pilot should run a tank at least as dependably as well-tested hand-made automations before new features follow. Each planned feature is an [issue with the label roadmap](https://github.com/Teschler193/aquaterra-pilot/issues?q=is%3Aissue+is%3Aopen+label%3Aroadmap), marked with the tank type and a priority (P2 = next, P3 = later). Comments and votes there help to choose what comes first.
 
+- **Done in 0.4.8:** French and Dutch, the first part of [more languages](https://github.com/Teschler193/aquaterra-pilot/issues/27).
 - **Done in 0.4.6:** [warm and cool side](https://github.com/Teschler193/aquaterra-pilot/issues/22).
 - **Done in 0.4.1:** [UVB lamp hours](https://github.com/Teschler193/aquaterra-pilot/issues/21), [night setback for terrariums](https://github.com/Teschler193/aquaterra-pilot/issues/23), [misting at fixed times with a reservoir warning](https://github.com/Teschler193/aquaterra-pilot/issues/24), [tank type shapes the setup](https://github.com/Teschler193/aquaterra-pilot/issues/11), [light preview in time-lapse](https://github.com/Teschler193/aquaterra-pilot/issues/13), [own dashboard page](https://github.com/Teschler193/aquaterra-pilot/issues/14), [CO2 valve tied to the light](https://github.com/Teschler193/aquaterra-pilot/issues/16), [water level and top-up with leak alarm](https://github.com/Teschler193/aquaterra-pilot/issues/17), [automatic feeder](https://github.com/Teschler193/aquaterra-pilot/issues/18), [moonlight](https://github.com/Teschler193/aquaterra-pilot/issues/19).
-- **Every tank:** [more languages and the default Marketplace](https://github.com/Teschler193/aquaterra-pilot/issues/27).
+- **Every tank:** [further languages](https://github.com/Teschler193/aquaterra-pilot/issues/27).
 - **Terrarium and paludarium with land animals:** [daylight, basking spot and UVB](https://github.com/Teschler193/aquaterra-pilot/issues/20), [feeder insects, moults, weight](https://github.com/Teschler193/aquaterra-pilot/issues/25), [winter rest](https://github.com/Teschler193/aquaterra-pilot/issues/26), [several heaters](https://github.com/Teschler193/aquaterra-pilot/issues/15).
 
 What each version changed is in the [CHANGELOG](https://github.com/Teschler193/aquaterra-pilot/blob/main/CHANGELOG.md). Ideas and wishes are welcome as [issues](https://github.com/Teschler193/aquaterra-pilot/issues).
