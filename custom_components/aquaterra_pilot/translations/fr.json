@@ -555,10 +555,10 @@
     },
     "time": {
       "light_on": {
-        "name": "Allumage"
+        "name": "Éclairage : allumage"
       },
       "light_off": {
-        "name": "Extinction"
+        "name": "Éclairage : extinction"
       }
     },
     "number": {
