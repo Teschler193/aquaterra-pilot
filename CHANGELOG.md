@@ -2,6 +2,14 @@
 
 All notable changes per version, written for people who use the integration. Newest first. Planned work is in the [roadmap](#roadmap) below.
 
+## 0.4.9
+The moonlight comes back by itself after the light's socket was off for a moment, and so does the daylight.
+- **Fixed: no light after the socket went off and on again.** A press on the button of the power strip or a short power cut was taken for switching the light by hand, so the light stayed paused until the next phase of the schedule. At night that meant no moonlight until sunrise. This happened when the lamp's controller (such as WLED) was back so quickly that Home Assistant never saw it as unavailable. Now the lamp gets its scheduled state as soon as it reports back, day and night, whoever switched the socket.
+- **No flash of light from the integration:** at night every segment is first set to dark or to moonlight, and the main light comes on last. What a lamp shows by itself in the first seconds after it gets power depends on its own settings.
+- **Unchanged: what you switch by hand counts.** A lamp switched in an app, by an automation or with **Toggle light** stays as you set it, and a socket that is off at night stays off until the light comes on in the morning. In the first 90 seconds after the socket comes on, only switching through Home Assistant counts as by hand; other changes are taken for the lamp starting up.
+- *Tested with simulations, not yet on real hardware.*
+- **After updating:** restart Home Assistant.
+
 ## 0.4.8
 Aquaterra Pilot speaks French and Dutch, next to English and German. Nothing is switched differently.
 - **New: French and Dutch.** Everything is translated: the setup with all help texts, entities, warnings and reminders on the phone, the logbook, the card with its editor and dialogs, and the Aquaterra page. The setup, the card and the Aquaterra page follow the language of the Home Assistant user; entity names, messages and the logbook follow the language of the Home Assistant system. Every other language still shows English.

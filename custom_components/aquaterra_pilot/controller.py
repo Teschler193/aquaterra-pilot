@@ -113,6 +113,7 @@ class TankController:
         self.timers = Timers()
         self.book = AlarmBook()
         self._override_until: dict[str, datetime] = {}
+        self._socket_off_at: datetime | None = None  # the light's socket was switched off by hand
         self._hand_off: dict[str, datetime] = {}  # devices switched off by hand, and since when
         self._heater_latched = False
         self._mister_on_since: datetime | None = None
@@ -595,7 +596,8 @@ class TankController:
         """Somebody switched a controlled device by hand (or another automation did).
 
         The device is left alone for `restore_min` minutes; one that was switched off then comes back on with a
-        message. A change to the lamp itself pauses the light until the next phase (or "back to schedule").
+        message. A change to the lamp itself pauses the light until the next phase (or "back to schedule"). Its socket
+        coming on does not: the lamp then follows the schedule again, see note_socket_on().
 
         While Control is off nothing is paused: then every switching comes from somewhere else (an existing automation
         or a hand), and the "would have switched" list has to keep following the own rules to be comparable."""
@@ -608,10 +610,45 @@ class TankController:
             self._hand_off.setdefault(entity_id, now)
         else:
             self._hand_off.pop(entity_id, None)
-        if lc and (entity_id == lc.light or entity_id in lc.wave or (entity_id == lc.socket and not off)):
+        if lc and (entity_id == lc.light or entity_id in lc.wave):
             lc.paused = True
+            lc.end_start()
             return
+        if lc and entity_id == lc.socket:
+            if not off:
+                self._override_until.pop(entity_id, None)
+                return
+            self._socket_off_at = now
         self._override_until[entity_id] = now + timedelta(minutes=self.restore_min)
+
+    def note_socket_on(self, entity_id: str, now: datetime, cut: bool = True) -> None:
+        """The light's socket is on again: whoever switched it, the lamp gets its scheduled state once it has started.
+
+        `cut`: it was off before (False: it only did not answer)."""
+        lc = self.light_ctl
+        if not self.enabled or not lc or entity_id != lc.socket or entity_id in (lc.light, *lc.wave):
+            return
+        lc.note_power_on(now, cut)
+        off_at, self._socket_off_at = self._socket_off_at, None
+        if not self.moon:
+            return
+        self._moon_fresh = True
+        until = self._override_until.get(self.moon)
+        if off_at and until and until - timedelta(minutes=self.restore_min) >= off_at:
+            self._override_until.pop(self.moon)  # it went off with the socket, not by hand
+            self._hand_off.pop(self.moon, None)
+
+    def note_lamp_start(self, entity_id: str, now: datetime) -> bool:
+        """A lamp changed without a known origin. True if that is no hand: its socket is off or has just come on."""
+        lc = self.light_ctl
+        if not self.enabled or not lc or not lc.socket:
+            return False
+        lamp = entity_id == lc.light or entity_id in lc.wave
+        if lc.starting(now) and (lamp or entity_id == self.moon):
+            lc.note_start_report()
+            self._moon_fresh = self._moon_fresh or entity_id == self.moon
+            return True
+        return lamp and entity_id != lc.socket and lc._socket_off(self.io.get(lc.socket))
 
     def note_returned(self, entity_id: str) -> None:
         """An entity answers again after it was unavailable: a lamp gets its scheduled state sent again."""

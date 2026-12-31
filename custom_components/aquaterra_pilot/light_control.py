@@ -29,6 +29,9 @@ WAVE_SEG_WARM = (255, 120, 20)
 WAVE_SEG_WARM_WHITE = 60
 WAVE_RED_PCT = 2
 TICK_TRANSITION_S = 30
+START_WINDOW = timedelta(seconds=90)  # after its socket came on, a lamp or controller may still report its own start state
+START_WAIT = timedelta(seconds=15)  # nothing is sent to it before that, unless it reports earlier
+START_REPEAT = timedelta(seconds=25)  # until the window is over, the scheduled state is sent again this often
 WAVE_WAIT = timedelta(minutes=2)  # by day the main light waits this long for lamps of the wave that do not answer
 
 
@@ -88,6 +91,11 @@ class LightControl:
         self._main_returned = False  # the main light was away: check its brightness once, see note_returned()
         self._fresh: set[str] = set()  # lamps that just came back, maybe at full brightness: no slow fade from there
         self.now: datetime | None = None  # time of the current tick, set by the controller
+        # the socket just came on, see note_power_on(): end of the start window, and when to send (again)
+        self._start_until: datetime | None = None
+        self._start_next: datetime | None = None
+        self._start_sent = False
+        self._start_unsure = False  # this tick is inside the start window: the known states may be out of date
         self._wave_wait_since: datetime | None = None
         # white light and plant light switched separately by hand (RGBW lamps): channel mix and brightness
         self.tick_transition_s: float | None = None  # shorter fades during the light preview
@@ -120,11 +128,54 @@ class LightControl:
         if entity_id != self.light and entity_id not in self.wave:
             return
         self._fresh.add(entity_id)
+        self.note_start_report()
         if self.last_phase == OFF:
             self.paused = False  # what was set by hand is gone with the restart: no full light in the dark
         if entity_id == self.light:
             self._last_key = None
             self._main_returned = True
+
+    def note_power_on(self, now: datetime, cut: bool = True) -> None:
+        """The socket in front of the lamp is on again. The lamp starts with its own state, often without ever having
+        been reported as unreachable (a controller such as WLED is back after a few seconds).
+
+        `cut`: the socket was really off, so what was set by hand is gone. False: it only did not answer for a while."""
+        if cut and self.last_phase == OFF:
+            self.paused = False
+        self._start_sent = False
+        self._start_until = now + START_WINDOW
+        self._start_next = now + START_WAIT
+
+    def starting(self, now: datetime) -> bool:
+        return self._start_until is not None and now < self._start_until
+
+    def note_start_report(self) -> None:
+        """A lamp reported its own state while it starts: send the scheduled one with the next tick."""
+        if self._start_until is not None:
+            self._start_next = None
+
+    def end_start(self) -> None:
+        self._start_until = self._start_next = None
+
+    def _start_step(self) -> bool:
+        """Follow a starting lamp; True = wait, send nothing yet."""
+        self._start_unsure = False
+        if self._start_until is None or self.now is None:
+            return False
+        over = self.now >= self._start_until
+        if over or self._start_next is None or self.now >= self._start_next:
+            for eid in {self.light, *self.wave}:
+                self._wave_sent.pop(eid, None)
+                self._fresh.add(eid)
+            self._last_key = None
+            self._main_returned = True
+            self._start_unsure = True
+            self._start_next = self.now + START_REPEAT
+            self._start_sent = True
+            if over:
+                self.end_start()  # sent one last time
+            return False
+        return not self._start_sent
 
     def set_day_pct(self, pct: float) -> None:
         self.day_pct = max(1, min(100, round(pct)))
@@ -221,7 +272,7 @@ class LightControl:
         main light that is off can still hold any brightness: they have to be right before the light is seen."""
         fresh = eid in self._fresh
         self._fresh.discard(eid)
-        return o.is_on and (fresh or master_off)
+        return self._start_unsure or (o.is_on and (fresh or master_off))
 
     def _wave_missing(self, get: Any) -> bool:
         """Does a lamp or segment of the wave not answer (yet)? Its brightness is unknown then."""
@@ -250,7 +301,7 @@ class LightControl:
                 continue
             hard = self._hard(eid, o, master_off) and level in (WAVE_OFF, WAVE_RED)
             if level == WAVE_OFF:
-                if o.is_on and self._wave_sent.get(eid) != WAVE_OFF:
+                if (o.is_on or self._start_unsure) and self._wave_sent.get(eid) != WAVE_OFF:
                     data: dict[str, Any] = {"entity_id": eid}
                     if hard:
                         data["transition"] = 0
@@ -346,7 +397,7 @@ class LightControl:
                         data["rgb_color"] = list(self.moon_rgb)
                     actions.append(Action("light", "turn_on", data))
                 self._wave_sent[eid] = key
-            elif o.is_on:
+            elif o.is_on or self._start_unsure:
                 if self.stage >= 2 and eid.startswith("light."):
                     actions.append(Action("light", "turn_off", {"entity_id": eid, "transition": fade}))
                 else:
@@ -374,7 +425,8 @@ class LightControl:
             self.last_phase = st.phase
             self.paused = False
             self._last_key = None
-        if self.paused:
+            self.note_start_report()  # a new phase or a wish by hand does not wait for a starting lamp
+        if self.paused or self._start_step():
             return []
 
         actions: list[Action] = []

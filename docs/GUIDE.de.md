@@ -4,7 +4,7 @@
 
 Diese Anleitung führt durch die ganze Integration: wo du was findest, wie du etwas änderst und was jedes Feld bewirkt. Du musst sie nicht von vorn bis hinten lesen. Suchst du etwas Bestimmtes, fang bei [Wo finde ich was?](#wo-finde-ich-was) oder [Wie mache ich …?](#wie-mache-ich-) an.
 
-Fett gedruckte Namen stehen genau so in Home Assistant. Einrichten und Ändern geht nur mit einem Administrator-Konto. Stand: Version 0.4.8.
+Fett gedruckte Namen stehen genau so in Home Assistant. Einrichten und Ändern geht nur mit einem Administrator-Konto. Stand: Version 0.4.9.
 
 ## Inhalt
 - [Wo finde ich was?](#wo-finde-ich-was)
@@ -125,7 +125,7 @@ Zuerst wählst du die **Lichtart**. Danach erscheinen nur Felder, die dazu passe
 | Feld | Standard | Was es bewirkt |
 |---|---|---|
 | **Licht** | | Die Lampe. Bei WLED das Haupt-Licht |
-| **Steckdose (optional)** | | Steckdose vor der Lampe (ab Lichtart 2). Sie bleibt immer an: Die Integration schaltet sie nie aus. Ist sie aus, geht sie mit dem Licht an, nie im Dunkeln |
+| **Steckdose (optional)** | | Steckdose vor der Lampe (ab Lichtart 2). Sie bleibt immer an: Die Integration schaltet sie nie aus. Ist sie aus, geht sie mit dem Licht an, nie im Dunkeln. Ist sie wieder an, folgt die Lampe dem Zeitplan, auch beim Mondlicht |
 | **Stromsensor der Steckdose (optional)** | | Der Selbsttest prüft, ob dieser Sensor antwortet |
 | **Licht an** | 08:00 | Beginn des Sonnenaufgangs |
 | **Licht aus** | 16:00 | Ende des Sonnenuntergangs, dann ist es dunkel |
@@ -441,6 +441,7 @@ Die Aktionen für eigene Automationen (zum Beispiel `aquaterra_pilot.feeding_mod
 | Ein Gerät reagiert nach dem Schalten von Hand nicht | Es ist 30 Minuten pausiert (einstellbar unter Warnungen) |
 | Das Licht folgt nicht dem Zeitplan | **Licht: Zeitplan** auf der Karte drücken |
 | Das Licht hat nach einem WLED-Neustart die falsche Farbe oder Helligkeit | Behoben in 0.4.4: Integration aktualisieren und Home Assistant neu starten |
+| Kein Mondlicht, nachdem die Licht-Steckdose kurz aus war | Behoben in 0.4.9: Integration aktualisieren und Home Assistant neu starten |
 | Der Nebler geht gleich wieder aus | Der Feuchtesensor liefert keinen Wert, es ist keiner gewählt, oder der Vorrat gilt als leer |
 | Der Lüfter geht nach jedem Nebeln an | **Sensor-Regel wartet nach dem Nebler** einstellen |
 | Keine Meldungen auf dem Handy | Unter Warnungen ist kein Handy gewählt |
