@@ -4,7 +4,7 @@
 
 This guide walks through the whole integration: where to find things, how to change them and what every field does. You do not have to read it from start to finish. If you are looking for something specific, start with [Where do I find what?](#where-do-i-find-what) or [How do I …?](#how-do-i-)
 
-Names in bold appear exactly like this in Home Assistant. Setting up and changing things needs an administrator account. Written for version 0.4.6.
+Names in bold appear exactly like this in Home Assistant. Setting up and changing things needs an administrator account. Written for version 0.4.7.
 
 ## Contents
 - [Where do I find what?](#where-do-i-find-what)
@@ -98,7 +98,7 @@ The switch **Control** decides whether the integration switches your devices. On
 
 **How to switch over:** leave Control off for a few days and compare the logbook with your existing automations. Then switch the old automations off first, and Control on after that. Two controls must never switch the same device. In detail: [MIGRATION.md](MIGRATION.md).
 
-**When you switch a device by hand,** the integration leaves it alone for a while (default 30 minutes, set under [Warnings](#warnings)). Safety cut-offs still apply. The lamp has its own rules, see [Light by hand](#light-by-hand).
+**When you switch a device by hand,** the integration leaves it alone for a while (default 30 minutes, set under [Warnings](#warnings)). Safety cut-offs still apply, and while the mister runs the fan goes off again at once. The lamp has its own rules, see [Light by hand](#light-by-hand).
 
 ### Maintenance: cleaning, water change
 1. On the card tap **Maintenance** and choose how long.
@@ -185,6 +185,8 @@ Add each pump on its own. When changing them, mind the [note on several entries]
 ### Fan
 The fan follows a sensor, fixed times or both. Without a sensor and without times the integration does not switch it.
 
+**The mister has priority:** while the mister runs, the fan is off, whatever the sensor or a fixed time says. If you switch it on by hand, it goes off again at once. Afterwards the fan follows its rules again.
+
 | Field | Default | What it does |
 |---|---|---|
 | **Fan or switch** | | What is switched |
@@ -193,11 +195,12 @@ The fan follows a sensor, fixed times or both. Without a sensor and without time
 | **Counts as running above (W)** | 1 W | Below this the fan counts as standing still. 0 = check off. Fans whose power the socket cannot measure cause no warning |
 | **Fan on above** | 80 | In the unit of the sensor. **Be sure to change it for a temperature sensor**, otherwise it means 80 °C |
 | **Fan off below** | 70 | Must be lower than "on above" |
-| **Sensor rule waits after the mister (min, 0 = no)** | 0 | The sensor does not switch the fan on while the mister runs and for this many minutes after it. The fresh mist stays in the tank. A restart of Home Assistant does not end the wait |
-| **Also run at these times (optional, e.g. 08:00, 12:00, 16:00)** | | Airs the tank at these times, whatever the sensor says. If the mister is running, the fan waits until it is done |
+| **Sensor rule waits after the mister (min, 0 = no)** | 0 | For this many minutes after the mister, the sensor does not switch the fan on. The fresh mist stays in the tank. While the mister runs, the fan is off in any case. A restart of Home Assistant does not end the wait |
+| **Fan stops and warns if the humidity does not fall after (min, 0 = never)** | 30 min | Only with a humidity sensor. The fan runs, but the humidity stays above "on above" and falls by less than 3 %: probably the sensor is wet or broken, or the fan is blocked. The fan stops, you get a warning, and it tries again after 3 hours. As soon as the humidity is clearly below "on above", everything runs as usual. Fixed times still apply |
+| **Also run at these times (optional, e.g. 08:00, 12:00, 16:00)** | | Airs the tank at these times, whatever the sensor says. While the mister runs, the fan is off; if some of the run time is left afterwards, it airs for the rest |
 | **Run time at these times** | 10 min | Length of each run |
 
-**Example:** the mister raises the humidity to 85 %, the fan starts at 80 % and blows the mist away again. With a wait of 60 minutes the mist stays for an hour. Fixed fan times still apply.
+**Example:** the mister raises the humidity to 85 %, the fan starts at 80 % and would blow the mist away right after the misting. With a wait of 60 minutes the mist stays for an hour. Fixed fan times still apply.
 
 ### Heater
 First you choose the **Heater type**:
@@ -440,6 +443,7 @@ The actions for your own automations (for example `aquaterra_pilot.feeding_mode`
 | The light does not follow the schedule | Press **Light: schedule** on the card |
 | The light has the wrong colour or brightness after a WLED restart | Fixed in 0.4.4: update the integration and restart Home Assistant |
 | The mister goes off again at once | The humidity sensor gives no value, none is chosen, or the reservoir counts as empty |
+| Warning "the air humidity does not fall" | Dry the humidity sensor and hang it where nothing drips on it and the mist does not hit it. Start [maintenance](#maintenance-cleaning-water-change) first, else the mister starts when the sensor measures dry room air |
 | The fan starts after every misting | Set **Sensor rule waits after the mister** |
 | No messages on the phone | No phone is chosen under Warnings |
 | Card or page is missing or looks old after an update | Restart Home Assistant, then reload the page in the browser (in the app, reset the frontend cache) |

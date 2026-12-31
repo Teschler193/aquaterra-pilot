@@ -90,7 +90,7 @@
       },
       "fan": {
         "title": "Fan",
-        "description": "The fan can run on a schedule later; optionally it follows a humidity or temperature sensor (on above / off below). Fixed times air the tank at set times even when the sensor says the air is fine; the fan waits while the mister runs. A fan that draws too little for the socket to measure never causes a \"not running\" warning; set the limit to 0 to switch that check off.",
+        "description": "The fan can run on a schedule later; optionally it follows a humidity or temperature sensor (on above / off below). Fixed times air the tank at set times even when the sensor says the air is fine. The mister has priority: while it runs, the fan is off. A fan that draws too little for the socket to measure never causes a \"not running\" warning; set the limit to 0 to switch that check off.",
         "data": {
           "entity": "Fan or switch",
           "power_sensor": "Power sensor (optional)",
@@ -98,6 +98,7 @@
           "on_above": "Fan on above",
           "off_below": "Fan off below",
           "pause_after_mister_min": "Sensor rule waits after the mister (min, 0 = no)",
+          "no_effect_min": "Fan stops and warns if the humidity does not fall after (min, 0 = never)",
           "min_power_w": "Counts as running above (W)",
           "fixed_times": "Also run at these times (optional, e.g. 08:00, 12:00, 16:00)",
           "fixed_run_min": "Run time at these times"
@@ -683,7 +684,7 @@
       },
       "fan": {
         "title": "Fan",
-        "description": "The fan can run on a schedule later; optionally it follows a humidity or temperature sensor (on above / off below). Fixed times air the tank at set times even when the sensor says the air is fine; the fan waits while the mister runs. A fan that draws too little for the socket to measure never causes a \"not running\" warning; set the limit to 0 to switch that check off.",
+        "description": "The fan can run on a schedule later; optionally it follows a humidity or temperature sensor (on above / off below). Fixed times air the tank at set times even when the sensor says the air is fine. The mister has priority: while it runs, the fan is off. A fan that draws too little for the socket to measure never causes a \"not running\" warning; set the limit to 0 to switch that check off.",
         "data": {
           "entity": "Fan or switch",
           "power_sensor": "Power sensor (optional)",
@@ -691,6 +692,7 @@
           "on_above": "Fan on above",
           "off_below": "Fan off below",
           "pause_after_mister_min": "Sensor rule waits after the mister (min, 0 = no)",
+          "no_effect_min": "Fan stops and warns if the humidity does not fall after (min, 0 = never)",
           "min_power_w": "Counts as running above (W)",
           "fixed_times": "Also run at these times (optional, e.g. 08:00, 12:00, 16:00)",
           "fixed_run_min": "Run time at these times"
