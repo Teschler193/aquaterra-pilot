@@ -85,15 +85,32 @@ def test_fixed_fan_run_that_ends_during_the_mist_does_not_come_back():
     assert not _on(io)
 
 
-def test_fan_switched_on_by_hand_keeps_its_pause():
-    c, io = _tank(mister_state="on")
+def test_fan_switched_on_by_hand_goes_off_again_at_once():
+    c, io = _tank(mister_state="on", fan_state="off", mister={"max_runtime_min": 60})
+    run(c, _m(0))
+    for i in (1, 2, 3):  # every time, not only the first
+        io.states["switch.f"] = Obs("on")
+        c.note_external("switch.f", _m(i))
+        run(c, _m(i))
+        assert not _on(io)
+
+
+def test_fan_switched_on_by_hand_before_the_mister_goes_off_too():
+    c, io = _tank(fan={"pause_after_mister_min": 0})
+    c.note_external("switch.f", _m(0))
+    io.states["switch.m"] = Obs("on")
+    run(c, _m(1))
+    assert not _on(io)
+    io.states["switch.m"] = Obs("off")
+    run(c, _m(5))
+    assert _on(io)  # no hand pause is left: the sensor rule applies again
+
+
+def test_fan_by_hand_is_respected_while_the_mister_is_off():
+    c, io = _tank(humidity="80")
     c.note_external("switch.f", _m(0))
     run(c, _m(1))
     assert _on(io)
-    c, io = _tank(mister_state="on", mister={"max_runtime_min": 60})
-    c.note_external("switch.f", _m(0))
-    run(c, _m(1), _m(31))
-    assert not _on(io)  # after the pause the mister comes first again
 
 
 def test_fan_without_any_rule_is_not_touched():

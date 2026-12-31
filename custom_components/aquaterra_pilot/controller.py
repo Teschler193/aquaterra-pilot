@@ -1302,11 +1302,13 @@ class TankController:
             if act == "on" and mister_lock:
                 act = None
             if mister_on:
-                # the mister always has priority: whatever the sensor or a fixed time says, the fan is off. A fan
-                # without any rule is not touched, nothing would switch it on again.
+                # the mister always has priority: whatever the sensor, a fixed time or a hand says, the fan is off. A
+                # fan without any rule is not touched, nothing would switch it on again.
                 has_rule = bool(f.get("trigger_sensor") or f.get("fixed_times"))
                 act = "off" if is_on and has_rule else None
-                if "fan" in self._fixed_on and (not slot or (act and self._free(f["entity"], now))):
+                if act:
+                    self._override_until.pop(f["entity"], None)  # switched on by hand: goes off again at once
+                if "fan" in self._fixed_on and (not slot or act):
                     self._fixed_on.discard("fan")
                     self._fixed_done.pop("fan", None)  # what is left of the fixed run follows after the mister
             elif slot and self._fixed_done.get("fan") != slot:

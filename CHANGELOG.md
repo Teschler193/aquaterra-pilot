@@ -4,9 +4,9 @@ All notable changes per version, written for people who use the integration. New
 
 ## 0.4.7
 The mister has priority: while it runs, the fan is off.
-- **Changed: the fan goes off when the mister starts.** Until now a fan that was already running stayed on during the misting, and without a set wait its sensor could even start it in the middle of it. Now the fan is off for as long as the mister runs, whatever its sensor or a fixed time says and whoever switched the mister on. There is nothing to set. *Tested with simulations, not yet on real hardware.*
+- **Changed: the fan goes off when the mister starts.** Until now a fan that was already running stayed on during the misting, and without a set wait its sensor could even start it in the middle of it. Now the fan is off for as long as the mister runs, whatever its sensor or a fixed time says and whoever switched the mister on. A fan switched on by hand goes off again at once. There is nothing to set. *Tested with simulations, not yet on real hardware.*
 - **Changed: fixed fan times** that fall into a misting: the fan stops, and what is left of its run time follows afterwards. If mister and fan are set to the same time, the mister goes first.
-- **Unchanged:** *Sensor rule waits after the mister* starts when the mister is done. A fan switched on by hand is left alone for its usual pause (default 30 minutes), and a fan without a sensor and without fixed times is not switched.
+- **Unchanged:** *Sensor rule waits after the mister* starts when the mister is done. A fan without a sensor and without fixed times is not switched.
 - **After updating:** restart Home Assistant.
 
 ## 0.4.6

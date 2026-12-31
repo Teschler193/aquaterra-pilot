@@ -98,7 +98,7 @@ Der Schalter **Steuerung** entscheidet, ob die Integration deine Geräte schalte
 
 **So stellst du um:** Lass die Steuerung ein paar Tage aus und vergleiche das Logbuch mit deinen bisherigen Automationen. Schalte dann erst die alten Automationen aus und danach die Steuerung ein. Zwei Steuerungen dürfen nie dasselbe Gerät schalten. Ausführlich: [MIGRATION.md](MIGRATION.md) (Englisch).
 
-**Wenn du ein Gerät von Hand schaltest,** lässt die Integration es eine Weile in Ruhe (Standard 30 Minuten, einstellbar unter [Warnungen](#warnungen)). Sicherheitsabschaltungen gelten trotzdem. Für die Lampe gelten eigene Regeln, siehe [Licht von Hand](#licht-von-hand).
+**Wenn du ein Gerät von Hand schaltest,** lässt die Integration es eine Weile in Ruhe (Standard 30 Minuten, einstellbar unter [Warnungen](#warnungen)). Sicherheitsabschaltungen gelten trotzdem, und solange der Nebler läuft, geht der Lüfter gleich wieder aus. Für die Lampe gelten eigene Regeln, siehe [Licht von Hand](#licht-von-hand).
 
 ### Wartung: Reinigung, Wasserwechsel
 1. Auf der Karte **Wartung** antippen und die Dauer wählen.
@@ -185,7 +185,7 @@ Lege jede Pumpe einzeln an. Beim Ändern gilt der [Hinweis zu mehreren Einträge
 ### Lüfter
 Der Lüfter folgt einem Sensor, festen Uhrzeiten oder beidem. Ohne Sensor und ohne Zeiten schaltet die Integration ihn nicht.
 
-**Der Nebler hat Vorrang:** Solange der Nebler läuft, ist der Lüfter aus, egal was der Sensor oder eine feste Zeit sagt. Danach folgt der Lüfter wieder seinen Regeln. Ein von Hand eingeschalteter Lüfter bleibt vorher für seine übliche Pause in Ruhe.
+**Der Nebler hat Vorrang:** Solange der Nebler läuft, ist der Lüfter aus, egal was der Sensor oder eine feste Zeit sagt. Schaltest du ihn von Hand ein, geht er gleich wieder aus. Danach folgt der Lüfter wieder seinen Regeln.
 
 | Feld | Standard | Was es bewirkt |
 |---|---|---|

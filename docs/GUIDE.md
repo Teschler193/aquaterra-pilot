@@ -98,7 +98,7 @@ The switch **Control** decides whether the integration switches your devices. On
 
 **How to switch over:** leave Control off for a few days and compare the logbook with your existing automations. Then switch the old automations off first, and Control on after that. Two controls must never switch the same device. In detail: [MIGRATION.md](MIGRATION.md).
 
-**When you switch a device by hand,** the integration leaves it alone for a while (default 30 minutes, set under [Warnings](#warnings)). Safety cut-offs still apply. The lamp has its own rules, see [Light by hand](#light-by-hand).
+**When you switch a device by hand,** the integration leaves it alone for a while (default 30 minutes, set under [Warnings](#warnings)). Safety cut-offs still apply, and while the mister runs the fan goes off again at once. The lamp has its own rules, see [Light by hand](#light-by-hand).
 
 ### Maintenance: cleaning, water change
 1. On the card tap **Maintenance** and choose how long.
@@ -185,7 +185,7 @@ Add each pump on its own. When changing them, mind the [note on several entries]
 ### Fan
 The fan follows a sensor, fixed times or both. Without a sensor and without times the integration does not switch it.
 
-**The mister has priority:** while the mister runs, the fan is off, whatever the sensor or a fixed time says. Afterwards the fan follows its rules again. A fan you switched on by hand is left alone for its usual pause first.
+**The mister has priority:** while the mister runs, the fan is off, whatever the sensor or a fixed time says. If you switch it on by hand, it goes off again at once. Afterwards the fan follows its rules again.
 
 | Field | Default | What it does |
 |---|---|---|
