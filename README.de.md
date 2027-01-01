@@ -274,6 +274,7 @@ Dieses Projekt ist "vibe-coded": der Maintainer beschreibt, was gebraucht wird, 
 ## Hilfe und Rückmeldungen
 - Du findest etwas nicht oder etwas klappt nicht? Schau zuerst in die [Anleitung](https://github.com/Teschler193/aquaterra-pilot/blob/main/docs/GUIDE.de.md#wenn-etwas-nicht-klappt).
 - Fehler gefunden oder einen Wunsch? Öffne ein [Issue](https://github.com/Teschler193/aquaterra-pilot/issues). Bitte ohne persönliche Daten wie echte Entitäts-IDs oder Handynamen.
+- Sicherheitslücke gefunden? Bitte vertraulich melden, siehe [SECURITY.md](https://github.com/Teschler193/aquaterra-pilot/blob/main/SECURITY.md#deutsch).
 - Aufbau: [docs/architecture.md](https://github.com/Teschler193/aquaterra-pilot/blob/main/docs/architecture.md) (Englisch).
 
 ## Lizenz

@@ -274,6 +274,7 @@ This project is vibe-coded: the maintainer describes what is wanted and tests it
 ## Help and feedback
 - Cannot find something, or something does not work? Look in the [user guide](https://github.com/Teschler193/aquaterra-pilot/blob/main/docs/GUIDE.md#when-something-does-not-work) first.
 - Found a bug or have a wish? Open an [issue](https://github.com/Teschler193/aquaterra-pilot/issues). Please leave out personal data such as real entity ids or phone names.
+- Found a security problem? Please report it privately, see [SECURITY.md](https://github.com/Teschler193/aquaterra-pilot/blob/main/SECURITY.md).
 - How it is built: [docs/architecture.md](https://github.com/Teschler193/aquaterra-pilot/blob/main/docs/architecture.md).
 
 ## License
