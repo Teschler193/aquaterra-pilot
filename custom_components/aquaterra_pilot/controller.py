@@ -47,6 +47,8 @@ PREVIEW_MAX_S = 600
 PREVIEW_STEP_S = 1  # the lamps get a new value every second during the preview
 PREVIEW_KEEP = 2000  # what Control would have switched: kept over restarts, see export_state()
 RESTART_OFF_S = 5
+# warnings that only say "does not answer": not reported while Home Assistant starts, see _startup_silent()
+STARTUP_SILENT = {"sensor_unavailable", "device_unavailable", "pump_unavailable", "level_sensor_lost", "co2_ph_lost"}
 
 
 class Io(Protocol):
@@ -100,6 +102,7 @@ class TankController:
         self.name = tank_name or data.get("name", "")
         self.lang = lang
         self.enabled = False
+        self.starting = False  # Home Assistant just started and not every device answers yet, set by the runtime
         self.snapshot = Snapshot()
 
         notify = data.get("notifications") or {}
@@ -585,6 +588,15 @@ class TankController:
         """Reported also during a maintenance: dangers, what was reported before, and everything about the light."""
         return (keep_alarm(key) or key in self.book.active or key.startswith("light_")
                 or key.partition(":")[2] in self._light_entities())
+
+    def _startup_silent(self, key: str) -> bool:
+        """Not reported yet while Home Assistant starts: whatever only says that something does not answer. How long it
+        has been gone counts on, so a real failure is reported right after the start. Dangers are never held back."""
+        kind = key.partition(":")[0]
+        if kind == "heater_sensor_lost":  # it says that the heater was switched off: only if that was not possible
+            o = self.io.get((self.data.get("heater") or {}).get("entity"))
+            return o is None or not o.available
+        return kind in STARTUP_SILENT
 
     def feeding_active(self, now: datetime) -> bool:
         if self.feeding_until and now >= self.feeding_until:
@@ -1427,6 +1439,8 @@ class TankController:
             await self._tick_co2(now, co, alarms)
 
         # ---- warnings
+        if self.starting:
+            alarms = {k: v for k, v in alarms.items() if not self._startup_silent(k)}
         if self.maintenance or (self._alarm_grace_until and now < self._alarm_grace_until):
             # pumps off, plugs pulled, sensors on the table: only what is a danger is reported
             alarms = {k: v for k, v in alarms.items() if self._maintenance_alarm(k)}
