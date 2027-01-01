@@ -2,7 +2,7 @@ self_test:
   name: Self-test
   description: >-
     Check that every entity used by the tank exists and answers. The result is written to the logbook;
-    problems also show up as a notification in Home Assistant. Also runs by itself 2 minutes after start; that automatic run only writes to the logbook when the result changed.
+    problems also show up as a notification in Home Assistant. Also runs by itself after a start, as soon as all devices answer, at the latest 15 minutes after Home Assistant has started; that automatic run only writes to the logbook when the result changed.
   fields:
     entry_id:
       name: Tank

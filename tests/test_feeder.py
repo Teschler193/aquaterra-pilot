@@ -94,6 +94,9 @@ def test_unreachable_feeder_warns_and_reminder_follows():
     rt, hass, _ = _runtime(_entry(), {"switch.feeder": State("unavailable"), "switch.p": State("on")})
     rt.controller.set_enabled(True)
     asyncio.run(rt.async_start())
+    assert not [c for c in hass.calls if c[0] == "notify" and "nicht ausgelöst" in c[2]["message"]]  # just started: it may still come
+    rt.controller.starting = False
+    asyncio.run(rt.tick())
     assert not [c for c in hass.calls if c[0] == "switch"]
     texts = [c[2]["message"] for c in hass.calls if c[0] == "notify"]
     assert any("nicht ausgelöst" in t for t in texts)  # the warning

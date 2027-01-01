@@ -2,6 +2,15 @@
 
 All notable changes per version, written for people who use the integration. Newest first. Planned work is in the [roadmap](#roadmap) below.
 
+## 0.4.10
+No more false alarms after a restart: the self-test and the warnings wait until the devices answer.
+- **Fixed: the automatic self-test ran too early.** It started 2 minutes after the integration was loaded. Systems such as Zigbee2MQTT often need longer after a restart, so it reported sensors and sockets as not reachable although nothing was wrong. Now it runs as soon as every device of the tank answers, at the latest 15 minutes after Home Assistant has started.
+- **Fixed: "not reachable" warnings during the start.** With a short alarm delay, sensors and devices that were still starting were reported to the phones. These warnings now wait in the same way. Real failures are not hidden: the time without an answer counts from the beginning, so with the default delay of 15 minutes a sensor that stays away is reported about 15 minutes after the start, as before.
+- **Changed: a self-test message goes away by itself** once the devices answer. Until now it stayed until the next self-test. A self-test started by hand during the start says that some devices may still need a moment.
+- **Changed: automatic feeder.** If a feeding time falls into the start and the feeder does not answer yet, it gets until the end of the feeding time (15 minutes) before the message "did not trigger" goes out. A button that has never been pressed no longer counts as not reachable in the self-test.
+- **Unchanged: the control never waits.** Heater, pumps and all other devices are regulated from the first second as soon as they answer, and dangers such as too warm or too cold water or a leak are reported at once, also during the start.
+- **After updating:** restart Home Assistant.
+
 ## 0.4.9
 The moonlight comes back by itself after the light's socket was off for a moment, and so does the daylight.
 - **Fixed: no light after the socket went off and on again.** A press on the button of the power strip or a short power cut was taken for switching the light by hand, so the light stayed paused until the next phase of the schedule. At night that meant no moonlight until sunrise. This happened when the lamp's controller (such as WLED) was back so quickly that Home Assistant never saw it as unavailable. Now the lamp gets its scheduled state as soon as it reports back, day and night, whoever switched the socket.
