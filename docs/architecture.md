@@ -54,6 +54,11 @@ Only stage 1 is required to work; the richer stages are never the default.
 - Water values: nine numeric helpers + a script writing the value and a tablet notification.
 - Feeding plan, water changes, additives: not present yet -> new in the integration.
 
+## Rights of users
+Home Assistant checks rights only for entities. Every own action takes its tanks from `_tanks()` in `__init__.py`, every websocket
+command asks `may_read` or `may_control` (`permissions.py`). The measure is the tank's Control switch. Input for the logbook goes
+through `clean_input()` in `tracking.py`. Text reaches the browser only as `textContent`, or escaped in the fallback panel.
+
 ## Languages
 German, English, French, Dutch; everything else falls back to English. A new or changed text needs all of them, `tests/test_languages048.py` checks that:
 - forms and entity names: `translations/*.json` (`strings.json` = `en.json`),

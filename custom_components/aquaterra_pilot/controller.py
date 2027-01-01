@@ -18,6 +18,7 @@ from datetime import datetime, time, timedelta
 from typing import Any, Protocol
 
 from .alarms import AlarmBook, Timers
+from .const import FEEDING_MODE_MAX
 from .fan_logic import NO_EFFECT_MIN, FanEffect, decide_fan
 from .fixed_times import active_slot, parse_times
 from .heater_logic import decide_heater
@@ -623,7 +624,7 @@ class TankController:
 
     def start_feeding(self, now: datetime, minutes: float) -> None:
         """Feeding mode: pumps marked for it pause for a while, then continue by themselves."""
-        self.feeding_until = now + timedelta(minutes=minutes)
+        self.feeding_until = now + timedelta(minutes=max(1, min(FEEDING_MODE_MAX, minutes)))
 
     def stop_feeding(self) -> None:
         self.feeding_until = None

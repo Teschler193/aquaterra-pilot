@@ -470,7 +470,7 @@ def test_overview_for_the_tank_page():
     entry.runtime_data, entry.domain = rt, pkg.DOMAIN
     hass.config_entries = types.SimpleNamespace(async_get_entry=lambda eid: entry)
     out = {}
-    conn = types.SimpleNamespace(send_result=lambda mid, data: out.update(data), send_error=lambda *a: out.update(error=a))
+    conn = types.SimpleNamespace(user=types.SimpleNamespace(is_admin=True), send_result=lambda mid, data: out.update(data), send_error=lambda *a: out.update(error=a))
     pkg.ws_overview(hass, conn, {"id": 1, "entry_id": "ov"})
     assert out["entries"][0]["label"] == "Gefüttert" and out["entries"][0]["text"] == "Flocken"
     assert "Futterplan" in out["summary"] and out["control"] is False and out["warnings"] == []

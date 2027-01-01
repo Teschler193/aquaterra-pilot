@@ -22,6 +22,7 @@ CONF_PUMP_OFF_MIN = "off_min"
 CONF_PUMP_PAUSE_FEEDING = "pause_when_feeding"
 PUMP_MODES = ["always", "interval"]
 FEEDING_MODE_MIN = 10
+FEEDING_MODE_MAX = 120  # minutes: pumps never pause longer for feeding
 CONF_ADD_ANOTHER = "add_another"
 PUMP_TYPES = ["water", "air", "filter_internal", "filter_external", "other"]
 

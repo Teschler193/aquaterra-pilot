@@ -21,10 +21,11 @@ from .card_entities import card_devices, card_entities
 from .dashboard import ICON, TITLE, URL_PATH, register_dashboard
 from .maintenance import MAX_MIN, MIN_MIN
 from .messages import alarm_text
+from .permissions import check_call, may_control, may_read
 from .summary import build_summary
 from .const import DOMAIN
 from .runtime import TankRuntime
-from .tracking import KINDS, STRIP_SCALES, VALUE_UNITS, kind_label, water_history
+from .tracking import KINDS, STRIP_SCALES, VALUE_UNITS, clean_input, kind_label, water_history
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -58,6 +59,9 @@ def ws_overview(hass: HomeAssistant, connection: websocket_api.ActiveConnection,
     if rt is None:
         connection.send_error(msg["id"], "not_found", "Unknown tank")
         return
+    if not may_read(hass, connection.user, msg["entry_id"]):
+        connection.send_error(msg["id"], "unauthorized", "Not allowed for this user")
+        return
     lang = hass.config.language
     c = rt.controller
     connection.send_result(msg["id"], {
@@ -77,6 +81,9 @@ def ws_logbook(hass: HomeAssistant, connection: websocket_api.ActiveConnection, 
     rt = _runtime(hass, msg["entry_id"])
     if rt is None:
         connection.send_error(msg["id"], "not_found", "Unknown tank")
+        return
+    if not may_read(hass, connection.user, msg["entry_id"]):
+        connection.send_error(msg["id"], "unauthorized", "Not allowed for this user")
         return
     d = dict(rt.entry.data)
     mods = d.get("modules", [])
@@ -114,7 +121,14 @@ async def ws_log_add(hass: HomeAssistant, connection: websocket_api.ActiveConnec
     if rt is None:
         connection.send_error(msg["id"], "not_found", "Unknown tank")
         return
-    entry = await rt.async_log(msg["kind"], msg.get("text", ""), msg.get("name"), msg.get("data"))
+    if not may_control(hass, connection.user, msg["entry_id"]):
+        connection.send_error(msg["id"], "unauthorized", "Not allowed for this user")
+        return
+    text, name, data = clean_input(msg["kind"], msg.get("text", ""), msg.get("name"), msg.get("data"))
+    if msg["kind"] == "water_values" and not data:
+        connection.send_error(msg["id"], "invalid_format", "No usable water value")
+        return
+    entry = await rt.async_log(msg["kind"], text, name, data)
     connection.send_result(msg["id"], entry)
 
 
@@ -129,6 +143,9 @@ async def ws_log_delete(hass: HomeAssistant, connection: websocket_api.ActiveCon
     rt = _runtime(hass, msg["entry_id"])
     if rt is None:
         connection.send_error(msg["id"], "not_found", "Unknown tank")
+        return
+    if not may_control(hass, connection.user, msg["entry_id"]):
+        connection.send_error(msg["id"], "unauthorized", "Not allowed for this user")
         return
     removed = await rt.async_log_delete(msg["log_id"])
     if removed is None:
@@ -150,6 +167,9 @@ async def ws_log_update(hass: HomeAssistant, connection: websocket_api.ActiveCon
     if rt is None:
         connection.send_error(msg["id"], "not_found", "Unknown tank")
         return
+    if not may_control(hass, connection.user, msg["entry_id"]):
+        connection.send_error(msg["id"], "unauthorized", "Not allowed for this user")
+        return
     entry = await rt.async_log_update(msg["log_id"], msg["data"])
     if entry is None:
         connection.send_error(msg["id"], "not_found", "Unknown water value entry")
@@ -164,6 +184,9 @@ def ws_water_history(hass: HomeAssistant, connection: websocket_api.ActiveConnec
     rt = _runtime(hass, msg["entry_id"])
     if rt is None:
         connection.send_error(msg["id"], "not_found", "Unknown tank")
+        return
+    if not may_read(hass, connection.user, msg["entry_id"]):
+        connection.send_error(msg["id"], "unauthorized", "Not allowed for this user")
         return
     values = (rt.entry.data.get("water_values") or {}).get("values", [])
     connection.send_result(msg["id"], {
@@ -180,6 +203,8 @@ def ws_tanks(hass: HomeAssistant, connection: websocket_api.ActiveConnection, ms
     registry = er.async_get(hass)
     tanks = []
     for entry in hass.config_entries.async_entries(DOMAIN):
+        if not may_read(hass, connection.user, entry.entry_id):
+            continue
         entities = card_entities(dict(entry.data))
         control = registry.async_get_entity_id("switch", DOMAIN, f"{entry.entry_id}_control")
         if control:
@@ -212,31 +237,34 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     await hass.http.async_register_static_paths(
         [StaticPathConfig(FRONTEND_URL, str(frontend_dir), cache_headers=False)]
     )
+
+    async def _tanks(call) -> list[TankRuntime]:
+        """The tanks an action is meant for. Raises when the person behind it may not control one of them."""
+        found = [rt for entry in hass.config_entries.async_entries(DOMAIN)
+                 if (rt := getattr(entry, "runtime_data", None)) is not None
+                 and call.data.get("entry_id") in (None, entry.entry_id)]
+        await check_call(hass, call.context, [rt.entry.entry_id for rt in found])
+        return found
+
     async def _self_test(call) -> dict:
         out = {}
-        for entry in hass.config_entries.async_entries(DOMAIN):
-            rt = getattr(entry, "runtime_data", None)
-            if rt is not None and call.data.get("entry_id") in (None, entry.entry_id):
-                out[entry.title] = await rt.async_self_test()
+        for rt in await _tanks(call):
+            out[rt.entry.title] = await rt.async_self_test()
         return out
 
     hass.services.async_register(
         DOMAIN, "self_test", _self_test, schema=vol.Schema({vol.Optional("entry_id"): str}),
         supports_response=SupportsResponse.OPTIONAL)
     async def _feeding_mode(call) -> None:
-        for entry in hass.config_entries.async_entries(DOMAIN):
-            rt = getattr(entry, "runtime_data", None)
-            if rt is not None and call.data.get("entry_id") in (None, entry.entry_id):
-                await rt.async_set_feeding(call.data.get("enabled", True), call.data.get("minutes"))
+        for rt in await _tanks(call):
+            await rt.async_set_feeding(call.data.get("enabled", True), call.data.get("minutes"))
 
     hass.services.async_register(DOMAIN, "feeding_mode", _feeding_mode, schema=vol.Schema({
         vol.Optional("enabled"): bool, vol.Optional("minutes"): vol.Coerce(float), vol.Optional("entry_id"): str}))
 
     async def _maintenance(call) -> None:
-        for entry in hass.config_entries.async_entries(DOMAIN):
-            rt = getattr(entry, "runtime_data", None)
-            if rt is not None and call.data.get("entry_id") in (None, entry.entry_id):
-                await rt.async_set_maintenance(call.data.get("enabled", True), call.data.get("minutes"))
+        for rt in await _tanks(call):
+            await rt.async_set_maintenance(call.data.get("enabled", True), call.data.get("minutes"))
 
     hass.services.async_register(DOMAIN, "maintenance", _maintenance, schema=vol.Schema({
         vol.Optional("enabled"): bool,
@@ -245,20 +273,16 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
     def _light_service(method: str):
         async def _handler(call) -> None:
-            for entry in hass.config_entries.async_entries(DOMAIN):
-                rt = getattr(entry, "runtime_data", None)
-                if rt is not None and call.data.get("entry_id") in (None, entry.entry_id):
-                    await getattr(rt, method)()
+            for rt in await _tanks(call):
+                await getattr(rt, method)()
         return _handler
 
     for name, method in (("light_toggle", "async_toggle_light"), ("light_resume", "async_resume_light")):
         hass.services.async_register(
             DOMAIN, name, _light_service(method), schema=vol.Schema({vol.Optional("entry_id"): str}))
     async def _light_preview(call) -> None:
-        for entry in hass.config_entries.async_entries(DOMAIN):
-            rt = getattr(entry, "runtime_data", None)
-            if rt is not None and call.data.get("entry_id") in (None, entry.entry_id):
-                await rt.async_light_preview(call.data.get("seconds"))
+        for rt in await _tanks(call):
+            await rt.async_light_preview(call.data.get("seconds"))
 
     hass.services.async_register(DOMAIN, "light_preview", _light_preview, schema=vol.Schema({
         vol.Optional("seconds"): vol.All(vol.Coerce(float), vol.Range(min=20, max=600)), vol.Optional("entry_id"): str}))
