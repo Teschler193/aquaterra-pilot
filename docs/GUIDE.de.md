@@ -4,7 +4,7 @@
 
 Diese Anleitung führt durch die ganze Integration: wo du was findest, wie du etwas änderst und was jedes Feld bewirkt. Du musst sie nicht von vorn bis hinten lesen. Suchst du etwas Bestimmtes, fang bei [Wo finde ich was?](#wo-finde-ich-was) oder [Wie mache ich …?](#wie-mache-ich-) an.
 
-Fett gedruckte Namen stehen genau so in Home Assistant. Einrichten und Ändern geht nur mit einem Administrator-Konto. Stand: Version 0.5.3.
+Fett gedruckte Namen stehen genau so in Home Assistant. Einrichten und Ändern geht nur mit einem Administrator-Konto. Stand: Version 0.5.4.
 
 ## Inhalt
 - [Wo finde ich was?](#wo-finde-ich-was)
@@ -187,7 +187,7 @@ Der Lüfter folgt einem Sensor, festen Uhrzeiten oder beidem. Ohne Sensor, ohne 
 
 **Fällt der Feuchtesensor aus,** geht der Lüfter nach der Alarmverzögerung aus. Ein Lüfter, der nach Temperatur kühlt, läuft weiter. Feste Zeiten gelten weiter.
 
-**Der Nebler hat Vorrang:** Solange der Nebler läuft, ist der Lüfter aus, egal was der Sensor oder eine feste Zeit sagt. Schaltest du ihn von Hand ein, geht er gleich wieder aus. Danach folgt der Lüfter wieder seinen Regeln.
+**Der Nebler hat Vorrang:** Solange der Nebler läuft, ist der Lüfter aus, egal was der Sensor oder eine feste Zeit sagt. Schaltest du ihn von Hand ein, geht er gleich wieder aus. Danach folgt der Lüfter wieder seinen Regeln. Eine Ausnahme: Während eines Lüfterlaufs mit fester Laufzeit und 5 Minuten danach startet die Feuchte den Nebler nicht, weil der Sensor im Luftstrom zu wenig anzeigt. Feste Nebelzeiten und Einschalten von Hand gehen weiter vor.
 
 | Feld | Standard | Was es bewirkt |
 |---|---|---|
@@ -197,7 +197,7 @@ Der Lüfter folgt einem Sensor, festen Uhrzeiten oder beidem. Ohne Sensor, ohne 
 | **Gilt als laufend ab (W)** | 1 W | Darunter gilt der Lüfter als stehend. 0 = Prüfung aus. Lüfter, deren Strom die Steckdose nicht messen kann, lösen keine Warnung aus |
 | **Lüfter an über** | 80 | In der Einheit des Sensors. **Bei einem Temperatursensor unbedingt anpassen**, sonst wären es 80 °C |
 | **Lüfter aus unter** | 70 | Muss kleiner sein als „an über“ |
-| **Feste Laufzeit je Lauf (min, 0 = läuft bis „aus unter“)** | 0 | Zum Beispiel 20: Der Sensor startet den Lüfter ab „an über“, dann läuft er immer 20 Minuten, auch weit unter „aus unter“. Ohne Sensor wechseln sich Lauf und Pause ständig ab, Tag und Nacht. Nur der Nebler unterbricht einen Lauf. Nicht für einen Lüfter gedacht, der nach Temperatur kühlt |
+| **Feste Laufzeit je Lauf (min, 0 = läuft bis „aus unter“)** | 0 | Zum Beispiel 20: Der Sensor startet den Lüfter ab „an über“, dann läuft er immer 20 Minuten, auch weit unter „aus unter“. Ohne Sensor wechseln sich Lauf und Pause ständig ab, Tag und Nacht. Nur eine feste Nebelzeit oder ein von Hand eingeschalteter Nebler unterbricht einen Lauf. Nicht für einen Lüfter gedacht, der nach Temperatur kühlt |
 | **Mindestlaufzeit nach Sensor (min, 0 = keine)** | 5 min | Nur ohne feste Laufzeit. Hat der Sensor den Lüfter eingeschaltet, läuft er mindestens so lange, auch wenn der Wert schon unter „aus unter“ liegt |
 | **Mindestpause nach einem Lauf (min, 0 = keine)** | 10 min | So lange bleibt der Lüfter nach dem Ausgehen mindestens aus. Mit fester Laufzeit sind zum Beispiel 60 sinnvoll. Die Zeiten verhindern, dass die Steckdose im Minutentakt schaltet, wenn der Lüfter direkt auf den Sensor bläst. Nebler, feste Zeiten und Sicherheitsabschaltungen warten nicht |
 | **Sensor-Regel wartet nach dem Nebler (min, 0 = nein)** | 0 | So viele Minuten nach dem Nebler schaltet der Sensor den Lüfter nicht ein. So bleibt der frische Nebel im Becken. Solange der Nebler läuft, ist der Lüfter ohnehin aus, und die Mindestpause gilt auch bei 0. Ein Neustart von Home Assistant beendet die Wartezeit nicht |

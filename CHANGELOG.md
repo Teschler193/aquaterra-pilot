@@ -2,6 +2,10 @@
 
 All notable changes per version, written for people who use the integration. Newest first. Planned work is in the [roadmap](#roadmap) below.
 
+## 0.5.4
+- **Changed: the mister no longer cuts a fixed fan run short.** A fan that blows on the humidity sensor can push the reading below *Mister on below* within minutes. The mister then started, and because it has priority, the fan went off long before its fixed length was over. Now the humidity rule of the mister waits while the fan does a run of a fixed length, and 5 more minutes until the reading has recovered (65 minutes at most). If the air is really dry, it sprays right after that. Fixed times of the mister and a mister switched on by hand still come first and end the run. Without a fixed run length nothing changes.
+- **After updating:** restart Home Assistant.
+
 ## 0.5.3
 - **New: fixed run length for the fan**, for example 20 minutes on and then off for at least 60. The humidity sensor only starts the fan, and the clock alone ends the run, even when the humidity has fallen far below *Fan off below*. It also works **without a sensor**: run and pause then take turns. The mister keeps its priority and the wait after it. Set *Fixed length of each run* and *Minimum pause after a run* in the fan setup. 0 = as before.
 - **New: warning when the humidity does not move.** A wet sensor often shows 99 % for hours. If the value stays the same for 4 hours, a warning comes. The time can be changed in the module *Warnings*, 0 = off. In a tank that is always very humid, set it higher.
