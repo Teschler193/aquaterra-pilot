@@ -164,7 +164,12 @@ Warnungen gehen nach der Alarmverzögerung (Standard 15 Minuten) an die gewählt
 - Wassertemperatur über einer Grenze, die du einstellst (Modul Sensoren, getrennt vom harten Notaus der Heizung),
 - eine Pumpe, die Steckdose oder Lampe des Lichts, Heizung, Nebler oder Lüfter, die nicht erreichbar sind und nicht geschaltet werden können,
 - Pumpen, Heizung oder Lüfter, die an sind, aber keinen Strom ziehen (ein Lüfter zählt erst, wenn seine Leistung schon einmal ein paar Minuten am Stück über der Grenze gemessen wurde; kleine Lüfter (und der kurze Ausschlag beim Anlaufen), die eine Steckdose nicht messen kann, lösen so nie einen Fehlalarm aus), ein Nebler, der die Feuchte nicht erreicht,
+- eine Pumpe, die laufen soll, aber trotz Einschalten aus bleibt *(0.4.11)*,
+- ein Nebler, der mehrmals läuft, ohne dass die Feuchte steigt *(0.4.11)*: Er macht Pause und versucht es alle 3 Stunden wieder,
+- ein interner Fehler in einem Teil der Integration *(0.4.11)*: Alle anderen Geräte arbeiten weiter,
 - ein Lüfter, der 30 Minuten läuft, ohne dass die Feuchte sinkt *(0.4.7)*: Wahrscheinlich ist der Feuchtesensor nass oder defekt. Der Lüfter hält an, statt das Becken nach einem falschen Wert auszukühlen, und versucht es nach 3 Stunden wieder. Die Zeit steht in der Lüfter-Einrichtung, 0 = aus.
+
+**Wassersensoren, die sich widersprechen** *(0.4.11)*: Weichen sie 2 °C oder mehr voneinander ab, nimmt die Heizung (Typ 3) nicht mehr den Mittelwert. Bei drei oder mehr Sensoren zählt die Mehrheit. Bei zweien richtet sie sich nach dem kälteren und geht an der Notabschaltung des wärmeren aus. So kann ein einzelner falscher Sensor das Becken weder überhitzen noch auskühlen lassen.
 
 **Langsame Sensoren:** Ein Sensor, der nur bei einer Änderung meldet (oft stundenlang nichts), ist kein Fehler. Nach einem Tag Beobachtung bekommt jeder Sensor seine eigene Grenze für die Warnung „meldet keine Werte“: das Dreifache seiner längsten Pause der letzten 7 Tage (30 Minuten bis 24 Stunden). Bis dahin gilt die Grenze aus dem Modul Warnungen.
 
@@ -238,11 +243,11 @@ Der Knopf **Logbuch** auf der Karte öffnet einen Dialog für Fütterung, Wasser
 ## Roadmap
 Im Moment geht Zuverlässigkeit vor: Aquaterra Pilot soll ein Becken mindestens so verlässlich steuern wie gut erprobte selbstgebaute Automationen, bevor neue Funktionen kommen. Jede geplante Funktion ist ein [Issue mit dem Label roadmap](https://github.com/Teschler193/aquaterra-pilot/issues?q=is%3Aissue+is%3Aopen+label%3Aroadmap), markiert mit Beckentyp und Priorität (P2 = als Nächstes, P3 = später). Kommentare und Stimmen dort helfen bei der Reihenfolge. Die Issues sind auf Englisch.
 
+- **Erledigt mit 0.4.11:** sicherer, wenn ein Sensor, ein Gerät oder ein Teil der Integration ausfällt.
 - **Erledigt mit 0.4.9:** Mondlicht und Tageslicht kommen zurück, wenn die Licht-Steckdose kurz aus war.
 - **Erledigt mit 0.4.8:** Französisch und Niederländisch, der erste Teil von [weitere Sprachen](https://github.com/Teschler193/aquaterra-pilot/issues/27).
 - **Erledigt mit 0.4.6:** [warme und kühle Seite](https://github.com/Teschler193/aquaterra-pilot/issues/22).
 - **Erledigt mit 0.4.1:** [Betriebsstunden der UVB-Lampe](https://github.com/Teschler193/aquaterra-pilot/issues/21), [Nachtabsenkung für Terrarien](https://github.com/Teschler193/aquaterra-pilot/issues/23), [Nebeln zu festen Zeiten mit Vorrats-Warnung](https://github.com/Teschler193/aquaterra-pilot/issues/24), [Beckentyp steuert die Einrichtung](https://github.com/Teschler193/aquaterra-pilot/issues/11), [Licht-Vorschau im Zeitraffer](https://github.com/Teschler193/aquaterra-pilot/issues/13), [eigene Dashboard-Seite](https://github.com/Teschler193/aquaterra-pilot/issues/14), [CO₂-Ventil nach Lichtzeiten](https://github.com/Teschler193/aquaterra-pilot/issues/16), [Wasserstand und Nachfüllung mit Leck-Alarm](https://github.com/Teschler193/aquaterra-pilot/issues/17), [Futterautomat](https://github.com/Teschler193/aquaterra-pilot/issues/18), [Mondlicht](https://github.com/Teschler193/aquaterra-pilot/issues/19).
-- **Jedes Becken:** [noch mehr Sprachen](https://github.com/Teschler193/aquaterra-pilot/issues/27).
 - **Terrarium und Paludarium mit Landtieren:** [Tageslicht, Wärmespot und UVB](https://github.com/Teschler193/aquaterra-pilot/issues/20), [Futtertiere, Häutungen, Gewicht](https://github.com/Teschler193/aquaterra-pilot/issues/25), [Winterruhe](https://github.com/Teschler193/aquaterra-pilot/issues/26), [mehrere Heizungen](https://github.com/Teschler193/aquaterra-pilot/issues/15).
 
 Was jede Version geändert hat, steht im [CHANGELOG](https://github.com/Teschler193/aquaterra-pilot/blob/main/CHANGELOG.md) (Englisch). Ideen und Wünsche gern als [Issue](https://github.com/Teschler193/aquaterra-pilot/issues).

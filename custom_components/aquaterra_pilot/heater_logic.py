@@ -9,6 +9,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
+from .water_sensors import CUT_HYSTERESIS
+
 IDLE_NO_POWER_MIN = 180  # stage 2 has no temperature: a thermostat may idle for a long time
 
 
@@ -25,6 +27,7 @@ def decide_heater(
     *,
     is_on: bool | None,
     temp: float | None,
+    high: float | None = None,
     power: float | None,
     on_below: float = 22.0,
     off_above: float = 23.0,
@@ -36,6 +39,7 @@ def decide_heater(
     no_power_min: float = 0.0,
     delay_min: float = 15.0,
 ) -> HeaterDecision:
+    """`high`: the reading the hard cut-off follows when the sensors contradict each other (see water_sensors.py)."""
     alarms: dict[str, dict[str, Any]] = {}
 
     if stage <= 2:
@@ -51,10 +55,11 @@ def decide_heater(
             return HeaterDecision("off" if is_on else None, "off", latched, alarms)
         return HeaterDecision(None, "on" if is_on else "off", latched, alarms)
 
-    if temp >= hard_off:
+    top = temp if high is None else max(temp, high)
+    if top >= hard_off:
         latched = True
-        alarms["heater_temp_high"] = {"value": temp, "limit": hard_off}
-    elif latched and temp < off_above:
+        alarms["heater_temp_high"] = {"value": top, "limit": hard_off}
+    elif latched and (temp < off_above and (top == temp or top < hard_off - CUT_HYSTERESIS)):
         latched = False
     if temp < alarm_below:
         alarms["heater_temp_low"] = {"value": temp, "limit": alarm_below}

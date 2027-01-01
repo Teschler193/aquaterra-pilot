@@ -170,6 +170,31 @@ _ALARMS: dict[str, tuple[str, ...]] = {
         "Les capteurs de température de l'eau diffèrent de {diff:.1f} °C.",
         "De watertemperatuursensoren verschillen {diff:.1f} °C van elkaar.",
     ),
+    # the heater has to work with sensors that contradict each other: used instead of the text above
+    "sensor_diff_heater": (
+        "Die Wassertemperatursensoren weichen um {diff:.1f} °C voneinander ab. Einer ist vermutlich trocken oder defekt: bitte mit einem Thermometer prüfen! Bis dahin heizt die Heizung vorsichtig weiter und hält die Notabschaltung ein.",
+        "The water temperature sensors differ by {diff:.1f} °C. One is probably dry or broken: please check with a thermometer! Until then the heater carries on with caution and keeps to the hard cut-off.",
+        "Les capteurs de température de l'eau diffèrent de {diff:.1f} °C. L'un d'eux est sans doute hors de l'eau ou en panne : vérifiez avec un thermomètre ! En attendant, le chauffage continue avec prudence et respecte l'arrêt d'urgence.",
+        "De watertemperatuursensoren verschillen {diff:.1f} °C van elkaar. Eén is waarschijnlijk droog of defect: controleer met een thermometer! Tot die tijd verwarmt de verwarming voorzichtig door en houdt ze zich aan de harde uitschakeling.",
+    ),
+    "pump_stays_off": (
+        "Pumpe »{name}« soll laufen, bleibt aber seit {minutes} Minuten aus. Bitte Steckdose und Pumpe prüfen!",
+        "Pump \"{name}\" should run but has stayed off for {minutes} minutes. Please check the socket and the pump!",
+        "La pompe « {name} » devrait tourner mais reste arrêtée depuis {minutes} minutes. Vérifiez la prise et la pompe !",
+        "Pomp \"{name}\" moet draaien maar blijft al {minutes} minuten uit. Controleer het stopcontact en de pomp!",
+    ),
+    "mister_no_effect": (
+        "Der Nebler lief mehrmals, aber die Luftfeuchtigkeit steigt nicht ({value:.0f} %). Er macht jetzt Pause und versucht es alle 3 Stunden; feste Zeiten laufen weiter. Ist der Vorrat leer oder der Sensor {entity} defekt?",
+        "The mister ran several times but the air humidity does not rise ({value:.0f} %). It pauses now and tries again every 3 hours; fixed times go on. Is the reservoir empty or the sensor {entity} broken?",
+        "Le brumisateur a fonctionné plusieurs fois, mais l'humidité de l'air n'augmente pas ({value:.0f} %). Il fait une pause et réessaie toutes les 3 heures ; les heures fixes continuent. Le réservoir est-il vide ou le capteur {entity} en panne ?",
+        "De vernevelaar draaide meerdere keren, maar de luchtvochtigheid stijgt niet ({value:.0f} %). Hij pauzeert nu en probeert het elke 3 uur opnieuw; vaste tijden gaan door. Is het reservoir leeg of sensor {entity} defect?",
+    ),
+    "part_error": (
+        "Interner Fehler im Bereich {part}: Er wird gerade nicht gesteuert und nicht überwacht, alles andere läuft weiter. Bitte das Becken prüfen und Home Assistant neu starten. Kommt die Meldung wieder, melde den Fehler bitte auf GitHub.",
+        "Internal error in the part {part}: it is not controlled or watched right now, everything else goes on. Please check the tank and restart Home Assistant. If this comes back, please report it on GitHub.",
+        "Erreur interne dans la partie {part} : elle n'est ni pilotée ni surveillée pour le moment, tout le reste continue. Vérifiez le bac et redémarrez Home Assistant. Si le message revient, signalez l'erreur sur GitHub.",
+        "Interne fout in het onderdeel {part}: dit wordt nu niet bestuurd of bewaakt, al het andere gaat door. Controleer de bak en herstart Home Assistant. Komt de melding terug, meld de fout dan op GitHub.",
+    ),
     "leak": (
         "Lecksensor {entity} meldet Wasser! Die Nachfüllpumpe ist aus und gesperrt.",
         "Leak sensor {entity} reports water! The top-up pump is off and locked.",
@@ -271,9 +296,27 @@ def maintenance_text(key: str, lang: str, until: datetime | None = None, tank: s
     return pick(_MAINTENANCE[key], lang).format(until=until.strftime("%H:%M") if until else "", tank=tank)
 
 
+_PARTS = {
+    "light": ("Licht", "light", "éclairage", "licht"),
+    "sensors": ("Sensoren", "sensors", "capteurs", "sensoren"),
+    "heater": ("Heizung", "heater", "chauffage", "verwarming"),
+    "pump": ("Pumpe", "pump", "pompe", "pomp"),
+    "mister": ("Nebler", "mister", "brumisateur", "vernevelaar"),
+    "fan": ("Lüfter", "fan", "ventilateur", "ventilator"),
+    "uvb": ("UVB-Lampe", "UVB lamp", "lampe UVB", "UVB-lamp"),
+    "topup": ("Nachfüllen", "top-up", "remise à niveau", "bijvullen"),
+    "co2": ("CO2", "CO2", "CO2", "CO2"),
+    "maintenance": ("Wartung", "maintenance", "maintenance", "onderhoud"),
+}
+
+
 def alarm_text(key: str, params: dict[str, Any], lang: str) -> str:
     kind = key.split(":")[0]
-    pair = (_ALARMS.get(f"{kind}_land") if params.get("land") else None) or _ALARMS.get(kind)
+    variant = "land" if params.get("land") else "heater" if params.get("heater") else ""
+    pair = (_ALARMS.get(f"{kind}_{variant}") if variant else None) or _ALARMS.get(kind)
+    if kind == "part_error":
+        part, _, eid = str(params.get("part", "")).partition(":")
+        params = {"part": pick(_PARTS[part], lang) + (f" ({eid})" if eid else "") if part in _PARTS else part}
     if pair is None:
         return key
     try:

@@ -11,6 +11,7 @@ been switched is written to `preview`, so the result can be compared with existi
 """
 from __future__ import annotations
 
+import logging
 from collections import deque
 from dataclasses import dataclass, field
 from datetime import datetime, time, timedelta
@@ -25,17 +26,21 @@ from .light_control import MOON_FADE_S, Action, LightControl, Obs, _switch_actio
 from .light_logic import DAY, OFF, SUNRISE, SUNSET, LightState, evaluate
 from .maintenance import DEFAULT_MIN as MAINTENANCE_MIN, Maintenance, keep_alarm
 from .messages import maintenance_text, notification, restored
-from .mister_logic import decide_mister
+from .mister_logic import MisterEffect, decide_mister, is_day
 from .moon_logic import moon_track, real_moon
 from .pump_logic import pump_wanted
 from .topup_logic import TopUp, level_reading
 from .co2_logic import decide_co2, ph_value
+from .water_sensors import SensorConflict
 from .watchdog_logic import (
     DEFAULT_STALE_MIN, FAN_LEARN_MIN, FAN_MIN_POWER_W, SENSOR_DIFF_LIMIT, ReportGaps, land_temp_plausible, limit_breached,
     overheat_active,
     pump_no_power, sensor_alarms, sensor_difference, sensor_stale, water_temp_plausible,
 )
 
+_LOGGER = logging.getLogger(__name__)
+
+PART_ERROR_MIN = 2  # an error in one part of the check has to last this long before the phones hear of it
 OVERRIDE_MIN = 30  # hand switching pauses the automatic control of that device (default of "restore_min")
 RESTORE_NOTE_MIN = 10  # a device switched back on later than this after the pause ended gets no message
 WARM_SIDE_AFTER_MIN = 60  # the warm side must have reached its temperature this long after the sunrise
@@ -46,7 +51,6 @@ PREVIEW_MIN_S = 20
 PREVIEW_MAX_S = 600
 PREVIEW_STEP_S = 1  # the lamps get a new value every second during the preview
 PREVIEW_KEEP = 2000  # what Control would have switched: kept over restarts, see export_state()
-RESTART_OFF_S = 5
 
 
 class Io(Protocol):
@@ -127,6 +131,12 @@ class TankController:
         self._preview_sig: dict[str, str] = {}
         self.gaps = ReportGaps()  # how often each sensor reports by itself
         self._fan_effect = FanEffect()
+        self._fan_humidity: bool | None = None  # does the fan follow a humidity sensor? (known from its last reading)
+        self._mister_effect = MisterEffect()
+        self._mister_on = False
+        self._conflict = SensorConflict()  # water sensors that contradict each other
+        self._part_errors: set[str] = set()  # parts of the check that fail right now, see _part()
+        self._part_failed = False
         self._fan_power_seen = False  # the fan's socket has measured its power at least once
         self._fixed_done: dict[str, str] = {}  # "fan" / "mister": the fixed run that was started last
         self._fixed_on: set[str] = set()  # devices that run because of a fixed time right now
@@ -213,6 +223,9 @@ class TankController:
             "gaps": self.gaps.data,
             "fan_power_learned": self._fan_power_seen,
             "fan_stuck_since": self._fan_effect.stuck_since.isoformat() if self._fan_effect.stuck_since else None,
+            "mister_stuck_since": (
+                self._mister_effect.stuck_since.isoformat() if self._mister_effect.stuck_since else None),
+            "sensor_conflict": self._conflict.export(),
             "topup": self.topup.export() if self.topup else None,
             "uvb_hours": round(self.uvb_hours, 3),
             "uvb_start": self.uvb_start,
@@ -236,6 +249,11 @@ class TankController:
             self._fan_effect.stuck_since = datetime.fromisoformat(saved["fan_stuck_since"])
         except (KeyError, TypeError, ValueError):
             self._fan_effect.stuck_since = None
+        try:
+            self._mister_effect.stuck_since = datetime.fromisoformat(saved["mister_stuck_since"])
+        except (KeyError, TypeError, ValueError):
+            self._mister_effect.stuck_since = None
+        self._conflict.restore(saved.get("sensor_conflict"))
         self.maint.restore(saved.get("maintenance"))  # a restart does not end it, and its end time stays
         self._pumps_back = [str(e) for e in saved.get("pumps_back") or []]
         # the fan's wait after the mister and the mister's own pause go on over a restart
@@ -995,6 +1013,15 @@ class TankController:
                 out[f"{kind}:{eid}"] = {"name": label, "minutes": int(minutes)}
         return out
 
+    def _lost_sensor(self, eid: str | None, value: float | None, now: datetime, alarms: dict[str, dict[str, Any]]) -> float:
+        """Minutes the sensor of a rule has given no usable number. Warns also when it is not in the module Sensors."""
+        if not eid:
+            return 0.0
+        minutes = self.timers.minutes(f"rule_sensor:{eid}", value is None, now)
+        if value is None and minutes >= self.delay:
+            alarms.setdefault(f"sensor_unavailable:{eid}", {"entity": eid, "minutes": int(minutes)})
+        return minutes if value is None else -1.0
+
     def _warm_side_due(self, now: datetime) -> bool:
         """Must the warm side be warm now? At night it may cool down, and in the morning it needs time to warm up.
 
@@ -1042,17 +1069,85 @@ class TankController:
         alarms: dict[str, dict[str, Any]] = {}
         self._now = now
         self.wake_at = None
-        await self._tick_maintenance(now)
-        await self._bring_pumps_back()
-        snap = self.snapshot
-        snap.enabled = self.enabled
-        d = self.data
-        get = self.io.get
+        self._part_failed = False
+        self.snapshot.enabled = self.enabled
+        mods, d, get = self.mods, self.data, self.io.get
+
+        async def maintenance() -> None:
+            await self._tick_maintenance(now)
+            await self._bring_pumps_back()
+
+        # each part on its own: an error in one of them must never keep the others from working
+        await self._part("maintenance", maintenance(), now, alarms)
+        if self.light_ctl:
+            await self._part("light", self._tick_light(now, alarms), now, alarms)
+        await self._part("sensors", self._tick_sensors(now, alarms), now, alarms)
+        if "heater" in mods and (d.get("heater") or {}).get("entity"):
+            await self._part("heater", self._tick_heater(now, alarms), now, alarms)
+        feeding = self.feeding_active(now)
+        self.snapshot.feeding = feeding
+        for p in d.get("pumps") or []:
+            await self._part(f"pump:{p.get('pump_entity')}", self._tick_pump(now, alarms, p, feeding), now, alarms)
+        # the mister before the fan: it has priority, and the fan has to know what it does right now
+        mo = get((d.get("mister") or {}).get("entity") or "") if "mister" in mods else None
+        self._mister_on = bool(mo and mo.available and mo.is_on)
+        if "mister" in mods and (d.get("mister") or {}).get("entity"):
+            await self._part("mister", self._tick_mister(now, alarms), now, alarms)
+        if "fan" in mods and (d.get("fan") or {}).get("entity"):
+            await self._part("fan", self._tick_fan(now, alarms), now, alarms)
+        if self.uvb:
+            await self._part("uvb", self._call_sync(self._tick_uvb, now, alarms), now, alarms)
+        if self.topup:
+            await self._part("topup", self._tick_topup(now, alarms), now, alarms)
+        co = d.get("co2") or {}
+        if "co2" in mods and co.get("co2_valve"):
+            await self._part("co2", self._tick_co2(now, co, alarms), now, alarms)
+        await self._tick_warnings(now, alarms)
+
+    @staticmethod
+    async def _call_sync(fn: Any, *args: Any) -> None:
+        fn(*args)
+
+    async def _part(self, part: str, work: Any, now: datetime, alarms: dict[str, dict[str, Any]]) -> None:
+        """Run one part of the check. An unexpected error stays in this part: it is logged, reported to the phones
+        when it lasts, and a device that could do harm without supervision is switched off."""
+        failed = False
+        try:
+            await work
+        except Exception:  # noqa: BLE001 - whatever it is, the other devices have to go on
+            failed = self._part_failed = True
+            if part not in self._part_errors:  # once, not every 30 seconds
+                self._part_errors.add(part)
+                _LOGGER.exception("Aquaterra Pilot: the part %s failed, everything else goes on", part)
+        if not failed:
+            self._part_errors.discard(part)
+        minutes = self.timers.minutes(f"part:{part}", failed, now)
+        if not failed or minutes < PART_ERROR_MIN:
+            return
+        alarms[f"part_error:{part}"] = {"part": part}
+        try:
+            await self._part_fail_safe(part, minutes)
+        except Exception:  # noqa: BLE001
+            _LOGGER.debug("Fail-safe of %s failed", part, exc_info=True)
+
+    async def _part_fail_safe(self, part: str, minutes: float) -> None:
+        """Nobody watches this device any more. The heater gets the alarm delay, as if all its sensors had failed."""
+        cfg = self.data.get(part) or {}
+        eid = {"mister": cfg.get("entity"), "fan": cfg.get("entity"), "heater": cfg.get("entity"),
+               "topup": cfg.get("topup_pump"), "co2": cfg.get("co2_valve")}.get(part)
+        if part == "heater" and (int(cfg.get("stage", 1)) < 3 or minutes < self.delay):
+            return  # types 1 and 2 are regulated by the heater's own thermostat
+        if part == "fan" and self._fan_humidity is False:
+            return  # it cools by temperature: better on than off
+        o = self.io.get(eid) if eid else None
+        if o is not None and o.available and o.is_on:
+            await self._switch(eid, False)
+
+    async def _tick_light(self, now: datetime, alarms: dict[str, dict[str, Any]]) -> None:
+        snap, d, get = self.snapshot, self.data, self.io.get
         s = d.get("sensors") or {}
         air_id = s.get("air_temp_sensor")
         air = _num(get(air_id)) if air_id else None
-
-        # ---- light
         if self.light_ctl:
             lc = self.light_ctl
             cfg = self.light_cfg
@@ -1115,7 +1210,11 @@ class TankController:
             if self.moon:
                 await self._tick_moon(now, st.phase)
 
-        # ---- sensors
+    async def _tick_sensors(self, now: datetime, alarms: dict[str, dict[str, Any]]) -> None:
+        snap, d, get = self.snapshot, self.data, self.io.get
+        s = d.get("sensors") or {}
+        air_id = s.get("air_temp_sensor")
+        air = _num(get(air_id)) if air_id else None
         water_ids = _list(s.get("water_temp_sensors")) or _list((d.get("heater") or {}).get("temp_sensors"))
         # each sensor on its own: a missing or faulty one is left out and the others carry on (with a warning)
         water_vals = self._water_values(water_ids, get)
@@ -1174,7 +1273,8 @@ class TankController:
         # ---- switched devices that do not answer
         alarms.update(self._device_alarms(now))
 
-        # ---- heater
+    async def _tick_heater(self, now: datetime, alarms: dict[str, dict[str, Any]]) -> None:
+        snap, d, get = self.snapshot, self.data, self.io.get
         h = d.get("heater") or {}
         if "heater" in self.mods and h.get("entity"):
             eid = h["entity"]
@@ -1186,6 +1286,17 @@ class TankController:
             if stage >= 3 and temp_ids:
                 tv = self._water_values(temp_ids, get)
                 temp = round(sum(tv) / len(tv), 2) if tv else None
+            high = temp
+            if stage >= 3 and self.data.get("tank_type") != "terrarium":
+                # sensors that contradict each other: no average. (In a terrarium warm and cool spots are normal.)
+                tv = self._water_values(temp_ids or _list((d.get("sensors") or {}).get("water_temp_sensors")), get)
+                before = self._conflict.export()
+                rd = self._conflict.resolve(tv, float(h.get("hard_off_above", 26.0)))
+                temp, high = rd.temp, rd.high
+                if rd.conflict:
+                    alarms["sensor_diff"] = {"diff": rd.diff, "heater": True}
+                if self._conflict.export() != before:
+                    self.state_dirty = True
             power = _num(get(h["power_sensor"])) if h.get("power_sensor") else None
             min_power = float(h.get("min_power_w", 5))
             no_power = self.timers.minutes("heater_power", bool(is_on) and power is not None and power < min_power, now)
@@ -1194,7 +1305,7 @@ class TankController:
             sb = self._night_setback(h, now) if stage >= 3 and self.data.get("tank_type") == "terrarium" else 0.0
             snap.heater_setback = sb
             dec = decide_heater(
-                stage, is_on=is_on, temp=temp, power=power,
+                stage, is_on=is_on, temp=temp, high=high, power=power,
                 on_below=float(h.get("on_below", 22.0)) - sb, off_above=float(h.get("off_above", 23.0)) - sb,
                 hard_off=float(h.get("hard_off_above", 26.0)), alarm_below=float(h.get("alarm_below", 19.0)) - sb,
                 min_power=min_power, latched=self._heater_latched,
@@ -1212,49 +1323,55 @@ class TankController:
                 if forced or self._free(eid, now):
                     await self._switch(eid, dec.action == "on")
 
-        # ---- pumps (run always or in a cycle, pause while feeding, watchdog with power measurement)
-        feeding = self.feeding_active(now)
-        snap.feeding = feeding
-        for p in d.get("pumps") or []:
-            eid = p.get("pump_entity")
-            if not eid:
-                continue
-            o = get(eid)
-            is_on = o.is_on if o and o.available else None
-            want = pump_wanted(p, now, feeding)
-            if not want:
-                self.timers.minutes(f"pump:{eid}", False, now)
-                self._restarted.discard(eid)
-                if is_on and self._free(eid, now):
-                    await self._switch(eid, False)
-                continue
-            power = _num(get(p["pump_power_sensor"])) if p.get("pump_power_sensor") else None
-            weak = bool(is_on) and power is not None and power < 1.0
-            low = self.timers.minutes(f"pump:{eid}", weak, now)
-            if pump_no_power(is_on, power, low, self.delay):
-                if eid not in self._restarted and self.enabled and not self.maintenance and self._free(eid, now):
-                    self._restarted.add(eid)
-                    await self.io.call("homeassistant", "turn_off", {"entity_id": eid})
-                    await self.io.call("homeassistant", "turn_on", {"entity_id": eid})
-                    self.timers.minutes(f"pump:{eid}", False, now)  # start the delay again
-                else:
-                    alarms[f"pump_no_power:{eid}"] = {"name": p.get("pump_name", eid), "power": power or 0.0}
+    async def _tick_pump(self, now: datetime, alarms: dict[str, dict[str, Any]], p: dict[str, Any], feeding: bool) -> None:
+        """Run always or in a cycle, pause while feeding, watchdog with power measurement."""
+        get = self.io.get
+        eid = p.get("pump_entity")
+        if not eid:
+            return
+        o = get(eid)
+        is_on = o.is_on if o and o.available else None
+        want = pump_wanted(p, now, feeding)
+        if not want:
+            self.timers.minutes(f"pump:{eid}", False, now)
+            self.timers.minutes(f"pump_off:{eid}", False, now)
+            self._restarted.discard(eid)
+            if is_on and self._free(eid, now):
+                await self._switch(eid, False)
+            return
+        power = _num(get(p["pump_power_sensor"])) if p.get("pump_power_sensor") else None
+        weak = bool(is_on) and power is not None and power < 1.0
+        low = self.timers.minutes(f"pump:{eid}", weak, now)
+        if pump_no_power(is_on, power, low, self.delay):
+            if eid not in self._restarted and self.enabled and not self.maintenance and self._free(eid, now):
+                self._restarted.add(eid)
+                await self.io.call("homeassistant", "turn_off", {"entity_id": eid})
+                await self.io.call("homeassistant", "turn_on", {"entity_id": eid})
+                self.timers.minutes(f"pump:{eid}", False, now)  # start the delay again
             else:
-                if not weak:
-                    self._restarted.discard(eid)
-                if is_on is False and self._free(eid, now):
-                    await self._switch(eid, True)
+                alarms[f"pump_no_power:{eid}"] = {"name": p.get("pump_name", eid), "power": power or 0.0}
+        else:
+            if not weak:
+                self._restarted.discard(eid)
+            # it should run, was told so and still reports "off": nobody may count on it
+            wanted = is_on is False and self.enabled and not self.maintenance and self._free(eid, now)
+            off_min = self.timers.minutes(f"pump_off:{eid}", wanted, now)
+            if wanted and off_min >= max(self.delay, 1):
+                alarms[f"pump_stays_off:{eid}"] = {"name": p.get("pump_name") or eid, "minutes": int(off_min)}
+            if is_on is False and self._free(eid, now):
+                await self._switch(eid, True)
 
-        # ---- mister (before the fan: it has priority, and the fan has to know what it does right now)
+    async def _tick_mister(self, now: datetime, alarms: dict[str, dict[str, Any]]) -> None:
+        d, get = self.data, self.io.get
+        s = d.get("sensors") or {}
         m = d.get("mister") or {}
-        mister_on = False  # it runs, or has just been switched (on or off) in this check
         if self._mister_off_since and self._mister_off_since > now:
             self._mister_off_since = now  # the clock was set back: do not wait longer than set
         if "mister" in self.mods and m.get("entity"):
             eid = m["entity"]
             o = get(eid)
             is_on = o.is_on if o and o.available else None
-            mister_on = bool(is_on)
+            self._mister_on = bool(is_on)  # it runs, or has just been switched (on or off) in this check
             if is_on:
                 self._mister_was_on = False
                 if self._mister_on_since is None:
@@ -1280,6 +1397,15 @@ class TankController:
                 running_min=running, since_off_min=paused,
                 max_runtime_min=float(m.get("max_runtime_min", 10)), min_pause_min=float(m.get("min_pause_min", 10)),
             )
+            # the humidity does not rise although it sprays: no endless spraying (fixed times go on)
+            hum = _num(get(humidity_id)) if humidity_id else None
+            self._lost_sensor(humidity_id, hum, now, alarms)
+            eff, before = self._mister_effect, self._mister_effect.stuck_since
+            day = is_day(now.time(), _t(m.get("day_start"), "07:00:00"), _t(m.get("night_start"), "21:00:00"))
+            eff.watch(is_on=is_on, humidity=hum,
+                      on_below=float(m.get("day_on_below", 70) if day else m.get("night_on_below", 80)))
+            if action == "on" and eff.locked(now):
+                action = None
             # fixed times: spray at set times for a few minutes, even when the humidity is fine (moss on land)
             slot = active_slot(now, parse_times(m.get("fixed_times")) or [], float(m.get("fixed_run_min") or 0))
             if slot and self._fixed_done.get("mister") != slot:
@@ -1295,9 +1421,15 @@ class TankController:
                     action, reason = ("off", "fixed_end") if is_on else (None, None)
             if reason == "runtime":
                 self._mister_runtime_alarm = True
+                if self.enabled:
+                    eff.run_limit_reached(now, running)
             elif reason == "target":
                 self._mister_runtime_alarm = False
-            if self._mister_runtime_alarm:
+            if eff.stuck_since != before:
+                self.state_dirty = True
+            if eff.stuck_since:
+                alarms["mister_no_effect"] = {"entity": humidity_id, "value": hum if hum is not None else 0.0}
+            elif self._mister_runtime_alarm:
                 alarms["mister_runtime"] = {"minutes": int(m.get("max_runtime_min", 10))}
             # water reservoir: empty for a minute (not just a wave sloshing) -> warning, mister off and kept off
             if m.get("reservoir_sensor"):
@@ -1314,13 +1446,16 @@ class TankController:
                 action = None
             if action and (reason in ("runtime", "no_reading", "fixed_end", "reservoir") or self._free(eid, now)):
                 await self._switch(eid, action == "on")
-                mister_on = mister_on or (self.enabled and action == "on")
+                self._mister_on = self._mister_on or (self.enabled and action == "on")
                 if self.enabled:  # with Control off nothing was switched: only what the device reports counts
                     self._mister_off_since = now if action == "off" else self._mister_off_since
                     self._mister_on_since = now if action == "on" else None
                     self.state_dirty = True
 
-        # ---- fan
+    async def _tick_fan(self, now: datetime, alarms: dict[str, dict[str, Any]]) -> None:
+        d, get = self.data, self.io.get
+        m = d.get("mister") or {}
+        mister_on = self._mister_on
         f = d.get("fan") or {}
         if "fan" in self.mods and f.get("entity"):
             o = get(f["entity"])
@@ -1350,6 +1485,14 @@ class TankController:
             to = get(f["trigger_sensor"]) if f.get("trigger_sensor") else None
             attrs = (to.attrs if to else None) or {}
             humidity = (attrs.get("device_class") == "humidity" or attrs.get("unit_of_measurement") == "%")
+            if f.get("trigger_sensor"):
+                # without a reading nothing would ever stop a running fan, and it would dry out and cool the tank. A
+                # fan that cools by temperature goes on: stopping it could overheat the animals.
+                if (to and to.available) or attrs.get("device_class") or attrs.get("unit_of_measurement"):
+                    self._fan_humidity = humidity  # an unavailable sensor may have lost its unit: keep what is known
+                lost = self._lost_sensor(f["trigger_sensor"], value, now, alarms)
+                if lost >= self.delay and is_on and self._fan_humidity is not False:
+                    act = "off"
             if to and not to.available:
                 fan_lock = fan_lock or self._fan_effect.locked(now)  # no reading: nothing is known to be better
             elif limit_min and humidity:
@@ -1413,27 +1556,21 @@ class TankController:
                 if self._fan_power_seen and pump_no_power(is_on, fpower, low_min, self.delay, min_w):
                     alarms["fan_no_power"] = {"name": f.get("name", f["entity"]), "power": fpower or 0.0}
 
-        # ---- UVB lamp hours
-        if self.uvb:
-            self._tick_uvb(now, alarms)
-
-        # ---- water level and top-up
-        if self.topup:
-            await self._tick_topup(now, alarms)
-
-        # ---- CO2 valve with the light period
-        co = d.get("co2") or {}
-        if "co2" in self.mods and co.get("co2_valve"):
-            await self._tick_co2(now, co, alarms)
-
-        # ---- warnings
+    async def _tick_warnings(self, now: datetime, alarms: dict[str, dict[str, Any]]) -> None:
+        snap = self.snapshot
         if self.maintenance or (self._alarm_grace_until and now < self._alarm_grace_until):
             # pumps off, plugs pulled, sensors on the table: only what is a danger is reported
             alarms = {k: v for k, v in alarms.items() if self._maintenance_alarm(k)}
         if self.maintenance and (self.wake_at is None or self.maint.until < self.wake_at):
             self.wake_at = self.maint.until
+        if self._part_failed:  # a part that could not be checked has not "resolved" its warnings
+            alarms = {**{k: v for k, v in self.book.active.items() if not k.startswith("part_error:")}, **alarms}
         snap.alarms = sorted(alarms)
         for ev in self.book.update(alarms, now):
-            title, text = notification(ev.kind, ev.key, ev.params, self.name, self.lang)
+            try:
+                title, text = notification(ev.kind, ev.key, ev.params, self.name, self.lang)
+            except Exception:  # noqa: BLE001 - one broken text must not hold back the other warnings
+                _LOGGER.exception("Text of the warning %s failed", ev.key)
+                continue
             for svc in self.notify_services:
                 await self.io.notify(svc, title, text)

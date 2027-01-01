@@ -164,7 +164,12 @@ Warnings go to the phones chosen in the setup, after the alarm delay (default 15
 - water temperature above a limit you set (Sensors module, separate from the heater's hard cut-off),
 - a pump, the light's socket or lamp, the heater, mister or fan that is unavailable and cannot be switched,
 - pumps, heater or fan that are on but draw no power (a fan only counts once its power was measured above the limit for a few minutes in a row, so small fans (and the short spike when they start) that a socket cannot measure never cause a false alarm), a mister that does not reach the humidity,
+- a pump that should run but stays off although it was switched on *(0.4.11)*,
+- a mister that runs several times without the humidity rising *(0.4.11)*: it pauses and tries again every 3 hours,
+- an internal error in one part of the integration *(0.4.11)*: all other devices go on working,
 - a fan that has run for 30 minutes while the humidity does not fall *(0.4.7)*: the humidity sensor is probably wet or broken. The fan stops instead of cooling the tank down on a wrong reading, and tries again after 3 hours. The time is set in the fan setup, 0 = off.
+
+**Water sensors that disagree** *(0.4.11)*: If they differ by 2 °C or more, the heater (type 3) no longer uses the average. With three or more sensors the majority counts. With two, it follows the colder one and goes off at the hard cut-off of the warmer one, so a single wrong sensor neither overheats the tank nor lets it get cold.
 
 **Slow sensors:** a sensor that only reports on a change (often nothing for hours) is not a fault. After a day of watching, each sensor gets its own limit for the "no readings" warning: three times its longest pause of the last 7 days (30 minutes to 24 hours). Until then the limit from the Warnings module applies.
 
@@ -238,11 +243,11 @@ The **Logbook** button on the card opens a dialog to log feeding, water changes,
 ## Roadmap
 The current focus is reliability: Aquaterra Pilot should run a tank at least as dependably as well-tested hand-made automations before new features follow. Each planned feature is an [issue with the label roadmap](https://github.com/Teschler193/aquaterra-pilot/issues?q=is%3Aissue+is%3Aopen+label%3Aroadmap), marked with the tank type and a priority (P2 = next, P3 = later). Comments and votes there help to choose what comes first.
 
+- **Done in 0.4.11:** safer when a sensor, a device or a part of the integration fails.
 - **Done in 0.4.9:** moonlight and daylight come back after the light's socket was off for a moment.
 - **Done in 0.4.8:** French and Dutch, the first part of [more languages](https://github.com/Teschler193/aquaterra-pilot/issues/27).
 - **Done in 0.4.6:** [warm and cool side](https://github.com/Teschler193/aquaterra-pilot/issues/22).
 - **Done in 0.4.1:** [UVB lamp hours](https://github.com/Teschler193/aquaterra-pilot/issues/21), [night setback for terrariums](https://github.com/Teschler193/aquaterra-pilot/issues/23), [misting at fixed times with a reservoir warning](https://github.com/Teschler193/aquaterra-pilot/issues/24), [tank type shapes the setup](https://github.com/Teschler193/aquaterra-pilot/issues/11), [light preview in time-lapse](https://github.com/Teschler193/aquaterra-pilot/issues/13), [own dashboard page](https://github.com/Teschler193/aquaterra-pilot/issues/14), [CO2 valve tied to the light](https://github.com/Teschler193/aquaterra-pilot/issues/16), [water level and top-up with leak alarm](https://github.com/Teschler193/aquaterra-pilot/issues/17), [automatic feeder](https://github.com/Teschler193/aquaterra-pilot/issues/18), [moonlight](https://github.com/Teschler193/aquaterra-pilot/issues/19).
-- **Every tank:** [further languages](https://github.com/Teschler193/aquaterra-pilot/issues/27).
 - **Terrarium and paludarium with land animals:** [daylight, basking spot and UVB](https://github.com/Teschler193/aquaterra-pilot/issues/20), [feeder insects, moults, weight](https://github.com/Teschler193/aquaterra-pilot/issues/25), [winter rest](https://github.com/Teschler193/aquaterra-pilot/issues/26), [several heaters](https://github.com/Teschler193/aquaterra-pilot/issues/15).
 
 What each version changed is in the [CHANGELOG](https://github.com/Teschler193/aquaterra-pilot/blob/main/CHANGELOG.md). Ideas and wishes are welcome as [issues](https://github.com/Teschler193/aquaterra-pilot/issues).

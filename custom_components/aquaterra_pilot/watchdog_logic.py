@@ -113,14 +113,6 @@ def sensor_stale(age_min: float | None, limit_min: float) -> bool:
     return bool(limit_min) and age_min is not None and age_min >= limit_min
 
 
-def stale_alarms(age_min: dict[str, float | None], limit_min: float) -> dict[str, dict[str, Any]]:
-    return {
-        f"sensor_stale:{eid}": {"entity": eid, "minutes": int(m)}
-        for eid, m in age_min.items()
-        if sensor_stale(m, limit_min)
-    }
-
-
 def limit_breached(value: float | None, limit: Any, below: bool, active: bool, margin: float) -> bool:
     """A value beyond a warning limit. An active warning only ends `margin` inside the limit (no flapping).
 

@@ -4,7 +4,7 @@
 
 Diese Anleitung führt durch die ganze Integration: wo du was findest, wie du etwas änderst und was jedes Feld bewirkt. Du musst sie nicht von vorn bis hinten lesen. Suchst du etwas Bestimmtes, fang bei [Wo finde ich was?](#wo-finde-ich-was) oder [Wie mache ich …?](#wie-mache-ich-) an.
 
-Fett gedruckte Namen stehen genau so in Home Assistant. Einrichten und Ändern geht nur mit einem Administrator-Konto. Stand: Version 0.4.9.
+Fett gedruckte Namen stehen genau so in Home Assistant. Einrichten und Ändern geht nur mit einem Administrator-Konto. Stand: Version 0.4.11.
 
 ## Inhalt
 - [Wo finde ich was?](#wo-finde-ich-was)
@@ -185,6 +185,8 @@ Lege jede Pumpe einzeln an. Beim Ändern gilt der [Hinweis zu mehreren Einträge
 ### Lüfter
 Der Lüfter folgt einem Sensor, festen Uhrzeiten oder beidem. Ohne Sensor und ohne Zeiten schaltet die Integration ihn nicht.
 
+**Fällt der Feuchtesensor aus,** geht der Lüfter nach der Alarmverzögerung aus. Ein Lüfter, der nach Temperatur kühlt, läuft weiter. Feste Zeiten gelten weiter.
+
 **Der Nebler hat Vorrang:** Solange der Nebler läuft, ist der Lüfter aus, egal was der Sensor oder eine feste Zeit sagt. Schaltest du ihn von Hand ein, geht er gleich wieder aus. Danach folgt der Lüfter wieder seinen Regeln.
 
 | Feld | Standard | Was es bewirkt |
@@ -216,7 +218,7 @@ Zuerst wählst du die **Heizungsart**:
 | **Heizungs-Steckdose** | | Was geschaltet wird |
 | **Stromsensor** | | Bei Art 2 nötig, bei Art 3 optional |
 | **Alarm, wenn sie im Betrieb weniger zieht als (W)** | 5 W | Darunter gilt die Heizung als stromlos |
-| **Temperatursensoren (Wasser)** | | Mehrere werden gemittelt. Fällt einer aus, regeln die übrigen weiter |
+| **Temperatursensoren (Wasser)** | | Mehrere werden gemittelt. Fällt einer aus, regeln die übrigen weiter. Wenn sie sich widersprechen, siehe unten |
 | **Heizung an unter** | 23,5 °C (Terrarium 25) | |
 | **Heizung aus ab** | 24 °C (Terrarium 27) | Etwas höher als „an unter“, damit die Heizung nicht ständig schaltet |
 | **Hart AUS über** | 26 °C (Terrarium 32) | Notabschaltung mit Warnung, auch wenn du die Heizung von Hand eingeschaltet hast |
@@ -226,6 +228,10 @@ Zuerst wählst du die **Heizungsart**:
 | **Nachtabsenkung bis** | 07:00 | Ende ⚠️ |
 
 ⚠️ = noch nicht an echter Hardware getestet, nur mit Simulationen.
+
+**Weichen die Sensoren 2 °C oder mehr voneinander ab,** ist vermutlich einer trocken oder defekt, und du bekommst eine Warnung. Bitte mit einem Thermometer prüfen. Bis sie sich wieder einig sind (Aquarium und Paludarium):
+- Bei drei oder mehr Sensoren zählt die Mehrheit.
+- Bei zweien richtet sich die Heizung nach dem kälteren und geht aus, wenn der wärmere **Hart AUS über** erreicht. So wird das Becken weder kalt noch zu heiß. Kühlt der wärmere bei ausgeschalteter Heizung nicht ab, der andere aber schon, wird er ignoriert.
 
 Liefert länger als die Alarmverzögerung kein einziger Temperatursensor einen brauchbaren Wert, geht die Heizung aus und du bekommst einen Alarm. Der eigene Thermostat der Heizung bleibt die letzte Sicherung: Stell ihn etwas über „aus ab“ ein.
 
@@ -240,7 +246,7 @@ Liefert länger als die Alarmverzögerung kein einziger Temperatursensor einen b
 | **Tag: aus über** | 75 % | |
 | **Nacht: an unter** | 75 % | |
 | **Nacht: aus über** | 85 % | |
-| **Maximale Laufzeit** | 10 min | Danach geht er aus, auch wenn das Ziel nicht erreicht ist, und du bekommst eine Warnung (oft ist der Vorrat leer) |
+| **Maximale Laufzeit** | 10 min | Danach geht er aus, auch wenn das Ziel nicht erreicht ist, und du bekommst eine Warnung (oft ist der Vorrat leer). Steigt die Feuchte in drei vollen Läufen hintereinander nicht, macht der Nebler Pause und versucht es alle 3 Stunden mit einem Lauf. Feste Zeiten gelten weiter |
 | **Mindestpause** | 10 min | Pause, bevor er wieder nach Sensor startet |
 | **Zusätzlich zu diesen Zeiten sprühen (optional, z. B. 08:00, 12:00, 16:00)** | | Nebelt zu diesen Zeiten, auch wenn die Feuchte passt, zum Beispiel für Moos |
 | **Sprühdauer zu diesen Zeiten** | 3 min | Dauer je Uhrzeit |
@@ -445,6 +451,9 @@ Die Aktionen für eigene Automationen (zum Beispiel `aquaterra_pilot.feeding_mod
 | Kein Mondlicht, nachdem die Licht-Steckdose kurz aus war | Behoben in 0.4.9: Integration aktualisieren und Home Assistant neu starten |
 | Der Nebler geht gleich wieder aus | Der Feuchtesensor liefert keinen Wert, es ist keiner gewählt, oder der Vorrat gilt als leer |
 | Warnung „die Luftfeuchtigkeit sinkt nicht“ | Feuchtesensor trocknen und so aufhängen, dass nichts darauf tropft und der Nebel ihn nicht direkt trifft. Vorher die [Wartung](#wartung-reinigung-wasserwechsel) starten, sonst springt der Nebler an, wenn der Sensor trockene Zimmerluft misst |
+| Warnung „die Luftfeuchtigkeit steigt nicht“ | Vorrat auffüllen, Nebler und Feuchtesensor prüfen. Sobald die Feuchte steigt, arbeitet der Nebler wieder wie gewohnt |
+| Warnung „soll laufen, bleibt aber aus“ | Die Steckdose schaltet die Pumpe nicht ein. Prüfe, ob sie antwortet und nicht gesperrt ist, und schalte sie von Hand |
+| Warnung „Interner Fehler im Bereich …“ | Prüfe dieses Gerät am Becken und starte dann Home Assistant neu. Kommt sie wieder, öffne bitte ein Issue |
 | Der Lüfter geht nach jedem Nebeln an | **Sensor-Regel wartet nach dem Nebler** einstellen |
 | Keine Meldungen auf dem Handy | Unter Warnungen ist kein Handy gewählt |
 | Karte oder Seite fehlt oder sieht nach einem Update alt aus | Home Assistant neu starten, dann die Seite im Browser neu laden (in der App den Frontend-Cache leeren) |
