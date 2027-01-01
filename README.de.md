@@ -1,6 +1,6 @@
 # Aquaterra Pilot
 
-[![Release](https://img.shields.io/github/v/release/Teschler193/aquaterra-pilot?include_prereleases&label=release)](https://github.com/Teschler193/aquaterra-pilot/releases) [![Tests](https://github.com/Teschler193/aquaterra-pilot/actions/workflows/tests.yml/badge.svg)](https://github.com/Teschler193/aquaterra-pilot/actions/workflows/tests.yml) [![Validate](https://github.com/Teschler193/aquaterra-pilot/actions/workflows/validate.yml/badge.svg)](https://github.com/Teschler193/aquaterra-pilot/actions/workflows/validate.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Teschler193/aquaterra-pilot/blob/main/LICENSE)
+[![Release](https://img.shields.io/github/v/release/Teschler193/aquaterra-pilot?label=release)](https://github.com/Teschler193/aquaterra-pilot/releases) [![Tests](https://github.com/Teschler193/aquaterra-pilot/actions/workflows/tests.yml/badge.svg)](https://github.com/Teschler193/aquaterra-pilot/actions/workflows/tests.yml) [![Validate](https://github.com/Teschler193/aquaterra-pilot/actions/workflows/validate.yml/badge.svg)](https://github.com/Teschler193/aquaterra-pilot/actions/workflows/validate.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Teschler193/aquaterra-pilot/blob/main/LICENSE)
 
 [English](https://github.com/Teschler193/aquaterra-pilot/blob/main/README.md) · **Deutsch**
 
@@ -10,7 +10,7 @@
 
 Du legst ein **virtuelles Becken** an, wählst die Module, die du hast, und ordnest deine eigenen Entitäten zu. Jede schaltbare oder messende Steckdose, jede Lampe, die Home Assistant kennt: keine bestimmten Marken, keine Zusatzhardware.
 
-> **Stand: frühe Entwicklung (0.4.x).** Alles hier Beschriebene funktioniert, ist aber junge Software. Nach der Einrichtung ist der Schalter **Steuerung** aus, es wird also nichts geschaltet, bis du ihn einschaltest. Solange er aus ist, zeigt das Logbuch, was die Integration geschaltet *hätte*. So kannst du erst mit deinen bisherigen Automationen vergleichen.
+> **Stand: frühe Entwicklung (0.5.x).** Alles hier Beschriebene funktioniert, ist aber junge Software. Nach der Einrichtung ist der Schalter **Steuerung** aus, es wird also nichts geschaltet, bis du ihn einschaltest. Solange er aus ist, zeigt das Logbuch, was die Integration geschaltet *hätte*. So kannst du erst mit deinen bisherigen Automationen vergleichen.
 
 📖 **[Anleitung](https://github.com/Teschler193/aquaterra-pilot/blob/main/docs/GUIDE.de.md):** wo du was findest, Klickwege mit Bildern und jedes Feld der Einrichtung erklärt.
 
@@ -34,9 +34,11 @@ Du legst ein **virtuelles Becken** an, wählst die Module, die du hast, und ordn
 - **Licht-Steckdose:** bleibt immer an, damit eine Lampe, die hell startet, das Becken nie im Dunkeln flutet; Nacht und Mondlicht macht allein die Lampe *(0.4.5)*. Startet eine Lampe oder ihr Controller neu, bekommt sie ihren Stand nach Zeitplan noch einmal gesendet *(0.4.4)*. Überhitzungsschutz (Licht aus, wenn die Luft zu warm wird).
 - **Pumpen und Filter:** beliebig viele Pumpen, dauerhaft oder im Intervall, Fütterungsmodus zum Pausieren, Leistungsüberwachung mit automatischem Neustart.
 - **Heizung:** drei Stufen vom einfachen Schalter bis zur Temperaturregelung mit harter Abschaltung; Nachtabsenkung für Terrarien *(0.4.1)*.
-- **Nebler und Lüfter:** Feuchtefenster für Tag und Nacht, maximale Laufzeit und Pause; Lüfter nach Feuchte oder Temperatur. Beide laufen auf Wunsch zusätzlich zu **festen Uhrzeiten** ein paar Minuten (zum Beispiel damit Moos im Landteil feucht bleibt und alle Pflanzen genug Wasser bekommen, dazu regelmäßig Frischluft gegen Schimmel), egal was der Sensor sagt. Optionaler Vorratssensor: Warnung und kein Nebel, solange der Vorrat leer ist *(0.4.1)*. Der Lüfter kann nach dem Nebeln warten, damit er den frischen Nebel nicht wegbläst *(0.4.2)*.
+- **Nebler und Lüfter:** Feuchtefenster für Tag und Nacht, maximale Laufzeit und Pause; Lüfter nach Feuchte oder Temperatur, mit Mindestzeiten, damit er nicht im Minutentakt schaltet *(0.5.2)*, oder mit **fester Laufzeit**, zum Beispiel 20 Minuten an und 60 aus, auch ohne Sensor *(0.5.3)*. Solange der Nebler läuft, ist der Lüfter aus *(0.4.7)*. Beide laufen auf Wunsch zusätzlich zu **festen Uhrzeiten** ein paar Minuten (zum Beispiel damit Moos im Landteil feucht bleibt und alle Pflanzen genug Wasser bekommen, dazu regelmäßig Frischluft gegen Schimmel), egal was der Sensor sagt. Optionaler Vorratssensor: Warnung und kein Nebel, solange der Vorrat leer ist *(0.4.1)*. Der Lüfter kann nach dem Nebeln warten, damit er den frischen Nebel nicht wegbläst *(0.4.2)*.
 - **Wartung** *(0.4.3)*: ein Tipp vor der Reinigung oder dem Wasserwechsel, und Pumpen, Heizung, Nebler und Lüfter gehen 30 Minuten bis 4 Stunden lang nicht von selbst an; sie endet immer von selbst.
-- **Warnungen:** Wasser- und Lufttemperatur, Luftfeuchte, ausgefallene oder stumme Sensoren, Wassersensoren, die sich widersprechen, Geräte, die nicht erreichbar sind oder keinen Strom ziehen. An die gewählten Handys, nach einer einstellbaren Verzögerung.
+- **Warnungen:** Wasser- und Lufttemperatur, Luftfeuchte, ausgefallene oder stumme Sensoren, Wassersensoren, die sich widersprechen, eine Luftfeuchte, die sich nicht bewegt *(0.5.3)*, Geräte, die nicht erreichbar sind, aus bleiben oder keinen Strom ziehen. An die gewählten Handys, nach einer einstellbaren Verzögerung.
+- **Läuft weiter, wenn etwas ausfällt** *(0.5.0)*: Ein einzelner falscher Wassersensor lässt das Becken weder überhitzen noch auskühlen, und ein Fehler in einem Teil hält die anderen nicht an.
+- **Rechte der Benutzer** *(0.5.1)*: Wer in Home Assistant nur ansehen darf, kann das Becken nicht schalten und sein Logbuch nicht ändern.
 - **Logbuch und Erinnerungen:** Futterplan, Wasserwechsel, Beigaben, Filterpflege, Wassertests mit Diagramm; Einträge lassen sich löschen und korrigieren.
 - **Selbsttest:** prüft, ob jede Entität der Einrichtung existiert und antwortet. Nach einem Neustart wartet er, bis die Geräte wieder da sind *(0.4.10)*.
 - **Dashboard-Karte:** animierte Beckenszene mit Nachtmodus, Knöpfen und Logbuch, richtet sich selbst ein.
@@ -222,7 +224,7 @@ Alles davon ist aus, bis du es einrichtest. Ein Becken, das es nicht nutzt, verh
 ## Heizungsstufen
 1. **Nur an/aus.** Hält die Steckdose dauerhaft an; die Heizung regelt mit ihrem eigenen Thermostat.
 2. **Mit Leistungsmessung.** Erkennt zusätzlich eine Heizung, die an ist, aber keinen Strom zieht (defekt oder Thermostat ausgelöst).
-3. **Mit Temperatursensor und harter Abschaltung.** Schaltet nach Wassertemperatur (mehrere Sensoren werden gemittelt), hart aus über einer Grenze, Warnungen darunter und darüber. Fällt einer von mehreren Sensoren aus oder meldet er einen unmöglichen Wert (unter 0 oder über 50 °C, etwa die 85 °C oder -127 °C, die manche Sensoren bei einem Fehler senden), wird er weggelassen: Die Heizung regelt mit den übrigen Sensoren normal weiter und du bekommst eine Warnung. Erst wenn länger als die Alarmverzögerung kein Sensor einen brauchbaren Wert liefert, geht die Heizung aus, mit einem Alarm, sofort das Wasser zu prüfen. Ein träger Sensor, der nur bei einer Änderung sendet, zählt nie als ausgefallen. Der eigene Thermostat der Heizung bleibt die letzte Sicherung.
+3. **Mit Temperatursensor und harter Abschaltung.** Schaltet nach Wassertemperatur (mehrere Sensoren werden gemittelt, solange sie sich einig sind, siehe [Steuerung und Warnungen](#steuerung-und-warnungen)), hart aus über einer Grenze, Warnungen darunter und darüber. Fällt einer von mehreren Sensoren aus oder meldet er einen unmöglichen Wert (unter 0 oder über 50 °C, etwa die 85 °C oder -127 °C, die manche Sensoren bei einem Fehler senden), wird er weggelassen: Die Heizung regelt mit den übrigen Sensoren normal weiter und du bekommst eine Warnung. Erst wenn länger als die Alarmverzögerung kein Sensor einen brauchbaren Wert liefert, geht die Heizung aus, mit einem Alarm, sofort das Wasser zu prüfen. Ein träger Sensor, der nur bei einer Änderung sendet, zählt nie als ausgefallen. Der eigene Thermostat der Heizung bleibt die letzte Sicherung.
 
 ## Logbuch, Erinnerungen und Wasserwerte
 Der Knopf **Logbuch** auf der Karte öffnet einen Dialog für Fütterung, Wasserwechsel, Beigaben, Wasserwerte und Notizen.
@@ -250,16 +252,19 @@ Der Knopf **Logbuch** auf der Karte öffnet einen Dialog für Fütterung, Wasser
 ## Roadmap
 Im Moment geht Zuverlässigkeit vor: Aquaterra Pilot soll ein Becken mindestens so verlässlich steuern wie gut erprobte selbstgebaute Automationen, bevor neue Funktionen kommen. Jede geplante Funktion ist ein [Issue mit dem Label roadmap](https://github.com/Teschler193/aquaterra-pilot/issues?q=is%3Aissue+is%3Aopen+label%3Aroadmap), markiert mit Beckentyp und Priorität (P2 = als Nächstes, P3 = später). Kommentare und Stimmen dort helfen bei der Reihenfolge. Die Issues sind auf Englisch.
 
+- **Geplant für [0.6.0](https://github.com/Teschler193/aquaterra-pilot/milestone/2), Landteil und Terrarium:** [mehrere Heizungen](https://github.com/Teschler193/aquaterra-pilot/issues/15), [getrennte Lampen für Tageslicht, Wärmespot und UVB](https://github.com/Teschler193/aquaterra-pilot/issues/20).
+- **[Später](https://github.com/Teschler193/aquaterra-pilot/milestone/3), für Landtiere:** [Futtertiere, Häutungen, Gewicht](https://github.com/Teschler193/aquaterra-pilot/issues/25), [Winterruhe](https://github.com/Teschler193/aquaterra-pilot/issues/26).
 - **Erledigt mit 0.5.3:** feste Laufzeit für den Lüfter, auch ohne Sensor, und eine Warnung bei einem Feuchtewert, der sich stundenlang nicht ändert.
 - **Erledigt mit 0.5.2:** Der Lüfter schaltet nicht mehr im Minutentakt an und aus.
 - **Erledigt mit 0.5.1:** Sicherheitsprüfung: Rechte der Benutzer und Grenzen für alle Eingaben.
 - **Erledigt mit 0.5.0:** sicherer, wenn ein Sensor, ein Gerät oder ein Teil der Integration ausfällt.
 - **Erledigt mit 0.4.10:** Selbsttest und Warnungen warten nach einem Neustart, bis die Geräte antworten.
 - **Erledigt mit 0.4.9:** Mondlicht und Tageslicht kommen zurück, wenn die Licht-Steckdose kurz aus war.
-- **Erledigt mit 0.4.8:** Französisch und Niederländisch, der erste Teil von [weitere Sprachen](https://github.com/Teschler193/aquaterra-pilot/issues/27).
+- **Erledigt mit 0.4.8:** [Französisch und Niederländisch](https://github.com/Teschler193/aquaterra-pilot/issues/27).
+- **Erledigt mit 0.4.7:** Der Nebler hat Vorrang vor dem Lüfter, und der Lüfter hält an, wenn sein Feuchtesensor nass ist.
 - **Erledigt mit 0.4.6:** [warme und kühle Seite](https://github.com/Teschler193/aquaterra-pilot/issues/22).
+- **Erledigt mit 0.4.2 bis 0.4.5:** bearbeitbare Beckenseite, Wartung und ein Licht, das nach einem Neustart seines Controllers zurückfindet und das Becken nie im Dunkeln flutet.
 - **Erledigt mit 0.4.1:** [Betriebsstunden der UVB-Lampe](https://github.com/Teschler193/aquaterra-pilot/issues/21), [Nachtabsenkung für Terrarien](https://github.com/Teschler193/aquaterra-pilot/issues/23), [Nebeln zu festen Zeiten mit Vorrats-Warnung](https://github.com/Teschler193/aquaterra-pilot/issues/24), [Beckentyp steuert die Einrichtung](https://github.com/Teschler193/aquaterra-pilot/issues/11), [Licht-Vorschau im Zeitraffer](https://github.com/Teschler193/aquaterra-pilot/issues/13), [eigene Dashboard-Seite](https://github.com/Teschler193/aquaterra-pilot/issues/14), [CO₂-Ventil nach Lichtzeiten](https://github.com/Teschler193/aquaterra-pilot/issues/16), [Wasserstand und Nachfüllung mit Leck-Alarm](https://github.com/Teschler193/aquaterra-pilot/issues/17), [Futterautomat](https://github.com/Teschler193/aquaterra-pilot/issues/18), [Mondlicht](https://github.com/Teschler193/aquaterra-pilot/issues/19).
-- **Terrarium und Paludarium mit Landtieren:** [Tageslicht, Wärmespot und UVB](https://github.com/Teschler193/aquaterra-pilot/issues/20), [Futtertiere, Häutungen, Gewicht](https://github.com/Teschler193/aquaterra-pilot/issues/25), [Winterruhe](https://github.com/Teschler193/aquaterra-pilot/issues/26), [mehrere Heizungen](https://github.com/Teschler193/aquaterra-pilot/issues/15).
 
 Was jede Version geändert hat, steht im [CHANGELOG](https://github.com/Teschler193/aquaterra-pilot/blob/main/CHANGELOG.md) (Englisch). Ideen und Wünsche gern als [Issue](https://github.com/Teschler193/aquaterra-pilot/issues).
 

@@ -33,6 +33,8 @@ When something fails, the rest of the tank carries on, and the heater no longer 
 - **After updating:** restart Home Assistant.
 
 ## 0.4.10
+*Released together with 0.5.0.*
+
 No more false alarms after a restart: the self-test and the warnings wait until the devices answer.
 - **Fixed: the automatic self-test ran too early.** It started 2 minutes after the integration was loaded. Systems such as Zigbee2MQTT often need longer after a restart, so it reported sensors and sockets as not reachable although nothing was wrong. Now it runs as soon as every device of the tank answers, at the latest 15 minutes after Home Assistant has started.
 - **Fixed: "not reachable" warnings during the start.** With a short alarm delay, sensors and devices that were still starting were reported to the phones. These warnings now wait in the same way. Real failures are not hidden: the time without an answer counts from the beginning, so with the default delay of 15 minutes a sensor that stays away is reported about 15 minutes after the start, as before.
@@ -50,6 +52,8 @@ The moonlight comes back by itself after the light's socket was off for a moment
 - **After updating:** restart Home Assistant.
 
 ## 0.4.8
+*Released together with 0.4.9.*
+
 Aquaterra Pilot speaks French and Dutch, next to English and German. Nothing is switched differently.
 - **New: French and Dutch.** Everything is translated: the setup with all help texts, entities, warnings and reminders on the phone, the logbook, the card with its editor and dialogs, and the Aquaterra page. The setup, the card and the Aquaterra page follow the language of the Home Assistant user; entity names, messages and the logbook follow the language of the Home Assistant system. Every other language still shows English.
 - **Changed: options in the card editor** (lamp, fish, animal, cabinet, buttons) are shown in your language only, no longer in German and English side by side.
@@ -58,6 +62,8 @@ Aquaterra Pilot speaks French and Dutch, next to English and German. Nothing is 
 - **After updating:** restart Home Assistant and reload the browser page once.
 
 ## 0.4.7
+*Released together with 0.4.9.*
+
 The mister has priority: while it runs, the fan is off. And a wet humidity sensor no longer keeps the fan running for hours.
 - **New: the fan stops when it has no effect.** A drop of water in the humidity sensor can make it read almost 100 % for hours; the fan ran all that time and cooled the tank down. If the humidity stays above *Fan on above* and falls by less than 3 % in 30 minutes of running, the fan now stops and a warning asks you to check the sensor and the fan. It tries again after 3 hours, and at once works as usual when the humidity is clearly below *Fan on above*. Fixed times still apply. Only for humidity sensors: a fan that cools by temperature is never stopped. The time can be changed in the fan setup (0 = off).
 - **Changed: the fan goes off when the mister starts.** Until now a fan that was already running stayed on during the misting, and without a set wait its sensor could even start it in the middle of it. Now the fan is off for as long as the mister runs, whatever its sensor or a fixed time says and whoever switched the mister on. A fan switched on by hand goes off again at once. There is nothing to set. *Tested with simulations, not yet on real hardware.*

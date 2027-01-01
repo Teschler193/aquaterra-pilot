@@ -1,6 +1,6 @@
 # Aquaterra Pilot
 
-[![Release](https://img.shields.io/github/v/release/Teschler193/aquaterra-pilot?include_prereleases&label=release)](https://github.com/Teschler193/aquaterra-pilot/releases) [![Tests](https://github.com/Teschler193/aquaterra-pilot/actions/workflows/tests.yml/badge.svg)](https://github.com/Teschler193/aquaterra-pilot/actions/workflows/tests.yml) [![Validate](https://github.com/Teschler193/aquaterra-pilot/actions/workflows/validate.yml/badge.svg)](https://github.com/Teschler193/aquaterra-pilot/actions/workflows/validate.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Teschler193/aquaterra-pilot/blob/main/LICENSE)
+[![Release](https://img.shields.io/github/v/release/Teschler193/aquaterra-pilot?label=release)](https://github.com/Teschler193/aquaterra-pilot/releases) [![Tests](https://github.com/Teschler193/aquaterra-pilot/actions/workflows/tests.yml/badge.svg)](https://github.com/Teschler193/aquaterra-pilot/actions/workflows/tests.yml) [![Validate](https://github.com/Teschler193/aquaterra-pilot/actions/workflows/validate.yml/badge.svg)](https://github.com/Teschler193/aquaterra-pilot/actions/workflows/validate.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Teschler193/aquaterra-pilot/blob/main/LICENSE)
 
 **English** · [Deutsch](https://github.com/Teschler193/aquaterra-pilot/blob/main/README.de.md)
 
@@ -10,7 +10,7 @@
 
 You set up a **virtual tank**, pick the modules you have and assign your own entities. Any switchable or measuring socket, any lamp Home Assistant knows: no specific brands, no extra hardware.
 
-> **Status: early development (0.4.x).** Everything below works today, but treat it as young software. After setup the **Control** switch is off, so nothing is switched until you turn it on. While it is off, the logbook shows what the integration *would* have switched, so you can compare it with your existing automations first.
+> **Status: early development (0.5.x).** Everything below works today, but treat it as young software. After setup the **Control** switch is off, so nothing is switched until you turn it on. While it is off, the logbook shows what the integration *would* have switched, so you can compare it with your existing automations first.
 
 📖 **[User guide](https://github.com/Teschler193/aquaterra-pilot/blob/main/docs/GUIDE.md):** where to find things, click paths with pictures and every field of the setup explained.
 
@@ -34,9 +34,11 @@ You set up a **virtual tank**, pick the modules you have and assign your own ent
 - **Light socket:** always stays on, so a lamp that starts bright never floods the tank in the dark; night and moonlight are made with the lamp alone *(0.4.5)*. A lamp or controller that restarts gets its scheduled state sent again *(0.4.4)*. Overheat protection (light off when the air gets too warm).
 - **Pumps and filter:** any number of pumps, always on or in an interval cycle, feeding mode that pauses them, power watchdog with automatic restart.
 - **Heater:** three stages from a plain switch up to temperature control with a hard cut-off; night setback for terrariums *(0.4.1)*.
-- **Mister and fan:** humidity windows for day and night, maximum run time and pause; fan by humidity or temperature. Both can also run at **fixed times** for a few minutes (for example to keep moss on the land part damp and give all plants enough water, plus regular fresh air against mould), whatever the sensor says. Optional reservoir sensor: warning and no misting while it is empty *(0.4.1)*. The fan can wait after misting so it does not blow the fresh mist away *(0.4.2)*.
+- **Mister and fan:** humidity windows for day and night, maximum run time and pause; fan by humidity or temperature, with minimum times so it does not switch every minute *(0.5.2)* or with a **fixed run length** such as 20 minutes on and 60 off, also without a sensor *(0.5.3)*. While the mister runs, the fan is off *(0.4.7)*. Both can also run at **fixed times** for a few minutes (for example to keep moss on the land part damp and give all plants enough water, plus regular fresh air against mould), whatever the sensor says. Optional reservoir sensor: warning and no misting while it is empty *(0.4.1)*. The fan can wait after misting so it does not blow the fresh mist away *(0.4.2)*.
 - **Maintenance** *(0.4.3)*: one tap before cleaning or a water change, and pumps, heater, mister and fan do not come on by themselves for 30 minutes to 4 hours; it always ends by itself.
-- **Warnings:** water and air temperature, humidity, sensors that fail or go silent, water sensors that disagree, devices that are unavailable or draw no power. Sent to the phones you choose, after a delay you set.
+- **Warnings:** water and air temperature, humidity, sensors that fail or go silent, water sensors that disagree, a humidity that does not move *(0.5.3)*, devices that are unavailable, stay off or draw no power. Sent to the phones you choose, after a delay you set.
+- **Carries on when something fails** *(0.5.0)*: one wrong water sensor neither overheats nor cools the tank, and an error in one part does not stop the others.
+- **Rights of users** *(0.5.1)*: who may only look in Home Assistant cannot switch the tank or change its logbook.
 - **Logbook and reminders:** feeding plan, water changes, additives, filter care, water value tests with a chart; entries can be deleted and corrected.
 - **Self-test:** checks that every entity of the setup exists and answers. After a restart it waits until the devices are back *(0.4.10)*.
 - **Dashboard card:** animated tank scene with night mode, buttons and the logbook, set up automatically.
@@ -178,7 +180,7 @@ Warnings go to the phones chosen in the setup, after the alarm delay (default 15
 
 **Fixed times for mister and fan:** in the setup of the mister and the fan, enter times such as `08:00, 12:00, 16:00` and a run time. At these times the device runs, even when the sensor says the air is fine. The fan waits while the mister runs, and a fixed run is not cut short by the humidity target or the run-time limit.
 
-**The mister has priority over the fan** *(0.4.7)*: as soon as the mister runs, the fan goes off and stays off until the mister is done, whatever the fan's sensor or a fixed time says. A fan switched on by hand goes off again at once, too. It does not matter who switched the mister on. The rest of a fixed fan run follows after the misting. Only a fan without a sensor and without fixed times is never switched.
+**The mister has priority over the fan** *(0.4.7)*: as soon as the mister runs, the fan goes off and stays off until the mister is done, whatever the fan's sensor or a fixed time says. A fan switched on by hand goes off again at once, too. It does not matter who switched the mister on. The rest of a fixed fan run follows after the misting. Only a fan without a sensor, without fixed times and without a fixed run length is never switched.
 
 **Fan: fixed run length, minimum run time and pause** *(0.5.2, fan setup)*: a fan that blows on its own sensor makes the reading swing within a minute or two. So that the socket does not switch all the time, the sensor rule lets the fan run at least 5 minutes and then keeps it off at least 10. Both can be changed, 0 = none. With a **fixed run length** *(0.5.3)* (for example 20 minutes on, then off for at least 60) the sensor only starts the fan and the clock alone ends the run, even when the humidity has fallen far. This also works without any sensor: run and pause then take turns. The mister, fixed times and safety switch-offs do not wait.
 
@@ -222,7 +224,7 @@ All of these are off until you set them up. A tank that does not use them behave
 ## Heater stages
 1. **On/off only.** Keeps the socket on all the time; the heater regulates with its own thermostat.
 2. **With power measurement.** Also detects a heater that is on but draws no power (defect or tripped thermostat).
-3. **With temperature sensor and hard cut-off.** Switches on the water temperature (several sensors are averaged), hard off above a limit, warnings below and above. If one of several sensors fails or reports an impossible value (below 0 or above 50 °C, such as the 85 °C or -127 °C that some sensors send on a fault), it is left out: the heater keeps regulating on the remaining sensors and you get a warning. Only when no sensor delivers a usable value for longer than the alarm delay does the heater go off, with an alarm to check the water at once. A slow sensor that only reports on a change never counts as failed. The heater's own thermostat stays the last line of defence.
+3. **With temperature sensor and hard cut-off.** Switches on the water temperature (several sensors are averaged as long as they agree, see [Control and warnings](#control-and-warnings)), hard off above a limit, warnings below and above. If one of several sensors fails or reports an impossible value (below 0 or above 50 °C, such as the 85 °C or -127 °C that some sensors send on a fault), it is left out: the heater keeps regulating on the remaining sensors and you get a warning. Only when no sensor delivers a usable value for longer than the alarm delay does the heater go off, with an alarm to check the water at once. A slow sensor that only reports on a change never counts as failed. The heater's own thermostat stays the last line of defence.
 
 ## Logbook, reminders and water values
 The **Logbook** button on the card opens a dialog to log feeding, water changes, additives, water values and notes.
@@ -250,16 +252,19 @@ The **Logbook** button on the card opens a dialog to log feeding, water changes,
 ## Roadmap
 The current focus is reliability: Aquaterra Pilot should run a tank at least as dependably as well-tested hand-made automations before new features follow. Each planned feature is an [issue with the label roadmap](https://github.com/Teschler193/aquaterra-pilot/issues?q=is%3Aissue+is%3Aopen+label%3Aroadmap), marked with the tank type and a priority (P2 = next, P3 = later). Comments and votes there help to choose what comes first.
 
+- **Planned for [0.6.0](https://github.com/Teschler193/aquaterra-pilot/milestone/2), land part and terrarium:** [several heaters](https://github.com/Teschler193/aquaterra-pilot/issues/15), [separate lamps for daylight, basking spot and UVB](https://github.com/Teschler193/aquaterra-pilot/issues/20).
+- **[Later](https://github.com/Teschler193/aquaterra-pilot/milestone/3), for land animals:** [feeder insects, moults, weight](https://github.com/Teschler193/aquaterra-pilot/issues/25), [winter rest](https://github.com/Teschler193/aquaterra-pilot/issues/26).
 - **Done in 0.5.3:** fixed run length for the fan, also without a sensor, and a warning when the humidity has not moved for hours.
 - **Done in 0.5.2:** the fan no longer switches on and off every minute.
 - **Done in 0.5.1:** security check: rights of users and limits for all input.
 - **Done in 0.5.0:** safer when a sensor, a device or a part of the integration fails.
 - **Done in 0.4.10:** self-test and warnings wait after a restart until the devices answer.
 - **Done in 0.4.9:** moonlight and daylight come back after the light's socket was off for a moment.
-- **Done in 0.4.8:** French and Dutch, the first part of [more languages](https://github.com/Teschler193/aquaterra-pilot/issues/27).
+- **Done in 0.4.8:** [French and Dutch](https://github.com/Teschler193/aquaterra-pilot/issues/27).
+- **Done in 0.4.7:** the mister has priority over the fan, and the fan stops when its humidity sensor is wet.
 - **Done in 0.4.6:** [warm and cool side](https://github.com/Teschler193/aquaterra-pilot/issues/22).
+- **Done in 0.4.2 to 0.4.5:** editable tank page, maintenance, and a light that finds its way back after a restart of its controller and never floods the tank in the dark.
 - **Done in 0.4.1:** [UVB lamp hours](https://github.com/Teschler193/aquaterra-pilot/issues/21), [night setback for terrariums](https://github.com/Teschler193/aquaterra-pilot/issues/23), [misting at fixed times with a reservoir warning](https://github.com/Teschler193/aquaterra-pilot/issues/24), [tank type shapes the setup](https://github.com/Teschler193/aquaterra-pilot/issues/11), [light preview in time-lapse](https://github.com/Teschler193/aquaterra-pilot/issues/13), [own dashboard page](https://github.com/Teschler193/aquaterra-pilot/issues/14), [CO2 valve tied to the light](https://github.com/Teschler193/aquaterra-pilot/issues/16), [water level and top-up with leak alarm](https://github.com/Teschler193/aquaterra-pilot/issues/17), [automatic feeder](https://github.com/Teschler193/aquaterra-pilot/issues/18), [moonlight](https://github.com/Teschler193/aquaterra-pilot/issues/19).
-- **Terrarium and paludarium with land animals:** [daylight, basking spot and UVB](https://github.com/Teschler193/aquaterra-pilot/issues/20), [feeder insects, moults, weight](https://github.com/Teschler193/aquaterra-pilot/issues/25), [winter rest](https://github.com/Teschler193/aquaterra-pilot/issues/26), [several heaters](https://github.com/Teschler193/aquaterra-pilot/issues/15).
 
 What each version changed is in the [CHANGELOG](https://github.com/Teschler193/aquaterra-pilot/blob/main/CHANGELOG.md). Ideas and wishes are welcome as [issues](https://github.com/Teschler193/aquaterra-pilot/issues).
 
