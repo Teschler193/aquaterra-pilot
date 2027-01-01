@@ -41,7 +41,7 @@ Only stage 1 is required to work; the richer stages are never the default.
 1. **On/off only** - hysteresis only if a temperature sensor exists; otherwise a plain switch.
 2. **With power measurement** - detects "heater switched on but draws no power" (defect, tripped thermostat).
 3. **With temperature sensor + hard cut-off** - hysteresis on the water temperature, hard OFF above a limit,
-   alarm below/above limits. One failed sensor is left out; only when no sensor delivers a usable value -> heater off + alarm. The heater's own mechanical thermostat stays the last line of defence.
+   alarm below/above limits. One failed sensor is left out; only when no sensor delivers a usable value -> heater off + alarm. Sensors that contradict each other (2 °C or more): `water_sensors.py`. The heater's own mechanical thermostat stays the last line of defence.
 
 ## Inventory findings (to take over)
 - Mister: day/night humidity windows, max runtime and minimum pause. It has priority: while it runs, the fan is off.
@@ -71,4 +71,5 @@ German, English, French, Dutch; everything else falls back to English. A new or 
 - Dashboard: one generated view per tank (cards depend on enabled modules).
 - Data model: config entry + options flow per module, entities (sensor/binary_sensor/number/time/switch), services for logging events.
 - Migration: run next to existing automations for several days before switching them off.
+- Each part of the check (`TankController.tick`) runs in `_part()`: an error stays in that part. A new part needs a name in `_PARTS` (`messages.py`) and, if it can do harm unwatched, an entry in `_part_fail_safe()`.
 - Docs, tests and release notes never contain personal entity ids, names or addresses (see `docs/RELEASING.md`).

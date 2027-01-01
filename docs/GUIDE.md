@@ -4,7 +4,7 @@
 
 This guide walks through the whole integration: where to find things, how to change them and what every field does. You do not have to read it from start to finish. If you are looking for something specific, start with [Where do I find what?](#where-do-i-find-what) or [How do I …?](#how-do-i-)
 
-Names in bold appear exactly like this in Home Assistant. Setting up and changing things needs an administrator account. Written for version 0.4.10.
+Names in bold appear exactly like this in Home Assistant. Setting up and changing things needs an administrator account. Written for version 0.5.0.
 
 ## Contents
 - [Where do I find what?](#where-do-i-find-what)
@@ -185,6 +185,8 @@ Add each pump on its own. When changing them, mind the [note on several entries]
 ### Fan
 The fan follows a sensor, fixed times or both. Without a sensor and without times the integration does not switch it.
 
+**If the humidity sensor fails,** the fan goes off after the alarm delay. A fan that cools by temperature goes on. Fixed times still apply.
+
 **The mister has priority:** while the mister runs, the fan is off, whatever the sensor or a fixed time says. If you switch it on by hand, it goes off again at once. Afterwards the fan follows its rules again.
 
 | Field | Default | What it does |
@@ -216,7 +218,7 @@ First you choose the **Heater type**:
 | **Heater socket** | | What is switched |
 | **Power sensor** | | Required for type 2, optional for type 3 |
 | **Alarm if it draws less than (W) while on** | 5 W | Below this the heater counts as drawing no power |
-| **Temperature sensors (water)** | | Several are averaged. If one fails, the others carry on |
+| **Temperature sensors (water)** | | Several are averaged. If one fails, the others carry on. If they contradict each other, see below |
 | **Heater on below** | 23.5 °C (terrarium 25) | |
 | **Heater off from** | 24 °C (terrarium 27) | A little higher than "on below", so the heater does not switch all the time |
 | **Hard cut-off above** | 26 °C (terrarium 32) | Safety cut-off with a warning, even if you switched the heater on by hand |
@@ -226,6 +228,10 @@ First you choose the **Heater type**:
 | **Night setback until** | 07:00 | End ⚠️ |
 
 ⚠️ = not yet tested on real hardware, only with simulations.
+
+**If the sensors differ by 2 °C or more,** one of them is probably dry or broken, and you get a warning. Please check with a thermometer. Until they agree again (aquarium and paludarium):
+- With three or more sensors, the majority counts.
+- With two, the heater follows the colder one and goes off when the warmer one reaches **Hard cut-off above**. So the tank neither gets cold nor too hot. If the warmer one does not cool down while the heater is off, but the other does, it is ignored.
 
 If not a single temperature sensor gives a usable value for longer than the alarm delay, the heater goes off and you get an alarm. The heater's own thermostat remains the last safeguard: set it a little above "off from".
 
@@ -240,7 +246,7 @@ If not a single temperature sensor gives a usable value for longer than the alar
 | **Day: off above** | 75 % | |
 | **Night: on below** | 75 % | |
 | **Night: off above** | 85 % | |
-| **Maximum run time** | 10 min | Then it goes off even if the target is not reached, and you get a warning (often the reservoir is empty) |
+| **Maximum run time** | 10 min | Then it goes off even if the target is not reached, and you get a warning (often the reservoir is empty). If the humidity does not rise in three full runs in a row, the mister pauses and tries one run every 3 hours. Fixed times still apply |
 | **Minimum pause** | 10 min | Pause before the sensor may start it again |
 | **Also spray at these times (optional, e.g. 08:00, 12:00, 16:00)** | | Mists at these times even when the humidity is fine, for example for moss |
 | **Spray time at these times** | 3 min | Length of each run |
@@ -445,6 +451,9 @@ The actions for your own automations (for example `aquaterra_pilot.feeding_mode`
 | No moonlight after the light's socket was off for a moment | Fixed in 0.4.9: update the integration and restart Home Assistant |
 | The mister goes off again at once | The humidity sensor gives no value, none is chosen, or the reservoir counts as empty |
 | Warning "the air humidity does not fall" | Dry the humidity sensor and hang it where nothing drips on it and the mist does not hit it. Start [maintenance](#maintenance-cleaning-water-change) first, else the mister starts when the sensor measures dry room air |
+| Warning "the air humidity does not rise" | Fill the reservoir, check the mister and the humidity sensor. The mister works as usual again as soon as the humidity rises |
+| Warning "should run but has stayed off" | The socket does not switch the pump on. Check whether it answers and is not locked, and try it by hand |
+| Warning "Internal error in the part …" | Check this device on the tank, then restart Home Assistant. If it comes back, please open an issue |
 | The fan starts after every misting | Set **Sensor rule waits after the mister** |
 | No messages on the phone | No phone is chosen under Warnings |
 | Card or page is missing or looks old after an update | Restart Home Assistant, then reload the page in the browser (in the app, reset the frontend cache) |

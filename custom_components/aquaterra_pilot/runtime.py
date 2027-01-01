@@ -28,6 +28,7 @@ _LOGGER = logging.getLogger(__name__)
 TICK = timedelta(seconds=30)
 ONOFF_GRACE_S = 20  # devices report back a moment after our own command
 BRIGHTNESS_GRACE_S = 90
+CALL_WAIT_S = 20  # a device that never answers must not hold up all the others
 # After a start of Home Assistant other systems (such as Zigbee2MQTT) may need minutes until their devices answer.
 STARTUP_SETTLE_S = 20  # the first look comes this long after our own setup
 STARTUP_GRACE_S = 15 * 60  # counted from "Home Assistant started", ends earlier once every entity answers
@@ -52,6 +53,7 @@ class HaIo:
         self.hass = hass
         self.own_contexts: deque[str] = deque(maxlen=300)
         self._last_cmd: dict[str, Any] = {}
+        self._pending: set[tuple] = set()  # calls that never came back, see _wait()
 
     def get(self, entity_id: str) -> Obs | None:
         st = self.hass.states.get(entity_id)
@@ -72,16 +74,42 @@ class HaIo:
         self.own_contexts.append(ctx.id)
         self._last_cmd[data.get("entity_id", "")] = dt_util.utcnow()
         try:
-            await self.hass.services.async_call(domain, service, data, blocking=True, context=ctx)
+            key = (domain, service, data.get("entity_id"))
+            if key in self._pending:
+                return False  # the same command is still waiting for an answer: do not pile up more
+            if not await self._wait(self.hass.services.async_call(domain, service, data, blocking=True, context=ctx), key):
+                _LOGGER.warning("Service %s.%s for %s does not answer", domain, service, data.get("entity_id"))
+                return False
         except Exception:  # a device that does not answer must not stop the rest
             _LOGGER.warning("Service %s.%s for %s failed", domain, service, data.get("entity_id"), exc_info=True)
             return False
         return True
 
+    async def _wait(self, call: Any, key: tuple | None = None) -> bool:
+        """Wait for a service call, but not for ever. A slow device may still finish later."""
+        task = asyncio.ensure_future(call)
+        done, _ = await asyncio.wait({task}, timeout=CALL_WAIT_S)
+        if not done:
+            if key:
+                self._pending.add(key)
+            if not getattr(self.hass, "is_running", True):
+                task.cancel()  # Home Assistant waits for every open call before it finishes its start; it is tried again
+
+            def _late(t: asyncio.Future) -> None:
+                self._pending.discard(key)
+                if not t.cancelled():
+                    t.exception()  # an error that comes later is not news
+            task.add_done_callback(_late)
+            return False
+        task.result()
+        return True
+
     async def notify(self, service: str, title: str, message: str) -> None:
         domain, _, name = service.partition(".")
         try:
-            await self.hass.services.async_call(domain, name, {"title": title, "message": message}, blocking=True)
+            if not await self._wait(
+                    self.hass.services.async_call(domain, name, {"title": title, "message": message}, blocking=True)):
+                _LOGGER.warning("Notification via %s does not answer", service)
         except Exception:
             _LOGGER.warning("Notification via %s failed", service, exc_info=True)
 

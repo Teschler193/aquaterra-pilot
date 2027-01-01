@@ -2,6 +2,18 @@
 
 All notable changes per version, written for people who use the integration. Newest first. Planned work is in the [roadmap](#roadmap) below.
 
+## 0.5.0
+When something fails, the rest of the tank carries on, and the heater no longer trusts the average of two sensors that contradict each other. In normal operation nothing changes, and there is nothing to set.
+- **Fixed: overheated water with one wrong temperature sensor** (heater type 3, aquarium and paludarium). Several sensors were averaged, also for the hard cut-off. If one of two hung dry at 20 °C, the water could reach 28 °C before the average was high enough. Now, when sensors differ by 2 °C or more: with three or more, the majority counts. With two, the heater follows the colder one, so the tank does not get cold, and goes off at *Hard cut-off above* of the warmer one, so it does not get too hot. If the warmer one holds the heater off but does not cool down while the other does, it is the faulty one and is ignored until both agree again. The water can move between *Heater on below* and *Hard cut-off above* during that time, in rare cases up to about 1.5 °C beyond, and the warning asks you to check with a thermometer. In a terrarium the average stays, because warm and cool spots are normal there.
+- **Fixed: an error in one part stopped everything.** An unexpected error, for example in the light, kept the heater, pumps and all other devices from being controlled, and only the system log knew. Now every part, and every pump, works on its own. If the error lasts 2 minutes, a warning names the part. A mister, top-up pump, CO2 valve or humidity fan that nobody watches any more is switched off, a heater of type 3 after the alarm delay.
+- **Fixed: a device that never answers held up all others.** The integration now waits 20 seconds at most.
+- **New: warning when a pump stays off.** It should run and was switched on, but still reports "off" after the alarm delay.
+- **Fixed: the fan ran on without end when its humidity sensor failed.** It now goes off after the alarm delay. Fixed times still apply. A fan that cools by temperature goes on, because stopping it could overheat the animals.
+- **New: the mister pauses when it has no effect.** If the humidity does not rise by 3 % in three full runs in a row (at least 15 minutes of spraying together), the reservoir is probably empty or the sensor broken. Until now it sprayed again after every pause, day and night. Now a warning comes and one run is tried every 3 hours, until the humidity rises. Fixed times still apply.
+- **New: a failed sensor of the mister or fan is reported** even if it is not chosen in the module *Sensors*.
+- *Tested with simulated faults, also in a real Home Assistant, but not yet on a real tank.*
+- **After updating:** restart Home Assistant.
+
 ## 0.4.10
 No more false alarms after a restart: the self-test and the warnings wait until the devices answer.
 - **Fixed: the automatic self-test ran too early.** It started 2 minutes after the integration was loaded. Systems such as Zigbee2MQTT often need longer after a restart, so it reported sensors and sockets as not reachable although nothing was wrong. Now it runs as soon as every device of the tank answers, at the latest 15 minutes after Home Assistant has started.
