@@ -46,8 +46,8 @@ def test_mister_switched_by_hand_or_another_app_counts_too():
     assert not _on(io)
     assert len(_fan_calls(io)) == 1  # off once, no going back and forth
     io.states["switch.m"] = Obs("off")
-    run(c, _m(3))
-    assert _on(io)  # no wait set: the sensor rule applies at once
+    run(c, _m(3), _m(11))
+    assert _on(io)  # no wait set: only the fan's minimum pause of 10 minutes counts, from when it went off
 
 
 def test_same_fixed_time_mister_first_then_the_fan():
@@ -102,7 +102,7 @@ def test_fan_switched_on_by_hand_before_the_mister_goes_off_too():
     run(c, _m(1))
     assert not _on(io)
     io.states["switch.m"] = Obs("off")
-    run(c, _m(5))
+    run(c, _m(5), _m(16))  # 10 minutes minimum pause of the fan
     assert _on(io)  # no hand pause is left: the sensor rule applies again
 
 

@@ -162,7 +162,8 @@ CONF_DAY_OFF_ABOVE = "day_off_above"
 CONF_NIGHT_ON_BELOW = "night_on_below"
 CONF_NIGHT_OFF_ABOVE = "night_off_above"
 CONF_MAX_RUNTIME = "max_runtime_min"
-CONF_MIN_PAUSE = "min_pause_min"
+CONF_MIN_PAUSE = "min_pause_min"  # mister and fan
+CONF_MIN_RUN = "min_run_min"  # fan: its sensor rule does not switch it off earlier
 
 CONF_WATER_TEMP = "water_temp_sensors"
 CONF_AIR_TEMP = "air_temp_sensor"

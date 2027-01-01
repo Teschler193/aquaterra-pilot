@@ -6,6 +6,8 @@ from datetime import datetime
 NO_EFFECT_MIN = 30  # the fan has run this long and the humidity did not fall: a wet or broken sensor, or no air flow
 NO_EFFECT_DROP = 3.0  # percent it has to fall within that time
 NO_EFFECT_RETRY_MIN = 180  # after that the sensor rule tries again
+MIN_RUN_MIN = 5  # the sensor rule lets the fan run at least this long ...
+MIN_PAUSE_MIN = 10  # ... and keeps it off at least this long
 
 
 def decide_fan(*, is_on: bool | None, value: float | None, on_above: float, off_below: float) -> str | None:
@@ -16,6 +18,33 @@ def decide_fan(*, is_on: bool | None, value: float | None, on_above: float, off_
     if value <= off_below and is_on:
         return "off"
     return None
+
+
+class FanPace:
+    """Keeps the sensor rule from switching the fan on and off all the time.
+
+    A fan that blows on its own sensor makes the reading swing between "on above" and "off below" within a minute or
+    two, and the relay of the socket wears out. Only for the sensor rule: the mister, fixed times, a lost sensor and
+    the check for a wet sensor do not wait."""
+
+    def __init__(self) -> None:
+        self._on: bool | None = None
+        self._since: datetime | None = None  # None: not known how long it has been like this (after a start)
+
+    def update(self, now: datetime, is_on: bool | None) -> None:
+        if is_on is None:
+            return  # not reachable: keep what is known
+        if self._on is not None and is_on != self._on:
+            self._since = now
+        elif self._since and self._since > now:
+            self._since = now  # the clock was set back
+        self._on = is_on
+
+    def allow(self, now: datetime, act: str | None, *, min_run: float, min_pause: float) -> str | None:
+        if act is None or self._since is None:
+            return act
+        wait = min_run if act == "off" else min_pause
+        return act if (now - self._since).total_seconds() / 60 >= wait else None
 
 
 class FanEffect:

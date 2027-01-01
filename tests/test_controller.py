@@ -180,7 +180,7 @@ def test_fan_follows_humidity():
     run(c, D(12))
     assert io.states["switch.fan"].state == "on"
     io.set("sensor.hum", 75)
-    run(c, D(12, 5))
+    run(c, D(12, 1), D(12, 6))  # minimum run time of 5 minutes, see test_fan_pace052
     assert io.states["switch.fan"].state == "off"
 
 
