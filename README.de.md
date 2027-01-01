@@ -167,7 +167,7 @@ Warnungen gehen nach der Alarmverzögerung (Standard 15 Minuten) an die gewählt
 - eine Pumpe, die laufen soll, aber trotz Einschalten aus bleibt *(0.5.0)*,
 - ein Nebler, der mehrmals läuft, ohne dass die Feuchte steigt *(0.5.0)*: Er macht Pause und versucht es alle 3 Stunden wieder,
 - ein interner Fehler in einem Teil der Integration *(0.5.0)*: Alle anderen Geräte arbeiten weiter,
-- eine Luftfeuchte, die sich 4 Stunden lang nicht ändert *(0.5.2)*: Wahrscheinlich ist der Sensor nass oder er hängt. Die Zeit steht im Modul Warnungen, 0 = aus,
+- eine Luftfeuchte, die sich 4 Stunden lang nicht ändert *(0.5.3)*: Wahrscheinlich ist der Sensor nass oder er hängt. Die Zeit steht im Modul Warnungen, 0 = aus,
 - ein Lüfter, der 30 Minuten läuft, ohne dass die Feuchte sinkt *(0.4.7)*: Wahrscheinlich ist der Feuchtesensor nass oder defekt. Der Lüfter hält an, statt das Becken nach einem falschen Wert auszukühlen, und versucht es nach 3 Stunden wieder. Die Zeit steht in der Lüfter-Einrichtung, 0 = aus.
 
 **Wassersensoren, die sich widersprechen** *(0.5.0)*: Weichen sie 2 °C oder mehr voneinander ab, nimmt die Heizung (Typ 3) nicht mehr den Mittelwert. Bei drei oder mehr Sensoren zählt die Mehrheit. Bei zweien richtet sie sich nach dem kälteren und geht an der Notabschaltung des wärmeren aus. So kann ein einzelner falscher Sensor das Becken weder überhitzen noch auskühlen lassen.
@@ -180,7 +180,7 @@ Warnungen gehen nach der Alarmverzögerung (Standard 15 Minuten) an die gewählt
 
 **Der Nebler hat Vorrang vor dem Lüfter** *(0.4.7)*: Sobald der Nebler läuft, geht der Lüfter aus und bleibt aus, bis der Nebler fertig ist, egal was der Sensor des Lüfters oder eine feste Zeit sagt. Auch ein von Hand eingeschalteter Lüfter geht gleich wieder aus. Wer den Nebler eingeschaltet hat, spielt keine Rolle. Der Rest eines festen Lüfterlaufs folgt nach dem Nebeln. Nur ein Lüfter ohne Sensor, ohne feste Zeiten und ohne feste Laufzeit wird nie geschaltet.
 
-**Lüfter: feste Laufzeit, Mindestlaufzeit und Pause** *(0.5.2, Lüfter-Einrichtung)*: Bläst ein Lüfter auf seinen eigenen Sensor, schwankt der Wert innerhalb von ein, zwei Minuten stark. Damit die Steckdose nicht ständig schaltet, lässt die Sensor-Regel den Lüfter mindestens 5 Minuten laufen und danach mindestens 10 Minuten aus. Beides ist einstellbar, 0 = keine. Mit einer **festen Laufzeit** (zum Beispiel 20 Minuten an, danach mindestens 60 aus) startet der Sensor den Lüfter nur, und allein die Uhr beendet den Lauf, auch wenn die Feuchte schon weit gesunken ist. Das geht auch ganz ohne Sensor: Dann wechseln sich Lauf und Pause ab. Nebler, feste Zeiten und Sicherheitsabschaltungen warten nicht.
+**Lüfter: feste Laufzeit, Mindestlaufzeit und Pause** *(0.5.2, Lüfter-Einrichtung)*: Bläst ein Lüfter auf seinen eigenen Sensor, schwankt der Wert innerhalb von ein, zwei Minuten stark. Damit die Steckdose nicht ständig schaltet, lässt die Sensor-Regel den Lüfter mindestens 5 Minuten laufen und danach mindestens 10 Minuten aus. Beides ist einstellbar, 0 = keine. Mit einer **festen Laufzeit** *(0.5.3)* (zum Beispiel 20 Minuten an, danach mindestens 60 aus) startet der Sensor den Lüfter nur, und allein die Uhr beendet den Lauf, auch wenn die Feuchte schon weit gesunken ist. Das geht auch ganz ohne Sensor: Dann wechseln sich Lauf und Pause ab. Nebler, feste Zeiten und Sicherheitsabschaltungen warten nicht.
 
 **Lüfter wartet nach dem Nebler** *(0.4.2, Lüfter-Einrichtung)*: Der Nebler selbst treibt die Feuchte über das *Lüfter an über* des Lüfters. Ohne Wartezeit springt der Lüfter darum gleich nach jedem Nebeln an und bläst den frischen Nebel weg. Mit *Sensor-Regel wartet nach dem Nebler* (Minuten, 0 = aus) gilt die Sensor-Regel erst wieder so lange, nachdem der Nebler ausgegangen ist. Seit 0.4.5 läuft die Wartezeit nach einem Neustart von Home Assistant weiter. Feste Lüfterzeiten sind davon nicht betroffen.
 
@@ -250,7 +250,8 @@ Der Knopf **Logbuch** auf der Karte öffnet einen Dialog für Fütterung, Wasser
 ## Roadmap
 Im Moment geht Zuverlässigkeit vor: Aquaterra Pilot soll ein Becken mindestens so verlässlich steuern wie gut erprobte selbstgebaute Automationen, bevor neue Funktionen kommen. Jede geplante Funktion ist ein [Issue mit dem Label roadmap](https://github.com/Teschler193/aquaterra-pilot/issues?q=is%3Aissue+is%3Aopen+label%3Aroadmap), markiert mit Beckentyp und Priorität (P2 = als Nächstes, P3 = später). Kommentare und Stimmen dort helfen bei der Reihenfolge. Die Issues sind auf Englisch.
 
-- **Erledigt mit 0.5.2:** feste Laufzeit und Pause für den Lüfter, auch ohne Sensor, kein Schalten im Minutentakt mehr, Warnung bei einem Feuchtewert, der sich stundenlang nicht ändert.
+- **Erledigt mit 0.5.3:** feste Laufzeit für den Lüfter, auch ohne Sensor, und eine Warnung bei einem Feuchtewert, der sich stundenlang nicht ändert.
+- **Erledigt mit 0.5.2:** Der Lüfter schaltet nicht mehr im Minutentakt an und aus.
 - **Erledigt mit 0.5.1:** Sicherheitsprüfung: Rechte der Benutzer und Grenzen für alle Eingaben.
 - **Erledigt mit 0.5.0:** sicherer, wenn ein Sensor, ein Gerät oder ein Teil der Integration ausfällt.
 - **Erledigt mit 0.4.10:** Selbsttest und Warnungen warten nach einem Neustart, bis die Geräte antworten.

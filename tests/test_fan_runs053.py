@@ -1,4 +1,4 @@
-"""0.5.2: fan runs of a set length (with and without a sensor), and the warning for a humidity that does not move."""
+"""0.5.3: fan runs of a set length (with and without a sensor), and the warning for a humidity that does not move."""
 import json
 from datetime import datetime, timedelta
 

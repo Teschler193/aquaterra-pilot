@@ -2,11 +2,15 @@
 
 All notable changes per version, written for people who use the integration. Newest first. Planned work is in the [roadmap](#roadmap) below.
 
-## 0.5.2
+## 0.5.3
 - **New: fixed run length for the fan**, for example 20 minutes on and then off for at least 60. The humidity sensor only starts the fan, and the clock alone ends the run, even when the humidity has fallen far below *Fan off below*. It also works **without a sensor**: run and pause then take turns. The mister keeps its priority and the wait after it. Set *Fixed length of each run* and *Minimum pause after a run* in the fan setup. 0 = as before.
 - **New: warning when the humidity does not move.** A wet sensor often shows 99 % for hours. If the value stays the same for 4 hours, a warning comes. The time can be changed in the module *Warnings*, 0 = off. In a tank that is always very humid, set it higher.
+- **Changed:** the field *Minimum pause by sensor* is now called *Minimum pause after a run*. Your value stays.
+- **After updating:** restart Home Assistant.
+
+## 0.5.2
 - **Fixed: the fan could switch on and off every minute.** When a fan blows on its own humidity sensor, the reading can fall from "on above" to "off below" within a minute and rise again just as fast. The fan followed every swing, about 25 times an hour, which wears out the relay of the socket. Now the sensor rule lets it run at least 5 minutes and then keeps it off at least 10. The mister still switches the fan off at once, and fixed times and safety switch-offs do not wait either.
-- **New: both times can be changed** in the fan setup (*Minimum run time by sensor*, *Minimum pause after a run*, 0 = none). They also apply to a fan that cools by temperature. Existing tanks get 5 and 10 minutes without any change.
+- **New: both times can be changed** in the fan setup (*Minimum run time by sensor*, *Minimum pause by sensor*, 0 = none). They also apply to a fan that cools by temperature. Existing tanks get 5 and 10 minutes without any change.
 - **After updating:** restart Home Assistant.
 
 ## 0.5.1

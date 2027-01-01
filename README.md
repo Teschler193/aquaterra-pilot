@@ -167,7 +167,7 @@ Warnings go to the phones chosen in the setup, after the alarm delay (default 15
 - a pump that should run but stays off although it was switched on *(0.5.0)*,
 - a mister that runs several times without the humidity rising *(0.5.0)*: it pauses and tries again every 3 hours,
 - an internal error in one part of the integration *(0.5.0)*: all other devices go on working,
-- an air humidity that has not changed for 4 hours *(0.5.2)*: the sensor is probably wet or stuck. The time is set in the module Warnings, 0 = off,
+- an air humidity that has not changed for 4 hours *(0.5.3)*: the sensor is probably wet or stuck. The time is set in the module Warnings, 0 = off,
 - a fan that has run for 30 minutes while the humidity does not fall *(0.4.7)*: the humidity sensor is probably wet or broken. The fan stops instead of cooling the tank down on a wrong reading, and tries again after 3 hours. The time is set in the fan setup, 0 = off.
 
 **Water sensors that disagree** *(0.5.0)*: If they differ by 2 °C or more, the heater (type 3) no longer uses the average. With three or more sensors the majority counts. With two, it follows the colder one and goes off at the hard cut-off of the warmer one, so a single wrong sensor neither overheats the tank nor lets it get cold.
@@ -180,7 +180,7 @@ Warnings go to the phones chosen in the setup, after the alarm delay (default 15
 
 **The mister has priority over the fan** *(0.4.7)*: as soon as the mister runs, the fan goes off and stays off until the mister is done, whatever the fan's sensor or a fixed time says. A fan switched on by hand goes off again at once, too. It does not matter who switched the mister on. The rest of a fixed fan run follows after the misting. Only a fan without a sensor and without fixed times is never switched.
 
-**Fan: fixed run length, minimum run time and pause** *(0.5.2, fan setup)*: a fan that blows on its own sensor makes the reading swing within a minute or two. So that the socket does not switch all the time, the sensor rule lets the fan run at least 5 minutes and then keeps it off at least 10. Both can be changed, 0 = none. With a **fixed run length** (for example 20 minutes on, then off for at least 60) the sensor only starts the fan and the clock alone ends the run, even when the humidity has fallen far. This also works without any sensor: run and pause then take turns. The mister, fixed times and safety switch-offs do not wait.
+**Fan: fixed run length, minimum run time and pause** *(0.5.2, fan setup)*: a fan that blows on its own sensor makes the reading swing within a minute or two. So that the socket does not switch all the time, the sensor rule lets the fan run at least 5 minutes and then keeps it off at least 10. Both can be changed, 0 = none. With a **fixed run length** *(0.5.3)* (for example 20 minutes on, then off for at least 60) the sensor only starts the fan and the clock alone ends the run, even when the humidity has fallen far. This also works without any sensor: run and pause then take turns. The mister, fixed times and safety switch-offs do not wait.
 
 **Fan waits after the mister** *(0.4.2, fan setup)*: the mister itself pushes the humidity over the fan's *on above*, so without a wait the fan starts right after each misting and blows the fresh mist away. With *Sensor rule waits after the mister* (minutes, 0 = off) the fan's sensor rule only applies again that long after the mister switched off. Since 0.4.5 the wait goes on after a restart of Home Assistant. Fixed fan times are not affected.
 
@@ -250,7 +250,8 @@ The **Logbook** button on the card opens a dialog to log feeding, water changes,
 ## Roadmap
 The current focus is reliability: Aquaterra Pilot should run a tank at least as dependably as well-tested hand-made automations before new features follow. Each planned feature is an [issue with the label roadmap](https://github.com/Teschler193/aquaterra-pilot/issues?q=is%3Aissue+is%3Aopen+label%3Aroadmap), marked with the tank type and a priority (P2 = next, P3 = later). Comments and votes there help to choose what comes first.
 
-- **Done in 0.5.2:** fixed run length and pause for the fan, also without a sensor, no more switching every minute, warning when the humidity has not moved for hours.
+- **Done in 0.5.3:** fixed run length for the fan, also without a sensor, and a warning when the humidity has not moved for hours.
+- **Done in 0.5.2:** the fan no longer switches on and off every minute.
 - **Done in 0.5.1:** security check: rights of users and limits for all input.
 - **Done in 0.5.0:** safer when a sensor, a device or a part of the integration fails.
 - **Done in 0.4.10:** self-test and warnings wait after a restart until the devices answer.

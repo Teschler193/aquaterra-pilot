@@ -4,7 +4,7 @@
 
 This guide walks through the whole integration: where to find things, how to change them and what every field does. You do not have to read it from start to finish. If you are looking for something specific, start with [Where do I find what?](#where-do-i-find-what) or [How do I …?](#how-do-i-)
 
-Names in bold appear exactly like this in Home Assistant. Setting up and changing things needs an administrator account. Written for version 0.5.2.
+Names in bold appear exactly like this in Home Assistant. Setting up and changing things needs an administrator account. Written for version 0.5.3.
 
 ## Contents
 - [Where do I find what?](#where-do-i-find-what)
