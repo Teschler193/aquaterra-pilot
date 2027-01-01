@@ -24,7 +24,7 @@ from .const import (
     CONF_DAY_OFF_ABOVE, CONF_DAY_ON_BELOW, CONF_DAY_START, CONF_ENTITY, CONF_FAN,
     CONF_HARD_OFF, CONF_HEATER, CONF_HEATER_STAGE, CONF_HUMIDITY_SENSOR, CONF_LIGHT,
     CONF_LIGHT_ENTITY, CONF_LIGHT_OFF, CONF_LIGHT_ON, CONF_LIGHT_POWER, CONF_LIGHT_RAMP,
-    CONF_LIGHT_SOCKET, CONF_LIGHT_STAGE, OLD_SOCKET_KEYS, CONF_MAX_RUNTIME, CONF_MIN_PAUSE, CONF_MIN_RUN, CONF_MIN_POWER,
+    CONF_LIGHT_SOCKET, CONF_LIGHT_STAGE, OLD_SOCKET_KEYS, CONF_MAX_RUNTIME, CONF_MIN_PAUSE, CONF_MIN_RUN, CONF_RUN_MIN, CONF_FLAT_HOURS, CONF_MIN_POWER,
     CONF_MISTER, CONF_MODULES, CONF_NAME, CONF_NIGHT_OFF_ABOVE, CONF_NIGHT_ON_BELOW,
     CONF_NIGHT_START, CONF_NOTIFY, CONF_NOTIFY_SERVICES, CONF_OFF_ABOVE, CONF_OFF_BELOW,
     CONF_ON_ABOVE, CONF_ON_BELOW, CONF_POWER_SENSOR, CONF_PUMP_ENTITY, CONF_PUMP_NAME,
@@ -367,6 +367,7 @@ class _SetupSteps:
                             mode=selector.NumberSelectorMode.BOX,
                         )
                     ),
+                    vol.Optional(CONF_FLAT_HOURS, default=4): _num(0, 48, 1, "h"),
                     vol.Required(CONF_RESTORE_MIN, default=30): selector.NumberSelector(
                         selector.NumberSelectorConfig(
                             min=1, max=240, step=1, unit_of_measurement="min",
@@ -406,6 +407,7 @@ class _SetupSteps:
                     vol.Optional(CONF_MIN_POWER, default=1): _num(0, 500, 0.5, "W"),
                     vol.Optional(CONF_ON_ABOVE, default=80): _num(0, 100, 1),
                     vol.Optional(CONF_OFF_BELOW, default=70): _num(0, 100, 1),
+                    vol.Optional(CONF_RUN_MIN, default=0): _num(0, 240, 1, "min"),
                     vol.Optional(CONF_MIN_RUN, default=5): _num(0, 60, 1, "min"),
                     vol.Optional(CONF_MIN_PAUSE, default=10): _num(0, 240, 1, "min"),
                     vol.Optional(CONF_FAN_AFTER_MISTER, default=0): _num(0, 240, 5, "min"),

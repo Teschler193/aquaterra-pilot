@@ -127,6 +127,12 @@ def build_summary(d: dict[str, Any], lang: str) -> str:
                         f"on above {_num(x.get('on_above'))}, off below {_num(x.get('off_below'))} ({x['trigger_sensor']})",
                         f"marche au-dessus de {_num(x.get('on_above'))}, arrêt en dessous de {_num(x.get('off_below'))} ({x['trigger_sensor']})",
                         f"aan boven {_num(x.get('on_above'))}, uit onder {_num(x.get('off_below'))} ({x['trigger_sensor']})"))
+        if x.get("run_min"):
+            r, w = _num(x["run_min"]), _num(x.get("min_pause_min", 10))
+            t.append(tr(f"je {r} min, dann mindestens {w} min aus", f"{r} min each, then off for at least {w} min",
+                        f"{r} min à chaque fois, puis arrêt d'au moins {w} min",
+                        f"telkens {r} min, dan minstens {w} min uit"))
+        if x.get("trigger_sensor") or x.get("run_min"):
             if x.get("pause_after_mister_min"):
                 w = _num(x["pause_after_mister_min"])
                 t.append(tr(f"nicht während und {w} min nach dem Nebler", f"not during and {w} min after the mister",
