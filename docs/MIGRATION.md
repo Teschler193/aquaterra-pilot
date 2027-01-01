@@ -20,10 +20,12 @@ Look through your old automations and note the values they use. The table shows 
 | Mister at night: on below / off above humidity | Mister: night on below / off above | 75 % / 85 % |
 | Mist or run the fan at fixed times | Mister / Fan: also spray / run at these times | empty = off |
 | Fan by humidity or temperature | Fan: on above / off below | 80 / 70, in the unit of the sensor |
+| Fan for a fixed time, then a pause | Fan: fixed length of each run / minimum pause after a run | 0 = off / 10 minutes |
 | Fan off while the mister runs | built in, nothing to set | always |
 | Fan pause so the fresh mist stays | Fan: sensor rule waits after the mister | 0 = off |
 | Pump with a power-measuring socket | Pump: switch and power sensor | restarted once, then a warning |
 | Message when a sensor is gone | Warnings: alarm after | 15 minutes |
+| Message when the humidity does not change for hours | Warnings: warn if the air humidity does not change for | 4 hours |
 | Message when two water sensors disagree | built in (2 °C or more) | same delay as above |
 | Phones that get the messages | Warnings: notify services | pick every phone |
 | Light on / off times (often `input_datetime` helpers) | Light: light on / light off, later the entities **Light on** / **Light off** | enter the same times; the helpers are not needed |
