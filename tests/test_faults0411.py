@@ -131,6 +131,38 @@ def test_failed_part_does_not_resolve_warnings():
     assert "heater_temp_low" in c.snapshot.alarms and len(io.sent) == n
 
 
+def test_lasting_error_does_not_hold_the_warnings_of_other_parts():
+    c, io = make()
+    c._tick_light = _async_boom
+    io.set("sensor.t1", 18); io.set("sensor.t2", 18)
+    run(c, T, T + timedelta(minutes=3))
+    assert {"heater_temp_low", "part_error:light"} <= set(c.snapshot.alarms)
+    io.set("sensor.t1", 24); io.set("sensor.t2", 24)
+    run(c, T + timedelta(minutes=4))
+    assert "heater_temp_low" not in c.snapshot.alarms and "part_error:light" in c.snapshot.alarms
+
+
+def test_start_of_home_assistant_holds_back_only_missing_answers():
+    """Together with 0.4.10: devices that are still starting are no news, a pump that stays off and an error are."""
+    c, io = make()
+    c.starting = True
+    c._tick_light = _async_boom
+    io.set("switch.pump", "off")
+    io.set("switch.heat", "unavailable")
+    switch = io.call
+
+    async def dead_pump(domain, service, data):
+        if data["entity_id"] != "switch.pump":
+            await switch(domain, service, data)
+    io.call = dead_pump
+    run(c, *(T + timedelta(minutes=i) for i in range(17)))
+    assert "part_error:light" in c.snapshot.alarms and "pump_stays_off:switch.pump" in c.snapshot.alarms
+    assert not any("unavailable" in a for a in c.snapshot.alarms)
+    c.starting = False
+    run(c, T + timedelta(minutes=17))
+    assert any("unavailable" in a for a in c.snapshot.alarms)
+
+
 def test_unwatched_devices_go_off():
     c, io = make()
     io.set("switch.heat", "on"); io.set("switch.mist", "on"); io.set("switch.fan", "on")
@@ -287,6 +319,13 @@ def test_device_that_never_answers_does_not_block():
         assert await io.call("homeassistant", "turn_on", {"entity_id": "switch.hang"}) is True
         with pytest.raises(ValueError):
             await io._wait(_fail())
+        # while Home Assistant starts, an open call would hold up the whole start: given up and tried again
+        ev.clear()
+        io.hass.is_running = False
+        for _ in range(2):
+            assert await io.call("homeassistant", "turn_on", {"entity_id": "switch.hang"}) is False
+            await asyncio.sleep(0.01)
+            assert not io._pending
     try:
         asyncio.run(go())
     finally:

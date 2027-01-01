@@ -38,7 +38,7 @@ Du legst ein **virtuelles Becken** an, wählst die Module, die du hast, und ordn
 - **Wartung** *(0.4.3)*: ein Tipp vor der Reinigung oder dem Wasserwechsel, und Pumpen, Heizung, Nebler und Lüfter gehen 30 Minuten bis 4 Stunden lang nicht von selbst an; sie endet immer von selbst.
 - **Warnungen:** Wasser- und Lufttemperatur, Luftfeuchte, ausgefallene oder stumme Sensoren, Wassersensoren, die sich widersprechen, Geräte, die nicht erreichbar sind oder keinen Strom ziehen. An die gewählten Handys, nach einer einstellbaren Verzögerung.
 - **Logbuch und Erinnerungen:** Futterplan, Wasserwechsel, Beigaben, Filterpflege, Wassertests mit Diagramm; Einträge lassen sich löschen und korrigieren.
-- **Selbsttest:** prüft, ob jede Entität der Einrichtung existiert und antwortet.
+- **Selbsttest:** prüft, ob jede Entität der Einrichtung existiert und antwortet. Nach einem Neustart wartet er, bis die Geräte wieder da sind *(0.4.10)*.
 - **Dashboard-Karte:** animierte Beckenszene mit Nachtmodus, Knöpfen und Logbuch, richtet sich selbst ein.
 - **Beckenseite in der Seitenleiste** *(0.4)*: jedes Becken auf einer eigenen Seite mit Karte, Warnungen und den neuesten Logbuch-Einträgen; seit 0.4.2 bearbeitbar wie jedes andere Dashboard.
 - **Einrichtung nach Beckentyp** *(0.4)*: Aquarium, Paludarium und Terrarium haken die passenden Module vor, lassen unpassende weg und schlagen passende Startwerte vor.
@@ -67,7 +67,7 @@ Bei Home Assistant vor 2026.11 nimmst du HACS: drei Punkte → Custom repositori
 ## Erste Schritte
 1. **Integration hinzufügen** und die Fragen zu deinen Modulen beantworten (Licht, Pumpen/Filter, Lüfter, Heizung, Nebler, Sensoren, Futterplan, Wasserwechsel, Beigaben, Wasserwerte, Filterpflege, Wasserstand / Nachfüllen, CO2, UVB-Lampe). Jedes Formular fragt nur, was zu deinen Geräten passt. Vor dem Speichern siehst du eine lesbare Zusammenfassung.
 2. **Karte hinzufügen:** *Karte hinzufügen → Aquaterra Pilot*. Sie findet dein Becken selbst.
-3. **Selbsttest ausführen** (`aquaterra_pilot.self_test`) und jede gemeldete fehlende oder nicht erreichbare Entität beheben. Er läuft auch von selbst 2 Minuten nach jedem Start.
+3. **Selbsttest ausführen** (`aquaterra_pilot.self_test`) und jede gemeldete fehlende oder nicht erreichbare Entität beheben. Er läuft auch nach jedem Start von selbst, sobald alle Geräte antworten, spätestens 15 Minuten nachdem Home Assistant gestartet ist.
 4. **Ein paar Tage vergleichen.** Die Steuerung ist aus, deine alten Automationen laufen weiter. Das **Logbuch** der Karte listet, was Aquaterra Pilot geschaltet hätte, jede Änderung einmal.
 5. **Umstellen.** Alte Automationen ausschalten, dann **Steuerung** einschalten. Nie beide dasselbe Gerät schalten lassen.
 
@@ -171,6 +171,8 @@ Warnungen gehen nach der Alarmverzögerung (Standard 15 Minuten) an die gewählt
 
 **Wassersensoren, die sich widersprechen** *(0.4.11)*: Weichen sie 2 °C oder mehr voneinander ab, nimmt die Heizung (Typ 3) nicht mehr den Mittelwert. Bei drei oder mehr Sensoren zählt die Mehrheit. Bei zweien richtet sie sich nach dem kälteren und geht an der Notabschaltung des wärmeren aus. So kann ein einzelner falscher Sensor das Becken weder überhitzen noch auskühlen lassen.
 
+**Nach einem Neustart von Home Assistant** *(0.4.10)*: Andere Systeme wie Zigbee2MQTT brauchen oft ein paar Minuten länger als Home Assistant. Bis jedes Gerät des Beckens antwortet, höchstens 15 Minuten nach dem Start von Home Assistant, warten die Warnungen, dass etwas nicht erreichbar ist. Die Zeit ohne Antwort zählt weiter, ein echter Ausfall wird also direkt danach gemeldet. Die Steuerung wartet nicht, und Gefahren wie zu warmes oder zu kaltes Wasser oder ein Leck werden sofort gemeldet.
+
 **Langsame Sensoren:** Ein Sensor, der nur bei einer Änderung meldet (oft stundenlang nichts), ist kein Fehler. Nach einem Tag Beobachtung bekommt jeder Sensor seine eigene Grenze für die Warnung „meldet keine Werte“: das Dreifache seiner längsten Pause der letzten 7 Tage (30 Minuten bis 24 Stunden). Bis dahin gilt die Grenze aus dem Modul Warnungen.
 
 **Feste Zeiten für Nebler und Lüfter:** In der Einrichtung von Nebler und Lüfter trägst du Uhrzeiten wie `08:00, 12:00, 16:00` und eine Laufzeit ein. Zu diesen Zeiten läuft das Gerät, auch wenn der Sensor sagt, die Luft sei in Ordnung. Der Lüfter wartet, solange der Nebler läuft, und ein fester Lauf wird weder vom Feuchteziel noch von der maximalen Laufzeit gekürzt.
@@ -244,6 +246,7 @@ Der Knopf **Logbuch** auf der Karte öffnet einen Dialog für Fütterung, Wasser
 Im Moment geht Zuverlässigkeit vor: Aquaterra Pilot soll ein Becken mindestens so verlässlich steuern wie gut erprobte selbstgebaute Automationen, bevor neue Funktionen kommen. Jede geplante Funktion ist ein [Issue mit dem Label roadmap](https://github.com/Teschler193/aquaterra-pilot/issues?q=is%3Aissue+is%3Aopen+label%3Aroadmap), markiert mit Beckentyp und Priorität (P2 = als Nächstes, P3 = später). Kommentare und Stimmen dort helfen bei der Reihenfolge. Die Issues sind auf Englisch.
 
 - **Erledigt mit 0.4.11:** sicherer, wenn ein Sensor, ein Gerät oder ein Teil der Integration ausfällt.
+- **Erledigt mit 0.4.10:** Selbsttest und Warnungen warten nach einem Neustart, bis die Geräte antworten.
 - **Erledigt mit 0.4.9:** Mondlicht und Tageslicht kommen zurück, wenn die Licht-Steckdose kurz aus war.
 - **Erledigt mit 0.4.8:** Französisch und Niederländisch, der erste Teil von [weitere Sprachen](https://github.com/Teschler193/aquaterra-pilot/issues/27).
 - **Erledigt mit 0.4.6:** [warme und kühle Seite](https://github.com/Teschler193/aquaterra-pilot/issues/22).

@@ -51,6 +51,8 @@ PREVIEW_MIN_S = 20
 PREVIEW_MAX_S = 600
 PREVIEW_STEP_S = 1  # the lamps get a new value every second during the preview
 PREVIEW_KEEP = 2000  # what Control would have switched: kept over restarts, see export_state()
+# warnings that only say "does not answer": not reported while Home Assistant starts, see _startup_silent()
+STARTUP_SILENT = {"sensor_unavailable", "device_unavailable", "pump_unavailable", "level_sensor_lost", "co2_ph_lost"}
 
 
 class Io(Protocol):
@@ -104,6 +106,7 @@ class TankController:
         self.name = tank_name or data.get("name", "")
         self.lang = lang
         self.enabled = False
+        self.starting = False  # Home Assistant just started and not every device answers yet, set by the runtime
         self.snapshot = Snapshot()
 
         notify = data.get("notifications") or {}
@@ -136,7 +139,7 @@ class TankController:
         self._mister_on = False
         self._conflict = SensorConflict()  # water sensors that contradict each other
         self._part_errors: set[str] = set()  # parts of the check that fail right now, see _part()
-        self._part_failed = False
+        self._alarm_part: dict[str, str] = {}  # which part raised a warning, see _tick_warnings()
         self._fan_power_seen = False  # the fan's socket has measured its power at least once
         self._fixed_done: dict[str, str] = {}  # "fan" / "mister": the fixed run that was started last
         self._fixed_on: set[str] = set()  # devices that run because of a fixed time right now
@@ -604,6 +607,15 @@ class TankController:
         return (keep_alarm(key) or key in self.book.active or key.startswith("light_")
                 or key.partition(":")[2] in self._light_entities())
 
+    def _startup_silent(self, key: str) -> bool:
+        """Not reported yet while Home Assistant starts: whatever only says that something does not answer. How long it
+        has been gone counts on, so a real failure is reported right after the start. Dangers are never held back."""
+        kind = key.partition(":")[0]
+        if kind == "heater_sensor_lost":  # it says that the heater was switched off: only if that was not possible
+            o = self.io.get((self.data.get("heater") or {}).get("entity"))
+            return o is None or not o.available
+        return kind in STARTUP_SILENT
+
     def feeding_active(self, now: datetime) -> bool:
         if self.feeding_until and now >= self.feeding_until:
             self.feeding_until = None
@@ -1069,7 +1081,6 @@ class TankController:
         alarms: dict[str, dict[str, Any]] = {}
         self._now = now
         self.wake_at = None
-        self._part_failed = False
         self.snapshot.enabled = self.enabled
         mods, d, get = self.mods, self.data, self.io.get
 
@@ -1111,16 +1122,17 @@ class TankController:
     async def _part(self, part: str, work: Any, now: datetime, alarms: dict[str, dict[str, Any]]) -> None:
         """Run one part of the check. An unexpected error stays in this part: it is logged, reported to the phones
         when it lasts, and a device that could do harm without supervision is switched off."""
-        failed = False
+        failed, before = False, set(alarms)
         try:
             await work
         except Exception:  # noqa: BLE001 - whatever it is, the other devices have to go on
-            failed = self._part_failed = True
+            failed = True
             if part not in self._part_errors:  # once, not every 30 seconds
                 self._part_errors.add(part)
                 _LOGGER.exception("Aquaterra Pilot: the part %s failed, everything else goes on", part)
         if not failed:
             self._part_errors.discard(part)
+        self._alarm_part.update({key: part for key in alarms if key not in before})
         minutes = self.timers.minutes(f"part:{part}", failed, now)
         if not failed or minutes < PART_ERROR_MIN:
             return
@@ -1558,13 +1570,17 @@ class TankController:
 
     async def _tick_warnings(self, now: datetime, alarms: dict[str, dict[str, Any]]) -> None:
         snap = self.snapshot
+        if self.starting:
+            alarms = {k: v for k, v in alarms.items() if not self._startup_silent(k)}
         if self.maintenance or (self._alarm_grace_until and now < self._alarm_grace_until):
             # pumps off, plugs pulled, sensors on the table: only what is a danger is reported
             alarms = {k: v for k, v in alarms.items() if self._maintenance_alarm(k)}
         if self.maintenance and (self.wake_at is None or self.maint.until < self.wake_at):
             self.wake_at = self.maint.until
-        if self._part_failed:  # a part that could not be checked has not "resolved" its warnings
-            alarms = {**{k: v for k, v in self.book.active.items() if not k.startswith("part_error:")}, **alarms}
+        # a part that could not be checked has not "resolved" its warnings; those of the other parts come and go as usual
+        kept = {k: v for k, v in self.book.active.items() if self._alarm_part.get(k) in self._part_errors}
+        alarms = {**kept, **alarms}
+        self._alarm_part = {k: p for k, p in self._alarm_part.items() if k in alarms}
         snap.alarms = sorted(alarms)
         for ev in self.book.update(alarms, now):
             try:

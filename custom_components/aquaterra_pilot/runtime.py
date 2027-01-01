@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import time
 from collections import deque
 from datetime import timedelta
 from typing import Any
@@ -12,6 +13,7 @@ from homeassistant.core import Context, Event, HomeAssistant, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.event import async_call_later, async_track_state_change_event, async_track_time_interval
+from homeassistant.helpers.start import async_at_started
 from homeassistant.util import dt as dt_util
 
 from .const import CONF_FEEDER, CONF_FEEDER_MODE, CONF_FEEDER_PULSE, DOMAIN, FEEDING_MODE_MIN
@@ -27,6 +29,11 @@ TICK = timedelta(seconds=30)
 ONOFF_GRACE_S = 20  # devices report back a moment after our own command
 BRIGHTNESS_GRACE_S = 90
 CALL_WAIT_S = 20  # a device that never answers must not hold up all the others
+# After a start of Home Assistant other systems (such as Zigbee2MQTT) may need minutes until their devices answer.
+STARTUP_SETTLE_S = 20  # the first look comes this long after our own setup
+STARTUP_GRACE_S = 15 * 60  # counted from "Home Assistant started", ends earlier once every entity answers
+STARTUP_LIMIT_S = 30 * 60  # should "started" never be reported: no longer than this after our own setup
+RELOAD_GRACE_S = 120  # the tank was set up or reloaded while Home Assistant runs
 
 
 def signal(entry_id: str) -> str:
@@ -79,12 +86,14 @@ class HaIo:
         return True
 
     async def _wait(self, call: Any, key: tuple | None = None) -> bool:
-        """Wait for a service call, but not for ever. It is not cancelled: a slow device may still finish."""
+        """Wait for a service call, but not for ever. A slow device may still finish later."""
         task = asyncio.ensure_future(call)
         done, _ = await asyncio.wait({task}, timeout=CALL_WAIT_S)
         if not done:
             if key:
                 self._pending.add(key)
+            if not getattr(self.hass, "is_running", True):
+                task.cancel()  # Home Assistant waits for every open call before it finishes its start; it is tried again
 
             def _late(t: asyncio.Future) -> None:
                 self._pending.discard(key)
@@ -119,6 +128,9 @@ class TankRuntime:
         self._unsubs: list = []
         self._wake = None  # an extra tick at the end of a top-up run or during a light preview, see _schedule_wake()
         self._preview_scene: str | None = None
+        self._startup_from = 0.0
+        self._startup_until: float | None = None  # waiting for the devices after a start, see _check_startup()
+        self._selftest_open = False  # the automatic self-test found a problem that is not solved yet
         self._again = False  # a lamp came back during a tick, see _state_changed()
         self._controlled = set(self.controller.controlled_entities())
         self.store = Store(hass, 1, f"{DOMAIN}.{entry.entry_id}")
@@ -217,12 +229,42 @@ class TankRuntime:
         if watched:
             self._unsubs.append(async_track_state_change_event(self.hass, watched, self._state_changed))
         self._unsubs.append(async_track_time_interval(self.hass, self._interval, TICK))
-        # other integrations need a moment after a restart: look at the entities a little later
-        self._unsubs.append(async_call_later(self.hass, 120, self._self_test_later))
+        self._begin_startup()
         await self.tick()
 
-    async def _self_test_later(self, _now) -> None:
+    def _begin_startup(self) -> None:
+        """Wait for the devices: the automatic self-test and "does not answer" warnings come after that. Only messages
+        wait, never the control. Measured with the monotonic clock: many small computers set theirs during the start."""
+        self.controller.starting = True
+        self._startup_from = time.monotonic() + STARTUP_SETTLE_S
+        self._startup_until = time.monotonic() + STARTUP_LIMIT_S
+        booting = False
+
+        @callback
+        def _started(_hass) -> None:
+            if self._startup_until is not None:
+                self._startup_until = time.monotonic() + (STARTUP_GRACE_S if booting else RELOAD_GRACE_S)
+
+        unsub = async_at_started(self.hass, _started)  # calls back at once when Home Assistant already runs
+        booting = True
+        self._unsubs.append(unsub)
+
+    async def _check_startup(self) -> None:
+        """End the waiting as soon as every entity answers, or when the time is over, and run the self-test then.
+        A problem it reported is looked at again until it is solved, so the message does not stay for nothing."""
+        waiting = self._startup_until is not None
+        if waiting and time.monotonic() < self._startup_from or not waiting and not self._selftest_open:
+            return
+        if not selftest.healthy(self._self_test_result()):
+            if not waiting or time.monotonic() < self._startup_until:
+                return
+        self._startup_until = None
+        self.controller.starting = False
         await self.async_self_test(auto=True)
+
+    def _self_test_result(self) -> dict[str, list[str]]:
+        ids = self.controller.watched_entities() + self.controller.controlled_entities()
+        return selftest.check(ids, self.hass.states.get)
 
     async def async_self_test(self, auto: bool = False) -> dict[str, Any]:
         """Check that every entity of the setup exists and answers.
@@ -230,9 +272,9 @@ class TankRuntime:
         Asked for by the user: the result always goes to the logbook. The automatic check after a start or reload
         writes only when the result differs from the last automatic check, so a healthy tank does not fill the logbook.
         """
-        ids = self.controller.watched_entities() + self.controller.controlled_entities()
-        res = selftest.check(ids, self.hass.states.get)
-        msg = selftest.text(res, self.hass.config.language)
+        res = self._self_test_result()
+        msg = selftest.text(res, self.hass.config.language, starting=self.controller.starting)
+        self._selftest_open = not selftest.healthy(res)
         sig = selftest.signature(res)
         if not auto or self.log.get("selftest") != sig:
             self.log["selftest"] = sig
@@ -303,6 +345,10 @@ class TankRuntime:
             self._again = False
             now = dt_util.now()
             try:
+                await self._check_startup()
+            except Exception:
+                _LOGGER.exception("Aquaterra Pilot self-test failed")
+            try:
                 await self._feeder(now)  # before the controller: the feeding mode pauses the pumps in this tick
             except Exception:
                 _LOGGER.exception("Aquaterra Pilot feeder failed")
@@ -371,17 +417,22 @@ class TankRuntime:
         sent: dict[str, str] = self.log["sent"]
         if slot_id in sent:
             return
+        eid = str(feeding[CONF_FEEDER])
+        st = self.hass.states.get(eid)
+        pressed = eid.split(".", 1)[0] in ("button", "input_button", "script")  # their state "unknown" is normal
+        gone = st is None or st.state == "unavailable" or (st.state == "unknown" and not pressed)
+        if gone and self.controller.starting and self.controller.enabled:
+            later = feeder_logic.due_slot(feeding, data.get("modules") or [], now + timedelta(minutes=1), self.log["entries"])
+            if later is not None and later[0] == slot_id:
+                return  # Home Assistant just started: give the feeder until the end of this feeding time to answer
         sent[slot_id] = now.isoformat()
         await self.store.async_save(self.log)  # remembered before triggering: never twice, also after a crash
-        eid = str(feeding[CONF_FEEDER])
         lang = self.hass.config.language
         ctl = self.controller
         if not ctl.enabled:
             ctl.preview_note(feeder_logic.text("preview", lang, entity=eid), now)
             return
-        st = self.hass.states.get(eid)
-        pressed = eid.split(".", 1)[0] in ("button", "input_button", "script")  # their state "unknown" is normal
-        if st is None or st.state == "unavailable" or (st.state == "unknown" and not pressed):
+        if gone:
             await self._feeder_failed(eid, feeder_logic.text("unavailable", lang))
             return
         if feeding.get(CONF_FEEDER_MODE, True) and "pumps" in (data.get("modules") or []):

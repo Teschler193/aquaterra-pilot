@@ -458,6 +458,7 @@ The actions for your own automations (for example `aquaterra_pilot.feeding_mode`
 | No messages on the phone | No phone is chosen under Warnings |
 | Card or page is missing or looks old after an update | Restart Home Assistant, then reload the page in the browser (in the app, reset the frontend cache) |
 | Messages, logbook or entity names are in another language than the card | They follow the system language (Settings → System → General), the card follows the language in your own profile |
+| Self-test or warnings report missing devices right after a restart | Fixed in 0.4.10: both now wait until the devices answer, at most 15 minutes. What is still reported then really does not answer |
 | Not sure whether all devices answer | Run the action `aquaterra_pilot.self_test`. The result is in the logbook |
 
 Nothing helps? Open an [issue](https://github.com/Teschler193/aquaterra-pilot/issues), please without personal data such as real entity ids or phone names.

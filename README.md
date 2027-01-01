@@ -38,7 +38,7 @@ You set up a **virtual tank**, pick the modules you have and assign your own ent
 - **Maintenance** *(0.4.3)*: one tap before cleaning or a water change, and pumps, heater, mister and fan do not come on by themselves for 30 minutes to 4 hours; it always ends by itself.
 - **Warnings:** water and air temperature, humidity, sensors that fail or go silent, water sensors that disagree, devices that are unavailable or draw no power. Sent to the phones you choose, after a delay you set.
 - **Logbook and reminders:** feeding plan, water changes, additives, filter care, water value tests with a chart; entries can be deleted and corrected.
-- **Self-test:** checks that every entity of the setup exists and answers.
+- **Self-test:** checks that every entity of the setup exists and answers. After a restart it waits until the devices are back *(0.4.10)*.
 - **Dashboard card:** animated tank scene with night mode, buttons and the logbook, set up automatically.
 - **Tank page in the sidebar** *(0.4)*: every tank on its own page with the card, the warnings and the latest logbook entries; editable like any other dashboard since 0.4.2.
 - **Setup by tank type** *(0.4)*: aquarium, paludarium and terrarium tick the modules that usually fit, leave out the ones that do not and suggest matching starting values.
@@ -67,7 +67,7 @@ On Home Assistant versions before 2026.11, use HACS instead: three dots → Cust
 ## Getting started
 1. **Add the integration** and answer the questions for the modules you have (light, pumps/filter, fan, heater, mister, sensors, feeding plan, water changes, additives, water values, filter care, water level / top-up, CO2, UVB lamp). Each form only asks for what fits your devices. A readable summary is shown before anything is saved.
 2. **Add the card** to a dashboard: *Add card → Aquaterra Pilot*. It finds your tank by itself.
-3. **Run the self-test** (`aquaterra_pilot.self_test`) and fix any entity it reports as missing or unavailable. It also runs by itself 2 minutes after every start.
+3. **Run the self-test** (`aquaterra_pilot.self_test`) and fix any entity it reports as missing or unavailable. It also runs by itself after every start, as soon as all devices answer, at the latest 15 minutes after Home Assistant has started.
 4. **Compare for a few days.** Control is off, your old automations keep running. The card's **Logbook** lists what Aquaterra Pilot would have switched, each change once.
 5. **Switch over.** Turn your old automations off, then turn **Control** on. Never let both switch the same device.
 
@@ -171,6 +171,8 @@ Warnings go to the phones chosen in the setup, after the alarm delay (default 15
 
 **Water sensors that disagree** *(0.4.11)*: If they differ by 2 °C or more, the heater (type 3) no longer uses the average. With three or more sensors the majority counts. With two, it follows the colder one and goes off at the hard cut-off of the warmer one, so a single wrong sensor neither overheats the tank nor lets it get cold.
 
+**After a restart of Home Assistant** *(0.4.10)*: other systems such as Zigbee2MQTT often need a few minutes longer than Home Assistant. Until every device of the tank answers, for at most 15 minutes after Home Assistant has started, warnings that something is not reachable wait. The time without an answer counts on, so a real failure is reported right after that. The control does not wait, and dangers such as too warm or too cold water or a leak are reported at once.
+
 **Slow sensors:** a sensor that only reports on a change (often nothing for hours) is not a fault. After a day of watching, each sensor gets its own limit for the "no readings" warning: three times its longest pause of the last 7 days (30 minutes to 24 hours). Until then the limit from the Warnings module applies.
 
 **Fixed times for mister and fan:** in the setup of the mister and the fan, enter times such as `08:00, 12:00, 16:00` and a run time. At these times the device runs, even when the sensor says the air is fine. The fan waits while the mister runs, and a fixed run is not cut short by the humidity target or the run-time limit.
@@ -244,6 +246,7 @@ The **Logbook** button on the card opens a dialog to log feeding, water changes,
 The current focus is reliability: Aquaterra Pilot should run a tank at least as dependably as well-tested hand-made automations before new features follow. Each planned feature is an [issue with the label roadmap](https://github.com/Teschler193/aquaterra-pilot/issues?q=is%3Aissue+is%3Aopen+label%3Aroadmap), marked with the tank type and a priority (P2 = next, P3 = later). Comments and votes there help to choose what comes first.
 
 - **Done in 0.4.11:** safer when a sensor, a device or a part of the integration fails.
+- **Done in 0.4.10:** self-test and warnings wait after a restart until the devices answer.
 - **Done in 0.4.9:** moonlight and daylight come back after the light's socket was off for a moment.
 - **Done in 0.4.8:** French and Dutch, the first part of [more languages](https://github.com/Teschler193/aquaterra-pilot/issues/27).
 - **Done in 0.4.6:** [warm and cool side](https://github.com/Teschler193/aquaterra-pilot/issues/22).
