@@ -2,6 +2,11 @@
 
 All notable changes per version, written for people who use the integration. Newest first. Planned work is in the [roadmap](#roadmap) below.
 
+## 0.5.2
+- **Fixed: the fan could switch on and off every minute.** When a fan blows on its own humidity sensor, the reading can fall from "on above" to "off below" within a minute and rise again just as fast. The fan followed every swing, about 25 times an hour, which wears out the relay of the socket. Now the sensor rule lets it run at least 5 minutes and then keeps it off at least 10. The mister still switches the fan off at once, and fixed times and safety switch-offs do not wait either.
+- **New: both times can be changed** in the fan setup (*Minimum run time by sensor*, *Minimum pause by sensor*, 0 = none). They also apply to a fan that cools by temperature. Existing tanks get 5 and 10 minutes without any change.
+- **After updating:** restart Home Assistant.
+
 ## 0.5.1
 Security update: the integration was attacked on purpose in a test installation. Nobody got in without signing in to Home Assistant, but signed-in users could do more than they should.
 - **Fixed: users who may only look could switch.** The integration's own actions and the logbook did not check the rights of the user. Somebody in the *Read only* group could pause pumps, switch the light, start maintenance and write or delete logbook entries. Now it takes the right to control the tank's *Control* switch. Normal users, administrators and automations notice nothing.

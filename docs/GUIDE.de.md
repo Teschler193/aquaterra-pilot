@@ -4,7 +4,7 @@
 
 Diese Anleitung führt durch die ganze Integration: wo du was findest, wie du etwas änderst und was jedes Feld bewirkt. Du musst sie nicht von vorn bis hinten lesen. Suchst du etwas Bestimmtes, fang bei [Wo finde ich was?](#wo-finde-ich-was) oder [Wie mache ich …?](#wie-mache-ich-) an.
 
-Fett gedruckte Namen stehen genau so in Home Assistant. Einrichten und Ändern geht nur mit einem Administrator-Konto. Stand: Version 0.5.1.
+Fett gedruckte Namen stehen genau so in Home Assistant. Einrichten und Ändern geht nur mit einem Administrator-Konto. Stand: Version 0.5.2.
 
 ## Inhalt
 - [Wo finde ich was?](#wo-finde-ich-was)
@@ -197,7 +197,9 @@ Der Lüfter folgt einem Sensor, festen Uhrzeiten oder beidem. Ohne Sensor und oh
 | **Gilt als laufend ab (W)** | 1 W | Darunter gilt der Lüfter als stehend. 0 = Prüfung aus. Lüfter, deren Strom die Steckdose nicht messen kann, lösen keine Warnung aus |
 | **Lüfter an über** | 80 | In der Einheit des Sensors. **Bei einem Temperatursensor unbedingt anpassen**, sonst wären es 80 °C |
 | **Lüfter aus unter** | 70 | Muss kleiner sein als „an über“ |
-| **Sensor-Regel wartet nach dem Nebler (min, 0 = nein)** | 0 | So viele Minuten nach dem Nebler schaltet der Sensor den Lüfter nicht ein. So bleibt der frische Nebel im Becken. Solange der Nebler läuft, ist der Lüfter ohnehin aus. Ein Neustart von Home Assistant beendet die Wartezeit nicht |
+| **Mindestlaufzeit nach Sensor (min, 0 = keine)** | 5 min | Hat der Sensor den Lüfter eingeschaltet, läuft er mindestens so lange, auch wenn der Wert schon unter „aus unter“ liegt |
+| **Mindestpause nach Sensor (min, 0 = keine)** | 10 min | So lange bleibt der Lüfter nach dem Ausgehen mindestens aus, bevor der Sensor ihn wieder einschaltet. Beides zusammen verhindert, dass die Steckdose im Minutentakt schaltet, wenn der Lüfter direkt auf den Sensor bläst. Nebler, feste Zeiten und Sicherheitsabschaltungen warten nicht |
+| **Sensor-Regel wartet nach dem Nebler (min, 0 = nein)** | 0 | So viele Minuten nach dem Nebler schaltet der Sensor den Lüfter nicht ein. So bleibt der frische Nebel im Becken. Solange der Nebler läuft, ist der Lüfter ohnehin aus, und die Mindestpause gilt auch bei 0. Ein Neustart von Home Assistant beendet die Wartezeit nicht |
 | **Lüfter hält an und warnt, wenn die Feuchte nicht sinkt nach (min, 0 = nie)** | 30 min | Nur mit Feuchtesensor. Der Lüfter läuft, aber die Feuchte bleibt über „an über“ und sinkt um weniger als 3 %: Wahrscheinlich ist der Sensor nass oder defekt oder der Lüfter blockiert. Der Lüfter hält an, du bekommst eine Warnung, und nach 3 Stunden versucht er es wieder. Sobald die Feuchte deutlich unter „an über“ liegt, läuft alles wie gewohnt. Feste Zeiten gelten weiter |
 | **Zusätzlich zu diesen Zeiten laufen (optional, z. B. 08:00, 12:00, 16:00)** | | Lüftet zu diesen Zeiten, egal was der Sensor sagt. Solange der Nebler läuft, ist der Lüfter aus; bleibt danach noch Laufzeit übrig, lüftet er den Rest |
 | **Laufzeit zu diesen Zeiten** | 10 min | Dauer je Uhrzeit |
@@ -454,6 +456,7 @@ Die Aktionen für eigene Automationen (zum Beispiel `aquaterra_pilot.feeding_mod
 | Warnung „die Luftfeuchtigkeit steigt nicht“ | Vorrat auffüllen, Nebler und Feuchtesensor prüfen. Sobald die Feuchte steigt, arbeitet der Nebler wieder wie gewohnt |
 | Warnung „soll laufen, bleibt aber aus“ | Die Steckdose schaltet die Pumpe nicht ein. Prüfe, ob sie antwortet und nicht gesperrt ist, und schalte sie von Hand |
 | Warnung „Interner Fehler im Bereich …“ | Prüfe dieses Gerät am Becken und starte dann Home Assistant neu. Kommt sie wieder, öffne bitte ein Issue |
+| Der Lüfter geht alle paar Minuten an und aus | Er bläst wahrscheinlich direkt auf den Feuchtesensor: Sensor an eine andere Stelle hängen. Außerdem **Mindestlaufzeit** und **Mindestpause** beim Lüfter erhöhen oder „an über“ und „aus unter“ weiter auseinander legen |
 | Der Lüfter geht nach jedem Nebeln an | **Sensor-Regel wartet nach dem Nebler** einstellen |
 | Keine Meldungen auf dem Handy | Unter Warnungen ist kein Handy gewählt |
 | Karte oder Seite fehlt oder sieht nach einem Update alt aus | Home Assistant neu starten, dann die Seite im Browser neu laden (in der App den Frontend-Cache leeren) |

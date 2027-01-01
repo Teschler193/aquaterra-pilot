@@ -179,6 +179,8 @@ Warnings go to the phones chosen in the setup, after the alarm delay (default 15
 
 **The mister has priority over the fan** *(0.4.7)*: as soon as the mister runs, the fan goes off and stays off until the mister is done, whatever the fan's sensor or a fixed time says. A fan switched on by hand goes off again at once, too. It does not matter who switched the mister on. The rest of a fixed fan run follows after the misting. Only a fan without a sensor and without fixed times is never switched.
 
+**Fan: minimum run time and pause** *(0.5.2, fan setup)*: a fan that blows on its own sensor makes the reading swing within a minute or two. So that the socket does not switch all the time, the sensor rule lets the fan run at least 5 minutes and then keeps it off at least 10. Both can be changed, 0 = none. The mister, fixed times and safety switch-offs do not wait.
+
 **Fan waits after the mister** *(0.4.2, fan setup)*: the mister itself pushes the humidity over the fan's *on above*, so without a wait the fan starts right after each misting and blows the fresh mist away. With *Sensor rule waits after the mister* (minutes, 0 = off) the fan's sensor rule only applies again that long after the mister switched off. Since 0.4.5 the wait goes on after a restart of Home Assistant. Fixed fan times are not affected.
 
 **While Control is off,** the integration only writes what it would have switched (list in the card's logbook dialog, kept over restarts, up to 2000 entries). Switching by other automations does not pause anything then, so the list can be compared with an existing automation.
@@ -247,6 +249,7 @@ The **Logbook** button on the card opens a dialog to log feeding, water changes,
 ## Roadmap
 The current focus is reliability: Aquaterra Pilot should run a tank at least as dependably as well-tested hand-made automations before new features follow. Each planned feature is an [issue with the label roadmap](https://github.com/Teschler193/aquaterra-pilot/issues?q=is%3Aissue+is%3Aopen+label%3Aroadmap), marked with the tank type and a priority (P2 = next, P3 = later). Comments and votes there help to choose what comes first.
 
+- **Done in 0.5.2:** the fan no longer switches on and off every minute.
 - **Done in 0.5.1:** security check: rights of users and limits for all input.
 - **Done in 0.5.0:** safer when a sensor, a device or a part of the integration fails.
 - **Done in 0.4.10:** self-test and warnings wait after a restart until the devices answer.

@@ -19,7 +19,7 @@ from typing import Any, Protocol
 
 from .alarms import AlarmBook, Timers
 from .const import FEEDING_MODE_MAX
-from .fan_logic import NO_EFFECT_MIN, FanEffect, decide_fan
+from .fan_logic import MIN_PAUSE_MIN, MIN_RUN_MIN, NO_EFFECT_MIN, FanEffect, FanPace, decide_fan
 from .fixed_times import active_slot, parse_times
 from .heater_logic import decide_heater
 from .i18n import pick
@@ -135,6 +135,7 @@ class TankController:
         self._preview_sig: dict[str, str] = {}
         self.gaps = ReportGaps()  # how often each sensor reports by itself
         self._fan_effect = FanEffect()
+        self._fan_pace = FanPace()
         self._fan_humidity: bool | None = None  # does the fan follow a humidity sensor? (known from its last reading)
         self._mister_effect = MisterEffect()
         self._mister_on = False
@@ -1480,6 +1481,9 @@ class TankController:
                     is_on=is_on, value=value,
                     on_above=float(f.get("on_above", 80)), off_below=float(f.get("off_below", 70)),
                 )
+            self._fan_pace.update(now, is_on)
+            act = self._fan_pace.allow(now, act, min_run=float(f.get("min_run_min", MIN_RUN_MIN) or 0),
+                                       min_pause=float(f.get("min_pause_min", MIN_PAUSE_MIN) or 0))
             # fixed times: fresh air at set times, even when the sensor says all is fine
             slot = active_slot(now, parse_times(f.get("fixed_times")) or [], float(f.get("fixed_run_min") or 0))
             # the sensor rule waits for the set time after the mister, else the fan blows the fresh mist away (the
