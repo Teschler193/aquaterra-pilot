@@ -82,6 +82,7 @@
           "notify_services": "Telefoons (meldingsdiensten)",
           "alarm_delay_min": "Alarm na (minuten)",
           "stale_min": "Waarschuwen als een sensor niets stuurt gedurende (minuten, 0 = uit)",
+          "humidity_flat_hours": "Waarschuwen als de luchtvochtigheid niet verandert gedurende (uur, 0 = uit)",
           "restore_min": "Een met de hand uitgezet apparaat weer aanzetten na (minuten)"
         },
         "data_description": {
@@ -90,15 +91,16 @@
       },
       "fan": {
         "title": "Ventilator",
-        "description": "De ventilator kan een vochtigheids- of temperatuursensor volgen (aan boven / uit onder). Vaste tijden luchten de bak op ingestelde momenten, ook als de lucht volgens de sensor goed is. De vernevelaar heeft voorrang: zolang die draait, is de ventilator uit. Een ventilator die te weinig verbruikt om door het stopcontact gemeten te worden, geeft nooit de waarschuwing \"draait niet\"; zet de grens op 0 om deze controle uit te schakelen.",
+        "description": "De ventilator kan een vochtigheids- of temperatuursensor volgen (aan boven / uit onder). Vaste tijden luchten de bak op ingestelde momenten, ook als de lucht volgens de sensor goed is. De vernevelaar heeft voorrang: zolang die draait, is de ventilator uit. Een ventilator die te weinig verbruikt om door het stopcontact gemeten te worden, geeft nooit de waarschuwing \"draait niet\"; zet de grens op 0 om deze controle uit te schakelen. Met een vaste duur stopt alleen de klok de ventilator: de sensor start hem, zonder sensor wisselen draaien en pauze elkaar af.",
         "data": {
           "entity": "Ventilator of schakelaar",
           "power_sensor": "Vermogenssensor (optioneel)",
           "trigger_sensor": "Sensor die de ventilator regelt (optioneel)",
           "on_above": "Ventilator aan boven",
           "off_below": "Ventilator uit onder",
+          "run_min": "Vaste duur van elke keer draaien (min, 0 = tot \"uit onder\")",
           "min_run_min": "Minimale looptijd volgens de sensor (min, 0 = geen)",
-          "min_pause_min": "Minimale pauze volgens de sensor (min, 0 = geen)",
+          "min_pause_min": "Minimale pauze na het draaien (min, 0 = geen)",
           "pause_after_mister_min": "Sensorregel wacht na de vernevelaar (min, 0 = nee)",
           "no_effect_min": "Ventilator stopt en waarschuwt als de vochtigheid niet daalt na (min, 0 = nooit)",
           "min_power_w": "Telt als draaiend boven (W)",
@@ -678,6 +680,7 @@
           "notify_services": "Telefoons (meldingsdiensten)",
           "alarm_delay_min": "Alarm na (minuten)",
           "stale_min": "Waarschuwen als een sensor niets stuurt gedurende (minuten, 0 = uit)",
+          "humidity_flat_hours": "Waarschuwen als de luchtvochtigheid niet verandert gedurende (uur, 0 = uit)",
           "restore_min": "Een met de hand uitgezet apparaat weer aanzetten na (minuten)"
         },
         "data_description": {
@@ -686,15 +689,16 @@
       },
       "fan": {
         "title": "Ventilator",
-        "description": "De ventilator kan een vochtigheids- of temperatuursensor volgen (aan boven / uit onder). Vaste tijden luchten de bak op ingestelde momenten, ook als de lucht volgens de sensor goed is. De vernevelaar heeft voorrang: zolang die draait, is de ventilator uit. Een ventilator die te weinig verbruikt om door het stopcontact gemeten te worden, geeft nooit de waarschuwing \"draait niet\"; zet de grens op 0 om deze controle uit te schakelen.",
+        "description": "De ventilator kan een vochtigheids- of temperatuursensor volgen (aan boven / uit onder). Vaste tijden luchten de bak op ingestelde momenten, ook als de lucht volgens de sensor goed is. De vernevelaar heeft voorrang: zolang die draait, is de ventilator uit. Een ventilator die te weinig verbruikt om door het stopcontact gemeten te worden, geeft nooit de waarschuwing \"draait niet\"; zet de grens op 0 om deze controle uit te schakelen. Met een vaste duur stopt alleen de klok de ventilator: de sensor start hem, zonder sensor wisselen draaien en pauze elkaar af.",
         "data": {
           "entity": "Ventilator of schakelaar",
           "power_sensor": "Vermogenssensor (optioneel)",
           "trigger_sensor": "Sensor die de ventilator regelt (optioneel)",
           "on_above": "Ventilator aan boven",
           "off_below": "Ventilator uit onder",
+          "run_min": "Vaste duur van elke keer draaien (min, 0 = tot \"uit onder\")",
           "min_run_min": "Minimale looptijd volgens de sensor (min, 0 = geen)",
-          "min_pause_min": "Minimale pauze volgens de sensor (min, 0 = geen)",
+          "min_pause_min": "Minimale pauze na het draaien (min, 0 = geen)",
           "pause_after_mister_min": "Sensorregel wacht na de vernevelaar (min, 0 = nee)",
           "no_effect_min": "Ventilator stopt en waarschuwt als de vochtigheid niet daalt na (min, 0 = nooit)",
           "min_power_w": "Telt als draaiend boven (W)",

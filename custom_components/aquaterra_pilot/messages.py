@@ -67,6 +67,12 @@ _ALARMS: dict[str, tuple[str, ...]] = {
         "Le capteur {entity} n'envoie plus de valeurs depuis {minutes} minutes (pile vide ou connexion perdue ?).",
         "Sensor {entity} meldt al {minutes} minuten geen waarden meer (batterij leeg of verbinding weg?).",
     ),
+    "humidity_flat": (
+        "Die Luftfeuchtigkeit von {entity} steht seit {hours} Stunden fest bei {value:.0f} %. Wahrscheinlich ist der Sensor nass oder er hängt. Trockne ihn und häng ihn so auf, dass kein Wasser darauf tropft.",
+        "The air humidity of {entity} has not moved from {value:.0f} % for {hours} hours. The sensor is probably wet or stuck. Dry it and hang it where no water drips on it.",
+        "L'humidité de l'air de {entity} reste à {value:.0f} % depuis {hours} heures. Le capteur est probablement mouillé ou bloqué. Séchez-le et placez-le là où l'eau ne goutte pas dessus.",
+        "De luchtvochtigheid van {entity} staat al {hours} uur vast op {value:.0f} %. Waarschijnlijk is de sensor nat of hangt hij. Droog hem en hang hem op een plek waar geen water op druppelt.",
+    ),
     "fan_no_power": (
         "L\u00fcfter »{name}« ist an, l\u00e4uft aber nicht (zu wenig Leistung: {power:.1f} W).",
         "Fan \"{name}\" is on but not running (too little power: {power:.1f} W).",

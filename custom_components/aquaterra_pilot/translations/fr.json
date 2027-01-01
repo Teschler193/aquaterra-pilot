@@ -82,6 +82,7 @@
           "notify_services": "Téléphones (services de notification)",
           "alarm_delay_min": "Alarme après (minutes)",
           "stale_min": "Avertir si un capteur n'envoie rien pendant (minutes, 0 = désactivé)",
+          "humidity_flat_hours": "Avertir si l'humidité de l'air ne change pas pendant (heures, 0 = désactivé)",
           "restore_min": "Rallumer un appareil éteint à la main après (minutes)"
         },
         "data_description": {
@@ -90,15 +91,16 @@
       },
       "fan": {
         "title": "Ventilateur",
-        "description": "Le ventilateur peut suivre un capteur d'humidité ou de température (marche au-dessus / arrêt en dessous). Les heures fixes aèrent le bac à des moments donnés, même si le capteur indique que l'air est bon. Le brumisateur est prioritaire : tant qu'il fonctionne, le ventilateur est arrêté. Un ventilateur qui consomme trop peu pour être mesuré par la prise ne déclenche jamais l'avertissement « ne tourne pas » ; mettez la limite à 0 pour désactiver ce contrôle.",
+        "description": "Le ventilateur peut suivre un capteur d'humidité ou de température (marche au-dessus / arrêt en dessous). Les heures fixes aèrent le bac à des moments donnés, même si le capteur indique que l'air est bon. Le brumisateur est prioritaire : tant qu'il fonctionne, le ventilateur est arrêté. Un ventilateur qui consomme trop peu pour être mesuré par la prise ne déclenche jamais l'avertissement « ne tourne pas » ; mettez la limite à 0 pour désactiver ce contrôle. Avec une durée fixe, seule l'horloge arrête le ventilateur : le capteur le démarre ; sans capteur, marche et pause alternent.",
         "data": {
           "entity": "Ventilateur ou interrupteur",
           "power_sensor": "Capteur de puissance (facultatif)",
           "trigger_sensor": "Capteur qui commande le ventilateur (facultatif)",
           "on_above": "Ventilateur en marche au-dessus de",
           "off_below": "Ventilateur arrêté en dessous de",
+          "run_min": "Durée fixe de chaque marche (min, 0 = jusqu'à « arrêté en dessous de »)",
           "min_run_min": "Durée minimale de marche selon le capteur (min, 0 = aucune)",
-          "min_pause_min": "Pause minimale selon le capteur (min, 0 = aucune)",
+          "min_pause_min": "Pause minimale après une marche (min, 0 = aucune)",
           "pause_after_mister_min": "La règle du capteur attend après le brumisateur (min, 0 = non)",
           "no_effect_min": "Le ventilateur s'arrête et avertit si l'humidité ne baisse pas après (min, 0 = jamais)",
           "min_power_w": "Considéré en marche au-dessus de (W)",
@@ -678,6 +680,7 @@
           "notify_services": "Téléphones (services de notification)",
           "alarm_delay_min": "Alarme après (minutes)",
           "stale_min": "Avertir si un capteur n'envoie rien pendant (minutes, 0 = désactivé)",
+          "humidity_flat_hours": "Avertir si l'humidité de l'air ne change pas pendant (heures, 0 = désactivé)",
           "restore_min": "Rallumer un appareil éteint à la main après (minutes)"
         },
         "data_description": {
@@ -686,15 +689,16 @@
       },
       "fan": {
         "title": "Ventilateur",
-        "description": "Le ventilateur peut suivre un capteur d'humidité ou de température (marche au-dessus / arrêt en dessous). Les heures fixes aèrent le bac à des moments donnés, même si le capteur indique que l'air est bon. Le brumisateur est prioritaire : tant qu'il fonctionne, le ventilateur est arrêté. Un ventilateur qui consomme trop peu pour être mesuré par la prise ne déclenche jamais l'avertissement « ne tourne pas » ; mettez la limite à 0 pour désactiver ce contrôle.",
+        "description": "Le ventilateur peut suivre un capteur d'humidité ou de température (marche au-dessus / arrêt en dessous). Les heures fixes aèrent le bac à des moments donnés, même si le capteur indique que l'air est bon. Le brumisateur est prioritaire : tant qu'il fonctionne, le ventilateur est arrêté. Un ventilateur qui consomme trop peu pour être mesuré par la prise ne déclenche jamais l'avertissement « ne tourne pas » ; mettez la limite à 0 pour désactiver ce contrôle. Avec une durée fixe, seule l'horloge arrête le ventilateur : le capteur le démarre ; sans capteur, marche et pause alternent.",
         "data": {
           "entity": "Ventilateur ou interrupteur",
           "power_sensor": "Capteur de puissance (facultatif)",
           "trigger_sensor": "Capteur qui commande le ventilateur (facultatif)",
           "on_above": "Ventilateur en marche au-dessus de",
           "off_below": "Ventilateur arrêté en dessous de",
+          "run_min": "Durée fixe de chaque marche (min, 0 = jusqu'à « arrêté en dessous de »)",
           "min_run_min": "Durée minimale de marche selon le capteur (min, 0 = aucune)",
-          "min_pause_min": "Pause minimale selon le capteur (min, 0 = aucune)",
+          "min_pause_min": "Pause minimale après une marche (min, 0 = aucune)",
           "pause_after_mister_min": "La règle du capteur attend après le brumisateur (min, 0 = non)",
           "no_effect_min": "Le ventilateur s'arrête et avertit si l'humidité ne baisse pas après (min, 0 = jamais)",
           "min_power_w": "Considéré en marche au-dessus de (W)",

@@ -135,3 +135,42 @@ def overheat_active(air: float | None, limit: float, active: bool, hysteresis: f
     if active:
         return air is None or air >= limit - hysteresis
     return air is not None and air > limit
+
+
+FLAT_HOURS = 4  # default: warn when the humidity has not moved for this long
+FLAT_BAND = 0.5  # percent: less than this is no change
+
+
+class FlatReadings:
+    """How long a sensor has shown (nearly) the same value. Real air moves all the time; a wet humidity sensor shows
+    99.9 % for hours. Saved, so a restart does not start the count again."""
+
+    def __init__(self) -> None:
+        self._seen: dict[str, tuple[float, datetime]] = {}
+
+    def observe(self, sid: str, value: float | None, now: datetime) -> bool:
+        """True when the count starts again. No reading at all is somebody else's warning and ends nothing."""
+        if value is None:
+            return False
+        ref = self._seen.get(sid)
+        if ref and abs(value - ref[0]) < FLAT_BAND and ref[1] <= now:
+            return False
+        self._seen[sid] = (value, now)
+        return True
+
+    def hours(self, sid: str, now: datetime) -> float:
+        ref = self._seen.get(sid)
+        return (now - ref[1]).total_seconds() / 3600 if ref else 0.0
+
+    def value(self, sid: str) -> float:
+        return self._seen[sid][0]
+
+    def export(self) -> dict[str, list[Any]]:
+        return {sid: [value, since.isoformat()] for sid, (value, since) in self._seen.items()}
+
+    def restore(self, saved: Any) -> None:
+        for sid, ref in (saved.items() if isinstance(saved, dict) else ()):
+            try:
+                self._seen[sid] = (float(ref[0]), datetime.fromisoformat(ref[1]))
+            except (IndexError, KeyError, TypeError, ValueError):
+                continue

@@ -163,6 +163,8 @@ CONF_NIGHT_ON_BELOW = "night_on_below"
 CONF_NIGHT_OFF_ABOVE = "night_off_above"
 CONF_MAX_RUNTIME = "max_runtime_min"
 CONF_MIN_PAUSE = "min_pause_min"  # mister and fan
+CONF_RUN_MIN = "run_min"  # fan: runs of this length, ended by the clock alone; without a sensor in turn with the pause
+CONF_FLAT_HOURS = "humidity_flat_hours"  # warn when the humidity has not moved for this long
 CONF_MIN_RUN = "min_run_min"  # fan: its sensor rule does not switch it off earlier
 
 CONF_WATER_TEMP = "water_temp_sensors"
