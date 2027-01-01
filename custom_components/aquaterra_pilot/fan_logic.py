@@ -11,6 +11,10 @@ MIN_RUN_MIN = 5  # the sensor rule lets the fan run at least this long ...
 MIN_PAUSE_MIN = 10  # ... and keeps it off at least this long
 
 
+SETTLE_MIN = 5  # after a run of a set length the reading needs this long to recover from the air flow
+MAX_HOLD_MIN = 60  # a very long run does not keep the mister waiting for longer than this
+
+
 def decide_fan(*, is_on: bool | None, value: float | None, on_above: float, off_below: float) -> str | None:
     if value is None:
         return None
@@ -55,6 +59,13 @@ class FanPace:
         if is_on:
             return "off" if self.minutes(now) >= run else None
         return "on" if wanted and self.minutes(now) >= pause else None
+
+    def holds_mister(self, now: datetime, run: float) -> bool:
+        """A run of a set length is under way or has just ended: the low humidity comes from the air flow."""
+        if not run or self._on is None or (self._since is None and not self._on):
+            return False
+        # still on a little longer than set: the fan is switched off after the mister was looked at
+        return self.minutes(now) < (min(run, MAX_HOLD_MIN) + SETTLE_MIN if self._on else SETTLE_MIN)
 
     def minutes(self, now: datetime) -> float:
         return (now - self._since).total_seconds() / 60 if self._since else 0.0

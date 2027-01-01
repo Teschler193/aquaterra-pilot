@@ -1451,6 +1451,15 @@ class TankController:
                       on_below=float(m.get("day_on_below", 70) if day else m.get("night_on_below", 80)))
             if action == "on" and eff.locked(now):
                 action = None
+            # a fan run of a set length dries the sensor: spraying on that reading would cut the run short. Fixed
+            # times of the mister do not wait.
+            f = d.get("fan") or {}
+            if "fan" in self.mods and f.get("entity"):
+                fan = get(f["entity"])
+                if self._fan_pace.update(now, fan.is_on if fan and fan.available else None):
+                    self.state_dirty = True
+                if action == "on" and self._fan_pace.holds_mister(now, float(f.get("run_min") or 0)):
+                    action = None
             # fixed times: spray at set times for a few minutes, even when the humidity is fine (moss on land)
             slot = active_slot(now, parse_times(m.get("fixed_times")) or [], float(m.get("fixed_run_min") or 0))
             if slot and self._fixed_done.get("mister") != slot:

@@ -4,7 +4,7 @@
 
 This guide walks through the whole integration: where to find things, how to change them and what every field does. You do not have to read it from start to finish. If you are looking for something specific, start with [Where do I find what?](#where-do-i-find-what) or [How do I …?](#how-do-i-)
 
-Names in bold appear exactly like this in Home Assistant. Setting up and changing things needs an administrator account. Written for version 0.5.3.
+Names in bold appear exactly like this in Home Assistant. Setting up and changing things needs an administrator account. Written for version 0.5.4.
 
 ## Contents
 - [Where do I find what?](#where-do-i-find-what)
@@ -187,7 +187,7 @@ The fan follows a sensor, fixed times or both. Without a sensor, times of day an
 
 **If the humidity sensor fails,** the fan goes off after the alarm delay. A fan that cools by temperature goes on. Fixed times still apply.
 
-**The mister has priority:** while the mister runs, the fan is off, whatever the sensor or a fixed time says. If you switch it on by hand, it goes off again at once. Afterwards the fan follows its rules again.
+**The mister has priority:** while the mister runs, the fan is off, whatever the sensor or a fixed time says. If you switch it on by hand, it goes off again at once. Afterwards the fan follows its rules again. One exception: during a fan run of a fixed length, and for 5 minutes after it, the humidity does not start the mister, because the air flow makes the sensor read too low. Fixed spray times and switching on by hand still come first.
 
 | Field | Default | What it does |
 |---|---|---|
@@ -197,7 +197,7 @@ The fan follows a sensor, fixed times or both. Without a sensor, times of day an
 | **Counts as running above (W)** | 1 W | Below this the fan counts as standing still. 0 = check off. Fans whose power the socket cannot measure cause no warning |
 | **Fan on above** | 80 | In the unit of the sensor. **Be sure to change it for a temperature sensor**, otherwise it means 80 °C |
 | **Fan off below** | 70 | Must be lower than "on above" |
-| **Fixed length of each run (min, 0 = runs until "off below")** | 0 | For example 20: the sensor starts the fan at "on above", then it always runs for 20 minutes, even far below "off below". Without a sensor, run and pause take turns all the time, day and night. Only the mister interrupts a run. Not meant for a fan that cools by temperature |
+| **Fixed length of each run (min, 0 = runs until "off below")** | 0 | For example 20: the sensor starts the fan at "on above", then it always runs for 20 minutes, even far below "off below". Without a sensor, run and pause take turns all the time, day and night. Only a fixed spray time or a mister switched on by hand interrupts a run. Not meant for a fan that cools by temperature |
 | **Minimum run time by sensor (min, 0 = none)** | 5 min | Only without a fixed length. Once the sensor has switched the fan on, it runs at least this long, even when the reading is already below "off below" |
 | **Minimum pause after a run (min, 0 = none)** | 10 min | After going off, the fan stays off at least this long. With a fixed length, 60 is a sensible value, for example. These times keep the socket from switching every minute when the fan blows right on the sensor. The mister, fixed times and safety switch-offs do not wait |
 | **Sensor rule waits after the mister (min, 0 = no)** | 0 | For this many minutes after the mister, the sensor does not switch the fan on. The fresh mist stays in the tank. While the mister runs, the fan is off in any case, and the minimum pause also applies with 0. A restart of Home Assistant does not end the wait |
