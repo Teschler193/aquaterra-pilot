@@ -164,12 +164,12 @@ Warnungen gehen nach der Alarmverzögerung (Standard 15 Minuten) an die gewählt
 - Wassertemperatur über einer Grenze, die du einstellst (Modul Sensoren, getrennt vom harten Notaus der Heizung),
 - eine Pumpe, die Steckdose oder Lampe des Lichts, Heizung, Nebler oder Lüfter, die nicht erreichbar sind und nicht geschaltet werden können,
 - Pumpen, Heizung oder Lüfter, die an sind, aber keinen Strom ziehen (ein Lüfter zählt erst, wenn seine Leistung schon einmal ein paar Minuten am Stück über der Grenze gemessen wurde; kleine Lüfter (und der kurze Ausschlag beim Anlaufen), die eine Steckdose nicht messen kann, lösen so nie einen Fehlalarm aus), ein Nebler, der die Feuchte nicht erreicht,
-- eine Pumpe, die laufen soll, aber trotz Einschalten aus bleibt *(0.4.11)*,
-- ein Nebler, der mehrmals läuft, ohne dass die Feuchte steigt *(0.4.11)*: Er macht Pause und versucht es alle 3 Stunden wieder,
-- ein interner Fehler in einem Teil der Integration *(0.4.11)*: Alle anderen Geräte arbeiten weiter,
+- eine Pumpe, die laufen soll, aber trotz Einschalten aus bleibt *(0.5.0)*,
+- ein Nebler, der mehrmals läuft, ohne dass die Feuchte steigt *(0.5.0)*: Er macht Pause und versucht es alle 3 Stunden wieder,
+- ein interner Fehler in einem Teil der Integration *(0.5.0)*: Alle anderen Geräte arbeiten weiter,
 - ein Lüfter, der 30 Minuten läuft, ohne dass die Feuchte sinkt *(0.4.7)*: Wahrscheinlich ist der Feuchtesensor nass oder defekt. Der Lüfter hält an, statt das Becken nach einem falschen Wert auszukühlen, und versucht es nach 3 Stunden wieder. Die Zeit steht in der Lüfter-Einrichtung, 0 = aus.
 
-**Wassersensoren, die sich widersprechen** *(0.4.11)*: Weichen sie 2 °C oder mehr voneinander ab, nimmt die Heizung (Typ 3) nicht mehr den Mittelwert. Bei drei oder mehr Sensoren zählt die Mehrheit. Bei zweien richtet sie sich nach dem kälteren und geht an der Notabschaltung des wärmeren aus. So kann ein einzelner falscher Sensor das Becken weder überhitzen noch auskühlen lassen.
+**Wassersensoren, die sich widersprechen** *(0.5.0)*: Weichen sie 2 °C oder mehr voneinander ab, nimmt die Heizung (Typ 3) nicht mehr den Mittelwert. Bei drei oder mehr Sensoren zählt die Mehrheit. Bei zweien richtet sie sich nach dem kälteren und geht an der Notabschaltung des wärmeren aus. So kann ein einzelner falscher Sensor das Becken weder überhitzen noch auskühlen lassen.
 
 **Nach einem Neustart von Home Assistant** *(0.4.10)*: Andere Systeme wie Zigbee2MQTT brauchen oft ein paar Minuten länger als Home Assistant. Bis jedes Gerät des Beckens antwortet, höchstens 15 Minuten nach dem Start von Home Assistant, warten die Warnungen, dass etwas nicht erreichbar ist. Die Zeit ohne Antwort zählt weiter, ein echter Ausfall wird also direkt danach gemeldet. Die Steuerung wartet nicht, und Gefahren wie zu warmes oder zu kaltes Wasser oder ein Leck werden sofort gemeldet.
 
@@ -245,7 +245,7 @@ Der Knopf **Logbuch** auf der Karte öffnet einen Dialog für Fütterung, Wasser
 ## Roadmap
 Im Moment geht Zuverlässigkeit vor: Aquaterra Pilot soll ein Becken mindestens so verlässlich steuern wie gut erprobte selbstgebaute Automationen, bevor neue Funktionen kommen. Jede geplante Funktion ist ein [Issue mit dem Label roadmap](https://github.com/Teschler193/aquaterra-pilot/issues?q=is%3Aissue+is%3Aopen+label%3Aroadmap), markiert mit Beckentyp und Priorität (P2 = als Nächstes, P3 = später). Kommentare und Stimmen dort helfen bei der Reihenfolge. Die Issues sind auf Englisch.
 
-- **Erledigt mit 0.4.11:** sicherer, wenn ein Sensor, ein Gerät oder ein Teil der Integration ausfällt.
+- **Erledigt mit 0.5.0:** sicherer, wenn ein Sensor, ein Gerät oder ein Teil der Integration ausfällt.
 - **Erledigt mit 0.4.10:** Selbsttest und Warnungen warten nach einem Neustart, bis die Geräte antworten.
 - **Erledigt mit 0.4.9:** Mondlicht und Tageslicht kommen zurück, wenn die Licht-Steckdose kurz aus war.
 - **Erledigt mit 0.4.8:** Französisch und Niederländisch, der erste Teil von [weitere Sprachen](https://github.com/Teschler193/aquaterra-pilot/issues/27).

@@ -4,7 +4,7 @@
 
 Diese Anleitung führt durch die ganze Integration: wo du was findest, wie du etwas änderst und was jedes Feld bewirkt. Du musst sie nicht von vorn bis hinten lesen. Suchst du etwas Bestimmtes, fang bei [Wo finde ich was?](#wo-finde-ich-was) oder [Wie mache ich …?](#wie-mache-ich-) an.
 
-Fett gedruckte Namen stehen genau so in Home Assistant. Einrichten und Ändern geht nur mit einem Administrator-Konto. Stand: Version 0.4.11.
+Fett gedruckte Namen stehen genau so in Home Assistant. Einrichten und Ändern geht nur mit einem Administrator-Konto. Stand: Version 0.5.0.
 
 ## Inhalt
 - [Wo finde ich was?](#wo-finde-ich-was)

@@ -1,4 +1,4 @@
-"""0.4.11: what happens when something fails: contradicting water sensors, an error in one part, a pump that stays off,
+"""0.5.0: what happens when something fails: contradicting water sensors, an error in one part, a pump that stays off,
 a lost fan sensor, a mister without effect, a device that never answers."""
 import asyncio
 import copy

@@ -164,12 +164,12 @@ Warnings go to the phones chosen in the setup, after the alarm delay (default 15
 - water temperature above a limit you set (Sensors module, separate from the heater's hard cut-off),
 - a pump, the light's socket or lamp, the heater, mister or fan that is unavailable and cannot be switched,
 - pumps, heater or fan that are on but draw no power (a fan only counts once its power was measured above the limit for a few minutes in a row, so small fans (and the short spike when they start) that a socket cannot measure never cause a false alarm), a mister that does not reach the humidity,
-- a pump that should run but stays off although it was switched on *(0.4.11)*,
-- a mister that runs several times without the humidity rising *(0.4.11)*: it pauses and tries again every 3 hours,
-- an internal error in one part of the integration *(0.4.11)*: all other devices go on working,
+- a pump that should run but stays off although it was switched on *(0.5.0)*,
+- a mister that runs several times without the humidity rising *(0.5.0)*: it pauses and tries again every 3 hours,
+- an internal error in one part of the integration *(0.5.0)*: all other devices go on working,
 - a fan that has run for 30 minutes while the humidity does not fall *(0.4.7)*: the humidity sensor is probably wet or broken. The fan stops instead of cooling the tank down on a wrong reading, and tries again after 3 hours. The time is set in the fan setup, 0 = off.
 
-**Water sensors that disagree** *(0.4.11)*: If they differ by 2 °C or more, the heater (type 3) no longer uses the average. With three or more sensors the majority counts. With two, it follows the colder one and goes off at the hard cut-off of the warmer one, so a single wrong sensor neither overheats the tank nor lets it get cold.
+**Water sensors that disagree** *(0.5.0)*: If they differ by 2 °C or more, the heater (type 3) no longer uses the average. With three or more sensors the majority counts. With two, it follows the colder one and goes off at the hard cut-off of the warmer one, so a single wrong sensor neither overheats the tank nor lets it get cold.
 
 **After a restart of Home Assistant** *(0.4.10)*: other systems such as Zigbee2MQTT often need a few minutes longer than Home Assistant. Until every device of the tank answers, for at most 15 minutes after Home Assistant has started, warnings that something is not reachable wait. The time without an answer counts on, so a real failure is reported right after that. The control does not wait, and dangers such as too warm or too cold water or a leak are reported at once.
 
@@ -245,7 +245,7 @@ The **Logbook** button on the card opens a dialog to log feeding, water changes,
 ## Roadmap
 The current focus is reliability: Aquaterra Pilot should run a tank at least as dependably as well-tested hand-made automations before new features follow. Each planned feature is an [issue with the label roadmap](https://github.com/Teschler193/aquaterra-pilot/issues?q=is%3Aissue+is%3Aopen+label%3Aroadmap), marked with the tank type and a priority (P2 = next, P3 = later). Comments and votes there help to choose what comes first.
 
-- **Done in 0.4.11:** safer when a sensor, a device or a part of the integration fails.
+- **Done in 0.5.0:** safer when a sensor, a device or a part of the integration fails.
 - **Done in 0.4.10:** self-test and warnings wait after a restart until the devices answer.
 - **Done in 0.4.9:** moonlight and daylight come back after the light's socket was off for a moment.
 - **Done in 0.4.8:** French and Dutch, the first part of [more languages](https://github.com/Teschler193/aquaterra-pilot/issues/27).

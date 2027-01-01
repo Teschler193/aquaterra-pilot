@@ -2,7 +2,7 @@
 
 All notable changes per version, written for people who use the integration. Newest first. Planned work is in the [roadmap](#roadmap) below.
 
-## 0.4.11
+## 0.5.0
 When something fails, the rest of the tank carries on, and the heater no longer trusts the average of two sensors that contradict each other. In normal operation nothing changes, and there is nothing to set.
 - **Fixed: overheated water with one wrong temperature sensor** (heater type 3, aquarium and paludarium). Several sensors were averaged, also for the hard cut-off. If one of two hung dry at 20 °C, the water could reach 28 °C before the average was high enough. Now, when sensors differ by 2 °C or more: with three or more, the majority counts. With two, the heater follows the colder one, so the tank does not get cold, and goes off at *Hard cut-off above* of the warmer one, so it does not get too hot. If the warmer one holds the heater off but does not cool down while the other does, it is the faulty one and is ignored until both agree again. The water can move between *Heater on below* and *Hard cut-off above* during that time, in rare cases up to about 1.5 °C beyond, and the warning asks you to check with a thermometer. In a terrarium the average stays, because warm and cool spots are normal there.
 - **Fixed: an error in one part stopped everything.** An unexpected error, for example in the light, kept the heater, pumps and all other devices from being controlled, and only the system log knew. Now every part, and every pump, works on its own. If the error lasts 2 minutes, a warning names the part. A mister, top-up pump, CO2 valve or humidity fan that nobody watches any more is switched off, a heater of type 3 after the alarm delay.

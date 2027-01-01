@@ -109,7 +109,7 @@ def test_a_sensor_that_stays_away_is_reported_after_the_startup():
     s.run(1)
     s.started()
     s.answer("sensor.water2")
-    s.hass._states["switch.pump"] = glue.State("on")  # the pump obeys: otherwise 0.4.11 rightly reports that it stays off
+    s.hass._states["switch.pump"] = glue.State("on")  # the pump obeys: otherwise 0.5.0 rightly reports that it stays off
     s.run(14.5)
     assert not s.popup() and not s.calls("notify")
     s.run(1)  # 15 minutes after "started": the time without an answer counted on, so there is no second wait
