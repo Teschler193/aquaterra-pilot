@@ -184,7 +184,7 @@ def test_websocket_commands():
     hass.config_entries = types.SimpleNamespace(async_get_entry=lambda eid: entry if eid == "w1" else None,
                                                 async_entries=lambda domain: [entry])
     out = []
-    conn = types.SimpleNamespace(send_result=lambda i, r: out.append(("ok", r)),
+    conn = types.SimpleNamespace(user=types.SimpleNamespace(is_admin=True), send_result=lambda i, r: out.append(("ok", r)),
                                  send_error=lambda i, code, m: out.append(("err", code)))
     e = asyncio.run(rt.async_log("water_values", data={"gh": 80.0}))
     asyncio.run(pkg.ws_log_update(hass, conn, {"id": 1, "entry_id": "w1", "log_id": e["id"], "data": {"gh": 8}}))

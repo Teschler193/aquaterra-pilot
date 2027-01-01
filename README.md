@@ -242,9 +242,12 @@ The **Logbook** button on the card opens a dialog to log feeding, water changes,
 | `aquaterra_pilot.light_resume` | Light back to the schedule now (also ends a light preview) |
 | `aquaterra_pilot.light_preview` | Light day in time-lapse on the real lamps (`seconds`, 20 to 600, default 60) |
 
+**Who may use them** *(0.5.1)*: everybody who may control the tank's **Control** switch. Users in the *Read only* group can look, but not switch anything or change the logbook. Setting up needs an administrator.
+
 ## Roadmap
 The current focus is reliability: Aquaterra Pilot should run a tank at least as dependably as well-tested hand-made automations before new features follow. Each planned feature is an [issue with the label roadmap](https://github.com/Teschler193/aquaterra-pilot/issues?q=is%3Aissue+is%3Aopen+label%3Aroadmap), marked with the tank type and a priority (P2 = next, P3 = later). Comments and votes there help to choose what comes first.
 
+- **Done in 0.5.1:** security check: rights of users and limits for all input.
 - **Done in 0.5.0:** safer when a sensor, a device or a part of the integration fails.
 - **Done in 0.4.10:** self-test and warnings wait after a restart until the devices answer.
 - **Done in 0.4.9:** moonlight and daylight come back after the light's socket was off for a moment.

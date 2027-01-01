@@ -16,6 +16,10 @@ FEED_WINDOW_H = 3  # a feeding reminder is only sent within this time after its 
 DEFAULT_REMINDER_TIME = time(18, 0)
 EXTRA_REMINDER_TIME = time(10, 0)
 
+MAX_TEXT = 2000  # characters of a note from the card
+MAX_NAME = 200
+MAX_VALUE = 100_000  # no water value is higher (conductivity of sea water: about 50,000 µS/cm)
+
 KINDS = ("feeding", "water_change", "additive", "water_values", "filter", "uvb", "maintenance", "note")
 
 _TEXT = {
@@ -109,18 +113,24 @@ def delete_entry(entries: list[dict], entry_id: str) -> dict | None:
 
 
 def clean_values(data: dict | None) -> dict[str, float]:
-    """Keep only numeric water values; empty fields are left out."""
+    """Keep only known water values with a possible number; empty fields are left out."""
     out: dict[str, float] = {}
     for k, v in (data or {}).items():
-        if v is None or v == "":
+        if k not in VALUE_UNITS or v is None or v == "":
             continue
         try:
             f = float(v)
         except (TypeError, ValueError):
             continue
-        if f == f and f not in (float("inf"), float("-inf")):
-            out[str(k)] = f
+        if 0 <= f <= MAX_VALUE:  # also false for "not a number"
+            out[k] = f
     return out
+
+
+def clean_input(kind: str, text: str, name: str | None, data: dict | None) -> tuple[str, str | None, dict | None]:
+    """What somebody sends for a new logbook entry, cut down to what the logbook needs. Without limits a single entry
+    could fill the disk, and data nested too deeply could not be saved, which would stop all saving for this tank."""
+    return text[:MAX_TEXT], name[:MAX_NAME] if name else None, clean_values(data) if kind == "water_values" else None
 
 
 def update_values(entries: list[dict], entry_id: str, data: dict) -> dict | None:

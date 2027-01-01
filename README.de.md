@@ -242,9 +242,12 @@ Der Knopf **Logbuch** auf der Karte öffnet einen Dialog für Fütterung, Wasser
 | `aquaterra_pilot.light_resume` | Licht sofort wieder nach Zeitplan (beendet auch eine Licht-Vorschau) |
 | `aquaterra_pilot.light_preview` | Lichttag im Zeitraffer an den echten Lampen (`seconds`, 20 bis 600, Standard 60) |
 
+**Wer sie benutzen darf** *(0.5.1)*: alle, die den Schalter **Steuerung** des Beckens bedienen dürfen. Benutzer der Gruppe *Nur lesen* können alles ansehen, aber nichts schalten und das Logbuch nicht ändern. Einrichten kann nur ein Administrator.
+
 ## Roadmap
 Im Moment geht Zuverlässigkeit vor: Aquaterra Pilot soll ein Becken mindestens so verlässlich steuern wie gut erprobte selbstgebaute Automationen, bevor neue Funktionen kommen. Jede geplante Funktion ist ein [Issue mit dem Label roadmap](https://github.com/Teschler193/aquaterra-pilot/issues?q=is%3Aissue+is%3Aopen+label%3Aroadmap), markiert mit Beckentyp und Priorität (P2 = als Nächstes, P3 = später). Kommentare und Stimmen dort helfen bei der Reihenfolge. Die Issues sind auf Englisch.
 
+- **Erledigt mit 0.5.1:** Sicherheitsprüfung: Rechte der Benutzer und Grenzen für alle Eingaben.
 - **Erledigt mit 0.5.0:** sicherer, wenn ein Sensor, ein Gerät oder ein Teil der Integration ausfällt.
 - **Erledigt mit 0.4.10:** Selbsttest und Warnungen warten nach einem Neustart, bis die Geräte antworten.
 - **Erledigt mit 0.4.9:** Mondlicht und Tageslicht kommen zurück, wenn die Licht-Steckdose kurz aus war.
